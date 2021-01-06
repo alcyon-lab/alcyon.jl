@@ -18,6 +18,11 @@ function isOperation(symbol::Symbol)
     return false
 end
 
+
+
+
+#=======================================================================#
+
 function getIndices(expr::Expr)
     indices = Array{Symbol,1}(undef,0)
     for arg in expr.args
@@ -59,7 +64,7 @@ function getIndices(symbols::Array{Symbol})
     return indices
 end
 
-
+#=======================================================================#
 
 function getOperations(expr::Expr)
     operations = Array{Symbol,1}(undef,0)
@@ -98,6 +103,9 @@ function getOperations(expr::Expr, operations::Array{Symbol})
     return operations
 end
 
+
+#=======================================================================#
+
 function getSymbols(expr::Expr)
     symbols = Array{Symbol,1}(undef,0)
     for arg in expr.args
@@ -121,8 +129,32 @@ function getSymbols(expr::Expr, symbols::Array{Symbol})
     return symbols
 end
 
+#==========================================================================#
 
+function getExpressions(expr::Expr)
+    expressions = Array{Expr,1}(undef,0)
+    for arg in expr.args
+        println(arg)
+        if arg isa Expr
+            expressions = getExpressions(arg, expressions)
+        end
+    end
+    #push!(expressions, expr)
+    return expressions
+end
 
-
+function getExpressions(expr::Expr, expressions::Array{Expr})
+    noExpr = true
+    for arg in expr.args
+        if arg isa Expr
+            noExpr = false
+            expressions = getExpressions(arg, expressions)
+        end
+    end
+    if noExpr
+        push!(expressions, expr)
+    end
+    return expressions
+end
 
 end
