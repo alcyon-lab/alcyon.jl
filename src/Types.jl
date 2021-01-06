@@ -26,7 +26,6 @@ end
 function getIndices(expr::Expr)
     indices = Array{Symbol,1}(undef,0)
     for arg in expr.args
-        println(arg)
         if arg isa Symbol
             if isIndex(arg)
                 println(arg)
@@ -134,12 +133,10 @@ end
 function getExpressions(expr::Expr)
     expressions = Array{Expr,1}(undef,0)
     for arg in expr.args
-        println(arg)
         if arg isa Expr
             expressions = getExpressions(arg, expressions)
         end
     end
-    #push!(expressions, expr)
     return expressions
 end
 
@@ -156,5 +153,8 @@ function getExpressions(expr::Expr, expressions::Array{Expr})
     end
     return expressions
 end
+
+
+
 
 end

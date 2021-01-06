@@ -2,8 +2,10 @@ module Init
 
 	include("Structures.jl")
 	include("Types.jl")
+	include("Util.jl")
 	using .Structures
 	using .Types
+	using .Util
 
 
 	function createConstraint(e::Expr)
