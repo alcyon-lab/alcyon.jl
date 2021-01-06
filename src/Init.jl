@@ -1,7 +1,9 @@
 module Init
 
 	include("Structures.jl")
+	include("Types.jl")
 	using .Structures
+	using .Types
 
 
 	function createConstraint(e::Expr)
@@ -20,12 +22,26 @@ module Init
 		for constraint in constraints
 			push!(conditions, constraint.expr)
 			for sym in constraint.symbols
-				if (length( findall( x -> x == sym, symbols)) == 0)
+				if length(findall( x -> x == sym, symbols)) == 0
 					push!(symbols,sym)
 				end
 			end
 		end
 		return Structures.Condition(conditions, symbols)
+	end
+
+	function createIndexSet(conditions::Structures.Condition...)
+		indexset_conditions = Array{Structures.Condition, 1}(undef,0)
+		dimensions = Array{Symbol, 1}(undef, 0)
+		for condition in conditions
+			push!(indexset_conditions, condition)
+			for symbol in condition.symbols
+				if Types.isIndex(symbol) && length(findall( x -> x == symbol, dimensions)) == 0
+					push!(dimensions, symbol)
+				end
+			end
+		end
+		return Structures.IndexSet(indexset_conditions, length(dimensions))
 	end
 
 end
