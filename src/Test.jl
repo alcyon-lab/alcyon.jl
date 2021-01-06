@@ -9,6 +9,8 @@ condition1 = Init.createCondition(constraint1, constraint2)
 println(condition1)
 indexSet1 = Init.createIndexSet(condition1)
 println(indexSet1)
+value = Init.createValue(:(i+j==10), [:m, :n])
+println(value)
 
 
 end

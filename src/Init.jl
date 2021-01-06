@@ -7,13 +7,7 @@ module Init
 
 
 	function createConstraint(e::Expr)
-		symbols = Array{Symbol,1}(undef,0)
-		for arg in e.args
-			if arg isa Symbol
-				push!(symbols, arg)
-			end
-		end
-		return Structures.Constraint(e, symbols)
+		return Structures.Constraint(e, Types.getSymbols(e))
 	end
 
 	function createCondition(constraints::Structures.Constraint...)
@@ -35,13 +29,17 @@ module Init
 		dimensions = Array{Symbol, 1}(undef, 0)
 		for condition in conditions
 			push!(indexset_conditions, condition)
-			for symbol in condition.symbols
-				if Types.isIndex(symbol) && length(findall( x -> x == symbol, dimensions)) == 0
+			for symbol in Types.getIndices(condition.symbols)
+				if length(findall( x -> x == symbol, dimensions)) == 0
 					push!(dimensions, symbol)
 				end
 			end
 		end
 		return Structures.IndexSet(indexset_conditions, length(dimensions))
+	end
+
+	function createValue(expr::Expr, bounds::Array{Symbol})
+		return Structures.Value(expr, Types.getIndices(expr), bounds)
 	end
 
 end
