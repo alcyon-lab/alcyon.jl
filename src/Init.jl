@@ -19,6 +19,11 @@ module Init
 		symbols = Array{Symbol, 1}(undef, 0)
 		for constraint in constraints
 			push!(conditions, constraint.expr)
+			for sym in constraint.symbols
+				if (length( findall( x -> x == sym, symbols)) == 0)
+					push!(symbols,sym)
+				end
+			end
 		end
 		return Structures.Condition(conditions, symbols)
 	end

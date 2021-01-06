@@ -1,0 +1,12 @@
+module Test
+include("Init.jl")
+using .Init
+
+constraint1 = Init.createConstraint(:(i >= 4))
+constraint2 = Init.createConstraint(:(j<=6))
+constraint3 = Init.createConstraint(:(i == j))
+condition1 = Init.createCondition(constraint1, constraint2)
+println(condition1)
+
+
+end
