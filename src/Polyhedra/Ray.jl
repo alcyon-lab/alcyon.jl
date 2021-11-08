@@ -1,9 +1,9 @@
 mutable struct Ray{T,aT}
     direction :: Vertex{T}
-    apex :: Union{Undefined, Vertex{aT}} # If Nothing then assumed to be the origin
+    apex :: Union{Vertex{aT},Nothing} # If Nothing then assumed to be the origin
 
     function Ray(direction::Vertex{T}) where {T}
-        new{T,aT}(direction, Undefined)
+        new{T,aT}(direction, Nothing)
     end
 
     function Ray(direction::Array{T}) where {T}

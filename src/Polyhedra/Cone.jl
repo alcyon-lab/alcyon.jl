@@ -1,7 +1,11 @@
+using Polyhedra
+
 mutable struct Cone{T, aT} <: AbstractPolyhedron
     apex :: Union{Vertex{aT},Nothing}
     rays :: Union{Array{Ray{T}},Nothing}
     openess :: Vector{Bool} # only valid if simplicial
+    A :: Union{Array{T,2},Nothing} # Hrep
+    b :: Union{Array{T,1},Nothing} # Hrep
 
     # Properties
     dim :: Union{Nothing,Int32} # dimension
@@ -23,5 +27,8 @@ mutable struct Cone{T, aT} <: AbstractPolyhedron
         new{T,aT}(rays, apex, openess, adim, nrays, dim, pointed, simplicial, FP, det, coefficient, label)
     end
 
+end
+
+function getA(cone::Cone{T}) where {T}
 
 end

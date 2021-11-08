@@ -1,16 +1,14 @@
 module alcyon
 
-export Undefined
+# Julia libraries that alcyon is using
+using Symbolics
+using Polyhedra
 
 greet() = print("alcyon: a computational platform for algebra, combinatorics, geometry, number theory and optimization.")
 
-abstract type Undefined end
-
-println(Undefined)
-
+# Submodules of alcyon
 include("Geometry.jl")
 using .Geometry
-
 
 include("Polyhedra.jl")
 using .Polyhedra
