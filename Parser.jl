@@ -3,28 +3,34 @@ export parse
 
 function parse(file)
     lines = readlines(file)
-    cits = Tuple{String,String}[]
-    citations = nothing
-    func = nothing
+    citation_regex = r"#@cite{(.*)}"
+    func_regex = r"function\s*([a-zA-Z0-9]*)\(.*\)"
+    func_citation_pairs = Tuple{String,String}[]
+    citation_key = nothing
+    func_name = nothing
+    m = nothing
     for line in lines
         line = lstrip(line)
-        if(length(line)<9) continue end
+        if (length(line) < 9)
+            continue
+        end
 
-        if (line[1:7] == "#@cite{")
-            closing_br = findfirst("}", line)
-            citations = SubString(line, 8, first(closing_br)-1)
-            citations = lstrip(citations)
-            citations = rstrip(citations)
-        elseif (line[1:8] == "function" && citations !== nothing)
-            func = SubString(line, 9,first(findfirst("(",line))-1)
-            func = lstrip(func)
-            push!(cits,(func,citations))
-            citations = nothing
-        else continue
+        if (m = match(citation_regex, line)) !== nothing
+            citation_key = m.captures[1]
+            citation_key = rstrip(lstrip(citation_key))
+        elseif (m = match(func_regex, line)) !== nothing
+            func_name = m.captures[1]
+            println("fn,ck:", func_name, ",", citation_key)
+            if citation_key !== nothing
+                push!(func_citation_pairs, (func_name, citation_key))
+                citation_key = nothing
+            end
+        else
+            continue
         end
 
     end
-    return cits
+    return func_citation_pairs
 end
 
 end
