@@ -8,32 +8,35 @@ module Citation
 using HTTP
 using JSON
 
-struct 
-
 function generate_bibfile(fileNames)
     output_file = "output.bib"
-    DBLP_link = "https://dblp.org/search/publ/api?format=json&q="
-
+    DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
+    DBLP_rec_link = "https://dblp.org/rec/"
     if length(fileNames) > 0
         open(output_file, "w+") do out
             for arg in fileNames
                 open(arg) do in
-                    parsed = parse_citations(in)
+                    parsed = @time parse_citations(in)
                     for p in parsed
-                        res = HTTP.get(DBLP_link*replace(p[2]," "=>"+")) 
+                        if p[2][1] == "q"
+                        res = HTTP.get(DBLP_query_link*replace(p[2][2]," "=>"+")) 
                         str = String(res.body)
                         json_str = JSON.parse(str)
                         if dblp_get_hitcount(json_str) == "0"
-                            @warn "No result found with key: $(p[2])"
+                            @warn "No result found with key: $(p[2][2])"
                         elseif dblp_get_hitcount(json_str) == "1"
                             println(out, dblp_get_bibfile(json_str,1)) 
                         else
-                            println("Choose a publication from below for the key: ",p[2])
+                            println("Choose a publication from below for the key: ",p[2][2])
                             dblp_print_titles(json_str)
                             input = readline()
                             choice = Base.parse(Int64,input)
                             println(out, dblp_get_bibfile(json_str,choice)) 
                         end
+                        else
+                        println(out, String(HTTP.get(DBLP_rec_link*p[2][2]*".bib").body))
+                        end
+
                     end
                 end
             end
@@ -63,7 +66,7 @@ function parse_citations(file)
     lines = readlines(file)
     citation_regex = r"#@cite{(.*)}"
     func_regex = r"function\s*([a-zA-Z0-9]*)\(.*\)"
-    func_citation_pairs = Tuple{String,String}[]
+    func_citation_pairs = Tuple{String,Tuple{String,String}}[]
     citation_key = nothing
     func_name = nothing
     m = nothing
@@ -76,6 +79,9 @@ function parse_citations(file)
         if (m = match(citation_regex, line)) !== nothing
             citation_key = m.captures[1]
             citation_key = rstrip(lstrip(citation_key))
+            citation_key = split(citation_key,":")
+            citation_key = (String(citation_key[1]),String(citation_key[2]))
+            println(citation_key)
         elseif (m = match(func_regex, line)) !== nothing
             func_name = m.captures[1]
             println("fn,ck:", func_name, ",", citation_key)
