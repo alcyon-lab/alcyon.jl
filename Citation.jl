@@ -8,7 +8,7 @@ module Citation
 using HTTP
 using JSON
 
-function generate_bibfile(jl_file_names, output_file, profiler_output = nothing)
+function generate_bibfile(jl_file_names, output_file = "citation_output.bib", profiler_output = nothing)
     DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
     DBLP_rec_link = "https://dblp.org/rec/"
     called_funcs = profiler_output == nothing ? nothing : parse_called_funcs(profiler_output)
