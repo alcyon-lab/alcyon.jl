@@ -12,7 +12,7 @@ function generate_bibfile(jl_file_names, output_file = "citation_output.bib", pr
     DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
     DBLP_rec_link = "https://dblp.org/rec/"
     called_funcs = profiler_output === nothing ? nothing : parse_called_funcs(profiler_output)
-
+    
     open(output_file, "w+") do out
         for file_n in jl_file_names
             parsed = parse_citations(file_n)
@@ -102,10 +102,35 @@ function parse_called_funcs(filename)
     m = nothing
     for line in lines
         if (m = match(func_regex, line)) !== nothing
-            push!(func_dict, m.captures[1] * m.captures[2] => true)
+            push!(func_dict, pwd()*"/"*m.captures[1] * m.captures[2] => true)
         end
     end
     return func_dict
 end
+
+macro citation(func)
+    citation_func(func)
+end
+
+function citation_func(expr)
+    quote
+        Profile.init(delay = 0.0000001)
+        @profile $(esc(expr))
+        pf_out = tempname()
+        open(pf_out,"w") do out
+            Profile.print(IOContext(out, :displaysize => (24, 500)),format=:flat)
+        end
+        file_names = []
+        for (root, dirs, files) in walkdir(pwd())
+            files = filter(x->endswith(x,".jl"),files)
+            for file in files
+                push!(file_names,joinpath(root, file))
+            end
+        end
+        generate_bibfile(file_names,"outputtt.bib",pf_out)
+        
+    end
+end
+
 
 end #end of module
