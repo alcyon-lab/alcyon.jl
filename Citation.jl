@@ -7,16 +7,15 @@ module Citation
 
 using HTTP
 using JSON
-
+using Profile
 function generate_bibfile(jl_file_names, output_file = "citation_output.bib", profiler_output = nothing)
     DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
     DBLP_rec_link = "https://dblp.org/rec/"
-    called_funcs = profiler_output == nothing ? nothing : parse_called_funcs(profiler_output)
+    called_funcs = profiler_output === nothing ? nothing : parse_called_funcs(profiler_output)
 
     open(output_file, "w+") do out
         for file_n in jl_file_names
             parsed = parse_citations(file_n)
-            # println(parsed)
             for p in parsed
                 if called_funcs !== nothing && !haskey(called_funcs, p[1])
                     continue
@@ -82,10 +81,8 @@ function parse_citations(filename)
             citation_key = rstrip(lstrip(citation_key))
             citation_key = split(citation_key, ":")
             citation_key = (String(citation_key[1]), String(citation_key[2]))
-            # println(citation_key)
         elseif citation_key !== nothing && (m = match(func_regex, line)) !== nothing
             func_name = filename * m.captures[1]
-            # println("fn,ck:", func_name, ",", citation_key)
             if citation_key !== nothing
                 push!(func_citation_pairs, (func_name, citation_key))
                 citation_key = nothing
@@ -108,7 +105,6 @@ function parse_called_funcs(filename)
             push!(func_dict, m.captures[1] * m.captures[2] => true)
         end
     end
-    # println(func_dict)
     return func_dict
 end
 
