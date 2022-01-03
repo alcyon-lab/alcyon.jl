@@ -2,48 +2,76 @@ import Pkg
 Pkg.add("HTTP", io = devnull)
 Pkg.add("JSON", io = devnull)
 
-
 module Citation
 
 using HTTP
 using JSON
 using Profile
-function generate_bibfile(jl_file_names, output_file = "citation_output.bib", profiler_output = nothing)
-    DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
-    DBLP_rec_link = "https://dblp.org/rec/"
-    called_funcs = profiler_output === nothing ? nothing : parse_called_funcs(profiler_output)
-    
-    open(output_file, "w+") do out
-        for file_n in jl_file_names
-            parsed = parse_citations(file_n)
-            for p in parsed
-                if called_funcs !== nothing && !haskey(called_funcs, p[1])
-                    continue
-                end
-                if p[2][1] == "q"
-                    res = HTTP.get(DBLP_query_link * replace(p[2][2], " " => "+"))
-                    str = String(res.body)
-                    json_str = JSON.parse(str)
-                    if dblp_get_hitcount(json_str) == "0"
-                        @warn "No result found with key: $(p[2][2])"
-                    elseif dblp_get_hitcount(json_str) == "1"
-                        println(out, dblp_get_bibfile(json_str, 1))
-                    else
-                        println("Choose a publication from below for the key: ", p[2][2])
-                        dblp_print_titles(json_str)
-                        input = readline()
-                        choice = Base.parse(Int64, input)
-                        println(out, dblp_get_bibfile(json_str, choice))
-                    end
-                else
-                    println(out, String(HTTP.get(DBLP_rec_link * p[2][2] * ".bib").body))
-                end
+__citation_flag = false
+__citation_list = Dict{String,Bool}()
+const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
+const __DBLP_rec_link = "https://dblp.org/rec/"
 
-            end
-        end
+
+macro cite(str::String)
+    if __citation_flag
+        :(push!(__citation_list, $str => true))
     end
+end
 
-end #generate_bibfile
+function enable_citations()
+    __citation_flag = true
+end
+
+function disable_citations()
+    __citation_flag = false
+end
+
+function export_citations(out::IO)
+    for (key, v) in __citation_list
+        print(out, find_citation(key))
+    end
+end
+
+function find_citation(citation::String)
+    trimmed_cit = String(rstrip(lstrip(citation)))
+    split_cit = split(citation, ":")
+    bib = nothing
+    if length(split_cit) == 1
+        bib = dblp_query(trimmed_cit)
+    elseif split_cit[1] == "DBLP"
+        bib = dblp_bib_record(String(split_cit[2]))
+    else
+    end
+    return bib
+end
+
+function json_get_bibkey(json_str, index::Int64)
+    return json_str["result"]["hits"]["hit"][index]["info"]["key"]
+end
+
+function dblp_query(query_key::String)
+    res = HTTP.get(__DBLP_query_link * replace(query_key, " " => "+"))
+    json_str = JSON.parse(String(res.body))
+    bibentry = nothing
+    if dblp_get_hitcount(json_str) == "0"
+        @warn "No result found with key: $(citation)"
+    elseif dblp_get_hitcount(json_str) == "1"
+        bibentry = dblp_bib_record(json_get_bibkey(json_str, 1))
+    else
+        println("Choose a publication from below for the key: ", query_key)
+        dblp_print_titles(json_str)
+        input = readline()
+        choice = Base.parse(Int64, input)
+        bibentry = dblp_bib_record(json_get_bibkey(json_str, choice))
+    end
+    return bibentry
+end
+
+function dblp_bib_record(record_key::String)
+    res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
+    return String(res.body)
+end
 
 function dblp_get_hitcount(json_str)
     return json_str["result"]["hits"]["@total"]
@@ -63,74 +91,21 @@ function dblp_print_titles(json_str)
     end
 end
 
-function parse_citations(filename)
+function cite_from_files(filenames::Vector{String})
+    for file in filenames
+        cite_from_file(file)
+    end
+end
+
+function cite_from_file(filename::String)
     lines = readlines(filename)
-    citation_regex = r"#@cite[{(](.*)[)}]"
-    func_regex = r"function\s*([a-zA-Z0-9_]*)\(.*\)"
-    func_citation_pairs = Tuple{String,Tuple{String,String}}[]
-    citation_key = nothing
-    func_name = nothing
-    m = nothing
+    citation_regex = r"(#{1,}|\/{2,})\s*@cite[{(](.*)[)}]"
+
     for line in lines
-        line = lstrip(line)
-        if (length(line) < 9)
-            continue
-        end
         if (m = match(citation_regex, line)) !== nothing
-            citation_key = m.captures[1]
-            citation_key = rstrip(lstrip(citation_key))
-            citation_key = split(citation_key, ":")
-            citation_key = (String(citation_key[1]), String(citation_key[2]))
-        elseif citation_key !== nothing && (m = match(func_regex, line)) !== nothing
-            func_name = filename * m.captures[1]
-            if citation_key !== nothing
-                push!(func_citation_pairs, (func_name, citation_key))
-                citation_key = nothing
-            end
-        else
-            continue
-        end
-
-    end
-    return func_citation_pairs
-end
-
-function parse_called_funcs(filename)
-    lines = readlines(filename)
-    func_regex = r"@(?!Base)[^\/]*\/([^\s]*)\s*[0-9]*\s([^()\s]*)"
-    func_dict = Dict{String,Bool}()
-    m = nothing
-    for line in lines
-        if (m = match(func_regex, line)) !== nothing
-            push!(func_dict, pwd()*"/"*m.captures[1] * m.captures[2] => true)
+            push!(__citation_list, m.captures[2] => true)
         end
     end
-    return func_dict
 end
-
-macro citation(func)
-    citation_func(func)
-end
-
-function citation_func(expr)
-    quote
-        Profile.init(delay = 0.0000001)
-        @profile $(esc(expr))
-        pf_out = tempname()
-        open(pf_out,"w") do out
-            Profile.print(IOContext(out, :displaysize => (24, 500)),format=:flat)
-        end
-        file_names = []
-        for (root, dirs, files) in walkdir(pwd())
-            files = filter(x->endswith(x,".jl"),files)
-            for file in files
-                push!(file_names,joinpath(root, file))
-            end
-        end
-        generate_bibfile(file_names,"outputtt.bib",pf_out)
-        
-    end
-end
-
 
 end #end of module
