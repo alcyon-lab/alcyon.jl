@@ -53,22 +53,25 @@ end
 function dblp_query(query_key::String)
     res = HTTP.get(__DBLP_query_link * replace(query_key, " " => "+"))
     json_str = JSON.parse(String(res.body))
-    bibentry = nothing
+    bibkey = nothing
     if dblp_get_hitcount(json_str) == "0"
         @warn "No result found with key: $(citation)"
     elseif dblp_get_hitcount(json_str) == "1"
-        bibentry = dblp_bib_record(json_get_bibkey(json_str, 1))
+        bibkey = json_get_bibkey(json_str, 1)
     else
         println("Choose a publication from below for the key: ", query_key)
         dblp_print_titles(json_str)
         input = readline()
         choice = Base.parse(Int64, input)
-        bibentry = dblp_bib_record(json_get_bibkey(json_str, choice))
+        bibkey = json_get_bibkey(json_str, choice)
     end
-    return bibentry
+    return bibkey
 end
 
 function dblp_bib_record(record_key::String)
+    if record_key === nothing
+        return nothing
+    end
     res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
     return String(res.body)
 end
