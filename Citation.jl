@@ -34,11 +34,14 @@ function export_citations(out::IO)
 end
 
 function find_citation(citation::String)
-    trimmed_cit = String(rstrip(lstrip(citation)))
-    split_cit = split(citation, ":")
+    # trimmed_cit = String(strip(citation))
+    println("find:$citation")
+    split_cit = split(citation, ":", limit = 2)
     bib = nothing
     if length(split_cit) == 1
-        bib = dblp_query(trimmed_cit)
+        bibkey = dblp_query(citation)
+        __citation_list[citation] = "DBLP:" * bibkey
+        bib = dblp_bib_record(bibkey)
     elseif split_cit[1] == "DBLP"
         bib = dblp_bib_record(String(split_cit[2]))
     else
