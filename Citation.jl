@@ -8,10 +8,10 @@ using HTTP
 using JSON
 using Profile
 __citation_flag = false
-__citation_list = Dict{String,Bool}()
+__citation_list = Dict{String,String}()
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
 const __DBLP_rec_link = "https://dblp.org/rec/"
-
+const __citation_regex = r"@cite[(\"]+([^\"]*)[\")]*"
 
 macro cite(str::String)
     if __citation_flag
@@ -97,21 +97,29 @@ function dblp_print_titles(json_str)
     end
 end
 
-function cite_from_files(filenames::Vector{String})
-    for file in filenames
-        cite_from_file(file)
-    end
-end
-
 function cite_from_file(filename::String)
     lines = readlines(filename)
-    citation_regex = r"(#{1,}|\/{2,})\s*@cite[{(](.*)[)}]"
-
     for line in lines
-        if (m = match(citation_regex, line)) !== nothing
-            push!(__citation_list, m.captures[2] => true)
+        if (m = match(__citation_regex, line)) !== nothing
+            push!(__citation_list, m.captures[1] => "")
         end
     end
 end
 
+function replace_queries(filename::String)
+    lines = readlines(filename)
+    split_name = splitext(filename)
+    output_file = split_name[1] * "_cited" * split_name[2]
+    open(output_file, "w") do out
+    for line in lines
+            if (m = match(__citation_regex, line)) !== nothing
+                key = __citation_list[m[1]]
+                if key !== ""
+                    line = replace(line, __citation_regex => "@cite(\"$key\")")
+                end
+            end
+            println(out, line)
+        end
+    end
+end
 end #end of module
