@@ -6,7 +6,7 @@ module Citation
 
 using HTTP
 using JSON
-using Profile
+
 __citation_flag = false
 __citation_list = Dict{String,String}()
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
@@ -15,16 +15,16 @@ const __citation_regex = r"@cite[(\"]+([^\"]*)[\")]*"
 
 macro cite(str::String)
     if __citation_flag
-        :(push!(__citation_list, $str => true))
+        :(push!(__citation_list, $str => ""))
     end
 end
 
-function enable_citations()
-    __citation_flag = true
+macro enable_citations()
+    global __citation_flag = true
 end
 
-function disable_citations()
-    __citation_flag = false
+macro disable_citations()
+    global __citation_flag = false
 end
 
 function export_citations(out::IO)
