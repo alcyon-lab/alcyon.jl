@@ -1,7 +1,3 @@
-import Pkg
-Pkg.add("HTTP", io = devnull)
-Pkg.add("JSON", io = devnull)
-
 module Citation
 
 using HTTP
@@ -113,7 +109,7 @@ function replace_queries(filename::String)
     split_name = splitext(filename)
     output_file = split_name[1] * "_cited" * split_name[2]
     open(output_file, "w") do out
-    for line in lines
+        for line in lines
             if (m = match(__citation_regex, line)) !== nothing
                 key = __citation_list[m[1]]
                 if key !== ""
