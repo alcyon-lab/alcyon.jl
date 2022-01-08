@@ -34,8 +34,6 @@ function export_citations(out::IO)
 end
 
 function find_citation(citation::String)
-    # trimmed_cit = String(strip(citation))
-    println("find:$citation")
     split_cit = split(citation, ":", limit = 2)
     bib = nothing
     if length(split_cit) == 1
@@ -55,6 +53,10 @@ end
 
 function dblp_query(query_key::String)
     res = HTTP.get(__DBLP_query_link * replace(query_key, " " => "+"))
+    if res.status != 200
+        return nothing
+    end
+
     json_str = JSON.parse(String(res.body))
     bibkey = nothing
     if dblp_get_hitcount(json_str) == "0"
@@ -72,10 +74,10 @@ function dblp_query(query_key::String)
 end
 
 function dblp_bib_record(record_key::String)
-    if record_key === nothing
+    res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
+    if res.status != 200
         return nothing
     end
-    res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
     return String(res.body)
 end
 
