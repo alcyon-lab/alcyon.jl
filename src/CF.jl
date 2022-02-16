@@ -158,6 +158,42 @@ function divideX(polynom::Polynomial)
     popfirst!(coefficientVector)
     return Polynomial(coefficientVector)
 end
+
+"""
+    PLB(polynom::Polynomial)
+calculates positive lower bound of polynomial
+# Examples
+```julia-repl
+julia> PLB(Polynomial([1,0,-2,6,3]))
+1//7
+```
+"""
+function PLB(polynom::Polynomial)
+    revPoly= revPolynomial(polynom)
+    return 1 // Int(PUB(revPoly))
+end
+"""
+    PUB(polynom::Polynomial)
+calculates positive lower upper of polynomial (Cauchy bound)
+# Examples
+```julia-repl
+julia> PUB(Polynomial([1,0,-2,6,3]))
+3//1
+```
+"""
+function PUB(polynom::Polynomial)
+    coefficients=coeffs(polynom)
+    lead=leading(polynom)
+    maxValue=0
+    for i=1:length(coefficients)
+        rate=abs(coefficients[i]//lead)
+        if(maxValue<rate)
+            maxValue=rate
+        end
+    end
+    return maxValue+1
+end
+
 """
     isolatePositive(polynom::Polynomial)
 isolates positive roots of polynomial and returns list of intervals.
@@ -181,7 +217,12 @@ function isolatePositive(polynom::Polynomial)
             f0,f1=getFractionLimits(cf)
             push!(isolationList,[f0,f1])
         elseif(count>1)
-            transPolynom=transformation(pl,1)
+            plb=PLB(pl)
+            b=1
+            if plb>1
+                b= floor(plb)
+            end
+            transPolynom=transformation(pl,b)
             cfTrans=deepcopy(cf)
             cfTrans[end]=cfTrans[end]+1
             isZeroARoot=false
