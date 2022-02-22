@@ -6,3 +6,4 @@ mutable struct Polyhedron <: AbstractPolyhedron
     inequalities:: Union{Matrix, Nothing}
     equations:: Union{Matrix, Nothing}
 end
+
