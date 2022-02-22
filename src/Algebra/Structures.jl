@@ -24,17 +24,42 @@ export AlgebraicStructure
 
 
 # Define properties of operations
+"""
+ ```julia
+ abstract type OperationProperty 
+```
+***description of OperationProperty***
+"""
 abstract type OperationProperty end
 
 """
  ```julia
  abstract type Associative <: OperationProperty 
 ```
+***description of Associative***
 """
 abstract type Associative <: OperationProperty end
+"""
+ ```julia
+ abstract type Commutative <: OperationProperty 
+```
+***description of Commutative***
+"""
 abstract type Commutative <: OperationProperty end
+"""
+ ```julia
+ abstract type HasInverses <: OperationProperty 
+```
+***description of HasInverses***
+"""
 abstract type HasInverses <: OperationProperty end
 
+"""
+ ```julia
+ abstract type NeutralElement
+```
+***description of NeutralElement***
+"""
 # Define properties of elements
 abstract type NeutralElement end
 
@@ -42,16 +67,18 @@ abstract type NeutralElement end
  ```julia
 struct Operation
 ```
+
+***description of struct Operation***
             
 - `apply::Function`
-dgfd
+***description of apply***
 - `properties::Array{OperationProperty}`
-agddh
+***description of properties***
 
-- `Operation(apply::Function, properties::Tuple{typeof(OperationProperty)})`
-functionıo
-- `is(operation::Operation, property::OperationProperty)`
-functfj
+- `function Operation(apply::Function, properties::Tuple{typeof(OperationProperty)})`
+***description of function Operation***
+- `function is(operation::Operation, property::OperationProperty)`
+***description of function is***
 """
 struct Operation
     apply::Function
@@ -87,6 +114,21 @@ end
 ###############################################################################
 #abstract type Monoid{S,O} where {S::Set, O::Operation} end 
 abstract type AbstractSemigroup end
+"""
+ ```julia
+ struct Semigroup <: AbstractSemigroup
+```
+
+***description of struct Semigroup***
+            
+- `set::Set`
+***description of set***
+- `operation::Operation`
+***description of operation***
+
+- `function Semigroup(set::Set,operation::Operation)`
+***description of function Semigroup***
+"""
 struct Semigroup <: AbstractSemigroup
     set::Set
     operation::Operation

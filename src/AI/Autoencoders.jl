@@ -4,12 +4,16 @@ using Flux
  ```julia
 struct Autoencoder2
 ```
-            
-- `Autoencoder2(inputSize,outputSize)`
-dgfd
+
+***description of struct Autoencoder2***
+
+- `ae::Any`
+***description of ae***
+
+- `function Autoencoder2(inputSize,outputSize)`
+***description of function Autoencoder2***
 """
 struct Autoencoder2
-
 
     ae::Any
 

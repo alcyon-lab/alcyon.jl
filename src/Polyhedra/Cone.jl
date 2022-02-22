@@ -43,9 +43,11 @@ struct Cone{numberType} <: AbstractPolyhedron
 end
 
 """
-    isforward(cone::Cone)
-    
-    sth
+ ```julia
+ function isforward(cone::Cone)
+```
+
+***description of function isforward***
 """
 function isforward(cone::Cone)
     for ray in cone.rays
@@ -57,9 +59,11 @@ function isforward(cone::Cone)
 end
 
 """
-    flip!(cone::Cone)
-    
-    sfgfdl
+ ```julia
+ function flip!(cone::Cone)
+```
+
+***description of function flip!***
 """
 function flip!(cone::Cone)
     sign::Bool = true
