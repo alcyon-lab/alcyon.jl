@@ -227,33 +227,74 @@ module ContinuedFractions
     function add(a::ContinuedFraction{T}, b::ContinuedFraction{T}) where {T}
         return ContinuedFraction{T}([],SA[T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
     end
-
+    #-------------
       function add(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
-          #println(typeof(T(0)))
           return  ContinuedFraction{T}([],SA[T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
       end
 
       function add(a::ContinuedFraction{T}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
-          #println(typeof(T(0)))
           return  ContinuedFraction{T}([],SA[T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
       end
 
       function add(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{T}) where {T<:Number}
-          #println(typeof(T(0)))
           return  ContinuedFraction{T}([],SA[T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
       end
+      #-=============
+
 
       function subtract(a::ContinuedFraction{T}, b::ContinuedFraction{T}) where {T}
           return ContinuedFraction{T}([],SA[T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
       end
 
+      #-------------
+        function subtract(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function subtract(a::ContinuedFraction{T}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function subtract(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{T}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+        #-=============
+
+
       function multiply(a::ContinuedFraction{T}, b::ContinuedFraction{T}) where {T}
           return ContinuedFraction{T}([],SA[T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
       end
+      #-------------
+        function multiply(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function multiply(a::ContinuedFraction{T}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function multiply(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{T}) where {T<:Number}
+            return  ContinuedFraction{T}([],SA[T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)], a, b, false,1,1,nothing)
+        end
+        #-=============
 
       function divide(a::ContinuedFraction{T}, b::ContinuedFraction{T}) where {T}
           return ContinuedFraction{T}([],SA[T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)], a, b, false,1,1,nothing)
       end
+
+      #-------------
+        function divide(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return ContinuedFraction{T}([],SA[T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function divide(a::ContinuedFraction{T}, b::ContinuedFraction{Polynomial{Rational{T}}}) where {T<:Number}
+            return ContinuedFraction{T}([],SA[T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)], a, b, false,1,1,nothing)
+        end
+
+        function divide(a::ContinuedFraction{Polynomial{Rational{T}}}, b::ContinuedFraction{T}) where {T<:Number}
+            return ContinuedFraction{T}([],SA[T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)], a, b, false,1,1,nothing)
+        end
+        #-=============
 
       iteration_limit_to_rational=20
 
