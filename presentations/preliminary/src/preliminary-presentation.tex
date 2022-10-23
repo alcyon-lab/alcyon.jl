@@ -1,0 +1,75 @@
+\documentclass{beamer}
+\usepackage{gtu-presentation}
+
+\begin{document}
+ 
+\begin{frontpage}
+	\title{Minkowski Decomposition}
+	\author{İsmail Tapan}
+	\date{18 October 2022}
+	\advisor{Zafeirakis Zafeirakopoulos}
+\end{frontpage}
+ 
+\begin{contents}
+	\frametitle{{\color{white} Minkowski Sum in 2D}}
+	\begin{figure}[h]
+		\centering
+		\begin{minipage}{.5\textwidth}
+			\centering
+			\caption{\cite{fig.1.}}
+			\includegraphics[width=1\textwidth]{fig1}
+		\end{minipage}%
+		\begin{minipage}{.5\textwidth}
+			\centering
+			\caption{\cite{fig.2.}}
+			\includegraphics[width=1\textwidth]{fig2}
+		\end{minipage}
+	\end{figure}
+\end{contents}
+ 
+\begin{contents}
+	\frametitle{{\color{white} Minkowski Sum in 3D}}
+	\begin{figure}[h]
+		\caption{\cite{fig.3.}}
+		\centering
+		\includegraphics[width=1\textwidth]{fig3}
+	\end{figure}
+\end{contents}
+ 
+\begin{projectdefinition}
+	This project is about implementing an algorithm for computing all possible Minkowski summands of a given polytope in JuliaLang. \\ 
+	The algorithm is published in \cite{paper76}. \\
+	Optimization of the algorithm and the implementation is also included in this project. \\
+	\\
+	Some applications: \\
+	- Integer and mixed integer programming \cite{integral:mixed} \\
+	- Polynomial factorization \cite{decomp:poly}\\
+	- Implicitization \cite{decomp:geom}
+\end{projectdefinition}
+
+\begin{projectdesign}
+	\begin{figure}[h]
+		\caption{Algorithm, taken from \cite{paper76}}
+		\centering
+		\includegraphics[height=0.6\textwidth]{fig4}
+	\end{figure}
+\end{projectdesign}
+
+\begin{projectrequirements}
+	- An algorithm that computes all possible minkowski summands of a given polytope implemented in JuliaLang using library Polyhedra.jl. \\
+	- Code documentation. \\
+	- Unit tests.
+\end{projectrequirements}
+
+\begin{projectsuccess}
+	Perform Minkowski decomposition of polytopes in 3D in less than 5 seconds. \\
+	Perform Minkowski decomposition of polytopes in 5 dimensions in less than 3 minutes. \\
+	Perform Minkowski decomposition of polytopes in 10 dimensions in less than 30 minutes.
+\end{projectsuccess}
+
+\begin{projectreferences}
+    \footnotesize
+	\bibliographystyle{unsrt}
+\end{projectreferences}
+
+\end{document}
