@@ -1,5 +1,6 @@
 \documentclass{beamer}
 \usepackage{gtu-presentation}
+\usepackage{enumitem}
 
 \begin{document}
  
@@ -37,14 +38,18 @@
 \end{contents}
  
 \begin{projectdefinition}
-	This project is about implementing an algorithm for computing all possible Minkowski summands of a given polytope in JuliaLang. \\ 
-	The algorithm is published in \cite{paper76}. \\
-	Optimization of the algorithm and the implementation is also included in this project. \\
-	\\
-	Some applications: \\
-	- Integer and mixed integer programming \cite{integral:mixed} \\
-	- Polynomial factorization \cite{decomp:poly}\\
-	- Implicitization \cite{decomp:geom}
+    \begin{itemize}
+        \item[-] Implementation of an algorithm(published in \cite{paper76}) for computing all possible Minkowski summands of a given polytope in JuliaLang.
+        \item[-] Optimization of the algorithm and the implementation
+        \item[]
+    	\item[] Some applications:
+    	\begin{itemize}
+    	    \item[-] Integer and mixed integer programming \cite{integral:mixed}
+    	    \item[-] Polynomial factorization \cite{decomp:poly}
+    	    \item[-] Implicitization \cite{decomp:geom}
+    	\end{itemize}
+    \end{itemize}
+	
 \end{projectdefinition}
 
 \begin{projectdesign}
@@ -61,10 +66,28 @@
 	- Unit tests.
 \end{projectrequirements}
 
+\begin{contents}
+	\frametitle{{\color{white} Timeline}}
+	\begin{itemize}
+	    \item \textbf{Oct 26: Preliminary Presentation}
+	    \item Oct 10 - Nov 7: Research about the polytopes, trying to understanding the algorithm
+	    \item Nov 7 - Nov 30: Implementation of the algorithm
+	    \item \textbf{Dec 07: Secondary Meeting}
+	    \item Nov 30 - Dec 15: Update documentation, make the program ready to use for end-user
+	    \item Dec 15 - Jan 7: Optimization of the algorithm
+	    \item \textbf{Jan 15: Report & Trailer Submissions}
+	    \item \textbf{Jan 18: Final Presentation}
+	    \item \textbf{Jan 19: Demo}
+	\end{itemize}
+	
+\end{contents}
+
 \begin{projectsuccess}
-	Perform Minkowski decomposition of polytopes in 3D in less than 5 seconds. \\
-	Perform Minkowski decomposition of polytopes in 5 dimensions in less than 3 minutes. \\
-	Perform Minkowski decomposition of polytopes in 10 dimensions in less than 30 minutes.
+    \begin{itemize}[leftmargin=*]
+        \item[-] Minkowski decomposition of 3D polytopes in less than 5 secs
+        \item[-] Minkowski decomposition of 5D polytopes in less than 3 mins
+        \item[-] Minkowski decomposition of 10D polytopes in less than 30 mins
+    \end{itemize}
 \end{projectsuccess}
 
 \begin{projectreferences}
