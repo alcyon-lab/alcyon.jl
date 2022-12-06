@@ -9,7 +9,7 @@ using AbstractAlgebra
 """
     BuildPolyhedraPolytope(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
 
-Build Polytope from inequality system ``Ax <= b``
+Build Polytope P from inequality system ``Ax <= b``, ``P = {x ∈ R^d : Ax ≤ b}``
 
 # Arguments
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
