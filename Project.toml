@@ -4,13 +4,12 @@ authors = ["İsmail Tapan <ismltpn@gmail.com>"]
 version = "0.1.0"
 
 [deps]
-AbstractAlgebra = "c3fe647b-3220-5bb0-a1ea-a7954cac585d"
 CDDLib = "3391f64e-dcde-5f30-b752-e11513730f60"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
-LRSLib = "262c1cb6-76e2-5873-868b-19ece3183cc5"
+GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
+LinearAlgebraX = "9b3f67b0-2d00-526e-9884-9e4938f8fb88"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
-MeshCat = "283c5d60-a78f-5afe-a0af-af636b173e11"
 Oscar = "f1435218-dba5-11e9-1e4d-f1a5fab5fc13"
 Polyhedra = "67491407-f73d-577b-9b50-8179a7c68029"
 
