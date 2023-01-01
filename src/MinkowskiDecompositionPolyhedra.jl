@@ -4,6 +4,7 @@ using Polyhedra
 using CDDLib
 using Logging
 using LinearAlgebraX
+using LinearAlgebra
 using GLMakie
 
 
@@ -117,12 +118,7 @@ Note: it only returns 0 dimensional faces for now, it should be enough for the a
 - `polytope::CDDLib.Polyhedron{Rational{BigInt}}`: Polytope
 """
 function GetAllFacesOfPolytope(polytope::CDDLib.Polyhedron{Rational{BigInt}})
-    return Polyhedra.points(polytope)
-end
-
-function HyperPlaneEnclosingFace(hyperplane::HyperPlane, face::Vector{Rational{BigInt}})
-    # TODO: implement it for faces other than points
-    return transpose(hyperplane.a) * face == hyperplane.β
+    return Polyhedra.points(polytope) #, map(hs -> HyperPlane(hs.a, hs.β), halfspaces(hrep(polytope)))))
 end
 
 function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{Rational{BigInt}})
@@ -131,7 +127,7 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
     count = 0
     for i = 1:m
         hyperplane = hyperplanes[i]
-        if HyperPlaneEnclosingFace(hyperplane, face)
+        if Polyhedra.in(face, hyperplane)
             count += 1
             I[count] = i
         end
@@ -140,8 +136,28 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
 end
 
 
-function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, UAb::CDDLib.Polyhedron{Rational{BigInt}})
-    summands = CDDLib.Polyhedron{Rational{BigInt}}[]
+function CalculateLambdas(bs::Array{Array{Rational}}, b::Polyhedra.Vector{Rational})
+    bsM = Matrix{Rational}(undef, size(bs, 1), size(bs[1], 1))
+    for i in eachindex(bs)
+        bsM[i, :] = bs[i]
+    end
+    bsMT = collect(transpose(bsM))
+    # TODO: \ gives results in float, implement something that gives results in Rational
+    # return SolveRationalSystem(bsMT, b)
+    return bsMT \ b
+end
+
+function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational}, UAb::CDDLib.Polyhedron{Rational{BigInt}})
+    bP = b
+    Bs = Array{Rational}[]
+    # Handle point summands
+    dim = size(A, 2)
+    for i = 1:dim
+        point = convert(Polyhedra.Array{Rational}, zeros(dim))
+        point[i] = 1
+        b = A * point
+        push!(Bs, convert(Polyhedra.Array{Rational}, b))
+    end
     for ray in rays(UAb)
         poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, ray.a))
         pts = collect(points(poly))
@@ -161,7 +177,14 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, UAb::CDDLib.Polyhedron{R
         gcdn = gcd(numerators)
         li = lcm(denominators) / gcdn
         b = collect(map((i) -> li * i, b))
-        summand = BuildPolyhedraPolytope(A, convert(Array{Rational}, b))
+        push!(Bs, convert(Array{Rational}, b))
+    end
+    lambdas = CalculateLambdas(Bs, bP)
+    summands = CDDLib.Polyhedron{Rational{BigInt}}[]
+    for i in eachindex(Bs)
+        b = Bs[i]
+        lambda = lambdas[i]
+        summand = BuildPolyhedraPolytope(A, convert(Array{Rational}, lambda * b))
         push!(summands, summand)
     end
     return summands
@@ -197,14 +220,11 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
         # I <- {i₁,...,iₗ} ⊆ [m] such that F ⊆ Hᵢₛ
         I, s = GetEnclosingHyperPlaneIndices(H, face)
         Af = Matrix{Int}(undef, m + s, dim)
-        bf = Array{Rational}(undef, m + s)
         for i in 1:m
             Af[i, :] = A[i, :]
-            bf[i] = b[i]
         end
         for i in 1:s
             Af[m+i, :] = -A[I[i], :]
-            bf[m+i] = -b[I[i]]
         end
         UAf_ = BuildUACone(Af)
         hsAf_ = collect(halfspaces(UAf_))
@@ -222,7 +242,7 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
             UAb = UAb ∩ UAf
         end
     end
-    Summands = BuildSummandsFromUAb(A, UAb)
+    Summands = BuildSummandsFromUAb(A, b, UAb)
     return UAb, Summands
 end
 
@@ -254,7 +274,7 @@ function VisualizeDecomposition(A, b)
         elseif size(vertices, 1) == 2
             GLMakie.lines!(ax, eachrow(hcat(vertices...))..., color=:red)
         elseif size(vertices, 1) == 1
-            GLMakie.scatter(ax, eachrow(hcat(vertices...))..., color=:red)
+            GLMakie.scatter!(ax, eachrow(hcat(vertices...))..., color=:red)
         end
     end
     endCol = Int(floor((summandCount - 1) / 3)) + 4
