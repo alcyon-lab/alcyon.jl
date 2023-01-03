@@ -6,6 +6,12 @@ include("PolynomialUtility.jl")
 
 T = Int128
 
+# TODO
+# Test cases for minus remainder
+# Test cases for divideX
+# Test cases for PLB
+
+
 # signCount
 @test PolynomialUtility.signCount(Polynomials.Polynomial{T}([3,6,2])) == 0
 @test PolynomialUtility.signCount(Polynomials.Polynomial{T}([1])) == 0

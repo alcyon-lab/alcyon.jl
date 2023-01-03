@@ -1,9 +1,10 @@
 using Test
+include("PolynomialUtility.jl")
 include("Sturm.jl")
 
 #minusremainder(polynom::Polynomial, divisor::Polynomial)
-@test minusRemainder(Polynomial([1//1, - 7//2, 2//1, - 3//1]),Polynomial([-7//2, 4//1, - 9//1]))==Polynomial([-20//27, 55//27])
-@test minusRemainder(Polynomial([-7//2, 4//1, - 9//1]), Polynomial([-20//27, 55//27]))==Polynomial([783//242])
+@test PolynomialUtility.minusRemainder(Polynomial([1//1, - 7//2, 2//1, - 3//1]),Polynomial([-7//2, 4//1, - 9//1]))==Polynomial([-20//27, 55//27])
+@test PolynomialUtility.minusRemainder(Polynomial([-7//2, 4//1, - 9//1]), Polynomial([-20//27, 55//27]))==Polynomial([783//242])
 
 #getSturmSequence(polynom::Polynomial)
 @test getSturmSequence(Polynomial([1, -7//2, 2, -3]))==

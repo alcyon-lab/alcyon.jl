@@ -1,27 +1,6 @@
 using Polynomials
-include("CF.jl")
-"""
-    minusremainder(polynom::Polynomial, divisor::Polynomial)
-Divides polynom to divisor and return minus of remiander polynomial
-# Examples
-```julia-repl
-julia> minusRemainder(Polynomial([1//1, - 7//2, 2//1, - 3//1]),Polynomial([-7//2, 4//1, - 9//1]))
-Polynomial(-20//27 + 55//27*x)
-```
-"""
-function minusRemainder(polynom::Polynomial, divisor::Polynomial)
-    rem=Polynomial(polynom)
-    dif=length(rem)-length(divisor)
-    step=1
-    while(dif>=0)
-        rate=leading(rem)/leading(divisor)
-        minp=rate*Polynomial([0,1])^(dif)
-        rem=rem-minp *divisor
-        dif=length(rem)-length(divisor)
-        step= step +1
-    end
-    return -rem
-end
+include("PolynomialUtility.jl")
+
 """
     getSturmSequence(polynom::Polynomial)
 returns Sturm sequence of polynomial.
@@ -43,7 +22,7 @@ function getSturmSequence(polynom::Polynomial)
     push!(sturmSequence,p1)
     while(length(p2)>1)
         push!(sturmSequence,p2)
-        p3=minusRemainder(p1,p2)
+        p3=PolynomialUtility.minusRemainder(p1,p2)
         p1=p2
         p2=p3
     end
@@ -102,7 +81,7 @@ function checkSturmSequence(sturmSequence::Vector, limits::Vector)
         push!(returnString, signChangeString)
     end
     prev=changeList[1]
-    for i=1:length(changeList)
+    for i=1:lastindex(changeList)
         dif=changeList[i]-prev
         if dif!=0
             rootCountString= "between "* string(limits[i-1])* " and "* string(limits[i])* " there are "* string(abs(dif))* " roots"
@@ -120,4 +99,4 @@ function SturmDemo()
     print(checkSturmSequence(sequenceOfPolynomial, [-10,-1, 0, 1, 10]))
 end
 
-#SturmDemo()
+SturmDemo()

@@ -1,5 +1,10 @@
 module PolynomialUtility
 using Polynomials
+
+# TODO
+# A method for square free factorization
+# A method to check whether zero is a root and divideX
+
 """ 
 Compute the count of sign changes over the coefficients of polynomial
 """
@@ -37,10 +42,34 @@ Divides polynomial to (x-a) and gives the quotient and the remainder
       quotient = Polynomial(coefficientVector)
       return quotient,remainder
   end
+  """
+Divides polynomial to divisor and return minus of remiander polynomial
+"""
+function minusRemainder(polynom::Polynomial, divisor::Polynomial)
+    rem=Polynomial(polynom)
+    dif=length(rem)-length(divisor)
+    step=1
+    while(dif>=0)
+        rate=leading(rem)/leading(divisor)
+        minp=rate*Polynomial([0,1])^(dif)
+        rem=rem-minp *divisor
+        dif=length(rem)-length(divisor)
+        step= step +1
+    end
+    return -rem
+end
+  """
+divides polynomial by X assuming constant coefficient is zero
+"""
+function divideX(polynom::Polynomial)
+  coefficientVector=deepcopy(coeffs(polynom))
+  popfirst!(coefficientVector)
+  return Polynomial(coefficientVector)
+end
 
   """ 
 Calculates p(x+a)
-"""
+    """
   function transformation(polynom::Polynomial,a)
       degree = length(polynom)
       T2 = Rational
