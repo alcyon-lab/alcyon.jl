@@ -29,7 +29,12 @@ cubeRoot3 = AlgebraicNumber.ContinuedFraction(Polynomials.Polynomial{T}([-3,0,0,
 cubeRoot6 = AlgebraicNumber.ContinuedFraction(Polynomials.Polynomial{T}([-6,0,0,1]))
 zero=cubeRoot2-cubeRoot2
 
-#@test AlgebraicNumber.to_rational( cubeRoot2 - cubeRoot2 ) == 0//1
+squareRoot2 = AlgebraicNumber.ContinuedFraction(Polynomials.Polynomial{T}([-2,0,1]))
+squareRoot3 = AlgebraicNumber.ContinuedFraction(Polynomials.Polynomial{T}([-3,0,1]))
+squareRoot6 = AlgebraicNumber.ContinuedFraction(Polynomials.Polynomial{T}([-6,0,1]))
+
+@test AlgebraicNumber.to_rational( squareRoot2 - (squareRoot6/squareRoot3) ) == 0//1
+@test AlgebraicNumber.to_rational( cubeRoot2 - cubeRoot2 ) == 0//1
 #@test AlgebraicNumber.to_rational( cubeRoot3 - cubeRoot3 ) == 0//1
 #@test AlgebraicNumber.to_rational( cubeRoot6 - cubeRoot6 ) == 0//1
 

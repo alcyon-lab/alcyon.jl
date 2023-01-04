@@ -1,3 +1,4 @@
+module VincentTest
 using Polynomials
 using Test
 
@@ -109,15 +110,14 @@ Creates polynomial with roots and check CF intervals.
 
 function check(irrationalRoots::Vector{Vector{T}}) where T<:Number
     p=getPolynom(irrationalRoots)    
-    res= VincentModule.Vincent(p)
-    if(!notOverlapping(res)) 
-        println("overlap: ",res)
+    intervals= VincentModule.Vincent(p)
+    if(!notOverlapping(intervals)) 
+        println("overlap: ",intervals)
         return false
     end
-    result= checkRoots(irrationalRoots,res)
+    result= checkRoots(irrationalRoots,intervals)
     return result
 end
-
 
 #=
 @test check([[1//2,2],[1,1],[3//2,1]]) 
@@ -140,3 +140,7 @@ end
 
 @test check([[Rational{Int128}(-3//2) ,1],[1,1],[3//2,1],[1//2,1],[3//7,1],[1//4,1],[1//5,1],[-1//1,1],[-2,1],[-1//2,1],[-3//7,1],[23//19,1],[23//20,1],[7,4] ])
 =#
+
+end
+
+

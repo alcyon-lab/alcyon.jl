@@ -48,8 +48,34 @@ using IterTools
     end
 
     function Base.:(==)(x::ContinuedFraction, y::ContinuedFraction)
-        println("== called")
-        return isZero(x-y)
+        #println("== called")
+        n = max(length(x.convergents),length(y.convergents))
+        if(length(x.convergents)==n)
+          for i=1:n-length(y.convergents)
+            compute_next_convergent(y)
+          end
+        else
+          for i=1:n-length(x.convergents)
+            compute_next_convergent(x)
+          end
+        end
+        #println(length(x.convergents), " ", length(y.convergents))
+        if(x.convergents!=y.convergents || x.ready!=y.ready || x.op!=y.op || x.x!=y.x || x.y!=y.y || x.p!=y.p)
+          return false
+        end
+        return true
+        #=
+        convergents::Array{T,1};
+            #matrix::Union{Nothing,MArray{Tuple{2,4},T}};
+            op:: Union{Nothing, Operation{T}}
+            x::Union{Nothing,ContinuedFraction};
+            y::Union{Nothing,ContinuedFraction};
+            ready::Bool;
+            ix::Int;  # The iteration states for x
+            iy::Int;  # The iteration states for y
+            p::Union{Nothing,Polynomial};
+          =#
+        #return isZero(x-y)
     end
 
     function isZero(cf::ContinuedFraction{T}) where {T}
@@ -97,6 +123,9 @@ using IterTools
     end
     
     function subtract(a::ContinuedFraction, b::ContinuedFraction)
+      if(a==b) 
+        return ContinuedFraction(0)
+      end
         T = getCFGenericParameter(a)
         return ContinuedFraction{T}([],Operation(MArray{Tuple{2,4}, T}([T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)])), a, b, false,1,1,nothing)
     end
