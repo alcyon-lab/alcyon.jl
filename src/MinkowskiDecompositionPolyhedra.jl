@@ -246,6 +246,10 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     return UAb, Summands
 end
 
+function CalculateSumOfSummands(summands::Array{CDDLib.Polyhedron{Rational{BigInt}}})
+    return Polyhedra.polyhedron(hrep(sum(summands)), CDDLib.Library(:exact))
+end
+
 function VisualizeDecomposition(A, b)
     @assert(size(A, 2) <= 3)
     is3d = size(A, 2) == 3
@@ -283,7 +287,7 @@ function VisualizeDecomposition(A, b)
     else
         ax = Axis(fig[0:2, endCol:endCol+2])
     end
-    GLMakie.mesh!(ax, Polyhedra.Mesh(sum(summands)), color=:red, shading=true)
+    GLMakie.mesh!(ax, Polyhedra.Mesh(CalculateSumOfSummands(summands)), color=:red, shading=true)
     fig
 end
 
