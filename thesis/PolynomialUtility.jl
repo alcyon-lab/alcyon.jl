@@ -32,13 +32,16 @@ Divides polynomial to (x-a) and gives the quotient and the remainder
 """
   function syntheticDivision(polynom::Polynomial,a)
       degree = length(polynom)
-      T2 = Rational
+      T2 = Rational{BigInt}
       coefficientVector = Vector{T2}(undef, degree-1)
       coefficientVector[degree-1] = leading(polynom)
-      for i = degree-2:-1:1
-          coefficientVector[i] = coefficientVector[i+1]*a+polynom[i]
+      for i = degree-2:-1:1     
+          coefficientVector[i] = coefficientVector[i+1]*a+polynom[i]          
       end
-      remainder = coefficientVector[1] * a + polynom[0]
+
+        remainder = coefficientVector[1] * a + polynom[0]
+
+      
       quotient = Polynomial(coefficientVector)
       return quotient,remainder
   end
