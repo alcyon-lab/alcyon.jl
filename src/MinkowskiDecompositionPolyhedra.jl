@@ -1,11 +1,4 @@
-module MinkowskiDecompositionPolyhedra
-
-using Polyhedra
-using CDDLib
-using Logging
-using LinearAlgebraX
-using LinearAlgebra
-using GLMakie
+DefaultLib = CDDLib.Library(:exact)
 
 
 """
@@ -17,13 +10,14 @@ Build Polytope P from inequality system ``Ax <= b``, ``P = {x ∈ R^d : Ax ≤ b
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
 - `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
 """
-function BuildPolyhedraPolytope(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+
+function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
     m, d = size(A)
     halfspaces = Array{HalfSpace}(undef, m)
     for i = 1:m
         halfspaces[i] = HalfSpace(A[i, :], b[i])
     end
-    return Polyhedra.polyhedron(intersect(halfspaces...), CDDLib.Library(:exact))
+    return Polyhedra.polyhedron(intersect(halfspaces...), lib)
 end
 
 """
@@ -35,7 +29,7 @@ Build hyperplanes where ``a_i = b`` and halfspaces where ``a_i <= b`` from A and
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
 - `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
 """
-function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
     m = size(b, 1)
     halfspaces = Array{HalfSpace}(undef, m) # H^-
     hyperplanes = Array{HyperPlane}(undef, m) # H
@@ -54,7 +48,7 @@ Get rays of ker(A)
 # Arguments
 - `At::Polyhedra.Matrix{Int}`: ``A ∈ Z^{d×m}`` a matrix whose row vectors ``a_i ∈ Z^m``
 """
-function GetRaysOfKernel(At::Polyhedra.Matrix{Int})
+function GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
     return convert(Array{Array{Rational}}, collect(eachcol(nullspacex(At))))
 end
 
@@ -66,14 +60,14 @@ Build orthant cone in given dimension
 # Arguments
 - `dim::Int`: dimension of desired cone
 """
-function BuildOrthantCone(dim::Int)
+function BuildOrthantCone(dim::Int, lib::Polyhedra.Library=DefaultLib)
     cones = Polyhedra.Array{Polyhedra.Array}(undef, dim)
     for i = 1:dim
         cone = convert(Polyhedra.Array{Rational}, zeros(dim))
         cone[i] = 1
         cones[i] = cone
     end
-    return Polyhedra.polyhedron(conichull(cones...), CDDLib.Library(:exact))
+    return Polyhedra.polyhedron(conichull(cones...), lib)
 end
 
 """
@@ -84,14 +78,14 @@ Build U(A) cone that is explained in the paper from ``A ∈ Z^{d×m}``
 # Arguments
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}``
 """
-function BuildUACone(A::Polyhedra.Matrix{Int})
+function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=DefaultLib)
     m = size(A, 1)
-    orthantCone = BuildOrthantCone(m)
+    orthantCone = BuildOrthantCone(m, lib)
     # R <- rays of ker(Aᵀ) ∩ ℝᵐ₊
     kr = GetRaysOfKernel(collect(transpose(A)))
     # kr = convert(Array{Array{Rational}}, collect(eachcol(nullspacex(collect(transpose(A))))))
     # U(A) <- {x ∈ ℝᵐ : rᵀx >= 0 for r ∈ R}
-    krCone = Polyhedra.polyhedron(conichull(kr...), CDDLib.Library(:exact))
+    krCone = Polyhedra.polyhedron(conichull(kr...), lib)
     krPosCone = krCone ∩ orthantCone
     krPosConeRays = collect(rays(krPosCone))
     rm = size(krPosConeRays, 1)
@@ -99,7 +93,7 @@ function BuildUACone(A::Polyhedra.Matrix{Int})
     for i = 1:rm
         krHalfspaces[i] = HalfSpace(-krPosConeRays[i].a, 0)
     end
-    krCone = Polyhedra.polyhedron(intersect(krHalfspaces...), CDDLib.Library(:exact))
+    krCone = Polyhedra.polyhedron(intersect(krHalfspaces...), lib)
     return krCone
 end
 
@@ -117,11 +111,11 @@ Note: it only returns 0 dimensional faces for now, it should be enough for the a
 # Arguments
 - `polytope::CDDLib.Polyhedron{Rational{BigInt}}`: Polytope
 """
-function GetAllFacesOfPolytope(polytope::CDDLib.Polyhedron{Rational{BigInt}})
+function GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
     return Polyhedra.points(polytope) #, map(hs -> HyperPlane(hs.a, hs.β), halfspaces(hrep(polytope)))))
 end
 
-function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{Rational{BigInt}})
+function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{<:Real})
     m = size(hyperplanes, 1)
     I = Array{Int}(undef, m)
     count = 0
@@ -136,7 +130,7 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
 end
 
 
-function CalculateLambdas(bs::Array{Array{Rational}}, b::Polyhedra.Vector{Rational})
+function CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Polyhedra.Vector{<:Real})
     bsM = Matrix{Rational}(undef, size(bs, 1), size(bs[1], 1))
     for i in eachindex(bs)
         bsM[i, :] = bs[i]
@@ -147,7 +141,7 @@ function CalculateLambdas(bs::Array{Array{Rational}}, b::Polyhedra.Vector{Ration
     return bsMT \ b
 end
 
-function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational}, UAb::CDDLib.Polyhedron{Rational{BigInt}})
+function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib)
     bP = b
     Bs = Array{Rational}[]
     # Handle point summands
@@ -159,14 +153,12 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rati
         push!(Bs, convert(Polyhedra.Array{Rational}, b))
     end
     for ray in rays(UAb)
-        poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, ray.a))
+        poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, ray.a), lib)
         pts = collect(points(poly))
         numerators = Int[]
         denominators = Int[]
-        # push!(summands, poly)
-        # continue
         b = ray.a - A * (pts[1])
-        poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, b))
+        poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, b), lib)
         pts = points(poly)
         for point in pts
             for i in point
@@ -180,11 +172,11 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rati
         push!(Bs, convert(Array{Rational}, b))
     end
     lambdas = CalculateLambdas(Bs, bP)
-    summands = CDDLib.Polyhedron{Rational{BigInt}}[]
+    summands = Polyhedra.Polyhedron[]
     for i in eachindex(Bs)
         b = Bs[i]
         lambda = lambdas[i]
-        summand = BuildPolyhedraPolytope(A, convert(Array{Rational}, lambda * b))
+        summand = BuildPolyhedraPolytope(A, convert(Array{Rational}, lambda * b), lib)
         push!(summands, summand)
     end
     return summands
@@ -199,7 +191,7 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
 - `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
 """
-function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
     @assert (size(A, 1) == size(b, 1)) "Wrong Usage"
     m = size(A, 1)
     dim = size(A, 2)
@@ -209,14 +201,16 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     H, H_ = BuildHyperPlanesAndHalfSpaces(A, b)
     # R <- rays of ker(Aᵀ) ∩ ℝᵐ₊
     # U(A) <- {x ∈ ℝᵐ : rᵀx >= 0 for r ∈ R}
-    UA = BuildUACone(A)
+    UA = BuildUACone(A, lib)
     # U(A)ᵦ <- U(A)
     UAb = UA
     # for k <- 0...dim(P)-1 do
     # for F face with dim(F) = k do
-    polytope = BuildPolyhedraPolytope(A, b)
-    faces = GetAllFacesOfPolytope(polytope)
-    for face in faces
+    polytope = BuildPolyhedraPolytope(A, b, lib)
+    faces = collect(GetAllFacesOfPolytope(polytope))
+    for f_i in eachindex(faces)
+        face = faces[f_i]
+        # println("$f_i of $(size(faces, 1))")
         # I <- {i₁,...,iₗ} ⊆ [m] such that F ⊆ Hᵢₛ
         I, s = GetEnclosingHyperPlaneIndices(H, face)
         Af = Matrix{Int}(undef, m + s, dim)
@@ -226,11 +220,12 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
         for i in 1:s
             Af[m+i, :] = -A[I[i], :]
         end
-        UAf_ = BuildUACone(Af)
+        UAf_ = BuildUACone(Af, lib)
         hsAf_ = collect(halfspaces(UAf_))
         if size(hsAf_, 1) > 0
-            AUAf = Matrix{Int}(undef, size(hsAf_, 1), size(hsAf_[1].a, 1) - s)
+            AUAf = Matrix{Rational}(undef, size(hsAf_, 1), size(hsAf_[1].a, 1) - s)
             for i ∈ eachindex(hsAf_)
+                hsAf_[i]
                 AUAf[i, :] = hsAf_[i].a[1:end-s]
                 for j in 1:s
                     index = I[j]
@@ -238,23 +233,23 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
                 end
             end
             bUAf = convert(Polyhedra.Array{Rational}, zeros(size(AUAf, 1)))
-            UAf = BuildPolyhedraPolytope(AUAf, bUAf)
+            UAf = BuildPolyhedraPolytope(AUAf, bUAf, lib)
             UAb = UAb ∩ UAf
         end
     end
-    Summands = BuildSummandsFromUAb(A, b, UAb)
+    Summands = BuildSummandsFromUAb(A, b, UAb, lib)
     return UAb, Summands
 end
 
-function CalculateSumOfSummands(summands::Array{CDDLib.Polyhedron{Rational{BigInt}}})
-    return Polyhedra.polyhedron(hrep(sum(summands)), CDDLib.Library(:exact))
+function CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, lib::Polyhedra.Library=DefaultLib)
+    return Polyhedra.polyhedron(hrep(sum(summands)), lib)
 end
 
-function VisualizeDecomposition(A, b)
+function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib)
     @assert(size(A, 2) <= 3)
     is3d = size(A, 2) == 3
-    poly = MinkowskiDecompositionPolyhedra.BuildPolyhedraPolytope(A, b)
-    @time uab, summands = MinkowskiDecompositionPolyhedra.MinkowskiSummandsPolyhedra(A, b)
+    poly = MinkowskiDecompositionPolyhedra.BuildPolyhedraPolytope(A, b, lib)
+    @time uab, summands = MinkowskiDecompositionPolyhedra.MinkowskiSummandsPolyhedra(A, b, lib)
     fig = Figure()
     summandCount = size(summands, 1)
     if is3d
@@ -287,8 +282,6 @@ function VisualizeDecomposition(A, b)
     else
         ax = Axis(fig[0:2, endCol:endCol+2])
     end
-    GLMakie.mesh!(ax, Polyhedra.Mesh(CalculateSumOfSummands(summands)), color=:red, shading=true)
+    GLMakie.mesh!(ax, Polyhedra.Mesh(CalculateSumOfSummands(summands), lib), color=:red, shading=true)
     fig
-end
-
 end
