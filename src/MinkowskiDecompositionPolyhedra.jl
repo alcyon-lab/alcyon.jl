@@ -256,8 +256,8 @@ end
 function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib)
     @assert(size(A, 2) <= 3)
     is3d = size(A, 2) == 3
-    poly = MinkowskiDecompositionPolyhedra.BuildPolyhedraPolytope(A, b, lib)
-    @time uab, summands = MinkowskiDecompositionPolyhedra.MinkowskiSummandsPolyhedra(A, b, lib)
+    poly = BuildPolyhedraPolytope(A, b, lib)
+    @time uab, summands = MinkowskiSummandsPolyhedra(A, b, lib)
     fig = Figure()
     summandCount = size(summands, 1)
     if is3d
@@ -290,6 +290,6 @@ function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib)
     else
         ax = Axis(fig[0:2, endCol:endCol+2])
     end
-    GLMakie.mesh!(ax, Polyhedra.Mesh(CalculateSumOfSummands(summands), lib), color=:red, shading=true)
+    GLMakie.mesh!(ax, Polyhedra.Mesh(CalculateSumOfSummands(summands, lib)), color=:red, shading=true)
     fig
 end
