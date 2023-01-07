@@ -13,21 +13,21 @@ T = Int128
 
 
 # signCount
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([3,6,2])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([1])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([0,-1])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([-1,0])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([0,1])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([1,0])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([1,0,1])) == 0
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([-2,0,1])) == 1
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([-2,1])) == 1
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([0,1,-2])) == 1
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([0,1,-2,0])) == 1
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([-1,0,1,-2])) == 2
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([1,0,1,-2,4])) == 2
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([0,-1,-2,2,-1])) == 2
-@test PolynomialUtility.signCount(Polynomials.Polynomial{T}([-1,0,1,-2,3])) == 3
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([3,6,2]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([1]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([0,-1]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([-1,0]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([0,1]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([1,0]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([1,0,1]))) == 0
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([-2,0,1]))) == 1
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([-2,1]))) == 1
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([0,1,-2]))) == 1
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([0,1,-2,0]))) == 1
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([-1,0,1,-2]))) == 2
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([1,0,1,-2,4]))) == 2
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([0,-1,-2,2,-1]))) == 2
+@test PolynomialUtility.signCount(coeffs( Polynomials.Polynomial{T}([-1,0,1,-2,3]))) == 3
 
 # leading
 @test PolynomialUtility.leading(Polynomials.Polynomial{T}([0])) == 0
@@ -74,3 +74,48 @@ T = Int128
 @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-3,-6,-1,4,2])) == 4
 @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-32,-40,-12,2,1])) == 41
 @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([12,-4,-9,0,1])) == 13
+
+#divide
+
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([1,2]),Polynomials.Polynomial{T}([1,2])) == (Polynomial([1//1]), Polynomial( [0//1]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([3,8,2,-6,-10]),Polynomials.Polynomial{T}([2,2,2])) == (Polynomial([4,2,-5]), Polynomial( [-5//1, -4//1]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([-10,1,-5,2]),Polynomials.Polynomial{T}([1,-4,1])) == (Polynomial([3,2]), Polynomial( [-13, 11]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([-42, 0, -12, 1]),Polynomials.Polynomial{T}([1,-2,1])) == (Polynomial([-10,1]), Polynomial( [-32, -21]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([5,35,15]),Polynomials.Polynomial([-44//9, 68//9])) == (Polynomial([1710//289,135//68]), Polynomial( [9805//289]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([5,7,0,3]),Polynomials.Polynomial{}([-4//7, 13//5, 1])) == (Polynomial([-39//5,3]), Polynomial( [19//35, 5074//175]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{T}([1,2,3]),Polynomials.Polynomial{}([1,2,3])) == (Polynomial([1//1]), Polynomial( [0//1]))
+@test PolynomialUtility.divide(Polynomials.Polynomial{}([1//7,3]),Polynomials.Polynomial{}([1//7,3])) == (Polynomial([1//1]), Polynomial( [0//1]))
+
+include("DataSet.jl")
+
+# (DataSet.getPolynomialwithRoots)
+p1= DataSet.getPolynomialwithARoot([13//2,1])
+p2= DataSet.getPolynomialwithARoot([2//7,1])
+p3= DataSet.getPolynomialwithARoot([8//5,1])
+p4= DataSet.getPolynomialwithARoot([23//11,1])
+
+#PolynomialUtility.gcd   
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3))== p3
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3*p2))== p3*p2
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3*p2*p1))== p3*p2*p1
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3*p4))== p3
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3*p2*p4))== p3*p2
+@test PolynomialUtility.toMonic( PolynomialUtility.gcd(p1*p2*p3, p3*p2*p1*p4))== p3*p2*p1
+
+
+
+#squareFreeFactorization
+@test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1))== p1
+@test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1*p2*p3*p1))== p1*p2*p3
+@test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1*p2*p3*p1*p2))== p1*p2*p3
+@test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1*p1*p1*p1))== p1
+@test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1*p2*p1*p2))== p1*p2
+
+#isSquareFree
+@test  PolynomialUtility.isSquareFree(p1)== true
+@test  PolynomialUtility.isSquareFree(p1*p2)== true
+@test  PolynomialUtility.isSquareFree(p1*p2*p3)== true
+@test  PolynomialUtility.isSquareFree(p1*p4)== true
+@test  PolynomialUtility.isSquareFree(p1*p1)== false
+@test  PolynomialUtility.isSquareFree(p1*p2*p2)== false
+@test  PolynomialUtility.isSquareFree(p1*p1*p2*p2)== false

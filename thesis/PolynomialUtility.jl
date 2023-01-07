@@ -5,21 +5,28 @@ using Polynomials
 # A method for square free factorization
 # A method to check whether zero is a root and divideX
 
+function signCount(vector)
+  prevSign = sign(vector[1])
+  count = 0
+  for i = 2:lastindex(vector)
+      if(vector[i] != 0)
+          if(prevSign * sign(vector[i]) < 0)
+              count = count + 1
+          end
+          prevSign = sign(vector[i])
+      end
+  end
+  return count
+
+end
+  
+
+
 """ 
 Compute the count of sign changes over the coefficients of polynomial
 """
-  function signCount(polynom::Polynomial)
-      prevSign = sign(polynom[0])
-      count = 0
-      for i = 1:lastindex(polynom)
-          if(polynom[i] != 0)
-              if(prevSign * sign(polynom[i]) < 0)
-                  count = count + 1
-              end
-              prevSign = sign(polynom[i])
-          end
-      end
-      return count
+  function signCountOld(polynom::Polynomial)
+    return signCountVector(coeffs(polynom))
   end
   """ 
 Gives the leading coefficient of polynomial
@@ -38,10 +45,7 @@ Divides polynomial to (x-a) and gives the quotient and the remainder
       for i = degree-2:-1:1     
           coefficientVector[i] = coefficientVector[i+1]*a+polynom[i]          
       end
-
-        remainder = coefficientVector[1] * a + polynom[0]
-
-      
+      remainder = coefficientVector[1] * a + polynom[0]      
       quotient = Polynomial(coefficientVector)
       return quotient,remainder
   end
@@ -61,6 +65,65 @@ function minusRemainder(polynom::Polynomial, divisor::Polynomial)
     end
     return -rem
 end
+
+function isSquareFree(polynom:: Polynomial)
+  return toMonic(gcd(polynom, derivative(polynom)))== Polynomial(1//1)
+end
+
+function squareFreeFactorization(polynom:: Polynomial)
+  commonFactor = gcd(polynom, derivative(polynom))
+  q,r =divide(polynom,commonFactor)
+  return q
+end
+
+function toMonic(polynom:: Polynomial)
+  return polynom * (1//leading(polynom))
+end
+
+
+function gcd(polynom1:: Polynomial, polynom2::Polynomial)
+  if(length(polynom1)>=length(polynom2))
+    p1=polynom1
+    p2=polynom2
+  else
+    p1=polynom2
+    p2=polynom1
+  end  
+  while(true)
+    quotient, remainder = divide(p1,p2)
+    if(remainder==Polynomial(0//1))
+      return p2
+    end
+    p1=p2
+    p2=remainder    
+  end  
+end
+
+"""
+Long division
+"""
+function divide(dividend:: Polynomial, divisor:: Polynomial)
+  if(length(dividend)<length(divisor))
+    #println("Degree of divisor must be les than dividend")
+    return
+  end
+  quotient = Polynomial([0])
+  deg = length(dividend) - length(divisor) +1
+  counter=0
+  while(deg>0)
+    cf = zeros(Rational,deg) 
+    cf[deg] = leading(dividend) / leading(divisor)
+    pTerms =Polynomial(cf)
+    quotient = quotient + pTerms
+    dividend = dividend-divisor*pTerms
+    dividend == Polynomial(0//1) && break
+    deg = length(dividend) - length(divisor) + 1 
+    counter= counter+2
+  end
+  remainder = dividend
+  return quotient, remainder
+end
+
   """
 divides polynomial by X assuming constant coefficient is zero
 """
@@ -133,4 +196,9 @@ Calculates p(-x)
     end
 
 end # module 
-    
+ 
+using Polynomials
+using Test
+
+
+

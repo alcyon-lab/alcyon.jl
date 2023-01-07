@@ -48,7 +48,7 @@ CF (VAS) algorithm.
 
   function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}},sign::Int)   
 
-    count_sign_changes= PolynomialUtility.signCount(polynom)    
+    count_sign_changes= PolynomialUtility.signCount(coeffs(polynom))    
     if(count_sign_changes==0)
         return
     elseif(count_sign_changes==1)    

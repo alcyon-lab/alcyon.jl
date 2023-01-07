@@ -2,7 +2,6 @@ module DataSet
 using Polynomials
 using StringBuilders
 
-#include("VincentTest.jl")
 include("FileUtility.jl")
 
 T=BigInt
@@ -62,7 +61,6 @@ function getPolynomialwithRoots(roots::Set{Vector{T}}) where T<:Number
     return p
 end
 
-
 function generateRoots(degree::Int, radicandLimit:: Int, indexlimit::Int)
     totalDegree=0
     roots =Set{Vector{Number}}()
@@ -75,9 +73,10 @@ function generateRoots(degree::Int, radicandLimit:: Int, indexlimit::Int)
         for (i, item) in enumerate(roots)
             rootDegree = 1/root[2]
             itemDegree = 1/item[2]
-            #println("root : ",root[1]," ",(root[2]))
+            
             rootValue=root[1]^(root[2])
             itemValue=item[1]^(item[2])
+            #println("root : ",root," ",rootValue," ",item," ",itemValue)
             if(rootValue==itemValue || itemValue^itemDegree== rootValue^itemDegree || itemValue^rootDegree==rootValue^rootDegree )
                 #root!=item &&  println("duplicate root ", root, " existing ", item )
                 rootValue!=itemValue &&  println("duplicate root ", root, " existing ", item )
@@ -107,10 +106,7 @@ function getTestPolynomial(str:: AbstractString)
     for i=1: lastindex(line2)
         item=line2[i]
         push!(rootsSet, [parseRational(match(r".+(?=\^)",item).match),  parseRational(match(r"(?<=\^).+",item).match)])
-    end
-    #roots = map(item ->[parseRational(match(r".+(?=\^)",item).match),  parseRational(match(r"(?<=\^).+",item).match)  ], line2)
-    #roots = map(item -> push!(rootsSet [parseRational(match(r".+(?=\^)",item).match),  parseRational(match(r"(?<=\^).+",item).match)  ], line2)
-     
+    end     
     p= Polynomial(coef)    
     sPolynom = join(map( item -> string(item) ,coeffs(p)),", ")
     vec= [item for item in rootsSet]
@@ -143,38 +139,22 @@ function readSet(fileName:: AbstractString)
     end
     return TestSet(vec,read)
 end
-
-function  saveSets()
-    
-    count =50
-    degree =20
-    coefficientlimit = 100    
-    rat = generateSet(count,degree,coefficientlimit,1)
-    FileUtility.writeToFile("set_rat.txt",rat.sSet)
-    irr = generateSet(count,degree,coefficientlimit,3)
-    FileUtility.writeToFile("set_irr.txt",irr.sSet)
-    
-    #=
-    rat2 = readSet("set_rat.txt")
-    FileUtility.writeToFile("set_rat2.txt",rat2.sSet)   
-   
-    irr2 = readSet("set_irr.txt")
-    FileUtility.writeToFile("set_irr2.txt",irr2.sSet)
-    =#
+function  saveSets(fileName:: AbstractString)    
+    count =5
+    degree =10
+    coefficientlimit = 5
+    indexLimit= 3
+    irr = generateSet(count, degree, coefficientlimit, indexLimit)
+    FileUtility.writeToFile(fileName ,irr.sSet)
+end
 end
 
-
-end
+#set = DataSet.readSet("t1.txt")
+#DataSet.saveSets("t1.txt")
 
 using Test
+using Polynomials
 
-DataSet.saveSets()
-
-#p= DataSet.getPolynomialwithRoots(DataSet.generateRoots(5,10,1))
-#println(p)
-#println(typeof(p))
-
-#=
 #getPolynomialwithARoot
 @test coeffs(DataSet.getPolynomialwithARoot([3//1, 1//2]))==[-3//1, 0//1, 1//1]
 @test coeffs(DataSet.getPolynomialwithARoot([3//1, 1//1]))==[-3//1, 1//1]
@@ -184,9 +164,18 @@ DataSet.saveSets()
 @test coeffs(DataSet.getPolynomialwithARoot([-5//1, 1//4]))==[5//1, 0//1, 0//1, 0//1, 1//1]
 
 #getPolynomialwithRoots
-@test coeffs(DataSet.getPolynomialwithRoots([[-5//1, 1//1],[5//1, 1//1]]))==[-25//1, 0//1, 1//1]
-@test coeffs(DataSet.getPolynomialwithRoots([[2//1, 1//1],[2//1, 1//1]]))==[4//1, -4//1, 1//1]
-@test coeffs(DataSet.getPolynomialwithRoots([[9//5, 1//3],[2//1, 1//2]]))==[18//5, 0//1, -9//5, -2//1, 0//1, 1//1]
-@test coeffs(DataSet.getPolynomialwithRoots([[9//1,1//2], [6//7,1//3]]))==[54//7, 0//1, -6//7, -9//1, 0//1, 1//1]
-@test coeffs(DataSet.getPolynomialwithRoots([[3//1,1//1], [2//1,1//1], [2//3,1//3]   ]))==[ -4//1, 10//3, -2//3, 6//1, -5//1, 1//1  ]
-=#
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[-5//1, 1//1],[5//1, 1//1]]) ))==[-25//1, 0//1, 1//1]
+
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[2//1, 1//1], [2//1, 1//1]])))==[ -2//1, 1//1]  #Single root
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[2//1, 1//1], [2//1, 1//1], [2//1, 1//1]])))==[ -2//1, 1//1]  #Single root
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[9//5, 1//3], [2//1, 1//2], [2//1, 1//2], [2//1, 1//2], [9//5, 1//3]])))==[18//5, 0//1, -9//5, -2//1, 0//1, 1//1] #Single root
+
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[4//1, 1//2] ])))==[ -4//1, 0//1, 1//1]  
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[2//1, 1//1], [-2//1, 1//1]])))==[ -4//1, 0//1, 1//1] 
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[4//1, 1//2], [2//1, 1//1], [-2//1, 1//1]]))) != [ -4//1, 0//1, 1//1]  #Not Single root
+
+
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[9//5, 1//3], [2//1, 1//2]])))==[18//5, 0//1, -9//5, -2//1, 0//1, 1//1]
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[9//1,1//2], [6//7,1//3]])))==[54//7, 0//1, -6//7, -9//1, 0//1, 1//1]
+@test coeffs(DataSet.getPolynomialwithRoots( Set([[3//1,1//1], [2//1,1//1], [2//3,1//3]   ])))==[ -4//1, 10//3, -2//3, 6//1, -5//1, 1//1]
+
