@@ -9,8 +9,9 @@ using LinearAlgebraX
 using Polyhedra
 include("MinkowskiDecompositionPolyhedra.jl")
 
+export CalculateSummands
 
-function CalculateSummands(A::Matrix{Int}, b::Vector{<:Real}, lib::Polyhedra.Library=CDDLib.library(:exact))
+function CalculateSummands(A::Matrix{Int}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
     uab, summands = MinkowskiSummandsPolyhedra(A, b, lib)
     return summands
 end
