@@ -162,14 +162,20 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
         pts = points(poly)
         for point in pts
             for i in point
-                push!(numerators, numerator(i))
-                push!(denominators, denominator(i))
+                if i isa Rational
+                    push!(numerators, numerator(i))
+                    push!(denominators, denominator(i))
+                else
+                    r_i = rationalize(i)
+                    push!(numerators, numerator(r_i))
+                    push!(denominators, denominator(r_i))
+                end
             end
         end
         gcdn = gcd(numerators)
         li = lcm(denominators) / gcdn
-        b = collect(map((i) -> li * i, b))
-        push!(Bs, convert(Array{Rational}, b))
+        b = collect(map((i) -> li * i, convert(Array{Rational}, b)))
+        push!(Bs, b)
     end
     lambdas = CalculateLambdas(Bs, bP)
     summands = Polyhedra.Polyhedron[]
