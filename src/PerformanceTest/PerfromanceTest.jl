@@ -34,9 +34,9 @@ function fileToSet(fileName:: AbstractString):: DataSet.TestSet
     return DataSet.getSet(FileUtility.readFromFile(fileName))
 end
 
-function generateAndSaveDataSet(count:: Int, degree::Int, radicandBound:: Int,  indexBound:: Int)
-    fileName ="dataset/s_$(count)_$(degree)_$(radicandBound)_$(indexBound).txt"    
-    setData =  DataSet.getSet(count, degree, radicandBound, indexBound)
+function generateAndSaveDataSet(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexBound:: Int, prefix:: AbstractString)
+    fileName ="dataset/$(prefix)_$(count)_$(degree)_$(numBound)_$(denBound)_$(indexBound).txt"    
+    setData =  DataSet.getSet(count, degree, numBound, denBound, indexBound)
     FileUtility.writeToFile(fileName , setData.sSet) 
     return fileName      
 end
@@ -47,20 +47,30 @@ function performanceFile(fileName)
     @time performanceSet(dataSet, IntervalModule.vincentSolver)    
     println("Sturm:")
     @time performanceSet(dataSet, IntervalModule.sturmSolver)
-    println("Vincent correct: ",checkSetCorrect(dataSet, IntervalModule.vincentSolver))
-    println("Vincent correct: ",checkSetCorrect(dataSet, IntervalModule.sturmSolver))
+    isVincentCorrect = checkSetCorrect(dataSet, IntervalModule.vincentSolver)
+    isSturmCorrect = checkSetCorrect(dataSet, IntervalModule.sturmSolver)
+    return isVincentCorrect && isSturmCorrect
 end
 
-function setGroup()    
-    for degree = 10:20
-        count = 100
-        println("degree $degree")
-        radicandBound = 10
-        indexBound = 5
-        fileName = generateAndSaveDataSet(count,degree,radicandBound,indexBound)
-        println(fileName)
-        performanceFile(fileName)
+function setGroup()   
+    types = ["int","rat","irr"] 
+    for j = 1: lastindex(types)
+        for degree = 10:20
+            count = 10
+            println("$(types[j]) degree: $degree")
+            numBound = 10
+            denBound =  (j==1) ?  1 : numBound
+            indexBound = (j<3) ?  1 : 5
+            fileName = generateAndSaveDataSet(count,degree, numBound, denBound, indexBound, types[j])
+            println(fileName)
+            isCorrect = performanceFile(fileName)
+            if(!isCorrect)
+                println("INCORRECT") 
+                return
+            end
+        end
     end
+
 end
 
 #bv, bs = comp()

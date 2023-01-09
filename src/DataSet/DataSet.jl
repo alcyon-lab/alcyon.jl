@@ -11,11 +11,11 @@ mutable struct TestSet
 end
 
 
-function getSet(count:: Int, degree::Int, radicandLimit:: Int,  indexLimit:: Int )
+function getSet(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexLimit:: Int )
     vec= Vector{PolynomialWithRoots.TestPolynomial}()
     sb= StringBuilder()
     for i=1:count
-        roots= PolynomialWithRoots.generateRoots(degree, radicandLimit, indexLimit)
+        roots= PolynomialWithRoots.generateRoots(degree, numBound, denBound, indexLimit)
         tp= PolynomialWithRoots.getTestPolynomial( PolynomialWithRoots.getPolynomialwithRoots(roots), roots )
         push!(vec,tp)
         append!(sb, string("{",tp.sPolynom, "\n", tp.sRoots,"}\n\n"))

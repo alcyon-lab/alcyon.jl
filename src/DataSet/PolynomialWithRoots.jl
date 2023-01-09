@@ -6,9 +6,9 @@ T=BigInt
 
 signGenerator = () -> (rand(0:1) == 0) ? -1 : 1
 integerGenerator = (max,min=0) -> T(rand(min:max))
-rationalGenerator = (max,min=0) -> integerGenerator(max,min) // integerGenerator(max,1)
-mixedGenerator = (max,min=0) -> integerGenerator(max,min) // ((rand(0:1) == 0) ? integerGenerator(max,1) : 1)  
-irrationalGenerator = (max,index) -> [mixedGenerator(max,1), 1//integerGenerator(index,1)]
+#rationalGenerator = (num,den,min=0) -> integerGenerator(max,min) // integerGenerator(den,1)
+mixedGenerator = (num, den, min=0) -> integerGenerator(num, min) // ((rand(0:1) == 0) ? integerGenerator(den ,1) : 1)  
+irrationalGenerator = (num, den, index) -> [mixedGenerator(num, den, 1), 1//integerGenerator(index,1)]
 rootToString = (root) -> string("(",root[1],")^(",root[2],")")
 
 RegexRational=r"[+-]?\d+[//]+\d+"
@@ -52,19 +52,19 @@ function getPolynomialwithRoots(roots::Set{Vector{T}}) where T<:Number
     return p
 end
 
-function generateRoots(degree::Int, radicandLimit:: Int, indexlimit::Int)
+function generateRoots(degree::Int, numBound:: Int, denBound:: Int , indexBound::Int)
     totalDegree=0
     roots =Set{Vector{Rational}}()
     while(true)
-        root = irrationalGenerator(radicandLimit,indexlimit)    
-        rootDegree=   denominator(root[2])
+        root = irrationalGenerator(numBound, denBound, indexBound)    
+        rootDegree =   denominator(root[2])
         totalDegree = totalDegree + rootDegree
         totalDegree > degree && break 
-        duplicate= false
+        duplicate = false
         for (i, item) in enumerate(roots)
             itemDegree = denominator(item[2])            
-            rootValue=root[1]^(root[2])
-            itemValue=item[1]^(item[2])
+            rootValue = root[1]^(root[2])
+            itemValue = item[1]^(item[2])
             if(rootValue==itemValue || itemValue^itemDegree== rootValue^itemDegree || itemValue^rootDegree==rootValue^rootDegree )
                 rootValue!=itemValue &&  println("duplicate root ", root, " existing ", item )
                 duplicate=true
