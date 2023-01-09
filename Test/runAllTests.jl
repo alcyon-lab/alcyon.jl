@@ -1,0 +1,5 @@
+#include("AlgebraicNumberTest.jl")
+include("PolynomialUtilityTest.jl")
+include("IntervalCheckTest.jl")
+include("PolynomialWithRootsTest.jl")
+include("DataSetTest.jl")
