@@ -181,7 +181,11 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
     summands = Polyhedra.Polyhedron[]
     for i in eachindex(Bs)
         b = Bs[i]
-        lambda = rationalize(Int32, lambdas[i])
+        if lambdas[i] isa Rational
+            lambda = lambdas[i]
+        else
+            lambda = rationalize(Int32, lambdas[i])
+        end
         if lambda != 0
             summand = BuildPolyhedraPolytope(A, lambda * b, lib)
             push!(summands, summand)
