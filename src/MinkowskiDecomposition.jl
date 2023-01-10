@@ -1,9 +1,6 @@
 module MinkowskiDecomposition
 
 using CDDLib
-using GLPK
-using LRSLib
-using QHull
 using GLMakie
 using LinearAlgebraX
 using Polyhedra
