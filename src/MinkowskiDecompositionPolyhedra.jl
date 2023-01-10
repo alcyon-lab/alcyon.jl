@@ -87,7 +87,9 @@ function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=Default
     # U(A) <- {x ∈ ℝᵐ : rᵀx >= 0 for r ∈ R}
     krCone = Polyhedra.polyhedron(conichull(kr...), lib)
     Polyhedra.intersect!(krCone, hrep(orthantCone))
+    @debug "Rays before vredreduce: $(nrays(krCone))"
     removevredundancy!(krCone)
+    @debug "Rays after vredreduce: $(nrays(krCone))"
     krPosConeRays = collect(rays(krCone))
     rm = size(krPosConeRays, 1)
     krHalfspaces = Array{Polyhedra.HalfSpace}(undef, rm)
@@ -223,6 +225,7 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     # for F face with dim(F) = k do
     faces = collect(GetAllFacesOfPolytope(polytope))
     for f_i in eachindex(faces)
+        @info "$f_i of $(size(faces,1))"
         face = faces[f_i]
         # println("$f_i of $(size(faces, 1))")
         # I <- {i₁,...,iₗ} ⊆ [m] such that F ⊆ Hᵢₛ
