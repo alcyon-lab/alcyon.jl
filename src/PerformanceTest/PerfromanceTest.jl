@@ -1,7 +1,6 @@
 module Performance
 using BenchmarkTools
 using Polynomials
-using BenchmarkTools
 
 include("../IntervalCheck/IntervalCheck.jl")
 include("../Vincent/Vincent.jl")
@@ -22,10 +21,10 @@ end
 
 
 function checkSetCorrect(set::DataSet.TestSet, solver::Function)
-    for i= 1:lastindex(set.list)
+    for i= 1:lastindex(set.list)        
         if(!IntervalModule.checkRootsCorrect(set.list[i].polynom, set.list[i].roots, solver))  
             return false
-        end      
+        end   
     end
     return true    
 end
@@ -36,33 +35,32 @@ end
 
 function generateAndSaveDataSet(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexBound:: Int, prefix:: AbstractString)
     fileName ="dataset/$(prefix)_$(count)_$(degree)_$(numBound)_$(denBound)_$(indexBound).txt"    
-    setData =  DataSet.getSet(count, degree, numBound, denBound, indexBound)
+    fun = (prefix!="rand") ? DataSet.rootedPoly : DataSet.randomPoly
+    setData = DataSet.getSet(count, degree, numBound, denBound, indexBound, fun) 
     FileUtility.writeToFile(fileName , setData.sSet) 
     return fileName      
 end
 
-function performanceFile(fileName)
-    dataSet = fileToSet(fileName)
-    println("Vincet:")
-    @time performanceSet(dataSet, IntervalModule.vincentSolver)    
-    println("Sturm:")
-    @time performanceSet(dataSet, IntervalModule.sturmSolver)
-    isVincentCorrect = checkSetCorrect(dataSet, IntervalModule.vincentSolver)
-    isSturmCorrect = checkSetCorrect(dataSet, IntervalModule.sturmSolver)
-    return isVincentCorrect && isSturmCorrect
-end
 
-function setGroup()   
-    types = ["int","rat","irr"] 
+function performanceSetVincent(dataSet)
+    performanceSet(dataSet, IntervalModule.vincentSolver)
+end
+function performanceSetSturm(dataSet)
+    performanceSet(dataSet, IntervalModule.sturmSolver)
+end
+types = ["int","rat","irr"] 
+degreeLower = 10
+degreeUpper = 20
+count = 100
+numBound = 20
+rootDegree = 5
+function createSetGroup()       
     for j = 1: lastindex(types)
-        for degree = 10:20
-            count = 10
-            println("$(types[j]) degree: $degree")
-            numBound = 10
+        for degree = degreeLower:degreeUpper
             denBound =  (j==1) ?  1 : numBound
-            indexBound = (j<3) ?  1 : 5
+            indexBound = (j<3) ?  1 : rootDegree
             fileName = generateAndSaveDataSet(count,degree, numBound, denBound, indexBound, types[j])
-            println(fileName)
+            println(fileName)            
             isCorrect = performanceFile(fileName)
             if(!isCorrect)
                 println("INCORRECT") 
@@ -70,24 +68,29 @@ function setGroup()
             end
         end
     end
+end
+
+function benchmarkSetGroup()
+    suite = BenchmarkGroup()
+        for j = 1: lastindex(types)
+        suite[types[j]]= BenchmarkGroup()
+        for degree = degreeLower:degreeUpper
+            denBound =  (j==1) ?  1 : numBound
+            indexBound = (j<3) ?  1 : rootDegree
+            fileName ="dataset/$(types[j])_$(count)_$(degree)_$(numBound)_$(denBound)_$(indexBound).txt" 
+            dataSet = Performance.fileToSet(fileName)
+            println(fileName," read")
+            suite[types[j]][string(degree,"v")] = @benchmarkable Performance.performanceSetVincent($dataSet) samples=100 seconds=20 setup=(println($fileName))
+            suite[types[j]][string(degree,"s")] = @benchmarkable Performance.performanceSetSturm($dataSet) samples=100 seconds=20 setup=(println($fileName))
+        end
+    end
+
+    results = run(suite)
+    BenchmarkTools.save("res2.json",results)
+end
 
 end
 
-#bv, bs = comp()
+#Performance.createSetGroup()
+#Performance.benchmarkSetGroup()
 
-#@time performanceSinglePolynomial(polynom,vincentSolver)
-#@time performanceSinglePolynomial(polynom,vincentSolver)
-#@time performanceSinglePolynomial(polynom,vincentSolver)
-#b= @benchmark performanceSinglePolynomial(polynom,vincentSolver)
-
-
-#println("VINCENT")
-#@benchmark performanceSet(set, vincentSolver)
-
-
-#println("STURM")
-#@benchmark performanceSet(set, sturmSolver)
-end
-
-Performance.setGroup()
-#Performance.performanceFile("src/DataSet/data/s_100_10_10_5.txt")

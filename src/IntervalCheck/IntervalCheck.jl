@@ -81,12 +81,52 @@ function checkRoots(roots,intervals)
     end
     for i= 1: lastindex(countOfRoots)
         if(countOfRoots[i]!=1)
-            append!(sb, string("in interval ",intervals[i], "there are ", countOfRoots[i]  ," roots\n") )
+            append!(sb, string("in interval ",intervals[i], " there are ", countOfRoots[i]  ," roots\n") )
             return false, String(sb)
         end
     end
     return true, String(sb)
 end
+#=
+function checkIntervalSignCount(polynom, interval)
+    if(interval[1]==interval[2])
+        return (polynom(interval[1])==0)
+    else
+        p1 = PolynomialUtility.transformation(polynom, interval[1])
+        p2 = PolynomialUtility.transformation(polynom, interval[2])
+        sc1 =  PolynomialUtility.signCount(p1)
+        sc2 = PolynomialUtility.signCount(p2)
+        if(sc1>sc2 && (sc1-sc2-1)%2==0)
+            return true
+        else            
+            println("sc1: $(sc1) sc2: $(sc2) transformed polys:")
+            println(p1)
+            println(p2)
+            return false
+        end
+    end
+end
+
+function checkRootsCorrectAlternative(polynom, solver)
+    if(!PolynomialUtility.isSquareFree(polynom))
+        println("Not squarefree: ",polynom)
+        return false
+    end
+    intervals =solver(polynom)
+    if(!areIntervalsSorted(intervals)) 
+        println("Not sorted intervals: ",intervals)
+        return false
+    end
+    for i=1:lastindex(intervals)
+        if(!(checkIntervalSignCount(polynom, intervals[i])))
+            println("polynom: ", polynom)
+            println("intervals: ", intervals)
+            println("no root in interval [$(intervals[i][1])-$(intervals[i][2])]")
+            return false
+        end
+    end
+    return true
+end=#
 
 function checkRootsCorrect(polynom, roots, solver)
     if(!PolynomialUtility.isSquareFree(polynom))
@@ -100,9 +140,9 @@ function checkRootsCorrect(polynom, roots, solver)
     end
     result = checkRoots(roots,intervals)
     if (!result[1])
-        println("polynom: ",set.list[i].polynom)
-        println("roots: ",set.list[i].sRoots)
-        println("intervals: ",intervals)
+        println("polynom: ", polynom)
+        println("roots: ", roots)
+        println("intervals: ", intervals)
         println(result[2])
         return false
     end

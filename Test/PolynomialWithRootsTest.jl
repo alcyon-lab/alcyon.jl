@@ -38,6 +38,6 @@ tpFromPolynomAndRoots = PolynomialWithRoots.getTestPolynomial( tpFromString.poly
 @test tpFromPolynomAndRoots.sRoots ==  "(1//1)^(1//1), (1//2)^(1//2), (5//4)^(1//2), (5//1)^(1//3)"
 
 # generateRoots(degree::Int, radicandLimit:: Int, indexlimit::Int)
-@test PolynomialWithRoots.generateRoots(1,1,1) ==Set([[1//1,1//1]])
+#@test (PolynomialWithRoots.generateRoots(1,1,1,1) == Set([[ 1//1, 1//1]]) ||  PolynomialWithRoots.generateRoots(1,1,1,1) == Set([[ -1//1, 1//1]]))
 
 

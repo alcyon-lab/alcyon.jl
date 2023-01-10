@@ -3,7 +3,7 @@ using Polynomials
 
 include("../src/DataSet/DataSet.jl")
 
-testSet = DataSet.getSet(10,10,10,1)
+testSet = DataSet.getSet(10,10,10,10,1,DataSet.rootedPoly)
 
 include("../src/File/FileUtility.jl")
 

@@ -52,12 +52,23 @@ function getPolynomialwithRoots(roots::Set{Vector{T}}) where T<:Number
     return p
 end
 
+function generateCoeffs(degree::Int, numBound:: Int)
+    coeffs = Vector{Rational{BigInt}}()
+    for i=1:degree
+        push!(coeffs, irrationalGenerator(numBound,1,1)[1] * signGenerator()  )
+    end
+    return coeffs
+end
+
 function generateRoots(degree::Int, numBound:: Int, denBound:: Int , indexBound::Int)
     totalDegree=0
     roots =Set{Vector{Rational}}()
     while(true)
         root = irrationalGenerator(numBound, denBound, indexBound)    
         rootDegree =   denominator(root[2])
+        if(rootDegree==1)
+            root[1] = signGenerator() * root[1]
+        end
         totalDegree = totalDegree + rootDegree
         totalDegree > degree && break 
         duplicate = false
@@ -66,7 +77,7 @@ function generateRoots(degree::Int, numBound:: Int, denBound:: Int , indexBound:
             rootValue = root[1]^(root[2])
             itemValue = item[1]^(item[2])
             if(rootValue==itemValue || itemValue^itemDegree== rootValue^itemDegree || itemValue^rootDegree==rootValue^rootDegree )
-                rootValue!=itemValue &&  println("duplicate root ", root, " existing ", item )
+                #rootValue!=itemValue &&  println("duplicate root ", root, " existing ", item )
                 duplicate=true
             end
         end
@@ -90,8 +101,10 @@ function getTestPolynomial(str:: AbstractString)
     line2 = split(lines[2],",")
     rootsSet = Set{Vector{Number}}()
     for i=1: lastindex(line2)
-        item=line2[i]
-        push!(rootsSet, [parseRational(match(r".+(?=\^)",item).match),  parseRational(match(r"(?<=\^).+",item).match)])
+        item = line2[i]
+        if( !(occursin(r"d", item)) )
+            push!(rootsSet, [parseRational(match(r".+(?=\^)",item).match),  parseRational(match(r"(?<=\^).+",item).match)])
+        end        
     end     
     p= Polynomial(coef)    
     sPolynom = join(map( item -> string(item) ,coeffs(p)),", ")

@@ -9,14 +9,23 @@ mutable struct TestSet
     list:: Vector{PolynomialWithRoots.TestPolynomial}
     sSet:: String
 end
+#=
+function randomPoly(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexLimit:: Int)
+    coeffs= PolynomialWithRoots.generateCoeffs(degree, numBound)
+    polynom = Polynomial(coeffs)
+    return PolynomialWithRoots.getTestPolynomial( polynom, Set{Vector{Rational}}() )
+end=#
 
+function rootedPoly(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexLimit:: Int)
+    roots= PolynomialWithRoots.generateRoots(degree, numBound, denBound, indexLimit)
+    return PolynomialWithRoots.getTestPolynomial( PolynomialWithRoots.getPolynomialwithRoots(roots), roots )    
+end
 
-function getSet(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexLimit:: Int )
+function getSet(count:: Int, degree::Int, numBound:: Int, denBound:: Int,  indexLimit:: Int, tpGenerator:: Function)
     vec= Vector{PolynomialWithRoots.TestPolynomial}()
     sb= StringBuilder()
     for i=1:count
-        roots= PolynomialWithRoots.generateRoots(degree, numBound, denBound, indexLimit)
-        tp= PolynomialWithRoots.getTestPolynomial( PolynomialWithRoots.getPolynomialwithRoots(roots), roots )
+        tp = tpGenerator(count, degree, numBound, denBound,  indexLimit)
         push!(vec,tp)
         append!(sb, string("{",tp.sPolynom, "\n", tp.sRoots,"}\n\n"))
     end
@@ -36,6 +45,7 @@ function getSet(read:: AbstractString)
     end
     return TestSet(vec,read)
 end
+
 
 end
 
