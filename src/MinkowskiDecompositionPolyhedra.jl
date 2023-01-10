@@ -211,6 +211,8 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     # Hᵢ⁻ <- {x ∈ R : aᵢx ≤ bᵢ}
     # Hᵢ <- {x ∈ R : aᵢx = bᵢ}
     H, H_ = BuildHyperPlanesAndHalfSpaces(A, b)
+    polytope = BuildPolyhedraPolytope(A, b, lib)
+    @assert (!Polyhedra.isempty(polytope)) "Input polytope is empty"
     # R <- rays of ker(Aᵀ) ∩ ℝᵐ₊
     # U(A) <- {x ∈ ℝᵐ : rᵀx >= 0 for r ∈ R}
     UA = BuildUACone(A, lib)
@@ -218,7 +220,6 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     UAb = UA
     # for k <- 0...dim(P)-1 do
     # for F face with dim(F) = k do
-    polytope = BuildPolyhedraPolytope(A, b, lib)
     faces = collect(GetAllFacesOfPolytope(polytope))
     for f_i in eachindex(faces)
         face = faces[f_i]
