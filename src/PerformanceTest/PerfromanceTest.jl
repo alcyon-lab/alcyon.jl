@@ -59,7 +59,7 @@ function createSetGroup()
         for degree = degreeLower:degreeUpper
             denBound =  (j==1) ?  1 : numBound
             indexBound = (j<3) ?  1 : rootDegree
-            fileName = generateAndSaveDataSet(count,degree, numBound, denBound, indexBound, types[j])
+            fileName = generateAndSaveDataSet(count, degree, numBound, denBound, indexBound, types[j])
             println(fileName)            
             isCorrect = performanceFile(fileName)
             if(!isCorrect)
@@ -90,22 +90,6 @@ function benchmarkSetGroup()
 end
 
 end
-using BenchmarkTools
-using Plots
-#using DataFrames
+
 #Performance.createSetGroup()
 #Performance.benchmarkSetGroup()
-res = BenchmarkTools.load("dataset/res.json")
-r = res[1]
-
-v = []
-s = []
-x = []
-for i=10:20
-    push!(x, i)
-    push!(v, time(median(r["int"]["$(i)v"])))
-    push!(s, time(median(r["int"]["$(i)s"])))
-end
-
-#df = DataFrames(a=10:20, b= median(v), c= median(s))
-plot(:x, [:v :s])

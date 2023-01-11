@@ -7,10 +7,7 @@ include("File/FileUtility.jl")
 include("IntervalCheck/IntervalCheck.jl")
 include("PerformanceTest/PerfromanceTest.jl")
 
-function main()
-   
 
-end
 
 
 

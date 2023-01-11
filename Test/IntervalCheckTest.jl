@@ -1,4 +1,5 @@
 using Test
+using Polynomials
 
 include("../src/PolynomialUtility/PolynomialUtility.jl")
 include("../src/IntervalCheck/IntervalCheck.jl")
@@ -7,6 +8,10 @@ include("../src/DataSet/PolynomialWithRoots.jl")
 include("../src/Vincent/Vincent.jl")
 include("../src/Sturm/Sturm.jl")
 
+
+
+
+#@test checkVincent(Set([[Rational{BigInt}(5),1//2],[-1,1],[3//2,1],[7,1//2],[1//2,1]]))==true
 
 
  #isPowerInInterval
@@ -106,6 +111,9 @@ function checkVincent(roots)
 @test checkVincent( Set([[5,1//2],[-1,1],[1,1]]))==true
 @test checkVincent( Set([[5,1//2],[-1,1],[3//2,1]]))==true
 @test checkVincent( Set([[Rational{BigInt}(5),1//2],[-1,1],[3//2,1],[7,1//2],[1//2,1]]))==true
+
+#@test checkVincent( Set([[5,1//2],[-1,1],[3//2,1],[7,1//2],[1//2,1]]))==true
+
 @test checkVincent( Set([[Rational{BigInt}(5),1//2],[-1,1],[3//2,1],[7,1//2],[1//2,1]]))==true
 @test checkVincent( Set([[Rational{BigInt}(-3//2),1],[5,1//2],[1,1],[3//2,1],[7,1//2],[1//2,1]]))==true
 @test checkVincent( Set([[Rational{BigInt}(1//2),1],[3//2,1],[2,1],[-3,1],[5,1//2]]))==true

@@ -112,7 +112,13 @@ function divide(dividend:: Polynomial, divisor:: Polynomial)
   counter=0
   while(deg>0)
     cf = zeros(Rational,deg) 
-    cf[deg] = leading(dividend) / leading(divisor)
+    #try
+      cf[deg] = leading(dividend) / leading(divisor)
+    #catch
+    #  println("****************EXCEPTION CAUGTH*****************************")
+    #  return
+    #end
+    
     pTerms =Polynomial(cf)
     quotient = quotient + pTerms
     dividend = dividend-divisor*pTerms
