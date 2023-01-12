@@ -118,3 +118,6 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test  PolynomialUtility.isSquareFree(p1*p1)== false
 @test  PolynomialUtility.isSquareFree(p1*p2*p2)== false
 @test  PolynomialUtility.isSquareFree(p1*p1*p2*p2)== false
+#test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0])) ==false
+@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),44,-242,0,0,0,0,0,0,0,0,0,0,0,0,1])) ==false
+@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,0,0,0,0,0,0,0,0,0,1])) ==false

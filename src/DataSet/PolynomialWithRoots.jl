@@ -2,26 +2,15 @@ module PolynomialWithRoots
 using Polynomials
 using StringBuilders
 
-T=BigInt
 
-signGenerator = () -> (rand(0:1) == 0) ? -1 : 1
-integerGenerator = (max,min=0) -> T(rand(min:max))
-#rationalGenerator = (num,den,min=0) -> integerGenerator(max,min) // integerGenerator(den,1)
-mixedGenerator = (num, den, min=0) -> integerGenerator(num, min) // ((rand(0:1) == 0) ? integerGenerator(den ,1) : 1)  
-irrationalGenerator = (num, den, index) -> [mixedGenerator(num, den, 1), 1//integerGenerator(index,1)]
-rootToString = (root) -> string("(",root[1],")^(",root[2],")")
 
-RegexRational=r"[+-]?\d+[//]+\d+"
-isRational = (str::AbstractString) -> occursin(RegexRational, str)
-parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); return parseInteger(spl[1]) // parseInteger(spl[2])) 
-parseInteger = (str::AbstractString) ->  parse(T, strip(str))
-
+#=
 mutable struct TestPolynomial
     polynom:: Polynomial
     roots:: Set{Vector{Rational}}
     sPolynom:: String
     sRoots:: String
-end
+end=#
 
 
 """ 
@@ -44,47 +33,22 @@ end
 """ 
 Creates single polynomial with all irrational roots
 """
-function getPolynomialwithRoots(roots::Set{Vector{T}}) where T<:Number
+function getPolynomialCoefficients(roots::Set{Vector{T}}) where T<:Number
     p =Polynomial([1])
     for (i, item) in enumerate(roots)
         p= p * getPolynomialwithARoot(item)
     end
-    return p
+    return coeffs(p)
 end
 
-function generateCoeffs(degree::Int, numBound:: Int)
+
+#=
+function _generateCoeffsDelete(degree::Int, numBound:: Int)
     coeffs = Vector{Rational{BigInt}}()
     for i=1:degree
         push!(coeffs, irrationalGenerator(numBound,1,1)[1] * signGenerator()  )
     end
     return coeffs
-end
-
-function generateRoots(degree::Int, numBound:: Int, denBound:: Int , indexBound::Int)
-    totalDegree=0
-    roots =Set{Vector{Rational}}()
-    while(true)
-        root = irrationalGenerator(numBound, denBound, indexBound)    
-        rootDegree =   denominator(root[2])
-        if(rootDegree==1)
-            root[1] = signGenerator() * root[1]
-        end
-        totalDegree = totalDegree + rootDegree
-        totalDegree > degree && break 
-        duplicate = false
-        for (i, item) in enumerate(roots)
-            itemDegree = denominator(item[2])            
-            rootValue = root[1]^(root[2])
-            itemValue = item[1]^(item[2])
-            if(rootValue==itemValue || itemValue^itemDegree== rootValue^itemDegree || itemValue^rootDegree==rootValue^rootDegree )
-                #rootValue!=itemValue &&  println("duplicate root ", root, " existing ", item )
-                duplicate=true
-            end
-        end
-        duplicate && continue               
-        push!(roots,root)
-    end
-    return roots
 end
 
 function getTestPolynomial(polynom:: Polynomial,roots:: Set{Vector{Rational}})
@@ -112,7 +76,7 @@ function getTestPolynomial(str:: AbstractString)
     sRoots = join(map(item -> rootToString(item), vec ),", ")
     return TestPolynomial(p,rootsSet,sPolynom,sRoots)
 end
-
+=#
 
 
 end
