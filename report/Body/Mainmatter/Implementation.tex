@@ -1,0 +1,33 @@
+\chapter{Minkowski Decomposition}
+
+\section{Implementation Details}
+In the algorithm, for every face F, we compute the boundaries of the polytope by taking changing the values of the halfspaces that forms the input polytope in a way that the result polytope includes that F.
+
+In our implementation, we only compute these boundaries for 0 dimensioned faces(vertices). 
+
+After implementing the algorithm in paper, the results were only including the summands that are $>0$ dimensioned. It did not include the 0 dimensioned summands which are acts as position transformations. And the result summands were computed in the smallest scale, so if we take the sum of all summands, the result may not be equal to input polytope. So we added 0 dimensioned faces after calculating the summands, and compute the input b as a linear combination of the summand b's, then we get the correct scales for summands. Some may use ignoreScaling=true option, then 0 dimensioned summands are not added to result and the resultant summads are not rescaled. Their sum probably won't be equal to the input polytope. Also the method MinkowskiDecomposition.MinkowskiSummandsPolyhedra returns the summands and the $U(A_b)$ cone, if some wants to get the $U(A_b)$ cone can use this method. This cone can be plugged into MinkowskiDecomposition.BuildSummandsFromUAb with the option. See more in the \hyperref[sec:usage]{usage section}.
+
+\subsection{Visualization Helper}
+
+This project also contains a helper method that plots the summands.
+It uses Makie.jl to plot the polytopes. It supports only 2d and 3d polytopes.
+The output figure is consist of three parts (left, center and right respectively):
+\begin{enumerate}
+    \item Plot of input polytope
+    \item Plot of computed summands
+    \item Plot of sum of the summands
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Imgs/visualization-exp1.png}
+    \includegraphics[width=0.65\textwidth]{Imgs/visualization-exp2.png}
+    \includegraphics[width=0.65\textwidth]{Imgs/visualization-exp3.png}
+    \includegraphics[width=0.6\textwidth]{Imgs/visualization-exp4.png}
+    \caption{VisualizeDecomposition(...) Outputs}
+\end{figure}
+
+\newpage
+\section{Usage}
+\label{sec:usage}
+

@@ -1,0 +1,388 @@
+\chapter{Tests and Performance}
+
+\section{Polytopes that are used in tests}
+\subsection{2d5m}
+\begin{figure}[!htbp]
+    \begin{minipage}{.3\textwidth}
+    \centering
+    \includegraphics[width=1\textwidth]{Imgs/2d5m.png}
+    \caption{2d5m}
+    \label{fig:2d5m}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \[\begin{bmatrix}
+                1 & 0 \\
+                -1 & 0 \\
+                1 & 1 \\
+                0 &-1 \\
+                -1& 1 \\
+            \end{bmatrix}x \leq 
+            \begin{bmatrix}
+                6\\-2\\11\\-1\\3
+        \end{bmatrix}\]
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \begin{itemize}
+            \item 2 Dimensions
+            \item 5 Inequalities
+            \item 5 Vertices
+        \end{itemize}        
+    \end{minipage}
+\end{figure}
+
+\subsection{2d6m}
+\begin{figure}[!htbp]
+    \begin{minipage}{.3\textwidth}
+    \centering
+    \includegraphics[width=1\textwidth]{Imgs/2d6m.png}
+    \caption{2d6m}
+    \label{fig:2d6m}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.30\textwidth}
+        \[\begin{bmatrix}
+                0 & 1 \\
+                -1 & -1 \\
+                -1 & 0 \\
+                0 &-1 \\
+                1& 0 \\
+                1& 1 \\
+            \end{bmatrix}x \leq 
+            \begin{bmatrix}
+                2\\ 1\\ 1\\ 1\\ 2\\ 3
+        \end{bmatrix}\]
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \begin{itemize}
+            \item 2 Dimensions
+            \item 6 Inequalities
+            \item 6 Vertices
+        \end{itemize}        
+    \end{minipage}
+\end{figure}
+
+
+\subsection{3d10m}
+\begin{figure}[!htbp]
+    \begin{minipage}{.3\textwidth}
+    \centering
+    \includegraphics[width=1\textwidth]{Imgs/3d10m.png}
+    \caption{3d10m}
+    \label{fig:3d10m}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.30\textwidth}
+        \[\begin{bmatrix}
+            0& 1& 1\\
+            1& 0& 1\\
+            1& 0& 0\\
+            0& 1& 0\\
+            0& 0& -1\\
+            0& 0& 1\\
+            0& -1& 0\\
+            0& -1& 1\\
+            -1& 0& 0\\
+            -1& 0& 1\\
+            \end{bmatrix}x \leq 
+            \begin{bmatrix}
+                4\\ 4\\ 3\\ 3\\ 0\\ 2\\ 0\\ 1\\ 0\\ 1
+        \end{bmatrix}\]
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \begin{itemize}
+            \item 3 Dimensions
+            \item 10 Inequalities
+            \item 12 Vertices
+        \end{itemize}        
+    \end{minipage}
+\end{figure}
+
+
+\subsection{4d6m}
+\begin{figure}[!htbp]
+    \begin{minipage}{.3\textwidth}
+        \[\begin{bmatrix}
+              0 &  0 & -1 &  0 \\
+              1 &  1 &  1 & -1 \\
+              1 & -1 &  1 &  1 \\
+             -1 &  0 &  0 &  0 \\
+             -1 & -1 & -1 & -1 \\
+              1 &  1 &  1 &  1 \\
+            \end{bmatrix}x \leq 
+            \begin{bmatrix}
+                0\\ 1\\ 1\\ 0\\ -1\\ 3
+        \end{bmatrix}\]
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \begin{itemize}
+            \item 4 Dimensions
+            \item 6 Inequalities
+            \item 8 Vertices
+        \end{itemize}        
+    \end{minipage}
+\end{figure}
+
+\subsection{10d12m}
+\begin{figure}[!htbp]
+    \begin{minipage}{.3\textwidth}
+        \[\begin{bmatrix}
+        -1& -1& -1& -1& -1& -1& -1& -1& 9& -1 \\
+        -1& -1& -1& -1& -1& -1& -1& -1& -1& 9 \\
+        -1& -1& -1& -1& -1& -1& -1& 9& -1& -1 \\
+        -1& -1& -1& -1& -1& -1& 9& -1& -1& -1 \\
+        -1& -1& -1& -1& -1& 9& -1& -1& -1& -1 \\
+        -1& -1& -1& -1& 9& -1& -1& -1& -1& -1 \\
+        -1& -1& -1& 9& -1& -1& -1& -1& -1& -1 \\
+        -1& -1& 9& -1& -1& -1& -1& -1& -1& -1 \\
+        -1 &9 &-1 &-1 &-1 &-1 &-1 &-1 &-1& -1 \\
+        9 &-1 &-1 &-1 &-1 &-1 &-1 &-1 &-1& -1 \\
+        1& 1 &1 &1 &1 &1 &1 &1 &1& 1 \\
+        -1 &-1 &-1 &-1 &-1& -1& -1& -1& -1& -1 \\
+            \end{bmatrix}x \leq 
+            \begin{bmatrix}
+                0\\ 1\\ 1\\ 0\\ -1\\ 3
+        \end{bmatrix}\]
+    \end{minipage}
+    \hfill
+    \begin{minipage}{.3\textwidth}
+        \begin{itemize}
+            \item 10 Dimensions
+            \item 12 Inequalities
+            \item 20 Vertices
+        \end{itemize}        
+    \end{minipage}
+\end{figure}
+
+\section{Tests}
+
+Test are written using \cite{Test.jl}. To run the tests, run all the content in the file test/runtests.jl.
+
+The tests are done in two stages, in first stage we check if the expected vertices in the test data is correct. To do that we build a polytope with given A and b, then compare each vertex of this polytope with the vertices in the test data.
+In the second stage, we calculate the summands of the polytope, then calculate the sum of the summand polytopes and compare its vertices with the vertices in the test data.
+Since Polyhedra.jl supports different backends, we tested our code with 3 backends:
+\begin{itemize}
+    \item CDDLib with exact precision
+    \item CDDLib with floating point numbers
+    \item LRSLib
+\end{itemize}
+And here are the results:
+\begin{figure}[!htbp]
+\scriptsize
+\begin{minipage}{0.5\textwidth}
+\begin{verbatim}
+First Stage
+Test Summary:        | Pass  Total   Time
+  BuildPolytope      |   60     60   2.6s
+    2d5m             |   12     12   2.6s
+      CDDLib(:exact) |    4      4   0.4s
+      CDDLib(:float) |    4      4   0.7s
+      LRSLib()       |    4      4   1.5s
+    2d6m             |   12     12   0.0s
+      CDDLib(:exact) |    4      4   0.0s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+    3d10m            |   12     12   0.0s
+      CDDLib(:exact) |    4      4   0.0s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+    4d6m             |   12     12   0.0s
+      CDDLib(:exact) |    4      4   0.0s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+    10d12m           |   12     12   0.0s
+      CDDLib(:exact) |    4      4   0.0s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+  \end{verbatim}
+\end{minipage}
+\begin{minipage}{.5\textwidth}
+\begin{verbatim}
+Second Stage
+Test Summary:        | Pass  Total   Time
+  CalculateSummands  |   60     60   8.5s
+    2d5m             |   12     12   6.6s
+      CDDLib(:exact) |    4      4   0.5s
+      CDDLib(:float) |    4      4   2.0s
+      LRSLib()       |    4      4   4.1s
+    2d6m             |   12     12   0.1s
+      CDDLib(:exact) |    4      4   0.0s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+    3d10m            |   12     12   0.8s
+      CDDLib(:exact) |    4      4   0.6s
+      CDDLib(:float) |    4      4   0.1s
+      LRSLib()       |    4      4   0.1s
+    4d6m             |   12     12   0.2s
+      CDDLib(:exact) |    4      4   0.1s
+      CDDLib(:float) |    4      4   0.0s
+      LRSLib()       |    4      4   0.0s
+    10d12m           |   12     12   0.8s
+      CDDLib(:exact) |    4      4   0.6s
+      CDDLib(:float) |    4      4   0.1s
+      LRSLib()       |    4      4   0.2s
+  \end{verbatim}
+\end{minipage}
+\end{figure}
+
+\newpage
+
+\section{Performance}
+
+\subsection{Specs of the test machine}
+
+The specs of the computer that is used in while measuring the run times are as follows:
+
+\begin{itemize}
+    \item Device: MacBook Air M1, 2020
+    \item Chip: Apple M1
+    \item Memory: 16 GB
+    \item OS: macOS Ventura 13.1
+\end{itemize}
+
+\subsection{Benchmark Results}
+
+Benchmarks are done using \cite{BenchmarkTools.jl} 
+
+\subsubsection{Overview}
+\begin{table}[!htbp]
+\begin{tabular}{|l|l|l|l|}
+\hline
+      & CDDLib (exact)          & CDDLib (float)         & LRSLib                  \\ \hline
+2d5m   & 23.566 ms ±  19.548 ms  & 4.091 ms ±   5.091 ms  & 27.786 ms ±  16.629 ms  \\ \hline
+2d6m   & 39.803 ms ±  24.994 ms  & 6.988 ms ±   6.148 ms  & 36.724 ms ±  19.688 ms  \\ \hline
+3d10m  & 641.985 ms ±  37.735 ms & 65.003 ms ±   9.849 ms & 168.570 ms ±  62.008 ms \\ \hline
+4d6m   & 36.303 ms ±  31.022 ms  & 5.367 ms ±  10.104 ms  & 38.019 ms ±  26.147 ms  \\ \hline
+10d12m & 531.716 ms ±  76.603 ms & 80.925 ms ±  39.251 ms & 244.236 ms ±  84.448 ms \\ \hline
+\end{tabular}
+\caption{Time}
+\end{table}
+\begin{table}[!htbp]
+\begin{tabular}{|l|l|l|l|}
+\hline
+       & CDDLib (exact) & CDDLib (float) & LRSLib    \\ \hline
+2d5m   & 3.78 MiB       & 775.62 KiB     & 3.13 MiB  \\ \hline
+2d6m   & 5.99 MiB       & 1.09 MiB       & 4.76 MiB  \\ \hline
+3d10m  & 58.62 MiB      & 6.15 MiB       & 36.73 MiB \\ \hline
+4d6m   & 7.00 MiB       & 1.82 MiB       & 6.30 MiB  \\ \hline
+10d12m & 96.38 MiB      & 34.78 MiB      & 85.33 MiB \\ \hline
+\end{tabular}
+\caption{Memory}
+\end{table}
+\scriptsize
+\subsubsection{CDDLib (exact)}
+\begin{verbatim}
+--- Result For CDDLib.Library(:exact) 2d5m ---
+BenchmarkTools.Trial: 213 samples with 1 evaluation.
+ Range (min … max):  19.523 ms … 210.685 ms  ┊ GC (min … max): 0.00% … 21.19%
+ Time  (median):     20.971 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   23.566 ms ±  19.548 ms  ┊ GC (mean ± σ):  2.31% ±  2.47%
+ Memory estimate: 3.78 MiB, allocs estimate: 235429.
+
+--- Result For CDDLib.Library(:exact) 2d6m ---
+BenchmarkTools.Trial: 128 samples with 1 evaluation.
+ Range (min … max):  33.107 ms … 210.883 ms  ┊ GC (min … max): 0.00% … 20.13%
+ Time  (median):     35.382 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   39.803 ms ±  24.994 ms  ┊ GC (mean ± σ):  2.38% ±  3.08%
+ Memory estimate: 5.99 MiB, allocs estimate: 379080.
+
+--- Result For CDDLib.Library(:exact) 3d10m ---
+BenchmarkTools.Trial: 8 samples with 1 evaluation.
+ Range (min … max):  623.288 ms … 734.723 ms  ┊ GC (min … max): 0.00% … 3.67%
+ Time  (median):     628.252 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   641.985 ms ±  37.735 ms  ┊ GC (mean ± σ):  0.52% ± 1.30%
+ Memory estimate: 58.62 MiB, allocs estimate: 4291348.
+
+--- Result For CDDLib.Library(:exact) 4d6m ---
+BenchmarkTools.Trial: 142 samples with 1 evaluation.
+ Range (min … max):  28.856 ms … 229.277 ms  ┊ GC (min … max): 0.00% … 19.72%
+ Time  (median):     31.269 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   36.303 ms ±  31.022 ms  ┊ GC (mean ± σ):  3.17% ±  3.12%
+ Memory estimate: 7.00 MiB, allocs estimate: 415825.
+
+--- Result For CDDLib.Library(:exact) 10d12m ---
+BenchmarkTools.Trial: 10 samples with 1 evaluation.
+ Range (min … max):  479.250 ms … 651.463 ms  ┊ GC (min … max): 0.00% … 7.27%
+ Time  (median):     484.264 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   531.716 ms ±  76.603 ms  ┊ GC (mean ± σ):  2.37% ± 3.18%
+ Memory estimate: 96.38 MiB, allocs estimate: 5160522.
+\end{verbatim}
+
+\subsubsection{CDDLib (float)}
+\begin{verbatim}--- Result For CDDLib.Library(:float) 2d5m ---
+BenchmarkTools.Trial: 1222 samples with 1 evaluation.
+ Range (min … max):  3.663 ms … 112.074 ms  ┊ GC (min … max): 0.00% … 24.60%
+ Time  (median):     3.810 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   4.091 ms ±   5.091 ms  ┊ GC (mean ± σ):  1.60% ±  1.24%
+ Memory estimate: 775.62 KiB, allocs estimate: 15501.
+
+--- Result For CDDLib.Library(:float) 2d6m ---
+BenchmarkTools.Trial: 716 samples with 1 evaluation.
+ Range (min … max):  6.358 ms … 103.845 ms  ┊ GC (min … max): 0.00% … 25.67%
+ Time  (median):     6.560 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   6.988 ms ±   6.148 ms  ┊ GC (mean ± σ):  1.57% ±  1.67%
+ Memory estimate: 1.09 MiB, allocs estimate: 22340.
+
+--- Result For CDDLib.Library(:float) 3d10m ---
+BenchmarkTools.Trial: 77 samples with 1 evaluation.
+ Range (min … max):  60.430 ms … 140.425 ms  ┊ GC (min … max): 0.00% … 18.72%
+ Time  (median):     63.096 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   65.003 ms ±   9.849 ms  ┊ GC (mean ± σ):  0.53% ±  2.13%
+ Memory estimate: 6.15 MiB, allocs estimate: 122203.
+
+--- Result For CDDLib.Library(:float) 4d6m ---
+BenchmarkTools.Trial: 931 samples with 1 evaluation.
+ Range (min … max):  4.130 ms … 155.122 ms  ┊ GC (min … max): 0.00% … 34.50%
+ Time  (median):     4.453 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   5.367 ms ±  10.104 ms  ┊ GC (mean ± σ):  4.92% ±  2.52%
+ Memory estimate: 1.82 MiB, allocs estimate: 44455.
+
+--- Result For CDDLib.Library(:float) 10d12m ---
+BenchmarkTools.Trial: 62 samples with 1 evaluation.
+ Range (min … max):  63.421 ms … 199.418 ms  ┊ GC (min … max): 0.00% … 25.35%
+ Time  (median):     67.435 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   80.925 ms ±  39.251 ms  ┊ GC (mean ± σ):  6.37% ±  7.67%
+ Memory estimate: 34.78 MiB, allocs estimate: 890642.
+\end{verbatim}
+
+\subsubsection{LRSLib}
+\begin{verbatim}
+--- Result For LRSLib.Library() 2d5m ---
+BenchmarkTools.Trial: 180 samples with 1 evaluation.
+ Range (min … max):  25.214 ms … 187.172 ms  ┊ GC (min … max): 0.00% … 25.98%
+ Time  (median):     25.909 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   27.786 ms ±  16.629 ms  ┊ GC (mean ± σ):  1.83% ±  2.62%
+ Memory estimate: 3.13 MiB, allocs estimate: 78431.
+
+--- Result For LRSLib.Library() 2d6m ---
+BenchmarkTools.Trial: 137 samples with 1 evaluation.
+ Range (min … max):  33.169 ms … 202.888 ms  ┊ GC (min … max): 0.00% … 26.81%
+ Time  (median):     34.165 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   36.724 ms ±  19.688 ms  ┊ GC (mean ± σ):  1.92% ±  2.94%
+ Memory estimate: 4.76 MiB, allocs estimate: 118700.
+
+--- Result For LRSLib.Library() 3d10m ---
+BenchmarkTools.Trial: 30 samples with 1 evaluation.
+ Range (min … max):  139.008 ms … 340.572 ms  ┊ GC (min … max): 0.00% … 17.69%
+ Time  (median):     142.059 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   168.570 ms ±  62.008 ms  ┊ GC (mean ± σ):  4.09% ±  5.57%
+ Memory estimate: 36.73 MiB, allocs estimate: 892949.
+
+--- Result For LRSLib.Library() 4d6m ---
+BenchmarkTools.Trial: 132 samples with 1 evaluation.
+ Range (min … max):  32.901 ms … 231.547 ms  ┊ GC (min … max): 0.00% … 26.14%
+ Time  (median):     33.957 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   38.019 ms ±  26.147 ms  ┊ GC (mean ± σ):  3.06% ±  3.67%
+ Memory estimate: 6.30 MiB, allocs estimate: 164890.
+
+--- Result For LRSLib.Library() 10d12m ---
+BenchmarkTools.Trial: 21 samples with 1 evaluation.
+ Range (min … max):  188.252 ms … 391.961 ms  ┊ GC (min … max): 0.00% … 15.67%
+ Time  (median):     192.049 ms               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   244.236 ms ±  84.448 ms  ┊ GC (mean ± σ):  6.62% ±  7.02%
+ Memory estimate: 85.33 MiB, allocs estimate: 2246653.
+\end{verbatim}
