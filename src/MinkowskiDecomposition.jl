@@ -9,8 +9,8 @@ include("MinkowskiDecompositionPolyhedra.jl")
 export CalculateSummands
 export VisualizeDecomposition
 
-function CalculateSummands(A::Matrix{Int}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
-    uab, summands = MinkowskiSummandsPolyhedra(A, b, lib)
+function CalculateSummands(A::Matrix{Int}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
+    uab, summands = MinkowskiSummandsPolyhedra(A, b, lib, ignoreScaling=ignoreScaling)
     return summands
 end
 

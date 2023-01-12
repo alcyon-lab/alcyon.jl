@@ -144,16 +144,18 @@ function CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Po
     return bsMT \ b
 end
 
-function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib)
+function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
     bP = b
     Bs = Array{Rational}[]
     # Handle point summands
     dim = size(A, 2)
-    for i = 1:dim
-        point = convert(Polyhedra.Array{Rational}, zeros(dim))
-        point[i] = 1
-        b = A * point
-        push!(Bs, convert(Polyhedra.Array{Rational}, b))
+    if !ignoreScaling
+        for i = 1:dim
+            point = convert(Polyhedra.Array{Rational}, zeros(dim))
+            point[i] = 1
+            b = A * point
+            push!(Bs, convert(Polyhedra.Array{Rational}, b))
+        end
     end
     for ray in rays(UAb)
         poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, ray.a), lib)
@@ -180,7 +182,11 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
         b = collect(map((i) -> li * i, convert(Array{Rational}, b)))
         push!(Bs, b)
     end
-    lambdas = CalculateLambdas(Bs, bP)
+    if ignoreScaling
+        lambdas = fill(1 // 1, size(Bs, 1))
+    else
+        lambdas = CalculateLambdas(Bs, bP)
+    end
     summands = Polyhedra.Polyhedron[]
     for i in eachindex(Bs)
         b = Bs[i]
@@ -206,7 +212,7 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 - `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
 - `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
 """
-function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
+function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true)
     @assert (size(A, 1) == size(b, 1)) "Wrong Usage"
     m = size(A, 1)
     dim = size(A, 2)
@@ -254,7 +260,7 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
             UAb = UAb ∩ UAf
         end
     end
-    Summands = BuildSummandsFromUAb(A, b, UAb, lib)
+    Summands = BuildSummandsFromUAb(A, b, UAb, lib, ignoreScaling=ignoreScaling)
     return UAb, Summands
 end
 
@@ -262,11 +268,11 @@ function CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, lib::Poly
     return Polyhedra.polyhedron(hrep(sum(summands)), lib)
 end
 
-function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib)
+function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
     @assert(size(A, 2) <= 3)
     is3d = size(A, 2) == 3
     poly = BuildPolyhedraPolytope(A, b, lib)
-    @time uab, summands = MinkowskiSummandsPolyhedra(A, b, lib)
+    @time uab, summands = MinkowskiSummandsPolyhedra(A, b, lib, ignoreScaling=ignoreScaling)
     fig = Figure()
     summandCount = size(summands, 1)
     if is3d
