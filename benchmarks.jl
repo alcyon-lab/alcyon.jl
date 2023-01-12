@@ -79,7 +79,8 @@ for libPair in availableLibraries
     for example in examples
         examplename = example[1]
         A, b = example[2]
-        suite[libname][examplename] = @benchmarkable CalculateSummands($A, $b, $lib)
+        bench = @benchmarkable CalculateSummands($A, $b, $lib) evals = 5
+        suite[libname][examplename] = bench
     end
 end
 
@@ -94,9 +95,9 @@ for group in res
         result = bench[2]
         println("--- Result For $libname $examplename ---")
         io = IOBuffer()
-        show(io, "text/plain", collect(collect(res)[1][2])[1][2])
+        show(io, "text/plain", result)
         s = String(take!(io))
         println(s)
-        println()
+        println("--- ---")
     end
 end
