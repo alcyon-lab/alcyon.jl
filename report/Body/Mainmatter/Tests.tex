@@ -165,6 +165,8 @@ Test are written using \cite{Test.jl}. To run the tests, run all the content in 
 The tests are done in two stages, in first stage we check if the expected vertices in the test data is correct. To do that we build a polytope with given A and b, then compare each vertex of this polytope with the vertices in the test data.
 In the second stage, we calculate the summands of the polytope, then calculate the sum of the summand polytopes and compare its vertices with the vertices in the test data.
 Since Polyhedra.jl supports different backends, we tested our code with 3 backends:
+%In our testing process, we perform two stages. In the first stage, we verify that the expected vertices in the test data are correct. To do this, we construct a polytope using the given A and b, then compare each vertex of this polytope to the vertices in the test data. In the second stage, we calculate the summands of the polytope, then compute the sum of the summand polytopes and compare its vertices with the vertices in the test data. As the Polyhedra.jl library supports multiple backends, we conducted our tests using three different backends.
+
 \begin{itemize}
     \item CDDLib with exact precision
     \item CDDLib with floating point numbers
