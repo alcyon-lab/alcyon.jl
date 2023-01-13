@@ -1,7 +1,17 @@
 # MinkowskiDocumentation.jl Documentation
 
 
+## Exporteds
 
 ```@autodocs
-Modules = [MinkowskiDecompositionPolyhedra]
+Modules = [MinkowskiDecomposition]
+Private = false
+```
+
+
+## Inner functions / methods
+
+```@autodocs
+Modules = [MinkowskiDecomposition]
+Public = false
 ```

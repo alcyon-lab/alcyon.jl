@@ -1,16 +1,21 @@
+"""
+    DefaultLib = CDDLib.Library(:exact)
+
+Default backend library for Polyhedra.jl, if no library is specified, this will be used.
+"""
 DefaultLib = CDDLib.Library(:exact)
 
 
 """
-    BuildPolyhedraPolytope(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+    BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib])
 
 Build Polytope P from inequality system ``Ax <= b``, ``P = {x ∈ R^d : Ax ≤ b}``
 
 # Arguments
-- `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
 - `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
 """
-
 function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
     m, d = size(A)
     halfspaces = Array{HalfSpace}(undef, m)
@@ -21,13 +26,13 @@ function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector
 end
 
 """
-    BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+    BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
 
 Build hyperplanes where ``a_i = b`` and halfspaces where ``a_i <= b`` from A and b
 
 # Arguments
-- `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
-- `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
 """
 function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
     m = size(b, 1)
@@ -41,24 +46,25 @@ function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra
 end
 
 """
-    GetRaysOfKernel(At::Polyhedra.Matrix{Int})
+    GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
 
 Get rays of ker(A)
 
 # Arguments
-- `At::Polyhedra.Matrix{Int}`: ``A ∈ Z^{d×m}`` a matrix whose row vectors ``a_i ∈ Z^m``
+- `At::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{d×m}`` a matrix whose row vectors ``a_i ∈ Z^m``
 """
 function GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
     return convert(Array{Array{Rational}}, collect(eachcol(nullspacex(At))))
 end
 
 """
-    BuildOrthantCone(dim::Int)
+    BuildOrthantCone(dim::Int, [lib::Polyhedra.Library=DefaultLib])
 
 Build orthant cone in given dimension
 
 # Arguments
 - `dim::Int`: dimension of desired cone
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
 """
 function BuildOrthantCone(dim::Int, lib::Polyhedra.Library=DefaultLib)
     cones = Polyhedra.Array{Polyhedra.Array}(undef, dim)
@@ -71,12 +77,13 @@ function BuildOrthantCone(dim::Int, lib::Polyhedra.Library=DefaultLib)
 end
 
 """
-    BuildUACone(A::Polyhedra.Matrix{Int})
+    BuildUACone(A::Polyhedra.Matrix{<:Real}, [lib::Polyhedra.Library=DefaultLib])
 
 Build U(A) cone that is explained in the paper from ``A ∈ Z^{d×m}``
 
 # Arguments
-- `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}``
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
 """
 function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=DefaultLib)
     m = size(A, 1)
@@ -102,7 +109,7 @@ end
 
 
 """
-    GetAllFacesOfPolytope(polytope::CDDLib.Polyhedron{Rational{BigInt}})
+    GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
 
 Get all faces of given polytope.
 The result list is ordered by dimension of the faces (vertices, edges, ..., facets)
@@ -112,12 +119,24 @@ Note: it only returns 0 dimensional faces for now, it should be enough for the a
 ```
 
 # Arguments
-- `polytope::CDDLib.Polyhedron{Rational{BigInt}}`: Polytope
+- `polytope::Polyhedra.Polyhedron`: Polytope
 """
 function GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
     return Polyhedra.points(polytope) #, map(hs -> HyperPlane(hs.a, hs.β), halfspaces(hrep(polytope)))))
 end
 
+"""
+    GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{<:Real})
+
+Filter the hyperplanes which are superset of the given face (contains the face).
+```
+Note: it only works for 0 dimensional faces for now, it should be enough for the algorithm to work
+```
+
+# Arguments
+- `hyperplanes::Array{HyperPlane}`: HyperPlane set to be filtered
+- `face::Vector{<:Real}`: Face to be checked if it's a subset of the hyperplanes
+"""
 function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{<:Real})
     m = size(hyperplanes, 1)
     I = Array{Int}(undef, m)
@@ -133,6 +152,15 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
 end
 
 
+"""
+    CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Polyhedra.Vector{<:Real})
+
+Write b as a linear combination of bs, return the coefficients as bs.
+
+# Arguments
+- `bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}`: b vectors of summand polytopes
+- `b::Polyhedra.Vector{<:Real}`: b vector of the input polytope
+"""
 function CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Polyhedra.Vector{<:Real})
     bsM = Matrix{Rational}(undef, size(bs, 1), size(bs[1], 1))
     for i in eachindex(bs)
@@ -144,6 +172,20 @@ function CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Po
     return bsMT \ b
 end
 
+"""
+    BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false])
+
+Build the summands from the computed ``U(A)_b`` cone. It adds the 0 dimensioned summands and calculate the scales of the summands so that the sum of the result gives the input summand if `ignoreScaling` is false.
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``, b vector of the input polytope
+- `UAb::Polyhedra.Polyhedron`: ``U(A)_b`` cone
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+
+# Keyword Arguments
+- `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
+"""
 function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
     bP = b
     Bs = Array{Rational}[]
@@ -204,15 +246,19 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
 end
 
 """
-    MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{Rational})
+    MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
 
 Compute all Minkowski Decompositions of a given, integral d-dimensional polytope ``P = {x ∈ R^d : Ax ≤ b}``
 
 # Arguments
-- `A::Polyhedra.Matrix{Int}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
-- `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+
+# Keyword Arguments
+- `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
 """
-function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true)
+function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true)
     @assert (size(A, 1) == size(b, 1)) "Wrong Usage"
     m = size(A, 1)
     dim = size(A, 2)
@@ -264,11 +310,34 @@ function MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{Int}, b::Polyhedra.Vecto
     return UAb, Summands
 end
 
+"""
+    CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
+
+Compute the sum of the given polytopes, the result has no redundancy.
+
+# Arguments
+- `summands::Array{Polyhedra.Polyhedron}`: summand polytope list
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+"""
 function CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, lib::Polyhedra.Library=DefaultLib)
     return Polyhedra.polyhedron(hrep(sum(summands)), lib)
 end
 
-function VisualizeDecomposition(A, b, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
+"""
+    VisualizeDecomposition(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
+
+Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d polytopes.
+The result figure is contains the input polytope, summand polytopes and the sum of the summands.
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d`` where ``d <= 4``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+
+# Keyword Arguments
+- `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
+"""
+function VisualizeDecomposition(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
     @assert(size(A, 2) <= 3)
     is3d = size(A, 2) == 3
     poly = BuildPolyhedraPolytope(A, b, lib)
