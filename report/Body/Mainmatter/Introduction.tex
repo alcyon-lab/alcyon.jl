@@ -26,7 +26,6 @@ A polytope is a higher-dimensional analogue of a polygon. It is a geometric obje
 \subsection{Representations}
 There are two different representations of polytopes, H-Representation and V-Representation. The H-representation is a way of describing the geometric properties of a polytope using a set of linear inequalities, while the V-representation is a way of describing the geometric properties of a polytope using a set of vertices.
 
-\newpage
 \subsubsection{H-Representation}
 In H-representation (also known as the halfspace representation), each inequality defines a halfspace, and the intersection of these halfspaces forms the polytope. For example, a two-dimensional polytope (such as a triangle) can be represented using three inequalities, while a three-dimensional polytope (such as a tetrahedron) can be represented using four inequalities. 
 
@@ -45,22 +44,25 @@ For example these inequalities gives a triangle:
     \label{fig:hrep}
 \end{figure}
 
-\newpage
-
 \subsubsection{V-Representation}
 In V-representation (also known as the vertex representation), each vertex is a point in d-dimensional space, where d is the dimension of the polytope, the polyhedron is represented as the convex hull of these vertices. The convex hull of a set of vertices is the tightest fitting convex shape around the vertices. The vertices of the polytope are connected by edges to form the faces of the polytope.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.3\textwidth]{Imgs/v-rep.png}
+    \includegraphics[width=0.25\textwidth]{Imgs/v-rep.png}
     \caption{A triangle is a convex hull of 3 vertices}
     \label{fig:vrep}
 \end{figure}
 
 \section{Minkowski Sum of Convex Polytopes}
 
-%what is minkowski decomposition
+The Minkowski sum of two convex polytopes is a mathematical operation that combines the shapes of the two polytopes into a single, new polytope. It is defined as the convex hull of points that can be obtained by taking the sum of any pair of points, one from each of the original polytopes.
 
-%why do we need it
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Imgs/minkowski-sum.jpg}
+    \caption{Minkowski summation of a cube and tetrahedron}
+    \label{fig:vrep}
+\end{figure}
 
-%about the algorithm
+We can show a polytope as a sum of other polytopes. If a polytope can not be described as a sum of two other polytope it is called indecomposible. Each polytope that composes the final polytope is called minkowski summand of this polytope. In our work, we compute all possible minkowski summands of a given polytope.

@@ -2,8 +2,8 @@
 \addcontentsline{toc}{chapter}{Appendices}
 
 \section*{Appendix 1: Implemented Algorithm}
-
-The algorithm given in \cite{Paper76}
+\label{Appendix 1}
+The algorithm given in paper \cite{Paper.76}.
 
 \begin{figure}[!htbp]
     \centering
@@ -13,9 +13,9 @@ The algorithm given in \cite{Paper76}
 \end{figure}
 
 \newpage
-\section*{Appendix 2: Documentation}
-
-Generated with \cite{Documenter.jl}
+\section*{Appendix 2: API Documentation}
+\label{appendix2}
+Generated with Documenter.jl \cite{Documenter.jl}
 \bigskip\bigskip
 
 {
@@ -35,7 +35,7 @@ Generated with \cite{Documenter.jl}
     fontsize = \scriptsize,
     frame = leftline,
 }
-
+\scriptsize
 \label{497075891912965612}{}
 {\large Exporteds}
 
@@ -55,7 +55,7 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
 
 
 \item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
@@ -87,7 +87,7 @@ Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\) where \(d <= 4\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\) where \(d <= 4\)
 
 
 \item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
@@ -106,7 +106,6 @@ Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d
 
 \end{adjustwidth}
 
-\bigskip
 {\large Inner functions / methods}
 
 \label{4096611982444108061}{}
@@ -138,7 +137,7 @@ Build hyperplanes where \(a_i = b\) and halfspaces where \(a_i <= b\) from A and
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
 
 
 \item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
@@ -184,7 +183,7 @@ Build Polytope P from inequality system \(Ax <= b\), \(P = {x ∈ R^d : Ax ≤ b
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
 
 
 \item \texttt{b::Polyhedra.Vector\{Rational\}}: \(b ∈ R^m\)
@@ -210,7 +209,7 @@ Build the summands from the computed \(U(A)_b\) cone. It adds the 0 dimensioned 
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
 
 
 \item \texttt{b::Polyhedra.Vector\{Rational\}}: \(b ∈ R^m\), b vector of the input polytope
@@ -245,7 +244,7 @@ Build U(A) cone that is explained in the paper from \(A ∈ Z^{d×m}\)
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\)
 
 
 \item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
@@ -298,8 +297,8 @@ Compute the sum of the given polytopes, the result has no redundancy.
 
 \end{itemize}
 
-\newpage
 \end{adjustwidth}
+\newpage
 \hypertarget{3409564260249581427}{\texttt{MinkowskiDecomposition.GetAllFacesOfPolytope}}  -- {Method.}
 
 \begin{adjustwidth}{2em}{0pt}
@@ -387,7 +386,7 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 \textbf{Arguments}
 
 \begin{itemize}
-\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m×d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
 
 
 \item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
