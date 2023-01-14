@@ -1,0 +1,4 @@
+This file stood in for a 100.46 MB version of ds.json (git blob b44a28cc59c675b724fd887e3ae2e1e61e55b24f)
+from the history of the RootIsolation dataset (h sabri, commit a086cc14 "dataset (5 types) created" and its
+successors until the file was moved). GitHub refuses files over 100 MB, so this one version was
+replaced in alcyon.jl's history (2026-12-04). The later, current ds.json files are unchanged.

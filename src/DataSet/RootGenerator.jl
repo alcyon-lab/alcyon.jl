@@ -5,11 +5,7 @@ signGenerator = () -> (rand(0:1) == 0) ? -1 : 1
 integerGenerator = (max,min=1) -> T(rand(min:max))
 
 
-rootToString = (root::Vector) -> string("(",root[1],")^(",root[2],")")
-RegexRational=r"[+-]?\d+[//]+\d+"
-isRational = (str::AbstractString) -> occursin(RegexRational, str)
-parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); return parseInteger(spl[1]) // parseInteger(spl[2])) 
-parseInteger = (str::AbstractString) ->  parse(T, strip(str))
+
 
 
 
@@ -26,7 +22,7 @@ function tryAddToSet(set, rootBase, rootDegree)
     return true
 end
 
-function generateUniqueRoots(degree::Int, numBound:: Int, denBound:: Int , indexBound::Int)
+function generateUniqueRoots(degree::Int, numBound, denBound:: Int , indexBound::Int)
     if(degree<2)
         throw(DomainError("Degree must be 3 or more"))
     elseif(numBound<1 || denBound<1 || indexBound<1) 

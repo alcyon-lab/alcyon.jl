@@ -7,8 +7,19 @@ using JSON
 include("../File/FileUtility.jl")
 include("PolynomialWithRoots.jl")
 include("RootGenerator.jl")
+include("../PolynomialUtility/PolynomialUtility.jl") 
 
-@enum WithRoots int rat irr coe mig
+T = BigInt
+
+#rootToString = (root::Vector) -> string("(",root[1],")^(",root[2],")")
+RegexRational=r"[+-]?\d+[//]+\d+"
+isInteger = (str::AbstractString) -> occursin(r"[+-]?\d", str)
+isRational = (str::AbstractString) -> occursin(RegexRational, str)
+parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); return parseInteger(spl[1]) // parseInteger(spl[2])) 
+parseInteger = (str::AbstractString) ->  parse(T, strip(str))
+
+
+@enum PolyType int rat irr coe mig
 #=
 mutable struct TestSet
     list#:: Vector{PolynomialWithRoots.TestPolynomial}
@@ -120,91 +131,226 @@ function getCoefficientBitSize(num)
 end
 
 function getRandomIntegerCoefficientPolynomial(pRing, degree:: Int, bitSize:: Int)
-    coeffBound = 2^bitSize
+    coeffBound = BigInt(2)^(bitSize+1)
     p=rand(pRing, degree, -coeffBound: coeffBound)
-    return (p, coe::WithRoots)
+    return (p, coe::PolyType)
 end
 
 function getMignottePolynomial(pRing, degree, bitSize)
-    aBound = 2^bitSize
+    aBound = BigInt(2)^bitSize
     a = RootGenerator.integerGenerator(aBound,2)
-    c = zeros(Int64,degree+1)
+    c = zeros(BigInt,degree+1)
     c[1] = -2
     c[2] = 4*a
     c[3] = -2*a*a
     c[degree+1] = 1
-    return pRing(c), mig::WithRoots
-end
-
-function getPolynomWithRoots(pRing, degree:: Int, bitSize::Int, type:: WithRoots)
-    numBound = 2^(bitSize)
-    denBound = 1
-    indexBound = 1
-    if(type== int::WithRoots)
-        println("int")
-        numBound = 2^(bitSize-6)
-    elseif(type== rat::WithRoots)
-        println("rat")
-        numBound = 2^(bitSize-8)
-        denBound = numBound
-    elseif(type == irr::WithRoots)
-        println("irr")
-        numBound = 2^(bitSize)
-        indexBound = 5
-    end
-    println("numBound: $numBound, $type")
-    set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
-    cf = PolynomialWithRoots.getPolynomialCoefficients(set) 
-    return pRing(cf), type
+    return pRing(c), mig::PolyType
 end
 
 function serializeOscarPolynom(polynom)   
     return  join(map( item -> string(item) ,Oscar.coefficients(polynom)),", ")
 end
 
-function addToDict(dict,p,t)
-    deg = Oscar.degree(p)
+function tryAddToDict(dict, p, t)   
     bitSize = getPolynomialBitSize(p)
+    if(bitSize>130 || bitSize<80)
+       return false
+    end
+    deg = Oscar.degree(p)
     ds = "$deg-$bitSize"
     di= get(dict, string(t),0)
     v = get(di, ds, 0)
-    if v!=0        
-        push!(v, serializeOscarPolynom(p))
+    if v!=0   
+        if (length(v)<100)
+            push!(v, serializeOscarPolynom(p))
+            return true
+        end 
     else
-        di[ds] = [ serializeOscarPolynom(p)]
+        di[ds] = [serializeOscarPolynom(p)]
+        return true
+    end
+    return false
+end
+
+function fillMignotteData(dict, degree, repeat)
+    ZRing, x = PolynomialRing(ZZ, "x") 
+    count = 0
+    for bitSize=10:100
+        for i=1:repeat   
+            polynom, type = getMignottePolynomial(ZRing, degree, bitSize)        
+            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
+        end 
+    end     
+    return count 
+end
+
+function fillRandomCoefficientData(dict,degree,repeat)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    for bitSize=40:120
+        for i=1:repeat   
+            polynom, type = getRandomIntegerCoefficientPolynomial(RRing, degree, bitSize)        
+            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
+        end 
+    end     
+    return count 
+end
+function fillIrrationalRootData(dict, degree, repeat)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    for bitSize=10:100
+        numBound = BigInt(2) ^ bitSize
+        denBound = 1
+        indeBound = 5
+        for i=1:repeat             
+            set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indeBound)
+            polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))  
+            type = irr::PolyType     
+            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
+        end 
+    end     
+    return count 
+end
+function fillRationalRootData(dict, degree, repeat)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    for bitSize=3:15
+        numBound = 2 ^ bitSize
+        denBound = numBound
+        indexBound = 1
+        for i=1:repeat             
+            set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
+            polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))  
+            type = rat::PolyType 
+            #println(getPolynomialBitSize(polynom))    
+            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
+        end 
+    end     
+    return count 
+end
+
+function fillIntegerRootData(dict, degree, repeat)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    for bitSize=4:15
+        numBound = 2 ^ bitSize
+        denBound = 1
+        indexBound = 1
+        for i=1:repeat             
+            set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
+            polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))  
+            type = int::PolyType     
+            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
+        end 
+    end     
+    return count 
+end
+
+function pritnDictTree(dict)
+    for (key, value) in dict
+        println(key)
+        for (k2, v2) in value
+            println("\t$k2\t $(length(v2))")            
+        end
+    end
+end
+function printDataOfDegree(dict, degree, fromBitSize, toBitSice)
+    ss = ["int", "rat", "irr", "coe", "mig"]
+    for (j, item) in enumerate(ss)            
+        print("\t$(item)")
+    end
+    print("\n")
+    for i=fromBitSize:toBitSice
+        cl= "$degree-$i"
+        print(cl)
+        for (j, item) in enumerate(ss)            
+            print("\t$(getClusterLength(dict, item, cl)) ")
+        end
+        print("\n")
     end
 end
 
 
-function updateJSON()
-    sourceFile = "dict1.json"
+function fillJSONData(sourceFile)    
     js = FileUtility.readFromFile(sourceFile)
-    d = JSON.parse(js)
-    degree = 10
-    bitSize = 10
+    dict = JSON.parse(js)
+    #dg = [10,11,12,13,14,15,16,17,18,19,20]
+    dg = [20]
+    for i =1:lastindex(dg)
+        degree = dg[i]
+        println("degree:$degree")
+        count =0
+        count = count + fillMignotteData(dict,degree,500)
+        count = count + fillRandomCoefficientData(dict,degree,1000)
+        count = count + fillIrrationalRootData(dict, degree,1000)
+        count = count + fillRationalRootData(dict, degree,5000)
+        count = count + fillIntegerRootData(dict, degree,5000)
+        println("$count added")
+        printDataOfDegree(dict,degree,79,131)
+    end
+    FileUtility.writeToFile(sourceFile, JSON.json(dict))  
+end
+
+
+parseCoefficient = (s::AbstractString) -> isRational(s) ? parseRational(s) : (isInteger(s) ? (parseInteger(s)//1) : nothing)
+parsePolynomial = (s::AbstractString) -> map( item -> parseCoefficient(item) , split(s, ","))
+
+function getCluster(dict, type, cluster)
     R, x = PolynomialRing(QQ, "x") 
-    S, x = PolynomialRing(ZZ, "x") 
-    for i=1:100
-    p1, t1 = getPolynomWithRoots(R, degree, bitSize, int::WithRoots)
-    p2, t2 = getPolynomWithRoots(R, degree, bitSize, rat::WithRoots)
-    p3, t3 = getPolynomWithRoots(R, degree, bitSize, irr::WithRoots)
-    p4, t4 = getRandomIntegerCoefficientPolynomial(S, degree, bitSize)
-    p5, t5 = getMignottePolynomial(S, degree, bitSize)
-    addToDict(d,p1,t1)
-    addToDict(d,p2,t2)
-    addToDict(d,p3,t3)
-    addToDict(d,p4,t4)
-    end    
-    jSonString = JSON.json(d)
-    FileUtility.writeToFile(sourceFile,jSonString)    
+    t = get(dict, type, 0)
+    if(t != 0)
+        return get(t, cluster, [])
+    end
 end
 
+function getClusterLength(dict, type, cluster)
+    return length(getCluster(dict,type,cluster))
 end
 
-#DataSet.writeRandomCoefficientSet(30, 10, 10)
-#DataSet.writeMignotteSet(10,20,10)
-#DataSet.getMignottePolynomial(20,18)
-DataSet.updateJSON()
+function getPolynomialCoefficients(dict, type, cluster, index)
+    cl = getCluster(dict,type,cluster)
+    return parsePolynomial(cl[index])
+end
+
+
+function readJSONData(sourceFile)
+    js = FileUtility.readFromFile(sourceFile)
+    dict = JSON.parse(js)
+    #println(Polynomial(getPolynomialCoefficients(dict,"mig","15-83",1)))   
+
+    #checkAllDataset(dict, (cf) -> PolynomialUtility.isSquareFree(Polynomial(cf)) )
+end
+
+function checkAllDataset(dict, checker:: Function)
+    # !! LONG RUNNING FUNCTION. ALREADY CHECKED FOR "ds.json". !!
+    for type in ["int", "rat", "irr", "coe", "mig"]
+        println(type)
+        for degree =10:20
+            println("degree: $degree")
+            for bitSize=80:130    
+                cluster = getCluster(dict, type, "$degree-$bitSize")
+                for (i, ci) in  enumerate(cluster)
+                    coeffVector = parsePolynomial(ci)
+                    if(!checker(coeffVector))
+                        println("NOT SQUARE FREE type:$type degree:$degree bitSize:$bitSize index:$i")
+                        println(coeff)
+                        return false
+                    end
+                end
+            end
+        end
+    end
+    return true
+end
+
+
+
+end
+DataSet.readJSONData("ds.json")
+
+
+#DataSet.fillJSONData("ds.json")
+
 
 
 
