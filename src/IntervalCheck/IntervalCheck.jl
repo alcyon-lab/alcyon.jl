@@ -9,12 +9,13 @@ include("../PolynomialUtility/PolynomialUtility.jl")
 include("../Vincent/Vincent.jl")
 include("../Sturm/Sturm.jl")
 
+T = BigInt
 
 vincentSolver = (polynom) ->  VincentModule.Vincent(polynom)
 sturmSolver = (polynom) -> SturmModule.Sturm(polynom)
 
 
-T = Int128
+
 """ 
 Checks whether a number is in interval
 """

@@ -48,13 +48,13 @@ end
 CF (VAS) algorithm.
   """
 
-  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}},sign::Int)   
-
+  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)  
+   
     count_sign_changes= PolynomialUtility.signCount(coeffs(polynom))    
     if(count_sign_changes==0)
         return
     elseif(count_sign_changes==1)    
-        push!(intervals,getInterval(cf,sign))
+        push!(intervals,getInterval(cf,sign))        
         return
     end   
     isOneRoot = (polynom(1)==0)
@@ -65,7 +65,8 @@ CF (VAS) algorithm.
     end
     lowerbound= PolynomialUtility.PLB(polynom)
     if lowerbound>1 
-        polynom= PolynomialUtility.transformation(polynom,lowerbound)            
+        polynom= PolynomialUtility.transformation(polynom,lowerbound)
+        #println("len cf: $(length(cf))")            
         cf[end]=cf[end]+lowerbound 
     end
 
@@ -81,6 +82,7 @@ CF (VAS) algorithm.
     if isOneRoot
       push!(intervals,[root_corresponding_to_1,root_corresponding_to_1])  
     end
+
     VAS(polynom1inf,cf1inf,intervals,sign)
    return     
   end
@@ -102,21 +104,55 @@ Sorts isolation intervals
   """ 
 Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) method.
   """
+ 
+
+#=   function CF(A, M::Function, intervals)
+    println("M: $(M(0)) - $(M(1))")
+    if(A(0) == 0)
+      push!(intervals, [0,0])
+      A = PolynomialUtility.divideX(A)
+      CF(A, M , intervals)
+    end
+    V = PolynomialUtility.signCount(A)
+    if (V==0)
+      return
+    end
+    if(V==1)
+      push!(intervals,[M(0), M(1//0)])
+      return
+    end
+    b = PolynomialUtility.PLB(A)
+    println("b: $b")
+    if(b>1)
+      A = PolynomialUtility.transformation(A,b)
+      MM = (x) -> M(x+b)
+      M = MM
+    end
+    CF( PolynomialUtility.transformation(A,1), (x) -> M(x+1), intervals )
+    CF( PolynomialUtility.revTransformation(A,1), (x) -> M(1//(x+1)), intervals )
+
+  end =#
+
 
   function Vincent(polynom::Polynomial{T}) where T<:Number
     
 
-    cf=[0]
+    cf=[BigInt(0)]
     intervals=Vector{Vector{Number}}()
 
     sign =1
+
     VAS(polynom,cf,intervals,sign)
+    Mf= (x)->x
+    
+    #CF(polynom, Mf , intervals)
     
 
     polynom_minus= PolynomialUtility.minusPolynomial(polynom)
-    cf_minus=[0]
+    cf_minus=[BigInt(0)]
     sign= -1
-    VAS(polynom_minus,cf_minus,intervals,sign)
+
+    VAS(polynom_minus,cf_minus,intervals,sign )
 
     sortIntervals(intervals)
     for i=1:lastindex(intervals)
@@ -124,7 +160,7 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     end
 
     if(length(intervals)==0)
-        println("no real root")
+        #println("no real root")
     end
     
     return intervals

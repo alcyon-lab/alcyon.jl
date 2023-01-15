@@ -8,7 +8,7 @@ include("../Sturm/Sturm.jl")
 include("../DataSet/DataSet.jl")
 include("../File/FileUtility.jl")
 
-
+#=
 function performanceSet(set, solver:: Function)
     for i= 1:lastindex(set.list)
         performanceSinglePolynomial(set.list[i].polynom, solver)
@@ -17,6 +17,14 @@ end
 
 function performanceSinglePolynomial(polynom:: Polynomial, solver:: Function)
         intervals = solver(polynom)
+end
+
+function performanceSetVincent(dataSet)
+    performanceSet(dataSet, IntervalModule.vincentSolver)
+end
+
+function performanceSetSturm(dataSet)
+    performanceSet(dataSet, IntervalModule.sturmSolver)
 end
 
 
@@ -42,12 +50,7 @@ function generateAndSaveDataSet(count:: Int, degree::Int, numBound:: Int, denBou
 end
 
 
-function performanceSetVincent(dataSet)
-    performanceSet(dataSet, IntervalModule.vincentSolver)
-end
-function performanceSetSturm(dataSet)
-    performanceSet(dataSet, IntervalModule.sturmSolver)
-end
+
 types = ["int","rat","irr"] 
 degreeLower = 10
 degreeUpper = 20
@@ -69,8 +72,8 @@ function createSetGroup()
         end
     end
 end
-
-function benchmarkSetGroup()
+=#
+ function benchmarkSetGroup()
     suite = BenchmarkGroup()
         for j = 1: lastindex(types)
         suite[types[j]]= BenchmarkGroup()
@@ -87,6 +90,42 @@ function benchmarkSetGroup()
 
     results = run(suite)
     BenchmarkTools.save("res2.json",results)
+end
+ 
+
+ function performanceSet(dict, type, cluster, solver:: Function)
+    for index= 1:100
+        coefs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
+        polynom = Polynomial(coefs)
+        performanceSinglePolynomial(polynom, solver)
+    end
+end
+
+function performanceSinglePolynomial(polynom:: Polynomial, solver:: Function)
+        intervals = solver(polynom)
+end
+
+ 
+function benchmarkSetGroup()
+    dict = DataSet.readJSONData("ds.json")
+    types = ["int", "rat", "irr", "coe", "mig"]
+    
+    suite = BenchmarkGroup()
+    #bitSize = 100
+    degree = 20
+    bs = [80,85,90,95,100,105,110,115,120,125,130]
+    for type in types
+        suite[type]= BenchmarkGroup()
+        for bitSize in bs
+            cluster = "$degree-$(bitSize)"
+            categoryV = "$(cluster)v"
+            suite[type][categoryV] = @benchmarkable performanceSet($dict, $type, $cluster, IntervalModule.vincentSolver) samples=10 seconds=10 setup=(println($categoryV))
+            categoryS =  "$(cluster)s"
+            suite[type][categoryS] = @benchmarkable performanceSet($dict, $type, $cluster, IntervalModule.sturmSolver) samples=10 seconds=10 setup=(println($categoryS))
+        end
+    end
+    results = run(suite)
+    BenchmarkTools.save("d(20)bs(80-130).json",results)
 end
 
 end

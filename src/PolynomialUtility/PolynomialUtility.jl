@@ -181,25 +181,78 @@ Calculates p(-x)
   """ 
   Calculates lower bound (reciprocal of reverse polynomial upper bound) 
   """
-    function PLB(polynom::Polynomial)
-        revPoly = revPolynomial(polynom)
-        return 1 // PUB(revPoly)
+
+  @inline function PLB(polynom::Polynomial) 
+    revPoly = revPolynomial(polynom)
+    return  floor(BigInt, 1/Kioustelidis_Float(revPoly))
+   end
+
+   @inline function PUB(polynom::Polynomial)
+    return ceil(BigInt, Kioustelidis_Float(polynom))
+  end
+
+   function cauchyI_Float(polynom:: Polynomial)
+    maxValue = 0
+    n = length(polynom)-1  
+    fn = coeffs(polynom)[n+1]  
+    for j = 0: (n-1)
+      fj = coeffs(polynom)[j+1]
+      vv = abs(fj/fn)
+      (maxValue< vv) && (maxValue =vv)
+      #end
     end
+    return BigFloat(1+maxValue)
+   end
+
+   @inline function cauchyII_Float(polynom:: Polynomial)
+    maxValue = 0
+    n = length(polynom)-1  
+    fn = coeffs(polynom)[n+1]  
+    for j = 0: (n-1)
+      fj = coeffs(polynom)[j+1]
+      vv = (n * abs(fj/fn))^(1/(n-j))
+      (maxValue< vv) && (maxValue =vv)
+      #end
+    end
+    return BigFloat(maxValue)
+   end
+
+   @inline function Kioustelidis_Float(polynom:: Polynomial)   
+    maxValue = 0
+    n = length(polynom)-1  
+    fn = coeffs(polynom)[n+1]  
+    for k = 1: n
+      fnk = coeffs(polynom)[(n-k)+1]
+      vv = (abs(fnk/fn))^(1/k)
+      (maxValue< vv) && (maxValue =vv)
+      #end
+    end
+    return BigFloat(2* maxValue)
+   end
+
+
+
+
     """ 
     Calculates upper bound (Cauchy) 
     """
-    function PUB(polynom::Polynomial)
+    #= @inline function PUB(polynom::Polynomial)
         coefficients = coeffs(polynom)
         lead = leading(polynom)
         maxValue = 0
-        for i = 1:lastindex(coefficients)
+        sum = 0
+        for i = 1:(lastindex(coefficients)-1)            
             rate = abs(coefficients[i]//lead)
+            sum = sum + rate
             if(maxValue < rate)
                 maxValue = rate
             end
         end
+        if(sum< 1) 
+          return 1
+        end
         return maxValue + 1
-    end
+    end =#
 
 end # module 
 

@@ -12,6 +12,7 @@ include("../PolynomialUtility/PolynomialUtility.jl")
 T = BigInt
 
 #rootToString = (root::Vector) -> string("(",root[1],")^(",root[2],")")
+
 RegexRational=r"[+-]?\d+[//]+\d+"
 isInteger = (str::AbstractString) -> occursin(r"[+-]?\d", str)
 isRational = (str::AbstractString) -> occursin(RegexRational, str)
@@ -316,6 +317,7 @@ end
 function readJSONData(sourceFile)
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
+    return dict
     #println(Polynomial(getPolynomialCoefficients(dict,"mig","15-83",1)))   
 
     #checkAllDataset(dict, (cf) -> PolynomialUtility.isSquareFree(Polynomial(cf)) )
@@ -343,11 +345,15 @@ function checkAllDataset(dict, checker:: Function)
     return true
 end
 
-
+function demofunction()
+    dict = readJSONData("ds.json")
+    cfs = getPolynomialCoefficients(dict,"rat","20-130",1)
+    println(cfs)
+end
 
 end
-DataSet.readJSONData("ds.json")
-
+#DataSet.readJSONData("ds.json")
+#DataSet.demofunction()
 
 #DataSet.fillJSONData("ds.json")
 

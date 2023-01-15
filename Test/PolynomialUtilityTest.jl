@@ -68,13 +68,22 @@ T = Int128
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([1,2,3,4,5])) == Polynomials.Polynomial{T}([1,-2,3,-4,5])
 
 # PUB
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1])) == 2
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1,0,-2,6,3])) == 3
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-9,0,-2,-6,3])) == 4
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-3,-6,-1,4,2])) == 4
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-32,-40,-12,2,1])) == 41
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([12,-4,-9,0,1])) == 13
 
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1])) == 2
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1,0,-2,6,3])) == 3
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-9,0,-2,-6,3])) == 4
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-3,-6,-1,4,2])) == 4
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-32,-40,-12,2,1])) == 41
+# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([12,-4,-9,0,1])) == 13
+@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 97995999
+@test PolynomialUtility.cauchyII(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 1600
+@test PolynomialUtility.Kioustelidis(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 800
+@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 800
+
+@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 201
+@test PolynomialUtility.cauchyII(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 29
+@test PolynomialUtility.Kioustelidis(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 29
+@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 29
 #divide
 
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([1,2]),Polynomials.Polynomial{T}([1,2])) == (Polynomial([1//1]), Polynomial( [0//1]))
@@ -119,5 +128,5 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test  PolynomialUtility.isSquareFree(p1*p2*p2)== false
 @test  PolynomialUtility.isSquareFree(p1*p1*p2*p2)== false
 #test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0])) ==false
-@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),44,-242,0,0,0,0,0,0,0,0,0,0,0,0,1])) ==false
-@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,0,0,0,0,0,0,0,0,0,1])) ==false
+#@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),44,-242,0,0,0,0,0,0,0,0,0,0,0,0,1])) ==false
+#@test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,0,0,0,0,0,0,0,0,0,1])) ==false

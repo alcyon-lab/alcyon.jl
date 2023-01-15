@@ -62,7 +62,7 @@ function bisection(sturmSequence, lower, sc_lower, upper, sc_upper,intervals)
     if(upper-lower>2)
         mid= round(Int128,(upper+lower)*Float64(0.5))
     else
-        mid = Rational{Int128}(upper+lower) *(1//2)
+        mid = Rational{BigInt}(upper+lower) *(1//2)
     end    
     sc_mid = signCount(sturmSequence,mid) 
     if(sc_mid<sc_lower)
