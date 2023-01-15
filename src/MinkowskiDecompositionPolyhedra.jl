@@ -239,7 +239,9 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
         end
         if lambda != 0
             summand = BuildPolyhedraPolytope(A, lambda * b, lib)
-            push!(summands, summand)
+            if !Polyhedra.isempty(summand)
+                push!(summands, summand)
+            end
         end
     end
     return summands
