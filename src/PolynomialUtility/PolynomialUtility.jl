@@ -184,11 +184,11 @@ Calculates p(-x)
 
   @inline function PLB(polynom::Polynomial) 
     revPoly = revPolynomial(polynom)
-    return  floor(BigInt, 1/Kioustelidis_Float(revPoly))
+    return  floor(BigInt, 1/cauchyII_Float(revPoly))
    end
 
    @inline function PUB(polynom::Polynomial)
-    return ceil(BigInt, Kioustelidis_Float(polynom))
+    return ceil(BigInt, cauchyII_Float(polynom))
   end
 
    function cauchyI_Float(polynom:: Polynomial)
@@ -210,7 +210,7 @@ Calculates p(-x)
     fn = coeffs(polynom)[n+1]  
     for j = 0: (n-1)
       fj = coeffs(polynom)[j+1]
-      vv = (n * abs(fj/fn))^(1/(n-j))
+      vv = (n * BigFloat(abs(fj/fn)))^(1/(n-j))
       (maxValue< vv) && (maxValue =vv)
       #end
     end
@@ -253,6 +253,25 @@ Calculates p(-x)
         end
         return maxValue + 1
     end =#
+
+    function getBitSizeOfVector(cs) 
+      maxSize = getCoefficientBitSize(cs[1])
+      for i=2:lastindex(cs)
+          bsi = getCoefficientBitSize(cs[i])
+          bsi> maxSize && (maxSize=bsi)
+      end
+      return maxSize
+  end
+  
+  function getBitSizeOfCoefficient(num)
+      (num==0) && return 0
+      r = Rational(num//1)
+      return floor(Int,log2(abs(numerator(r)))+ log2(abs(denominator(r))))
+  end
+
+  function serializeVector(cfs)   
+    return  join(map( item -> string(item) ,cfs),", ")
+end
 
 end # module 
 
