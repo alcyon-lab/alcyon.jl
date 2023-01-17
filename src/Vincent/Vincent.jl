@@ -1,7 +1,10 @@
 module VincentModule
 
 using Polynomials
+using StringBuilders
+
 include("../PolynomialUtility/PolynomialUtility.jl")
+include("../../benchmark/FileUtility.jl")
 
   """
   Calculates convergent by using previous two convergents
@@ -48,13 +51,16 @@ end
 CF (VAS) algorithm.
   """
 
-  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)  
-   
+  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int, sb)  
+    append!(sb, "polynom:$polynom\n")
     count_sign_changes= PolynomialUtility.signCount(coeffs(polynom))    
     if(count_sign_changes==0)
+      append!(sb, "no root\n")
         return
-    elseif(count_sign_changes==1)    
-        push!(intervals,getInterval(cf,sign))        
+    elseif(count_sign_changes==1) 
+      addedInterval = getInterval(cf,sign)   
+        push!(intervals,addedInterval)            
+        append!(sb, "addedInterval: $addedInterval\n")    
         return
     end   
     isOneRoot = (polynom(1)==0)
@@ -62,14 +68,20 @@ CF (VAS) algorithm.
       cf_root_1= deepcopy(cf)    
       cf_root_1[end]=cf_root_1[end]+1
       root_corresponding_to_1=getConvergents(cf_root_1)[2]*sign 
+      append!(sb, "*********ROOT FOUND: [$root_corresponding_to_1,$root_corresponding_to_1]\n")  
+      push!(intervals,[root_corresponding_to_1,root_corresponding_to_1])
     end
-    lowerbound= PolynomialUtility.PLB(polynom)
+    lowerbound= PolynomialUtility.PLB(polynom)    
     if lowerbound>1 
-        polynom= PolynomialUtility.transformation(polynom,lowerbound)
-        #println("len cf: $(length(cf))")            
-        cf[end]=cf[end]+lowerbound 
+        modifiedlb = lowerbound-1
+        polynom= PolynomialUtility.transformation(polynom,modifiedlb)          
+        cf[end]=cf[end]+modifiedlb 
     end
-
+    append!(sb, "lowerbound: $lowerbound\n") 
+    #println("polynom: $polynom")
+    #println("lb: $lowerbound")
+    #println("cf: $cf")
+    
     polynom01 = PolynomialUtility.revTransformation(polynom,1)
     cf01 = deepcopy(cf)
     push!(cf01,1)  
@@ -78,12 +90,13 @@ CF (VAS) algorithm.
     cf1inf = deepcopy(cf)
     cf1inf[end]=cf1inf[end]+1
 
-    VAS(polynom01,cf01,intervals,sign)  
-    if isOneRoot
+    append!(sb, "callFor (01) cf: $cf \n") 
+    VAS(polynom01,cf01,intervals,sign,sb)  
+#=     if isOneRoot
       push!(intervals,[root_corresponding_to_1,root_corresponding_to_1])  
-    end
-
-    VAS(polynom1inf,cf1inf,intervals,sign)
+    end =#
+    append!(sb, "callFor (1inf) cf: $cf \n") 
+    VAS(polynom1inf,cf1inf,intervals,sign,sb)
    return     
   end
 
@@ -105,11 +118,11 @@ Sorts isolation intervals
 Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) method.
   """
  
-
-#=   function CF(A, M::Function, intervals)
+#=
+   function CF(A, M::Function, intervals)
     println("M: $(M(0)) - $(M(1))")
     if(A(0) == 0)
-      push!(intervals, [0,0])
+      push!(intervals, [M(0),M(0)])
       A = PolynomialUtility.divideX(A)
       CF(A, M , intervals)
     end
@@ -130,9 +143,8 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     end
     CF( PolynomialUtility.transformation(A,1), (x) -> M(x+1), intervals )
     CF( PolynomialUtility.revTransformation(A,1), (x) -> M(1//(x+1)), intervals )
-
-  end =#
-
+  end 
+=#
 
   function Vincent(polynom::Polynomial{T}) where T<:Number
     
@@ -141,10 +153,11 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     intervals=Vector{Vector{Number}}()
 
     sign =1
-
-    VAS(polynom,cf,intervals,sign)
-    Mf= (x)->x
+    sbp =StringBuilder() 
+    VAS(polynom,cf,intervals,sign,sbp)
+    #FileUtility.writeToFile("VincentDatail.txt",String(sbp))
     
+    #Mf= (x)->x    
     #CF(polynom, Mf , intervals)
     
 
@@ -152,7 +165,9 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     cf_minus=[BigInt(0)]
     sign= -1
 
-    VAS(polynom_minus,cf_minus,intervals,sign )
+    VAS(polynom_minus,cf_minus,intervals,sign, sbp )
+    #Mf= (x)->-x    
+    #CF(polynom_minus, Mf , intervals)
 
     sortIntervals(intervals)
     for i=1:lastindex(intervals)

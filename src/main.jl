@@ -4,63 +4,55 @@ using BenchmarkTools
 
 #include("PerformanceTest/PerfromanceTest.jl")
 include("PolynomialUtility/PolynomialUtility.jl")
-include("IntervalCheck/OscarIntervalCheck.jl")
+#include("IntervalCheck/OscarIntervalCheck.jl")
 include("Vincent/Vincent.jl")
-include("DataSet/DataSet.jl")
+include("../benchmark/DataSet.jl")
+#include("DataSet/DataSet.jl")
 #include("File/FileUtility.jl")
-include("IntervalCheck/IntervalCheck.jl")
+#include("IntervalCheck/IntervalCheck.jl")
 #include("PerformanceTest/PerfromanceTest.jl")
 
 
-function benchmarkTest()
+
+
+function tt()
     R, x = PolynomialRing(QQ, "x") 
     dict = DataSet.readJSONData("ds.json")
-    tt = ["int", "rat", "irr", "coe", "mig"]    
-    bitSize = 100
-    degree = 20
-    index = 2
-    for typ in tt     
-        println(typ)   
-        cfs = DataSet.getPolynomialCoefficients(dict,typ,"$degree-$bitSize",index)
-        polynom = Polynomial(cfs)
-        #println(polynom)
-        oscarPoly = R(cfs)     
-        #boscar= @btime  Oscar.roots( $oscarPoly, $QQBar) 
-        bVincent= @btime IntervalModule.vincentSolver($polynom) 
-        bSturm= @btime IntervalModule.sturmSolver($polynom) 
+    for i=1: 1
+    cfs = DataSet.getPolynomialCoefficients(dict,"int","16-120",i*1)
+    #cfs = [-1308745812249250334835885360786540, -1342663161529337396776131255150, 286880807647158264692840723510, 1513295636636079426566125913446, 109288520748427169704271954810, 558833044316897201470543129891, 549582511451083598973791795, -247121174728126354692055465, -646557838514152997932367536, -46657238493166314212484920, 94485889586835201657399, 10233553003302580061265, 53214398019097389390915, 54059878139714546279, -11664627402342484055, -11982074132697551, 604562446389790, 623640018140, 196529911, 24065, 1]
+    stringCoeff = "[$(join(map( r -> ((denominator(r)==1) ? string(numerator(r)) : string(r))  ,cfs),", "))]"
+    oscarPoly = R(cfs)
+    rts = Oscar.roots(oscarPoly, QQBar)
+    realRoots = filter( i -> isreal(i), rts)
+    
+    RegexQQBarRoot=r"(?<=Root\s)[+-]?\d+\..+(?=\sof)"
+    floatRoots = map( i->  parse(Float64, match(RegexQQBarRoot ,string(i)).match), realRoots)
+    positiveRoots = filter(i -> (i>0), floatRoots)
+    println("floatRoots: $floatRoots")
+    minAbs = positiveRoots[1]
+    maxAbs = positiveRoots[1]
+    for (i, fi) in enumerate(positiveRoots)
+        fi< minAbs && (minAbs = fi)
+        fi>maxAbs && (maxAbs = fi)
+        #println(realRoots[i])
+        #println("inner min max: $minAbs * $maxAbs")
     end
+    println("min max: $minAbs * $maxAbs")
+    polynom = Polynomial(cfs)
+    println("PLB: $(PolynomialUtility.PLB(polynom))")
+    println("PUB: $(PolynomialUtility.PUB(polynom))")
+    println(PolynomialUtility.PUB(polynom))
+    #= s1 = "@test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}($(stringCoeff)))>$(maxAbs)"
+    s2 = "@test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}($(stringCoeff)))<$(minAbs)"
+    println("$(s1)\n$(s2)") =#
+    end
+    
     
 end
 
-function correctcheck()
-    R, x = PolynomialRing(QQ, "x") 
-    dict = DataSet.readJSONData("ds.json")
-    tt = ["int", "rat", "irr", "coe", "mig"]    
-    bitSize = 100
-    degree = 20
-    index = 2
-    for typ in tt     
-        println(typ)   
-        cfs = DataSet.getPolynomialCoefficients(dict,typ,"$degree-$bitSize",index)
-        polynom = Polynomial(cfs)
-        println(polynom)
-        oscarPoly = R(cfs)
-        roots =  Oscar.roots( oscarPoly, QQBar)
-        for r in roots
-            isreal(r) && println(  SubString(string(r),1,18)  )
-        end
-        intervalVincent= IntervalModule.vincentSolver(polynom)          
-        println(intervalVincent)          
-        if(!OscarInterval.checkRootsCorrect(polynom, roots, intervalVincent))
-            println("Vincent intervals not correct")
-            return
-        else
-            println("correct")
-        end
-    end
-end
+
+tt()
 
 
-benchmarkTest()
-#correctcheck()
 

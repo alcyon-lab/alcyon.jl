@@ -181,15 +181,57 @@ Calculates p(-x)
   """ 
   Calculates lower bound (reciprocal of reverse polynomial upper bound) 
   """
+  @inline function Kioustelidis_Float_WRONG(poly:: Polynomial)   
+    maxValue = BigFloat(0)
+    polynom = PolynomialUtility.toMonic(poly)
+    n = length(polynom)-1 
+    #fn = leading(polynom) 
+    #println("inside Kioustelidis $polynom")
+    #println("fn:$fn")
 
+    for k = 1: n
+      fnk = coeffs(polynom)[(n-k)+1]
+      if(fnk<0)
+        vv = (abs(BigFloat(fnk)))^(1/k)        
+        (maxValue< vv) && (maxValue =vv)
+#=         println("k:$k")
+        println("fnk:$fnk")
+        println("vv:$vv")
+        println("maxVs $maxValue") =#
+      end      
+    end
+    return BigFloat(2* maxValue)
+   end
   @inline function PLB(polynom::Polynomial) 
     revPoly = revPolynomial(polynom)
-    return  floor(BigInt, 1/cauchyII_Float(revPoly))
+    return  floor(BigInt, 1/Kioustelidis_Float_WRONG(revPoly))
    end
-
    @inline function PUB(polynom::Polynomial)
-    return ceil(BigInt, cauchyII_Float(polynom))
+    return ceil(BigInt, Kioustelidis_Float_WRONG(polynom))
   end
+  @inline function cauchyII_Float(polynom:: Polynomial)
+    maxValue = BigFloat(0)
+    n = length(polynom)-1  
+    fn = leading(polynom)  
+    if(fn==0)
+      throw(ErrorException("zero poly cauchyII"))
+      return 1 
+    end
+    if(denominator(fn)==1)
+      fn=numerator(fn)
+    end
+    #println("cauchy inside: typeof(n): $(typeof(n)) fn: $fn")
+    for j = 0: n-1
+      fj = coeffs(polynom)[j+1]
+      if(denominator(fj)==1)
+        fj=numerator(fj)
+      end
+      vv = (n * abs((fj)/fn))^(1/(n-j))
+      (maxValue< vv) && (maxValue =vv)
+    end
+    #println(maxValue)
+    return BigFloat(maxValue)
+   end
 
    function cauchyI_Float(polynom:: Polynomial)
     maxValue = 0
@@ -204,31 +246,9 @@ Calculates p(-x)
     return BigFloat(1+maxValue)
    end
 
-   @inline function cauchyII_Float(polynom:: Polynomial)
-    maxValue = 0
-    n = length(polynom)-1  
-    fn = coeffs(polynom)[n+1]  
-    for j = 0: (n-1)
-      fj = coeffs(polynom)[j+1]
-      vv = (n * BigFloat(abs(fj/fn)))^(1/(n-j))
-      (maxValue< vv) && (maxValue =vv)
-      #end
-    end
-    return BigFloat(maxValue)
-   end
 
-   @inline function Kioustelidis_Float(polynom:: Polynomial)   
-    maxValue = 0
-    n = length(polynom)-1  
-    fn = coeffs(polynom)[n+1]  
-    for k = 1: n
-      fnk = coeffs(polynom)[(n-k)+1]
-      vv = (abs(fnk/fn))^(1/k)
-      (maxValue< vv) && (maxValue =vv)
-      #end
-    end
-    return BigFloat(2* maxValue)
-   end
+
+
 
 
 
@@ -276,5 +296,11 @@ end
 end # module 
 
 
-
+#=
+p= Polynomial([-1,-2,-3,-4])
+println("len: $(length(p))")
+println(PolynomialUtility.leading(p))
+println(coeffs(p)[2+1])
+println(p)
+=#
 

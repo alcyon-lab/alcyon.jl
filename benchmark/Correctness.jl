@@ -49,4 +49,50 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
     println("Interval correct")
 end
 
-#checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 15,1,15,  100,1,100)
+function checkCorrectnessSingle(sourceFile, type, degree, bitSize, index)
+    dict = DataSet.readJSONData(sourceFile)  
+
+    cluster = "$degree-$(bitSize)"
+    cfs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
+    polynom = Polynomial(cfs)
+
+    R, x = PolynomialRing(QQ, "x") 
+    oscarPoly = R(cfs)
+    rootsAll =  Oscar.roots( oscarPoly, QQBar)
+    realRoots = filter(r -> isreal(r), rootsAll )
+    
+   
+    intervalSturm = sturmSolver(polynom)            
+    if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
+        println(polynom)
+        println("$(type)-$(cluster)-$index")                        
+        println("Sturm intervals not correct")
+        return
+    end 
+                   
+    intervalVincent = vincentSolver(polynom)
+    if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
+        println(polynom)
+        println("Vincent interval: $intervalVincent")
+        println("real roots: $realRoots")
+        println("$(type)-$(cluster)-$index")  
+        println("Vincent intervals not correct") 
+        return
+    end 
+    println("Interval correct")
+end
+
+function cg()
+    deg = 20 #20
+    bs = 130 #130
+    index=1 #20
+    checkCorrectnessSingle("ds.json", "int", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "coe", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "mig", deg, bs, index)
+    
+end
+
+#cg()
+checkCorrectness("ds.json", ["int"], 20,1,20,  130,10,130)
