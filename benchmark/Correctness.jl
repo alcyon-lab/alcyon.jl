@@ -1,6 +1,7 @@
 
 using Polynomials
 using Oscar
+using StringBuilders
 
 #include("../IntervalCheck/IntervalCheck.jl")
 include("OscarIntervalCheck.jl")
@@ -13,6 +14,10 @@ vincentSolver = (polynom) ->  VincentModule.Vincent(polynom)
 sturmSolver = (polynom) -> SturmModule.Sturm(polynom)
 
 function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMax, bitSizeMin, bitSizeStep, bitSizeMax )
+    sb = StringBuilder()
+    [append!(sb, String(it)) for it in polyTypes]
+    println("Checking correctness of set of polynomials :t($(String(sb)))d($degreeMin-$degreeStep-$degreeMax)bs($bitSizeMin-$bitSizeStep-$bitSizeMax)i(1-100)")
+    println("Checking correctness of set of polynomials :t($(String(sb)))d($degreeMin-$degreeStep-$degreeMax)bs($bitSizeMin-$bitSizeStep-$bitSizeMax)i(1-100)")
     R, x = PolynomialRing(QQ, "x") 
     dict = DataSet.readJSONData(sourceFile)
     for type in polyTypes
@@ -20,6 +25,7 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
             for bitSize = bitSizeMin:bitSizeStep:bitSizeMax
                 cluster = "$degree-$(bitSize)"
                 for index=1:100
+                    println("$cluster $index")
                     cfs = DataSet.getPolynomialCoefficients(dict,type,cluster,index)
                     polynom = Polynomial(cfs)
                     oscarPoly = R(cfs)
@@ -50,6 +56,7 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
 end
 
 function checkCorrectnessSingle(sourceFile, type, degree, bitSize, index)
+    println("Checking correctnes of polynomial :t($type)d($degree)bs($bitSize)i($index)")
     dict = DataSet.readJSONData(sourceFile)  
 
     cluster = "$degree-$(bitSize)"
@@ -85,14 +92,14 @@ end
 function cg()
     deg = 20 #20
     bs = 130 #130
-    index=1 #20
-    checkCorrectnessSingle("ds.json", "int", deg, bs, index)
-    checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
-    checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
+    index=11 #20
+    #checkCorrectnessSingle("ds.json", "int", deg, bs, index)
+    #checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
+    #checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
     checkCorrectnessSingle("ds.json", "coe", deg, bs, index)
-    checkCorrectnessSingle("ds.json", "mig", deg, bs, index)
+    #checkCorrectnessSingle("ds.json", "mig", deg, bs, index)
     
 end
 
 #cg()
-checkCorrectness("ds.json", ["int"], 20,1,20,  130,10,130)
+checkCorrectness("ds.json", ["coe"], 10,1,20,  100,1,100)

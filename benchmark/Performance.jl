@@ -8,50 +8,57 @@ include("../src/Sturm/Sturm.jl")
 include("DataSet.jl")
 include("FileUtility.jl")
 
-vincentSolver = (polynom) ->  VincentModule.Vincent(polynom)
-sturmSolver = (polynom) -> SturmModule.Sturm(polynom)
+R, x = PolynomialRing(QQ, "x") 
+vincentSolver = (cfs) ->  VincentModule.Vincent(Polynomial(cfs))
+sturmSolver = (cfs) -> SturmModule.Sturm(Polynomial(cfs))
+oscarSolver = (cfs) -> Oscar.roots(R(cfs),QQBar)
+
 
  function performanceSet(dict, type, cluster, solver:: Function)
-    for index= 1:10
+    for index= 1:100
         coefs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
-        polynom = Polynomial(coefs)
-        performanceSinglePolynomial(polynom, solver)
+        #polynom = Polynomial(coefs)
+        performanceSinglePolynomial(coefs, solver)
     end
 end
 
-function performanceSinglePolynomial(polynom:: Polynomial, solver:: Function)
-        intervals = solver(polynom)
+function performanceSinglePolynomial(cfs, solver:: Function)
+        intervals = solver(cfs)
 end
-
  
 function benchmarkSetGroup(sourceFile, polyTypes, degreeMin, degreeStep, degreeMax, bitSizeMin, bitSizeStep, bitSizeMax  )
+    tString = join( polyTypes,"-")
+    println("Benchmark test for set of polynomials t($tString)d($degreeMin:$degreeStep:$degreeMax)bs($bitSizeMin:$bitSizeStep:$bitSizeMax)")
     dict = DataSet.readJSONData(sourceFile)  
     suite = BenchmarkGroup()
-    samp = 1
-    sec = 1
+    #R, x = PolynomialRing(QQ, "x")
+    samp = 5
+    sec = 2
     for type in polyTypes
         suite[type]= BenchmarkGroup()
         for degree = degreeMin:degreeStep:degreeMax
             for bitSize = bitSizeMin:bitSizeStep:bitSizeMax
                 cluster = "$degree-$(bitSize)"
-                categoryV = "$(cluster)v"
-                detailedDesctiptionVincent = "$type-$categoryV"            
-                suite[type][categoryV] = @benchmarkable performanceSet($dict, $type, $cluster, vincentSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionVincent))
-                categoryS =  "$(cluster)s"
-                detailedDesctiptionSturm = "$type-$categoryS"  
-                suite[type][categoryS] = @benchmarkable performanceSet($dict, $type, $cluster, sturmSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionSturm))
+                categoryVincent = "$(cluster)v"
+                detailedDesctiptionVincent = "$type-$categoryVincent"            
+                suite[type][categoryVincent] = @benchmarkable performanceSet($dict, $type, $cluster, vincentSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionVincent))
+                categorySturm =  "$(cluster)s"
+                detailedDesctiptionSturm = "$type-$categorySturm"  
+                suite[type][categorySturm] = @benchmarkable performanceSet($dict, $type, $cluster, sturmSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionSturm))
+                categoryOscar =  "$(cluster)o"
+                detailedDesctiptionOscar = "$type-$categoryOscar" 
+                suite[type][categoryOscar] = @benchmarkable performanceSet($dict, $type, $cluster, oscarSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionOscar))
             end
         end
     end
-    results = run(suite)
-    tString = join( polyTypes,"-")
+    results = run(suite)    
     BenchmarkTools.save("t($tString)d($degreeMin:$degreeStep:$degreeMax)bs($bitSizeMin:$bitSizeStep:$bitSizeMax).json",results)
 end
 
 function bencmarkSingle(sourceFile, type, degree, bitSize, index)
     dict = DataSet.readJSONData(sourceFile)  
     suite = BenchmarkGroup()
-    samp = 1
+    samp = 5
     sec = 5
     cluster = "$degree-$(bitSize)"
     cfs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
@@ -70,12 +77,10 @@ function bencmarkSingle(sourceFile, type, degree, bitSize, index)
     println("$outputFile \n $results")
 end
 
-#benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,20,  100,1,100)
-
 #benchmarkSetGroup("ds.json", ["mig"], 20,1,20,  120,1,120)
 function  tt()
-    deg = 10
-    bs = 80
+    deg = 20
+    bs = 130
     index=2
     bencmarkSingle("ds.json", "int", deg, bs, index)
     bencmarkSingle("ds.json", "rat", deg, bs, index)
@@ -84,4 +89,8 @@ function  tt()
     bencmarkSingle("ds.json", "mig", deg, bs, index)
 end
 
-tt()
+#tt()
+nn= time()
+
+benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,130)
+println("elapse time(s) $(time()-nn)")
