@@ -96,7 +96,7 @@ CF (VAS) algorithm.
       push!(intervals,[root_corresponding_to_1,root_corresponding_to_1])  
     end =#
     append!(sb, "callFor (1inf) cf: $cf \n") 
-    VAS(polynom1inf,cf1inf,intervals,sign,sb)
+    VAS(polynom1inf,cf1inf,intervals,sign,sb)    
    return     
   end
 
@@ -153,9 +153,9 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     intervals=Vector{Vector{Number}}()
 
     sign =1
-    sbp =StringBuilder() 
-    VAS(polynom,cf,intervals,sign,sbp)
-    #FileUtility.writeToFile("VincentDatail.txt",String(sbp))
+    sb =StringBuilder() 
+    VAS(polynom,cf,intervals,sign,sb)
+  
     
     #Mf= (x)->x    
     #CF(polynom, Mf , intervals)
@@ -165,7 +165,8 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     cf_minus=[BigInt(0)]
     sign= -1
 
-    VAS(polynom_minus,cf_minus,intervals,sign, sbp )
+    VAS(polynom_minus,cf_minus,intervals,sign, sb )
+    FileUtility.writeToFile("VincentDetailed.txt",String(sb))
     #Mf= (x)->-x    
     #CF(polynom_minus, Mf , intervals)
 

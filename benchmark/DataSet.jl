@@ -10,11 +10,29 @@ T = BigInt
 RegexRational=r"[+-]?\d+[//]+\d+"
 isInteger = (str::AbstractString) -> occursin(r"[+-]?\d", str)
 isRational = (str::AbstractString) -> occursin(RegexRational, str)
-parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); return parseInteger(spl[1]) // parseInteger(spl[2])) 
+parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); 
+denom = parseInteger(spl[2]);
+num = parseInteger(spl[1]);
+return denom==1 ? num : Rational(num, denom) ;
+) 
 parseInteger = (str::AbstractString) ->  parse(T, strip(str))
 
-parseCoefficient = (s::AbstractString) -> isRational(s) ? parseRational(s) : (isInteger(s) ? (parseInteger(s)//1) : nothing)
-parsePolynomial = (s::AbstractString) -> map( item -> parseCoefficient(item) , split(s, ","))
+parseCoefficient = (s::AbstractString) -> isRational(s) ? parseRational(s) : (isInteger(s) ? parseInteger(s) : nothing)
+#parsePolynomial = (s::AbstractString) -> map( item -> parseCoefficient(item) , split(s, ","))
+
+function parsePolynomial(s::AbstractString) 
+    spl = split(s, ",")
+    vv =[]
+    type= BigInt
+    for i=1:lastindex(spl)
+        prs = parseCoefficient(spl[i])
+        if(typeof(prs)<:Rational)
+            type= Rational{BigInt}
+        end
+        push!(vv, prs)
+    end
+    return Vector{type}(vv)
+end
 
 
 function getCluster(dict, type, cluster)

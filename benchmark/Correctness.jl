@@ -13,10 +13,9 @@ include("../src/Sturm/Sturm.jl")
 vincentSolver = (polynom) ->  VincentModule.Vincent(polynom)
 sturmSolver = (polynom) -> SturmModule.Sturm(polynom)
 
-function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMax, bitSizeMin, bitSizeStep, bitSizeMax )
+function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMax, bitSizeMin, bitSizeStep, bitSizeMax, indexMax=100 )
     sb = StringBuilder()
     [append!(sb, String(it)) for it in polyTypes]
-    println("Checking correctness of set of polynomials :t($(String(sb)))d($degreeMin-$degreeStep-$degreeMax)bs($bitSizeMin-$bitSizeStep-$bitSizeMax)i(1-100)")
     println("Checking correctness of set of polynomials :t($(String(sb)))d($degreeMin-$degreeStep-$degreeMax)bs($bitSizeMin-$bitSizeStep-$bitSizeMax)i(1-100)")
     R, x = PolynomialRing(QQ, "x") 
     dict = DataSet.readJSONData(sourceFile)
@@ -24,10 +23,12 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
         for degree = degreeMin:degreeStep:degreeMax
             for bitSize = bitSizeMin:bitSizeStep:bitSizeMax
                 cluster = "$degree-$(bitSize)"
-                for index=1:100
+                for index=1:indexMax
                     println("$cluster $index")
                     cfs = DataSet.getPolynomialCoefficients(dict,type,cluster,index)
                     polynom = Polynomial(cfs)
+                    #println("cfs: $cfs")
+                    #println("polynom: $polynom")
                     oscarPoly = R(cfs)
                     rootsAll =  Oscar.roots( oscarPoly, QQBar)
                     realRoots = filter(r -> isreal(r), rootsAll )
@@ -62,21 +63,24 @@ function checkCorrectnessSingle(sourceFile, type, degree, bitSize, index)
     cluster = "$degree-$(bitSize)"
     cfs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
     polynom = Polynomial(cfs)
-
+    #println(polynom)
+    #println(typeof(cfs))
+    #[println("i: $i $n $(typeof(n))") for (i,n) in enumerate(cfs)]
+    
     R, x = PolynomialRing(QQ, "x") 
     oscarPoly = R(cfs)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     realRoots = filter(r -> isreal(r), rootsAll )
-    
    
-    intervalSturm = sturmSolver(polynom)            
+    intervalSturm = sturmSolver(polynom)   
+             
     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
         println(polynom)
         println("$(type)-$(cluster)-$index")                        
         println("Sturm intervals not correct")
         return
     end 
-                   
+                 
     intervalVincent = vincentSolver(polynom)
     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
         println(polynom)
@@ -92,14 +96,22 @@ end
 function cg()
     deg = 20 #20
     bs = 130 #130
-    index=11 #20
-    #checkCorrectnessSingle("ds.json", "int", deg, bs, index)
-    #checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
-    #checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
+    index=11  #20
+    checkCorrectnessSingle("ds.json", "int", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
     checkCorrectnessSingle("ds.json", "coe", deg, bs, index)
-    #checkCorrectnessSingle("ds.json", "mig", deg, bs, index)
+    checkCorrectnessSingle("ds.json", "mig", deg, bs, index)
     
 end
 
-#cg()
-checkCorrectness("ds.json", ["coe"], 10,1,20,  100,1,100)
+cg()
+#checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 1)
+
+#dict = DataSet.readJSONData("ds.json")
+#println(DataSet.getCluster(dict,"rat","10-80")[1])
+
+# cfs = DataSet.parsePolynomial(" 11, 6//7, 3//2")
+# println("cfs: $(typeof(cfs)) $cfs")
+# cfs2 = [BigInt(11)//7, 6//5, BigInt(3)]
+# println("cfs2: $(typeof(cfs2)) $cfs2")

@@ -7,6 +7,7 @@ include("../src/Vincent/Vincent.jl")
 include("../src/Sturm/Sturm.jl")
 include("DataSet.jl")
 include("FileUtility.jl")
+include("../src/PolynomialUtility/PolynomialUtility.jl")
 
 R, x = PolynomialRing(QQ, "x") 
 vincentSolver = (cfs) ->  VincentModule.Vincent(Polynomial(cfs))
@@ -77,20 +78,54 @@ function bencmarkSingle(sourceFile, type, degree, bitSize, index)
     println("$outputFile \n $results")
 end
 
+function benchMarkToIntegerCoefficient(sourceFile, type, degree, bitSize, index)
+    dict = DataSet.readJSONData(sourceFile)  
+    suite = BenchmarkGroup()
+    samp = 5
+    sec = 5
+    cluster = "$degree-$(bitSize)"
+    cfs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
+    polynom = Polynomial(cfs)
+
+    R, x = PolynomialRing(QQ, "x") 
+    oscarPoly = R(cfs)
+    
+    suite["v"] = @benchmarkable performanceSinglePolynomial($polynom, vincentSolver) samples=samp seconds=sec 
+    suite["s"] = @benchmarkable performanceSinglePolynomial($polynom, sturmSolver) samples=samp seconds=sec 
+    suite["o"] = @benchmarkable Oscar.roots( $oscarPoly, QQBar) samples=samp seconds=samp 
+
+    cfsI = PolynomialUtility.toIntegerCoefficients(cfs)
+    polynomI = Polynomial(cfsI)
+    oscarPolyI = R(cfsI)
+
+    suite["vi"] = @benchmarkable performanceSinglePolynomial($polynomI, vincentSolver) samples=samp seconds=sec 
+    suite["si"] = @benchmarkable performanceSinglePolynomial($polynomI, sturmSolver) samples=samp seconds=sec 
+    suite["oi"] = @benchmarkable Oscar.roots( $oscarPolyI, QQBar) samples=samp seconds=samp 
+
+    results = run(suite)
+    outputFile = "RI_t($type)d($degree)bs($bitSize)i($index)"
+    BenchmarkTools.save("$outputFile.json",results)
+
+    println("$outputFile \n $results")
+    
+end
+
 #benchmarkSetGroup("ds.json", ["mig"], 20,1,20,  120,1,120)
 function  tt()
     deg = 20
     bs = 130
     index=2
-    bencmarkSingle("ds.json", "int", deg, bs, index)
-    bencmarkSingle("ds.json", "rat", deg, bs, index)
-    bencmarkSingle("ds.json", "irr", deg, bs, index)
-    bencmarkSingle("ds.json", "coe", deg, bs, index)
-    bencmarkSingle("ds.json", "mig", deg, bs, index)
+    dict = DataSet.readJSONData("ds.json")
+    println("int ",DataSet.getPolynomialCoefficients(dict,"int","10-100",1))
+    println("rat ",DataSet.getPolynomialCoefficients(dict,"rat","10-100",1))
+    println("irr ",DataSet.getPolynomialCoefficients(dict,"irr","10-100",1))
+    println("coe ",DataSet.getPolynomialCoefficients(dict,"coe","10-100",1))
+    println("mig ",DataSet.getPolynomialCoefficients(dict,"mig","10-100",1))
 end
 
-#tt()
-nn= time()
+benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
+#nn= time()
 
-benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,130)
-println("elapse time(s) $(time()-nn)")
+#bencmarkSingle("ds.json", "int", 10, 100, 1)
+#benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,130)
+#println("elapse time(s) $(time()-nn)")

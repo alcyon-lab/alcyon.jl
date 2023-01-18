@@ -11,7 +11,7 @@ T = Int128
 # Test cases for divideX
 # Test cases for PLB
 
-#=
+
 # signCount
 @test PolynomialUtility.signCount([3,6,2]) == 0
 @test PolynomialUtility.signCount([1]) == 0
@@ -78,7 +78,7 @@ T = Int128
 #@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 97995999
 @test PolynomialUtility.cauchyII_Float(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 1600
 @test PolynomialUtility.Kioustelidis_Float(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 800
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 1600
+
 
 #@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 201
 @test PolynomialUtility.cauchyII_Float(Polynomials.Polynomial{T}([-2,40,-200,0,1])) > 28
@@ -136,7 +136,7 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 
 @test PolynomialUtility.PUB(Polynomials.Polynomial([-2//1, 3915631851475756//1, -1916521599536432111879381971442//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 1//1]))>48.124
 @test PolynomialUtility.PLB(Polynomials.Polynomial([-2//1, 3915631851475756//1, -1916521599536432111879381971442//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 1//1]))<1.0216
-=#
+
 
 
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-1308745812249250334835885360786540, -1342663161529337396776131255150, 286880807647158264692840723510, 1513295636636079426566125913446, 109288520748427169704271954810, 558833044316897201470543129891, 549582511451083598973791795, -247121174728126354692055465, -646557838514152997932367536, -46657238493166314212484920, 94485889586835201657399, 10233553003302580061265, 53214398019097389390915, 54059878139714546279, -11664627402342484055, -11982074132697551, 604562446389790, 623640018140, 196529911, 24065, 1]))>108.494
@@ -348,3 +348,61 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}([6421674267250150051479494594993356800000, -1583103458079236063918503038414919680000, 30696446656119155679310190755253760000, 7485509778673273250083322574935116800, -350809854923240839936268046739618560, 2755400094984572900734323961078272, 97240470913908477548298785952000, -1659307907281776042405309480960, -3772144958334398129087192224, 203570099306653503086278880, -414635173739148810716192, -11341956209965657836076, 41634733135869175069, 339598748084449844, -1535570584180056, -5654059661588, 28525886714, 49335004, -266752, -176, 1]))<5.0
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-23130784593414477103881196576570097664000, -2191412767905723128479381998328698316800, -53300659575774214838450729571330389760, 958658722804822444834613337205014528, 59689230729822889028475258051380736, 523584545144787666188532530675840, -12262974676474189837589096680096, -209901384740110500939054783584, 918195365557857593918390128, 30718685245164792137898720, -16411163429244732145383, -2499197765830642248586, -988880477773922179, 125675072753694184, 14966324958322, -3868094860188, 2533646802, 65448968, -97195, -458, 1]))>227.0
 @test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}([-23130784593414477103881196576570097664000, -2191412767905723128479381998328698316800, -53300659575774214838450729571330389760, 958658722804822444834613337205014528, 59689230729822889028475258051380736, 523584545144787666188532530675840, -12262974676474189837589096680096, -209901384740110500939054783584, 918195365557857593918390128, 30718685245164792137898720, -16411163429244732145383, -2499197765830642248586, -988880477773922179, 125675072753694184, 14966324958322, -3868094860188, 2533646802, 65448968, -97195, -458, 1]))<40.0
+
+
+@test PolynomialUtility.gcdNumber(12,9) == 3
+@test PolynomialUtility.gcdNumber(9,12) == 3
+@test PolynomialUtility.gcdNumber(30,42) == 6
+@test PolynomialUtility.gcdNumber(9,4) == 1
+@test PolynomialUtility.gcdNumber(30,1) == 1
+@test PolynomialUtility.gcdNumber(1,500) == 1
+@test PolynomialUtility.gcdNumber(17,13) == 1
+@test PolynomialUtility.gcdNumber(17,18) == 1
+@test PolynomialUtility.gcdNumber(6,12) == 6
+
+
+@test PolynomialUtility.lcm(12,9) == 36
+@test PolynomialUtility.lcm(9,12) == 36
+@test PolynomialUtility.lcm(30,42) == 5*6*7
+@test PolynomialUtility.lcm(17,13) == 17*13
+@test PolynomialUtility.lcm(21,7) == 21
+@test PolynomialUtility.lcm(12,6) == 12
+@test PolynomialUtility.lcm(13,1) == 13
+@test PolynomialUtility.lcm(1,13) == 13
+@test PolynomialUtility.lcm(13,13) == 13
+@test PolynomialUtility.lcm(12,1) == 12
+@test PolynomialUtility.lcm(1,12) == 12
+@test PolynomialUtility.lcm(12,12) == 12
+@test PolynomialUtility.lcm(1,1) == 1
+
+@test PolynomialUtility.lcm([1]) == 1
+@test PolynomialUtility.lcm([5]) == 5
+@test PolynomialUtility.lcm([1,2]) == 2
+@test PolynomialUtility.lcm([2,1]) == 2
+@test PolynomialUtility.lcm([3,7]) == 21
+@test PolynomialUtility.lcm([7,3]) == 21
+@test PolynomialUtility.lcm([9,6]) == 18
+@test PolynomialUtility.lcm([6,9]) == 18
+@test PolynomialUtility.lcm([6,1,9]) == 18
+@test PolynomialUtility.lcm([1,6,1,9]) == 18
+@test PolynomialUtility.lcm([6,1,9,1]) == 18
+@test PolynomialUtility.lcm([6,1,9,3,6]) == 18
+@test PolynomialUtility.lcm([1,1,1]) == 1
+@test PolynomialUtility.lcm([3,4,5]) == 60
+@test PolynomialUtility.lcm([3,4,5]) == 60
+
+
+@test PolynomialUtility.toIntegerCoefficients([1//2]) ==[1]
+@test PolynomialUtility.toIntegerCoefficients([3//7]) ==[3]
+@test PolynomialUtility.toIntegerCoefficients([3//1]) ==[3]
+@test PolynomialUtility.toIntegerCoefficients([3//7, 3//1]) ==[3, 21]
+@test PolynomialUtility.toIntegerCoefficients([2//3, 5//4, 7//12]) ==[8, 15, 7]
+@test PolynomialUtility.toIntegerCoefficients([2//3, 5//4, 7//5]) ==[40, 75, 84]
+@test PolynomialUtility.toIntegerCoefficients([2//3, 5//1, 7//5]) ==[10, 75, 21]
+
+
+
+
+
+
+

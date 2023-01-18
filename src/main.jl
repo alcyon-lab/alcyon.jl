@@ -15,7 +15,7 @@ include("../benchmark/DataSet.jl")
 
 
 
-function tt()
+function create_TestCasesPUBPLB()
     R, x = PolynomialRing(QQ, "x") 
     dict = DataSet.readJSONData("ds.json")
     for i=1: 1
@@ -51,8 +51,12 @@ function tt()
     
 end
 
+function trial()
+    res = BenchmarkTools.load("t(int-rat-irr-coe-mig)d(10_1_20)bs(100_1_100).json")
+    r = res[1]
+    println(r)
+end
+#create_TestCasesPUBPLB()
 
-tt()
-
-
+trial()
 

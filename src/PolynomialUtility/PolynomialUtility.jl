@@ -57,7 +57,10 @@ function minusRemainder(polynom::Polynomial, divisor::Polynomial)
     dif=length(rem)-length(divisor)
     step=1
     while(dif>=0)
-        rate=leading(rem)/leading(divisor)
+        rate=leading(rem)//leading(divisor)
+        if(denominator(rate)==1)
+          rate= numerator(rate)
+        end
         minp=rate*Polynomial([0,1])^(dif)
         rem=rem-minp *divisor
         dif=length(rem)-length(divisor)
@@ -173,41 +176,33 @@ Calculates p(-x)
       coefficients = coeffs(polynom)
       T = typeof(coefficients[1])
       minusPolynomCoeffs = Vector{T}(undef, length(coefficients))
-      for i = 1:lastindex(coefficients)
-          minusPolynomCoeffs[i] = (-1)^(i+1) * coefficients[i]
+      for i = 1:lastindex(coefficients)        
+        minusPolynomCoeffs[i] = (-1)^(i+1) * coefficients[i]
       end
       return Polynomial(minusPolynomCoeffs)
   end
   """ 
   Calculates lower bound (reciprocal of reverse polynomial upper bound) 
   """
-  @inline function Kioustelidis_Float_WRONG(poly:: Polynomial)   
+  @inline function Kioustelidis_Float(poly:: Polynomial)   
     maxValue = BigFloat(0)
     polynom = PolynomialUtility.toMonic(poly)
-    n = length(polynom)-1 
-    #fn = leading(polynom) 
-    #println("inside Kioustelidis $polynom")
-    #println("fn:$fn")
-
+    n = length(polynom)-1
     for k = 1: n
       fnk = coeffs(polynom)[(n-k)+1]
       if(fnk<0)
         vv = (abs(BigFloat(fnk)))^(1/k)        
         (maxValue< vv) && (maxValue =vv)
-#=         println("k:$k")
-        println("fnk:$fnk")
-        println("vv:$vv")
-        println("maxVs $maxValue") =#
       end      
     end
     return BigFloat(2* maxValue)
    end
   @inline function PLB(polynom::Polynomial) 
     revPoly = revPolynomial(polynom)
-    return  floor(BigInt, 1/Kioustelidis_Float_WRONG(revPoly))
+    return  floor(BigInt, 1/Kioustelidis_Float(revPoly))
    end
    @inline function PUB(polynom::Polynomial)
-    return ceil(BigInt, Kioustelidis_Float_WRONG(polynom))
+    return ceil(BigInt, Kioustelidis_Float(polynom))
   end
   @inline function cauchyII_Float(polynom:: Polynomial)
     maxValue = BigFloat(0)
@@ -291,6 +286,38 @@ Calculates p(-x)
 
   function serializeVector(cfs)   
     return  join(map( item -> string(item) ,cfs),", ")
+end
+
+function gcdNumber(num1, num2)
+  while(true)
+    division = div(num1, num2)
+    rem = num1 - num2 * division
+    if (rem<=0) 
+        return num2
+    end 
+    num1 = num2
+    num2 = rem       
+  end
+end
+
+function lcm(num1,num2)
+  return div(num1,gcdNumber(num1,num2))*num2
+end
+
+function lcm(vec)
+  if(length(vec)==0) 
+    return 1
+  end
+    lcmi= vec[1]
+    for i= 2:lastindex(vec)
+      lcmi = lcm(lcmi,vec[i])
+    end
+    return lcmi
+end
+
+function toIntegerCoefficients(cfs)
+  lcmi = lcm(map(r -> typeof(r)<:Rational ? denominator(r) : 1 , cfs ))
+  return map(r-> BigInt(r*lcmi), cfs)
 end
 
 end # module 
