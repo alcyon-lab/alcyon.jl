@@ -96,7 +96,7 @@ end
 function cg()
     deg = 20 #20
     bs = 130 #130
-    index=11  #20
+    index=35  #20
     checkCorrectnessSingle("ds.json", "int", deg, bs, index)
     checkCorrectnessSingle("ds.json", "rat", deg, bs, index)
     checkCorrectnessSingle("ds.json", "irr", deg, bs, index)
@@ -105,8 +105,8 @@ function cg()
     
 end
 
-cg()
-#checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 1)
+#cg()
+checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 5)
 
 #dict = DataSet.readJSONData("ds.json")
 #println(DataSet.getCluster(dict,"rat","10-80")[1])

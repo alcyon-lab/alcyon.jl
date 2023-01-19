@@ -26,7 +26,7 @@ end
 
 
 function tryAddToDict(dict, p, t)   
-    bitSize = getPolynomialBitSize(p)
+    bitSize = getBitSizeOfVector(coeffs(p))
     if(bitSize>130 || bitSize<80)
        return false
     end
@@ -95,8 +95,7 @@ function fillRationalRootData(dict, degree, repeat)
         for i=1:repeat             
             set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
             polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))  
-            type = rat::PolyType 
-            #println(getPolynomialBitSize(polynom))    
+            type = rat::PolyType  
             tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
         end 
     end     

@@ -80,7 +80,11 @@ function squareFreeFactorization(polynom:: Polynomial)
 end
 
 function toMonic(polynom:: Polynomial)
-  return polynom * (1//leading(polynom))
+  factor = (1//leading(polynom))
+  if(denominator(factor)==1)
+    factor = numerator(factor)
+  end
+  return polynom * factor
 end
 
 
@@ -145,10 +149,10 @@ end
   """ 
 Calculates p(x+a)
     """
-  function transformation(polynom::Polynomial,a)
+  function transformation(polynom::Polynomial{T},a) where T
       degree = length(polynom)
-      T2 = Rational
-      coefficientVector = Vector{T2}(undef, degree)
+      #T2 = Rational
+      coefficientVector = Vector{T}(undef, degree)
       quotient = polynom
       for i = degree:-1:2
           quotient,rem = syntheticDivision(quotient, a)
@@ -184,9 +188,9 @@ Calculates p(-x)
   """ 
   Calculates lower bound (reciprocal of reverse polynomial upper bound) 
   """
-  @inline function Kioustelidis_Float(poly:: Polynomial)   
-    maxValue = BigFloat(0)
+  @inline function Kioustelidis_Float(poly:: Polynomial)     
     polynom = PolynomialUtility.toMonic(poly)
+    maxValue = BigFloat(0)
     n = length(polynom)-1
     for k = 1: n
       fnk = coeffs(polynom)[(n-k)+1]
@@ -208,14 +212,9 @@ Calculates p(-x)
     maxValue = BigFloat(0)
     n = length(polynom)-1  
     fn = leading(polynom)  
-    if(fn==0)
-      throw(ErrorException("zero poly cauchyII"))
-      return 1 
-    end
     if(denominator(fn)==1)
       fn=numerator(fn)
     end
-    #println("cauchy inside: typeof(n): $(typeof(n)) fn: $fn")
     for j = 0: n-1
       fj = coeffs(polynom)[j+1]
       if(denominator(fj)==1)
@@ -224,7 +223,6 @@ Calculates p(-x)
       vv = (n * abs((fj)/fn))^(1/(n-j))
       (maxValue< vv) && (maxValue =vv)
     end
-    #println(maxValue)
     return BigFloat(maxValue)
    end
 
@@ -241,38 +239,10 @@ Calculates p(-x)
     return BigFloat(1+maxValue)
    end
 
-
-
-
-
-
-
-
-    """ 
-    Calculates upper bound (Cauchy) 
-    """
-    #= @inline function PUB(polynom::Polynomial)
-        coefficients = coeffs(polynom)
-        lead = leading(polynom)
-        maxValue = 0
-        sum = 0
-        for i = 1:(lastindex(coefficients)-1)            
-            rate = abs(coefficients[i]//lead)
-            sum = sum + rate
-            if(maxValue < rate)
-                maxValue = rate
-            end
-        end
-        if(sum< 1) 
-          return 1
-        end
-        return maxValue + 1
-    end =#
-
     function getBitSizeOfVector(cs) 
-      maxSize = getCoefficientBitSize(cs[1])
+      maxSize = getBitSizeOfCoefficient(cs[1])
       for i=2:lastindex(cs)
-          bsi = getCoefficientBitSize(cs[i])
+          bsi = getBitSizeOfCoefficient(cs[i])
           bsi> maxSize && (maxSize=bsi)
       end
       return maxSize
@@ -281,7 +251,7 @@ Calculates p(-x)
   function getBitSizeOfCoefficient(num)
       (num==0) && return 0
       r = Rational(num//1)
-      return floor(Int,log2(abs(numerator(r)))+ log2(abs(denominator(r))))
+      return floor(Int,log2(abs(numerator(r)))) + floor(Int,log2(abs(denominator(r))))
   end
 
   function serializeVector(cfs)   

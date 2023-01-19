@@ -1,7 +1,7 @@
 using Test
 
 
-include("../src/DataSet/RootGenerator.jl")
+include("../benchmark/RootGenerator.jl")
 
 
 testRoot(item, num, den, index) =  (numerator(item[1])<=num) && (denominator(item[1])<=den) && (numerator(item[2])==1) && (denominator(item[2])<=index)

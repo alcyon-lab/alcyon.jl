@@ -28,24 +28,30 @@ T = Int128
 @test PolynomialUtility.signCount([1,0,1,-2,4]) == 2
 @test PolynomialUtility.signCount([0,-1,-2,2,-1]) == 2
 @test PolynomialUtility.signCount([-1,0,1,-2,3]) == 3
+@test PolynomialUtility.signCount([-1//100 ,0,7//315,-2,3]) == 3
+@test PolynomialUtility.signCount([1, -1//100, 0, 7//315, -2, 3]) == 4
+@test PolynomialUtility.signCount([1, -1//100, 0, 7//315, -2, 3//7]) == 4
+@test PolynomialUtility.signCount([1//12, -1//100, 0, 7//315, -2, 3//7]) == 4
 
 # leading
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([0])) == 0
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([8])) == 8
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([-3])) == -3
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([3,5])) == 5
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([3,6,2])) == 2
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([3,6,-2])) == -2
-@test PolynomialUtility.leading(Polynomials.Polynomial{T}([3,6,-2,0])) == -2
+@test PolynomialUtility.leading(Polynomials.Polynomial([0])) == 0
+@test PolynomialUtility.leading(Polynomials.Polynomial([8])) == 8
+@test PolynomialUtility.leading(Polynomials.Polynomial([-3])) == -3
+@test PolynomialUtility.leading(Polynomials.Polynomial([3,5])) == 5
+@test PolynomialUtility.leading(Polynomials.Polynomial([3,6,2])) == 2
+@test PolynomialUtility.leading(Polynomials.Polynomial([3,6,-2])) == -2
+@test PolynomialUtility.leading(Polynomials.Polynomial([3,6,-2,0])) == -2
+@test PolynomialUtility.leading(Polynomials.Polynomial([3,6,-2//7,0])) == -2//7
+@test PolynomialUtility.leading(Polynomials.Polynomial([3//8,6,-2,0])) == -2
 
 # synthetic division
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([-4,7,2]),3) == (Polynomials.Polynomial{T}([13,2]),35)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([3,2,-5,1]),3) == (Polynomials.Polynomial{T}([-4,-2,1]),-9)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([5,4,-3,2]),-2) == (Polynomials.Polynomial{T}([18,-7,2]),-31)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([3,-1,-5,2]),-3) == (Polynomials.Polynomial{T}([32,-11,2]),-93)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([-8,-6,1,2]),2) == (Polynomials.Polynomial{T}([4,5,2,]),0)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([6,2,1]),1) == (Polynomials.Polynomial{T}([3,1]),9)
-@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial{T}([-4,0,-2,1]),3) == (Polynomials.Polynomial{T}([3,1,1]),5)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([-4,7,2]),3) == (Polynomials.Polynomial{T}([13,2]),35)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([3,2,-5,1]),3) == (Polynomials.Polynomial{T}([-4,-2,1]),-9)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([5,4,-3,2]),-2) == (Polynomials.Polynomial{T}([18,-7,2]),-31)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([3,-1,-5,2]),-3) == (Polynomials.Polynomial{T}([32,-11,2]),-93)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([-8,-6,1,2]),2) == (Polynomials.Polynomial{T}([4,5,2,]),0)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([6,2,1]),1) == (Polynomials.Polynomial{T}([3,1]),9)
+@test PolynomialUtility.syntheticDivision(Polynomials.Polynomial([-4,0,-2,1]),3) == (Polynomials.Polynomial{T}([3,1,1]),5)
 
 # transformation
 @test PolynomialUtility.transformation(Polynomials.Polynomial{T}([3,2,-5,1]),3) == Polynomials.Polynomial{T}([-9,-1,4,1])
@@ -56,6 +62,7 @@ T = Int128
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([0])) == Polynomials.Polynomial{T}([0])
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([5])) == Polynomials.Polynomial{T}([5])
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([3,0])) == Polynomials.Polynomial{T}([3])
+@test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([0,3])) == Polynomials.Polynomial{T}([3])
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([-3,0])) == Polynomials.Polynomial{T}([-3])
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([3,2,-5,1])) == Polynomials.Polynomial{T}([1,-5,2,3])
 
@@ -67,27 +74,15 @@ T = Int128
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([0,-3,4])) == Polynomials.Polynomial{T}([0,3,4])
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([1,2,3,4,5])) == Polynomials.Polynomial{T}([1,-2,3,-4,5])
 
-# PUB
-
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1])) == 2
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([1,0,-2,6,3])) == 3
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-9,0,-2,-6,3])) == 4
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-3,-6,-1,4,2])) == 4
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-32,-40,-12,2,1])) == 41
-# @test PolynomialUtility.PUB(Polynomials.Polynomial{T}([12,-4,-9,0,1])) == 13
-#@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 97995999
+# cauchyII_Float
 @test PolynomialUtility.cauchyII_Float(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 1600
-@test PolynomialUtility.Kioustelidis_Float(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 800
-
-
-#@test PolynomialUtility.cauchyI(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 201
 @test PolynomialUtility.cauchyII_Float(Polynomials.Polynomial{T}([-2,40,-200,0,1])) > 28
+
+# Kioustelidis_Float
+@test PolynomialUtility.Kioustelidis_Float(Polynomials.Polynomial{T}([97995998, -3959960, 59800, -400, 1])) == 800
 @test PolynomialUtility.Kioustelidis_Float(Polynomials.Polynomial{T}([-2,40,-200,0,1])) > 28
-@test PolynomialUtility.PUB(Polynomials.Polynomial{T}([-2,40,-200,0,1])) == 29
 
-
-#divide
-
+# divide
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([1,2]),Polynomials.Polynomial{T}([1,2])) == (Polynomial([1//1]), Polynomial( [0//1]))
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([3,8,2,-6,-10]),Polynomials.Polynomial{T}([2,2,2])) == (Polynomial([4,2,-5]), Polynomial( [-5//1, -4//1]))
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([-10,1,-5,2]),Polynomials.Polynomial{T}([1,-4,1])) == (Polynomial([3,2]), Polynomial( [-13, 11]))
@@ -121,31 +116,24 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.toMonic( PolynomialUtility.squareFreeFactorization(p1*p2*p1*p2))== p1*p2
 
 #isSquareFree
-@test  PolynomialUtility.isSquareFree(p1)== true
-@test  PolynomialUtility.isSquareFree(p1*p2)== true
-@test  PolynomialUtility.isSquareFree(p1*p2*p3)== true
-@test  PolynomialUtility.isSquareFree(p1*p4)== true
-@test  PolynomialUtility.isSquareFree(p1*p1)== false
-@test  PolynomialUtility.isSquareFree(p1*p2*p2)== false
-@test  PolynomialUtility.isSquareFree(p1*p1*p2*p2)== false
+@test PolynomialUtility.isSquareFree(p1)== true
+@test PolynomialUtility.isSquareFree(p1*p2)== true
+@test PolynomialUtility.isSquareFree(p1*p2*p3)== true
+@test PolynomialUtility.isSquareFree(p1*p4)== true
+@test PolynomialUtility.isSquareFree(p1*p1)== false
+@test PolynomialUtility.isSquareFree(p1*p2*p2)== false
+@test PolynomialUtility.isSquareFree(p1*p1*p2*p2)== false
 @test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0])) ==true
 @test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),44,-242,0,0,0,0,0,0,0,0,0,0,0,0,1])) ==true
 @test PolynomialUtility.isSquareFree(Polynomial([BigInt(-2),72,-648,0,0,0,0,0,0,0,0,0,1])) ==true
 
-
-
+# PUB PLB
 @test PolynomialUtility.PUB(Polynomials.Polynomial([-2//1, 3915631851475756//1, -1916521599536432111879381971442//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 1//1]))>48.124
 @test PolynomialUtility.PLB(Polynomials.Polynomial([-2//1, 3915631851475756//1, -1916521599536432111879381971442//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 0//1, 1//1]))<1.0216
-
-
-
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-1308745812249250334835885360786540, -1342663161529337396776131255150, 286880807647158264692840723510, 1513295636636079426566125913446, 109288520748427169704271954810, 558833044316897201470543129891, 549582511451083598973791795, -247121174728126354692055465, -646557838514152997932367536, -46657238493166314212484920, 94485889586835201657399, 10233553003302580061265, 53214398019097389390915, 54059878139714546279, -11664627402342484055, -11982074132697551, 604562446389790, 623640018140, 196529911, 24065, 1]))>108.494
 @test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}([-1308745812249250334835885360786540, -1342663161529337396776131255150, 286880807647158264692840723510, 1513295636636079426566125913446, 109288520748427169704271954810, 558833044316897201470543129891, 549582511451083598973791795, -247121174728126354692055465, -646557838514152997932367536, -46657238493166314212484920, 94485889586835201657399, 10233553003302580061265, 53214398019097389390915, 54059878139714546279, -11664627402342484055, -11982074132697551, 604562446389790, 623640018140, 196529911, 24065, 1]))<4.71933
-
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-19264119837455071149825295649275379712000, -2058521255930672942159684759292149760000, -35809054496280819613139141409286717440, 1544180661828209311645623301514797056, 41725308648432958722342760877153280, -403937288229980369335962753654528, -15870789652131367267252168913344, 41751531816327735723628141904, 3012213156300950459314799984, -434527716460354889998616, -323542852634508455473028, -240369545256489983123, 20663287005113617893, 18949530040831416, -790827752867352, -605619552790, 17594319842, 8778728, -207836, -47, 1]))>231.0
 @test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}([-19264119837455071149825295649275379712000, -2058521255930672942159684759292149760000, -35809054496280819613139141409286717440, 1544180661828209311645623301514797056, 41725308648432958722342760877153280, -403937288229980369335962753654528, -15870789652131367267252168913344, 41751531816327735723628141904, 3012213156300950459314799984, -434527716460354889998616, -323542852634508455473028, -240369545256489983123, 20663287005113617893, 18949530040831416, -790827752867352, -605619552790, 17594319842, 8778728, -207836, -47, 1]))<56.0
-
-
 
 #int 20-130 (100)
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-39895418550273292335236525701247324160000, 1414714159141104977842782015565134336000, 57666050609975298062362192338098265600, -2149358289403150468234785274637567040, -29514601613654822175781983326925808, 1161474537943338069991070343906592, 7801272549932926088640230740824, -305989048871259693571781453716, -1167021294184267728102159431, 44006723842146788382410100, 93225464789324562909650, -3638304582216346074224, -2984107178268664209, 176597999259866216, -45412261432556, -4930852128276, 5631239207, 72384772, -133278, -424, 1]))>243.0
@@ -349,7 +337,7 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.PUB(Polynomials.Polynomial{Rational{BigInt}}([-23130784593414477103881196576570097664000, -2191412767905723128479381998328698316800, -53300659575774214838450729571330389760, 958658722804822444834613337205014528, 59689230729822889028475258051380736, 523584545144787666188532530675840, -12262974676474189837589096680096, -209901384740110500939054783584, 918195365557857593918390128, 30718685245164792137898720, -16411163429244732145383, -2499197765830642248586, -988880477773922179, 125675072753694184, 14966324958322, -3868094860188, 2533646802, 65448968, -97195, -458, 1]))>227.0
 @test PolynomialUtility.PLB(Polynomials.Polynomial{Rational{BigInt}}([-23130784593414477103881196576570097664000, -2191412767905723128479381998328698316800, -53300659575774214838450729571330389760, 958658722804822444834613337205014528, 59689230729822889028475258051380736, 523584545144787666188532530675840, -12262974676474189837589096680096, -209901384740110500939054783584, 918195365557857593918390128, 30718685245164792137898720, -16411163429244732145383, -2499197765830642248586, -988880477773922179, 125675072753694184, 14966324958322, -3868094860188, 2533646802, 65448968, -97195, -458, 1]))<40.0
 
-
+# gcdNumber
 @test PolynomialUtility.gcdNumber(12,9) == 3
 @test PolynomialUtility.gcdNumber(9,12) == 3
 @test PolynomialUtility.gcdNumber(30,42) == 6
@@ -360,7 +348,7 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.gcdNumber(17,18) == 1
 @test PolynomialUtility.gcdNumber(6,12) == 6
 
-
+# lcm(num1, num2)
 @test PolynomialUtility.lcm(12,9) == 36
 @test PolynomialUtility.lcm(9,12) == 36
 @test PolynomialUtility.lcm(30,42) == 5*6*7
@@ -375,6 +363,7 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.lcm(12,12) == 12
 @test PolynomialUtility.lcm(1,1) == 1
 
+# lcm(vector)
 @test PolynomialUtility.lcm([1]) == 1
 @test PolynomialUtility.lcm([5]) == 5
 @test PolynomialUtility.lcm([1,2]) == 2
@@ -391,7 +380,7 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.lcm([3,4,5]) == 60
 @test PolynomialUtility.lcm([3,4,5]) == 60
 
-
+# toIntegerCoefficients
 @test PolynomialUtility.toIntegerCoefficients([1//2]) ==[1]
 @test PolynomialUtility.toIntegerCoefficients([3//7]) ==[3]
 @test PolynomialUtility.toIntegerCoefficients([3//1]) ==[3]
@@ -399,8 +388,73 @@ p4= PolynomialWithRoots.getPolynomialwithARoot([23//11,1])
 @test PolynomialUtility.toIntegerCoefficients([2//3, 5//4, 7//12]) ==[8, 15, 7]
 @test PolynomialUtility.toIntegerCoefficients([2//3, 5//4, 7//5]) ==[40, 75, 84]
 @test PolynomialUtility.toIntegerCoefficients([2//3, 5//1, 7//5]) ==[10, 75, 21]
+@test PolynomialUtility.toIntegerCoefficients([3, -5, 7]) ==[3, -5, 7]
 
+# toMonic
+@test PolynomialUtility.toMonic(Polynomial([1,2,3,1]))==Polynomial([1,2,3,1])
+@test PolynomialUtility.toMonic(Polynomial([1,2,3,1//1]))==Polynomial([1,2,3,1])
+@test PolynomialUtility.toMonic(Polynomial([1,2//1,3,1//2]))==Polynomial([2,4,6,1])
+@test PolynomialUtility.toMonic(Polynomial([1,2//1,3,-1//2]))==Polynomial([-2,-4,-6,1])
+@test PolynomialUtility.toMonic(Polynomial([1,2,3,2]))==Polynomial([1//2,1,3//2,1])
+@test PolynomialUtility.toMonic(Polynomial([1,2,3,1,0]))==Polynomial([1,2,3,1])
+@test PolynomialUtility.toMonic(Polynomial([1//7,2//3,3,-1,0]))==Polynomial([-1//7,-2//3,-3,1])
+@test PolynomialUtility.toMonic(Polynomial([1//7,2//3,3,-1,0]))==Polynomial([-1//7,-2//3,-3,1])
 
+# getBitSizeOfCoefficient
+@test PolynomialUtility.getBitSizeOfCoefficient(1) == 0
+@test PolynomialUtility.getBitSizeOfCoefficient(0) == 0
+@test PolynomialUtility.getBitSizeOfCoefficient(2) == 1
+@test PolynomialUtility.getBitSizeOfCoefficient(3) == 1
+@test PolynomialUtility.getBitSizeOfCoefficient(4) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(5) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(6) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(7) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(8) == 3
+@test PolynomialUtility.getBitSizeOfCoefficient(9) == 3
+@test PolynomialUtility.getBitSizeOfCoefficient(14) == 3
+@test PolynomialUtility.getBitSizeOfCoefficient(15) == 3
+@test PolynomialUtility.getBitSizeOfCoefficient(16) == 4
+@test PolynomialUtility.getBitSizeOfCoefficient(31) == 4
+@test PolynomialUtility.getBitSizeOfCoefficient(32) == 5
+@test PolynomialUtility.getBitSizeOfCoefficient(33) == 5
+@test PolynomialUtility.getBitSizeOfCoefficient(1//1) == 0
+@test PolynomialUtility.getBitSizeOfCoefficient(8//8) == 0
+@test PolynomialUtility.getBitSizeOfCoefficient(1//2) == 1
+@test PolynomialUtility.getBitSizeOfCoefficient(2//3) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(3//2) == 2
+@test PolynomialUtility.getBitSizeOfCoefficient(4//9) == 5
+@test PolynomialUtility.getBitSizeOfCoefficient(8//11) == 6
+@test PolynomialUtility.getBitSizeOfCoefficient(14//15) == 6
+@test PolynomialUtility.getBitSizeOfCoefficient(31//33) == 9
+
+# getBitSizeOfVector
+@test PolynomialUtility.getBitSizeOfVector([0]) == 0
+@test PolynomialUtility.getBitSizeOfVector([0,1]) == 0
+@test PolynomialUtility.getBitSizeOfVector([1,1]) == 0
+@test PolynomialUtility.getBitSizeOfVector([1,0,0,0,1]) == 0
+@test PolynomialUtility.getBitSizeOfVector([1,2]) == 1
+@test PolynomialUtility.getBitSizeOfVector([2,-2]) == 1
+@test PolynomialUtility.getBitSizeOfVector([2,2,3,-1,0,3]) == 1
+@test PolynomialUtility.getBitSizeOfVector([2,2,3,1//2,1,0,3]) == 1
+@test PolynomialUtility.getBitSizeOfVector([4]) == 2
+@test PolynomialUtility.getBitSizeOfVector([-7]) == 2
+@test PolynomialUtility.getBitSizeOfVector([4,-5,6,-7]) == 2
+@test PolynomialUtility.getBitSizeOfVector([2,2,4,2//3,1,0,3]) == 2
+@test PolynomialUtility.getBitSizeOfVector([2,2,3,2//3,1,0,3]) == 2
+@test PolynomialUtility.getBitSizeOfVector([2,-2,3,-1,0,3,4]) == 2
+@test PolynomialUtility.getBitSizeOfVector([2,2,3,1,0,3,2//3]) == 2
+@test PolynomialUtility.getBitSizeOfVector([2,2,3,1//4,0,3]) == 2
+@test PolynomialUtility.getBitSizeOfVector([4,-5,6,-7,32]) == 5
+@test PolynomialUtility.getBitSizeOfVector([4,-5,6,-7,255]) == 7
+@test PolynomialUtility.getBitSizeOfVector([4,-5,6,-7,256]) == 8
+@test PolynomialUtility.getBitSizeOfVector([4,-5,6,-7,-256]) == 8
+
+# serialize vector
+@test PolynomialUtility.serializeVector([4,-5,6]) == "4, -5, 6"
+@test PolynomialUtility.serializeVector([1//1, 4]) == "1//1, 4//1"
+@test PolynomialUtility.serializeVector([-1//1, 4]) == "-1//1, 4//1"
+@test PolynomialUtility.serializeVector([-1//1, 0, 4]) == "-1//1, 0//1, 4//1"
+@test PolynomialUtility.serializeVector([-1, 0, 4//3]) == "-1//1, 0//1, 4//3"
 
 
 

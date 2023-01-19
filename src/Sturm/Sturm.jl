@@ -127,8 +127,9 @@ function findIntervals(sturmSequence)
 end
 "return isolating intervals for polynomial"
 function Sturm(polynom:: Polynomial)
-    sturmSequence = getSturmSequence(polynom)
-    #println("Strum sequence obtained")
+    sturmSequence = getSturmSequence(polynom)   
+    #println("Sturm sequence: ")
+    #println(sturmSequence) 
     intervals= findIntervals(sturmSequence)
     return intervals
 end

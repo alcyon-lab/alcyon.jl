@@ -122,10 +122,10 @@ function  tt()
     println("coe ",DataSet.getPolynomialCoefficients(dict,"coe","10-100",1))
     println("mig ",DataSet.getPolynomialCoefficients(dict,"mig","10-100",1))
 end
-
-benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
+#tt()
+#benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
 #nn= time()
 
 #bencmarkSingle("ds.json", "int", 10, 100, 1)
-#benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,130)
+#benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,100)
 #println("elapse time(s) $(time()-nn)")

@@ -7,8 +7,8 @@ include("FileUtility.jl")
 
 T = BigInt
 
-RegexRational=r"[+-]?\d+[//]+\d+"
-isInteger = (str::AbstractString) -> occursin(r"[+-]?\d", str)
+RegexRational=r"[+-]?\d+//\d+"
+isInteger = (str::AbstractString) -> occursin(r"^\s*[+-]?\d+\s*$", str) 
 isRational = (str::AbstractString) -> occursin(RegexRational, str)
 parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); 
 denom = parseInteger(spl[2]);
@@ -16,9 +16,8 @@ num = parseInteger(spl[1]);
 return denom==1 ? num : Rational(num, denom) ;
 ) 
 parseInteger = (str::AbstractString) ->  parse(T, strip(str))
-
 parseCoefficient = (s::AbstractString) -> isRational(s) ? parseRational(s) : (isInteger(s) ? parseInteger(s) : nothing)
-#parsePolynomial = (s::AbstractString) -> map( item -> parseCoefficient(item) , split(s, ","))
+
 
 function parsePolynomial(s::AbstractString) 
     spl = split(s, ",")

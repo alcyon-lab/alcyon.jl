@@ -166,7 +166,7 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     sign= -1
 
     VAS(polynom_minus,cf_minus,intervals,sign, sb )
-    FileUtility.writeToFile("VincentDetailed.txt",String(sb))
+    #FileUtility.writeToFile("VincentDetailed.txt",String(sb))
     #Mf= (x)->-x    
     #CF(polynom_minus, Mf , intervals)
 
