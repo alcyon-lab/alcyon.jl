@@ -51,12 +51,26 @@ function create_TestCasesPUBPLB()
     
 end
 
-function trial()
-    res = BenchmarkTools.load("t(int-rat-irr-coe-mig)d(10_1_20)bs(100_1_100).json")
-    r = res[1]
-    println(r)
+function readBenchmark(filename)
+    res = BenchmarkTools.load(filename)
+    return res[1]
 end
+function table(filename, types, degreeMin, degreeMax, bs, algs, eval:: Function=i->time(median(i)))
+    suit = readBenchmark(filename)
+    for type in types
+        v=[]
+        for degree = degreeMin: degreeMax            
+            for alg in algs
+                push!(v, eval(suit[type]["$degree-$bs$alg"]))
+            end
+        end
+        println("type:$type $v")
+    end
+
+end
+
+
 #create_TestCasesPUBPLB()
 
-trial()
 
+table("old_t(int-rat)d(10:1:20)bs(100:1:100).json", ["int","rat"], 10, 20, 100, ["v"])

@@ -34,7 +34,7 @@ function benchmarkSetGroup(sourceFile, polyTypes, degreeMin, degreeStep, degreeM
     suite = BenchmarkGroup()
     #R, x = PolynomialRing(QQ, "x")
     samp = 5
-    sec = 2
+    sec = 10
     for type in polyTypes
         suite[type]= BenchmarkGroup()
         for degree = degreeMin:degreeStep:degreeMax
@@ -59,8 +59,8 @@ end
 function bencmarkSingle(sourceFile, type, degree, bitSize, index)
     dict = DataSet.readJSONData(sourceFile)  
     suite = BenchmarkGroup()
-    samp = 5
-    sec = 5
+    samp = 10
+    sec = 10
     cluster = "$degree-$(bitSize)"
     cfs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
     polynom = Polynomial(cfs)
@@ -124,8 +124,9 @@ function  tt()
 end
 #tt()
 #benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
-#nn= time()
+nn= time()
 
+#tt()
 #bencmarkSingle("ds.json", "int", 10, 100, 1)
-#benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,1,10,  80,5,100)
-#println("elapse time(s) $(time()-nn)")
+benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,2,20,  80,5,130)
+println("elapse time(s) $(time()-nn)")

@@ -24,15 +24,19 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
             for bitSize = bitSizeMin:bitSizeStep:bitSizeMax
                 cluster = "$degree-$(bitSize)"
                 for index=1:indexMax
-                    println("$cluster $index")
+                    println("$type $cluster $index")
                     cfs = DataSet.getPolynomialCoefficients(dict,type,cluster,index)
                     polynom = Polynomial(cfs)
                     #println("cfs: $cfs")
                     #println("polynom: $polynom")
+                    tstart= time()
+                    print("\t Oscar")
                     oscarPoly = R(cfs)
                     rootsAll =  Oscar.roots( oscarPoly, QQBar)
                     realRoots = filter(r -> isreal(r), rootsAll )
-   
+                    println("\t finished $(time()-tstart)")
+                    tstart= time()
+                    print("\t Sturm")
                     intervalSturm = sturmSolver(polynom)            
                     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
                         println(polynom)
@@ -40,7 +44,9 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
                         println("Sturm intervals not correct")
                         return
                     end 
-                    
+                    println("\t finished $(time()-tstart)")
+                    tstart= time()
+                    print("\t Vincent")
                     intervalVincent = vincentSolver(polynom)
                     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
                         println(polynom)
@@ -48,6 +54,7 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
                         println("Vincent intervals not correct")
                         return
                     end 
+                    println("\t finished $(time()-tstart)")
                 end
 
             end
@@ -106,7 +113,7 @@ function cg()
 end
 
 #cg()
-checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 5)
+#checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 5)
 
 #dict = DataSet.readJSONData("ds.json")
 #println(DataSet.getCluster(dict,"rat","10-80")[1])
@@ -115,3 +122,4 @@ checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130
 # println("cfs: $(typeof(cfs)) $cfs")
 # cfs2 = [BigInt(11)//7, 6//5, BigInt(3)]
 # println("cfs2: $(typeof(cfs2)) $cfs2")
+checkCorrectness("ds.json", ["int","rat","irr","coe","mig"], 20,1,20,  130,1,130, 5)
