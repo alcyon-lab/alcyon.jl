@@ -1,10 +1,13 @@
+using JSON
+using Oscar
 
 include("FileUtility.jl")
 include("PolynomialWithRoots.jl")
 include("RootGenerator.jl")
 include("../src/PolynomialUtility/PolynomialUtility.jl") 
 
-@enum PolyType int rat irr coe mig
+
+#@enum PolyType int rat irr coe mig
 
 function getRandomIntegerCoefficientPolynomial(pRing, degree:: Int, bitSize:: Int)
     coeffBound = BigInt(2)^(bitSize+1)
@@ -25,26 +28,7 @@ end
 
 
 
-function tryAddToDict(dict, p, t)   
-    bitSize = getBitSizeOfVector(coeffs(p))
-    if(bitSize>130 || bitSize<80)
-       return false
-    end
-    deg = Oscar.degree(p)
-    ds = "$deg-$bitSize"
-    di= get(dict, string(t),0)
-    v = get(di, ds, 0)
-    if v!=0   
-        if (length(v)<100)
-            push!(v, serializeOscarPolynom(p))
-            return true
-        end 
-    else
-        di[ds] = [serializeOscarPolynom(p)]
-        return true
-    end
-    return false
-end
+
 
 function fillMignotteData(dict, degree, repeat)
     ZRing, x = PolynomialRing(ZZ, "x") 
@@ -101,25 +85,110 @@ function fillRationalRootData(dict, degree, repeat)
     end     
     return count 
 end
-
-function fillIntegerRootData(dict, degree, repeat)
-    RRing, x = PolynomialRing(QQ, "x") 
-    count = 0
-    for bitSize=4:15
-        numBound = 2 ^ bitSize
-        denBound = 1
-        indexBound = 1
-        for i=1:repeat             
-            set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
-            polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))  
-            type = int::PolyType     
-            tryAddToDict(dict, polynom, type)  &&  (count = count+1)        
-        end 
-    end     
-    return count 
+function serializeCoefficientVector(cfs)   
+    return  join(map( item -> string(item) ,cfs),", ")
+end
+function deserializeCoefficientVector(cfs)   
+    return   map( i-> parse(BigInt, strip(i))  ,split(cfs,","))
 end
 
+function isInSet(deg, bs)
+    return (deg in vars["deg"] && bs in vars["bs"])
+end
+function tryAddToDict(dict, cfs, type)   
+    bitsize = PolynomialUtility.getBitSizeOfVector(cfs)
+    deg = length(cfs)-1
+    ds = "$deg-$bitsize"
+    #println("out: $ds")
+    if(isInSet(deg, bitsize))   
+        println("ins: $ds")     
+        di= get(dict, type,0)
+        v = get(di, ds, 0)
+        if v!=0   
+            if (length(v)<100)
+                push!(v, serializeCoefficientVector(cfs))
+                return true
+            end 
+        else
+            di[ds] = [serializeCoefficientVector(cfs)]
+            return true
+        end
+        return false
+    else
+        #println("not in set $ds")
+        return false
+    end 
+end
+function pritnDictTree(dict, types=vars["typ"], dgs =vars["deg"])
+    for (key, d2) in dict
+        if(key in types)
+            println(key)
+        for d in dgs
+            for b in vars["bs"]
+                cls = "$d-$b"
+                v = get(d2, cls, 0)
+                if(v!=0)                    
+                    println("\t$cls \t $(length(v))") 
+                end
+            end
+        end
+        end        
+    end
+end
 
+function fillRootData(dict, degree, repeat, strType, rootGen:: Function)
+    #RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    lg = ceil(Int64,log2(degree))-1
+    for bitSize=lg:lg
+        numBound = 300000000000000000000#2 ^ bitSize
+        for i=1:repeat             
+            rootSet = rootGen(degree, numBound)
+            #println(rootSet)
+            
+            cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)     
+            bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
+            deg = length(cfs)-1   
+            println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg nb: $numBound")          
+            tryAddToDict(dict, cfs, strType)  &&  (count = count+1)        
+        end 
+    end    
+    println("$count polynoms added to dataset") 
+    return count 
+end
+vars = Dict("typ"=> ["int", "rat", "irr", "coe", "mig", "mix"],
+"deg"=>[10, 15, 20, 30, 50, 100],
+"bs"=>[50,70,100,150,200,500,1000],
+"alg"=>["v","s","o"]
+)
+function getEmptyDictionary()
+    dict =Dict()
+    for tp in vars["typ"]
+        dict[tp] =Dict()
+    end
+    return dict
+end
+function getPolynom(dict, type, deg, bs, index)
+    p = dict[type]["$deg-$bs"][index]
+    return deserializeCoefficientVector(p)
+end
+function fillJSONData(sourceFile) 
+    js = FileUtility.readFromFile(sourceFile)
+    dict = JSON.parse(js)
+  
+    for degree in [15]
+        fillRootData(dict, degree, 500, "int", RootGenerator.generateIntegerRoots )
+    end
+    pritnDictTree(dict,["int"],[15])
+    FileUtility.writeToFile(sourceFile, JSON.json(dict))      
+end
+
+fillJSONData("ds3.json")
+
+
+
+
+#= 
 function fillJSONData(sourceFile)    
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
@@ -138,5 +207,6 @@ function fillJSONData(sourceFile)
         printDataOfDegree(dict,degree,79,131)
     end
     FileUtility.writeToFile(sourceFile, JSON.json(dict))  
-end
+end =#
+
 

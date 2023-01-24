@@ -91,7 +91,7 @@ function checkRootsCorrect(polynom, oscarRoots, intervals)
     return true
 end
 
-function areIntervalsSorted(intervals::Vector{Vector{T}}) where T<:Number
+function areIntervalsSorted(intervals)
     length(intervals)<=1 && (return true)
     for i= 1:length(intervals)-1
         if( intervals[i][2] <intervals[i][1] || intervals[i+1][1]<intervals[i][2])

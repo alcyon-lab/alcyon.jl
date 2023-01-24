@@ -20,6 +20,7 @@ oscarSolver = (cfs) -> Oscar.roots(R(cfs),QQBar)
         coefs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
         #polynom = Polynomial(coefs)
         performanceSinglePolynomial(coefs, solver)
+        
     end
 end
 
@@ -112,9 +113,6 @@ end
 
 #benchmarkSetGroup("ds.json", ["mig"], 20,1,20,  120,1,120)
 function  tt()
-    deg = 20
-    bs = 130
-    index=2
     dict = DataSet.readJSONData("ds.json")
     println("int ",DataSet.getPolynomialCoefficients(dict,"int","10-100",1))
     println("rat ",DataSet.getPolynomialCoefficients(dict,"rat","10-100",1))
@@ -122,11 +120,13 @@ function  tt()
     println("coe ",DataSet.getPolynomialCoefficients(dict,"coe","10-100",1))
     println("mig ",DataSet.getPolynomialCoefficients(dict,"mig","10-100",1))
 end
-#tt()
-#benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
-nn= time()
+
 
 #tt()
+#benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
+#nn= time()
+
+tt()
 #bencmarkSingle("ds.json", "int", 10, 100, 1)
-benchmarkSetGroup("ds.json", ["int","rat","irr","coe","mig"], 10,2,20,  80,5,130)
-println("elapse time(s) $(time()-nn)")
+#benchmarkSetGroup("ds.json", ["int"], 10,1,10,  100,1,100)
+#println("elapse time(s) $(time()-nn)")

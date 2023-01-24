@@ -60,6 +60,7 @@ recursively finds intervals where sign count difference is 1 and appends to inet
 """
 function bisection(sturmSequence, lower, sc_lower, upper, sc_upper,intervals)
     #println("bidection: $lower, $sc_lower, $upper, $sc_upper, $intervals ")
+    #counter[1] = counter[1] +1
     if(upper-lower>2)
         mid= round(Int128,(upper+lower)*Float64(0.5))
     else
@@ -99,7 +100,8 @@ function findIntervals(sturmSequence)
     sc_inf = signCount(sturmSequence,1//0)
     intervals=Vector{Vector{Number}}()
     upper = PolynomialUtility.PUB(sturmSequence[1])
-    lower = -upper    
+    lower = -upper  
+    #counter = [0]  
     if(sc_zero < sc_minus_inf)
         if(sc_zero == sc_minus_inf-1)
             push!(intervals,[-1//0,0//1])
@@ -128,8 +130,6 @@ end
 "return isolating intervals for polynomial"
 function Sturm(polynom:: Polynomial)
     sturmSequence = getSturmSequence(polynom)   
-    #println("Sturm sequence: ")
-    #println(sturmSequence) 
     intervals= findIntervals(sturmSequence)
     return intervals
 end

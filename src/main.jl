@@ -70,7 +70,16 @@ function table(filename, types, degreeMin, degreeMax, bs, algs, eval:: Function=
 end
 
 
-#create_TestCasesPUBPLB()
+function testIrr()
+    R, x = PolynomialRing(QQ, "x") 
+    
+    oscarPoly = R([32,0,0,0,0,1])
+    rootsAll =  Oscar.roots( oscarPoly, QQBar)
+    for ri in rootsAll
+        println(ri)
+    end
 
 
-table("old_t(int-rat)d(10:1:20)bs(100:1:100).json", ["int","rat"], 10, 20, 100, ["v"])
+end
+
+testIrr()

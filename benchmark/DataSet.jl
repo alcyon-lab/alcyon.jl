@@ -86,7 +86,7 @@ function demofunction()
 end
 
 end
-#DataSet.readJSONData("ds.json")
+DataSet.readJSONData("ds.json")
 #DataSet.demofunction()
 
 #DataSet.fillJSONData("ds.json")

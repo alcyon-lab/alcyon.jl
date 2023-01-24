@@ -1,0 +1,8 @@
+1.0 deg:20 bs: 129
+2.0 deg:20 bs: 2531
+3.0 deg:20 bs: 2531
+Minus Polynomial
+4.0 deg:20 bs: 129
+5.0 deg:20 bs: 2539
+6.0 deg:20 bs: 2539
+count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1733.0 bs max: 2539.0
