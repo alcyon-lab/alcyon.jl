@@ -1,5 +1,6 @@
 using JSON
 using Oscar
+using Polynomials
 
 include("FileUtility.jl")
 include("PolynomialWithRoots.jl")
@@ -23,7 +24,7 @@ function getMignottePolynomial(pRing, degree, bitSize)
     c[2] = 4*a
     c[3] = -2*a*a
     c[degree+1] = 1
-    return pRing(c), mig::PolyType
+    return c
 end
 
 
@@ -121,30 +122,53 @@ function tryAddToDict(dict, cfs, type)
 end
 function pritnDictTree(dict, types=vars["typ"], dgs =vars["deg"])
     for (key, d2) in dict
-        if(key in types)
-            println(key)
-        for d in dgs
-            for b in vars["bs"]
-                cls = "$d-$b"
-                v = get(d2, cls, 0)
-                if(v!=0)                    
-                    println("\t$cls \t $(length(v))") 
+        println(key)
+        if(key in types)            
+            for d in dgs
+                for b in vars["bs"]
+                    cls = "$d-$b"
+                    v = get(d2, cls, 0)
+                    if(v!=0)                    
+                        println("\t$cls \t\t $(length(v))") 
+                    else
+                        #println("\t$cls \t\t ****** empty") 
+                    end
                 end
             end
-        end
         end        
     end
+end
+
+function fillCoeData(dict, degs, repeat, strType)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+    for degree in degs
+    bitSize = 500+1
+        numBound = BigInt(2)^bitSize
+        for i=1:repeat   
+            p=rand(RRing, degree, -numBound: numBound)
+            cfs = coefficients(p)  
+            bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)            
+            deg = length(cfs)-1   
+            println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg nb: $numBound")          
+            tryAddToDict(dict, cfs, strType)  &&  (count = count+1)        
+        end 
+    end
+   
+    println("$count polynoms added to dataset") 
+    return count 
 end
 
 function fillRootData(dict, degree, repeat, strType, rootGen:: Function)
     #RRing, x = PolynomialRing(QQ, "x") 
     count = 0
     lg = ceil(Int64,log2(degree))-1
-    for bitSize=lg:lg
-        numBound = 300000000000000000000#2 ^ bitSize
+    #for bitSize=lg:lg
+        numBound = 2000000000#2 ^ bitSize
+        bitSize = ceil(Int128,log2(numBound))
         for i=1:repeat             
-            rootSet = rootGen(degree, numBound)
-            #println(rootSet)
+            rootSet = rootGen(degree, numBound,4)
+            #println("rs: $rootSet")
             
             cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)     
             bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
@@ -152,7 +176,7 @@ function fillRootData(dict, degree, repeat, strType, rootGen:: Function)
             println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg nb: $numBound")          
             tryAddToDict(dict, cfs, strType)  &&  (count = count+1)        
         end 
-    end    
+    #end    
     println("$count polynoms added to dataset") 
     return count 
 end
@@ -172,15 +196,66 @@ function getPolynom(dict, type, deg, bs, index)
     p = dict[type]["$deg-$bs"][index]
     return deserializeCoefficientVector(p)
 end
+function fillMignotteData(dict, degree, bitSize, repeat, strType)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+        for i=1:repeat               
+            cfs = getMignottePolynomial(RRing,degree,bitSize)  
+            bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)            
+            deg = length(cfs)-1   
+            println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg ")          
+            tryAddToDict(dict, cfs, strType)  &&  (count = count+1)        
+        end    
+    println("$count polynoms added to dataset") 
+    return count 
+end
+function fillMixData(dict, degree, bitSize, repeat,strType)
+    RRing, x = PolynomialRing(QQ, "x") 
+    count = 0
+        for i=1:repeat            
+            perc = floor(Int, degree/5)
+            numBound = 16#2^(4)
+            irrRoot = RootGenerator.generateIrrationalRoots(perc,numBound,4)
+            p1 = PolynomialWithRoots.getPolynomialCoefficients(irrRoot)               
+            intRoot = RootGenerator.generateIntegerRoots(perc,numBound,1)            
+            p2 = PolynomialWithRoots.getPolynomialCoefficients(intRoot) 
+            p3Oscar=rand(RRing, perc, -numBound: numBound)
+            p3 = coefficients(p3Oscar)
+            p4 = Polynomial(p1) * Polynomial(p2) *Polynomial(p3)
+            cfsi = Polynomials.coeffs(p4)  
+            deg = length(cfsi)-1
+            remDeg = degree-deg
+            degRat =perc
+            if((remDeg-degRat)%2==1)
+                degRat =degRat+1
+            end
+            ratRoot = RootGenerator.generateRationalRoots(degRat,numBound,1)
+            p5 = PolynomialWithRoots.getPolynomialCoefficients(ratRoot)  
+
+            halfDeg = floor(Int,(remDeg-degRat)/2)
+            cr = RootGenerator.generateComplexRoots(halfDeg, numBound)
+            p6 = PolynomialWithRoots.getPolynomialWitComplexRoots(cr)
+            p7 = p4 * Polynomial(p5) * Polynomial(p6)
+            cfs = Polynomials.coeffs(p7)
+            bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)         
+            #println(p7)   
+            println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $(length(cfs)-1) ")          
+            tryAddToDict(dict, cfs, strType)  &&  (count = count+1)        
+        end    
+    println("$count polynoms added to dataset") 
+    return count 
+
+end
 function fillJSONData(sourceFile) 
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
-  
-    for degree in [15]
-        fillRootData(dict, degree, 500, "int", RootGenerator.generateIntegerRoots )
+    d1 =[100]#,15,20,30]#,50,100]
+    dt = "mix"
+    for degree in d1
+        fillMixData(dict, degree, 50,  1000, dt)
     end
-    pritnDictTree(dict,["int"],[15])
-    FileUtility.writeToFile(sourceFile, JSON.json(dict))      
+    pritnDictTree(dict, [dt])
+    #FileUtility.writeToFile(sourceFile, JSON.json(dict))      
 end
 
 fillJSONData("ds3.json")

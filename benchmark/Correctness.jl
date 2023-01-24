@@ -151,31 +151,49 @@ function sturmDetail(sourceFile, degree, bitSize, _index)
     end
 
 end
+#= vars = Dict("typ"=> ["int", "rat", "irr", "coe", "mig", "mix"],
+"deg"=>[10, 15, 20, 30, 50, 100],
+"bs"=>[50,70,100,150,200,500,1000],
+"alg"=>["v","s","o"]
+) =#
 function  tt()
     dict = DataSet.readJSONData("ds3.json")
-
-    tp = ["int", "rat", "irr", "coe", "mig", "mix"]
-    dg = [15]
-    bss = [50,70,100,150,200]
+    R, x = PolynomialRing(QQ, "x") 
+    tp = ["int"]#, "rat", "irr", "coe", "mig", "mix"]
+    dg = [10, 15, 20, 30, 50, 100]
+    bss = [50, 70, 100, 150, 200, 500, 1000]
     for deg in dg 
-        for bs in bss
-            cluster ="$deg-$bs"
-            ti = "int"
-            cls =dict[ti][cluster]
-            for ii = 1:length(cls)
-                cfs = DataSet.getPolynomialCoefficients(dict, ti, cluster, ii)
-                bsc = PolynomialUtility.getBitSizeOfVector(cfs)
-                degc = length(cfs)-1
-                
-                println("deg $deg bs $bs i $ii degc $degc bsc $bsc")
-                println("cfs: $cfs")
-            end
+        for ti in tp
+            for bs in bss
+                cluster ="$deg-$bs"   
+                println("$ti $cluster")             
+                cls =get(dict[ti],cluster,[])
+                for ii = 1:5#length(cls)
+                    if(length(cls)>ii)
+                        cfs = DataSet.getPolynomialCoefficients(dict, ti, cluster, ii)
+                        bsc = PolynomialUtility.getBitSizeOfVector(cfs)
+                        squareFree = PolynomialUtility.isSquareFree(Polynomial(cfs))
+                        degc = length(cfs)-1
+                        op = R(cfs)
+                        rts = Oscar.roots(op, QQBar)
 
+                        if(deg!= degc || bs!= bsc || length(rts)!=deg || !squareFree)
+                            println("Wrong data")
+                            println("deg $deg bs $bs i $ii degc $degc bsc $bsc")
+                            println("cfs: $cfs")
+                            break
+                        end
+                    end
+                    
+                end
+            end
         end
     end
 end
 
 tt()
+
+
 
 
 

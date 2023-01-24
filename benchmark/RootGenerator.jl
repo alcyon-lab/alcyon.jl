@@ -7,17 +7,17 @@ integerGenerator = (max,min=1) -> T(rand(min:max))
 
 function tryAddToSet(set, rootBase, rootDegree)
     for (i, item) in enumerate(set)
-        itemDegree = denominator(item[2])            
+        itemDegree = item[2]           
         itemBase = item[1]
         if (itemBase ^ rootDegree== rootBase ^ itemDegree)   
             return false
         end        
     end
-    push!(set, [rootBase, 1//rootDegree])
+    push!(set, [rootBase, rootDegree])
     return true
 end
 
-function generateRationalRoots(degree, numBound)
+function generateRationalRoots(degree, numBound, dummy)
     roots =Set()
     totalDegree = 0
     counter = 0
@@ -37,7 +37,7 @@ function generateRationalRoots(degree, numBound)
     end
     return roots
 end
-function generateIntegerRoots(degree, numBound)
+function generateIntegerRoots(degree, numBound, dummy)
     roots =Set{BigInt}()
     totalDegree = 0
     counter = 0
@@ -55,27 +55,52 @@ function generateIntegerRoots(degree, numBound)
     end
     return roots
 end
+function generateComplexRoots(halfDegree, numBound)
+    complexRootSet=Set()
+    deg =0
+    while(deg<halfDegree*2)
+        coefficientReal = signGenerator() * integerGenerator(numBound, 1)
+        coefficientImg = integerGenerator(numBound, 1)
+        if([coefficientReal, coefficientImg] in complexRootSet)
+            continue
+        else
+            push!(complexRootSet,[coefficientReal, coefficientImg])
+            deg= deg+2
+        end
+    end
+    return complexRootSet
+end
 
-function generateIrrationalRoots(degree::Int, baseBound, indexBound::Int)
+function generateIrrationalRoots(degree::Int, numBound, indexBound)
     if(degree<2)
         throw(DomainError("Degree must be 3 or more"))
-    elseif(numBound<1 || denBound<1 || indexBound<1) 
+    elseif(numBound<1 || indexBound<1) 
         throw(DomainError("Bounds must be 2 or more"))
     elseif(numBound<degree-1)
         #throw(DomainError("Numerator bound must be larger than degree-1"))
     end
     totalDegree=0
     remainingIndexBound = indexBound
+    if degree<remainingIndexBound
+        remainingIndexBound=degree
+    end
     roots =Set()
     counter = 0
     while(true)
-        rootBase = integerGenerator(baseBound)
+        rootBase = integerGenerator(numBound)
         if(remainingIndexBound<4)
             rootDegree = remainingIndexBound
         else
             rootDegree = integerGenerator(remainingIndexBound,2)
-        end                      
-        if(tryAddToSet(roots, rootBase, rootDegree))
+        end
+        rval =  rootBase^(1/rootDegree)
+        if(floor(rval)==rval )  
+            #println(roots)
+            #println("omit integer rb: $rootBase rd: $rootDegree") 
+        elseif(degree == totalDegree + rootDegree + 1)
+            #println(roots)
+            #println("omit one one degree left rb: $rootBase rd: $rootDegree") 
+        elseif(tryAddToSet(roots, rootBase, rootDegree))
             totalDegree = totalDegree + rootDegree
             if(totalDegree == degree)
                 break

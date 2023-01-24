@@ -73,7 +73,8 @@ end
 function testIrr()
     R, x = PolynomialRing(QQ, "x") 
     
-    oscarPoly = R([32,0,0,0,0,1])
+    oscarPoly = R([-23,0,0,0,0,1])
+    println(oscarPoly)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     for ri in rootsAll
         println(ri)
@@ -82,4 +83,7 @@ function testIrr()
 
 end
 
-testIrr()
+#testIrr()
+a= Float64(1.0) - 1e-20
+println(a)
+typeof(a)
