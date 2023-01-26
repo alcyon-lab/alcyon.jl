@@ -72,10 +72,7 @@ end
 
 
 function checkRootsCorrect(polynom, oscarRoots, intervals)
-    if(!PolynomialUtility.isSquareFree(polynom))
-        println("Not squarefree: ",polynom)
-        return false
-    end
+
     if(!areIntervalsSorted(intervals)) 
         println("Not sorted intervals: ",intervals)
         return false

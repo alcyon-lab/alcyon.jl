@@ -12,9 +12,6 @@ include("../benchmark/DataSet.jl")
 #include("IntervalCheck/IntervalCheck.jl")
 #include("PerformanceTest/PerfromanceTest.jl")
 
-
-
-
 function create_TestCasesPUBPLB()
     R, x = PolynomialRing(QQ, "x") 
     dict = DataSet.readJSONData("ds.json")
@@ -50,7 +47,6 @@ function create_TestCasesPUBPLB()
     
     
 end
-
 function readBenchmark(filename)
     res = BenchmarkTools.load(filename)
     return res[1]
@@ -68,22 +64,44 @@ function table(filename, types, degreeMin, degreeMax, bs, algs, eval:: Function=
     end
 
 end
-
-
 function testIrr()
-    R, x = PolynomialRing(QQ, "x") 
-    
+    R, x = PolynomialRing(QQ, "x")     
     oscarPoly = R([-23,0,0,0,0,1])
     println(oscarPoly)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     for ri in rootsAll
         println(ri)
     end
-
-
+end
+function testOscar()
+    R, x = PolynomialRing(QQ, "x")
+    p = R([-2,0,0,1])
+    rts = Oscar.roots(p,QQBar)
+    for r in rts
+        println(r)
+    end
 end
 
-#testIrr()
-a= Float64(1.0) - 1e-20
-println(a)
-typeof(a)
+function tx()
+
+    benchmarkTask = @task begin
+        println("benchmark process started")
+        dict = DataSet.readJSONData("ds3.json")
+        performanceSet(dict, "int", "100-100", vincentSolver, 100)
+        println("benchmark process finished")
+    end
+    t = @task begin
+        schedule(benchmarkTask)
+        sleep(1)
+        if(istaskdone(benchmarkTask))
+            println("in time")
+        else
+            println("not in time")
+        end
+    end
+    schedule(t)
+    wait(t)
+end
+tx()
+
+

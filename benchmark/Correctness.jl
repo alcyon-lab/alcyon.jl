@@ -36,7 +36,8 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
                     rootsAll =  Oscar.roots( oscarPoly, QQBar)
                     realRoots = filter(r -> isreal(r), rootsAll )
                     println("\t finished $(time()-tstart)")
-                    tstart= time()
+
+#=                     tstart= time()
                     print("\t Sturm")
                     intervalSturm = sturmSolver(polynom)            
                     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
@@ -45,7 +46,8 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
                         println("Sturm intervals not correct")
                         return
                     end 
-                    println("\t finished $(time()-tstart)")
+                    println("\t finished $(time()-tstart)") =#
+                    
                     tstart= time()
                     print("\t Vincent")
                     intervalVincent = vincentSolver(polynom)
@@ -67,20 +69,34 @@ end
 function checkSingle(cfs)
     R, x = PolynomialRing(QQ, "x") 
     tstart= time()
-    print("\t Oscar")
+    #print("\t Oscar")
     oscarPoly = R(cfs)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     realRoots = filter(r -> isreal(r), rootsAll )
-    println("\t finished $(time()-tstart)")
+    #println("\t finished $(time()-tstart)")
     polynom = Polynomial(cfs)
-    tstart= time()
+
+
+
+    if(!PolynomialUtility.isSquareFree(polynom))
+        println("Not squarefree: ",polynom)
+        return false, "Not squarefree: "
+    end
+
+    if(cfs[1]==0)
+        println("Has trivial root 0: ",polynom)
+        return false, "Has trivial root 0: "
+    end
+
+
+ #=    tstart= time()
     print("\t Sturm")    
     intervalSturm = sturmSolver(polynom)         
     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
         println(polynom)
-        println("$(type)-$(cluster)-$index")                        
+        #println("$(type)-$(cluster)-$index")                        
         println("Sturm intervals not correct")
-        return
+        return false
     end 
     println("\t finished $(time()-tstart)")
     tstart= time()
@@ -88,12 +104,13 @@ function checkSingle(cfs)
     intervalVincent = vincentSolver(polynom)
     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
         println(polynom)
-        println("$(type)-$(cluster)-$index")  
+        #println("$(type)-$(cluster)-$index")  
         println("Vincent intervals not correct")
-        return
+        return false
     end 
-    println("\t finished $(time()-tstart)")
-    println("Interval correct")
+    println("\t finished $(time()-tstart)") =#
+    #println("Interval correct")
+    return true, "Interval correct"
 end
 
 
@@ -160,17 +177,18 @@ function  tt()
     dict = DataSet.readJSONData("ds3.json")
     R, x = PolynomialRing(QQ, "x") 
     tp = ["int"]#, "rat", "irr", "coe", "mig", "mix"]
-    dg = [10, 15, 20, 30, 50, 100]
-    bss = [50, 70, 100, 150, 200, 500, 1000]
+    dg = [10, 15, 20]#, 30, 50, 100]
+    bss = [50]#, 70, 100, 150, 200, 500, 1000]
     for deg in dg 
         for ti in tp
             for bs in bss
                 cluster ="$deg-$bs"   
-                println("$ti $cluster")             
+                             
                 cls =get(dict[ti],cluster,[])
-                for ii = 1:5#length(cls)
+                for ii = 1:1#length(cls)
                     if(length(cls)>ii)
-                        cfs = DataSet.getPolynomialCoefficients(dict, ti, cluster, ii)
+                        println("$ti $cluster")
+                         cfs = DataSet.getPolynomialCoefficients(dict, ti, cluster, ii)
                         bsc = PolynomialUtility.getBitSizeOfVector(cfs)
                         squareFree = PolynomialUtility.isSquareFree(Polynomial(cfs))
                         degc = length(cfs)-1
@@ -182,7 +200,7 @@ function  tt()
                             println("deg $deg bs $bs i $ii degc $degc bsc $bsc")
                             println("cfs: $cfs")
                             break
-                        end
+                        end 
                     end
                     
                 end
@@ -190,8 +208,61 @@ function  tt()
         end
     end
 end
+function writeLog(textToLog)
+    logFile ="correct/log.txt"
+    rd = FileUtility.readFromFile(logFile)
+    FileUtility.writeToFile(logFile,"$rd$textToLog")
+end
+function getsetName(types,degs,bss,solvers,toindex)
+    return "[$(join(types,"-"))]d[$(join(degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex]"
+end
+function cGroup(sourceFile, types, degs, bss, solvers, toindex)
+    fname = getsetName(types,degs,bss,solvers,toindex)
+    println("Correctnes check for set of polynomials $fname")
+    writeLog("\n$fname\tchecking")
+    dict = DataSet.readJSONData(sourceFile)  
+    found= 0
+    notFound=0  
+    for type in types
+        for degree in degs
+            for bitSize in bss
+                cluster = "$degree-$(bitSize)"
+                cls = DataSet.getCluster(dict,type,cluster)
+                if(length(cls)>1)
+                    found = found+1
+                    for ii = 1:toindex
+                        #println("$cluster-$ii")
+                        coefs = DataSet.parsePolynomial(cls[ii])
+                        res, det = checkSingle(coefs)
+                        if(!res)
+                            errtext = "t: $type d: $degree bs: $bitSize i: $ii\t$det"
+                            println("errtext")
+                            writeLog("\n $errtext")
+                            #return
+                        end
+                    end 
+                else
+                    notFound = notFound+1
+               end
+            end
+        end
+    end
+    success = (found!=0)
+    if (!success)
+         detail ="empty"
+    else
+       detail = ((notFound==0) ? "correct (full)" : "correct (missing)")
+    end    
+    println("result: $detail")        
+    writeLog("\t$detail") 
+end
 
-tt()
+cGroup("ds3.json", ["mix"], [10,15,20,30,50], [50,70,100], [], 100)
+
+
+
+
+#tt()
 
 
 

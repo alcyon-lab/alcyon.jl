@@ -2,6 +2,7 @@
 using BenchmarkTools
 using Polynomials
 using Oscar
+using JSON
 
 include("../src/Vincent/Vincent.jl")
 include("../src/Sturm/Sturm.jl")
@@ -15,9 +16,10 @@ sturmSolver = (cfs) -> SturmModule.Sturm(Polynomial(cfs))
 oscarSolver = (cfs) -> Oscar.roots(R(cfs),QQBar)
 
 
- function performanceSet(dict, type, cluster, solver:: Function)
-    for index= 1:100
-        coefs = DataSet.getPolynomialCoefficients(dict, type, cluster, index)
+ function performanceSet(cls, solver:: Function, toindex)
+    for index= 1:toindex
+        coefs = DataSet.parsePolynomial(cls[index])
+        #println(coefs)
         #polynom = Polynomial(coefs)
         performanceSinglePolynomial(coefs, solver)
         
@@ -28,34 +30,7 @@ function performanceSinglePolynomial(cfs, solver:: Function)
         intervals = solver(cfs)
 end
  
-function benchmarkSetGroup(sourceFile, polyTypes, degreeMin, degreeStep, degreeMax, bitSizeMin, bitSizeStep, bitSizeMax  )
-    tString = join( polyTypes,"-")
-    println("Benchmark test for set of polynomials t($tString)d($degreeMin:$degreeStep:$degreeMax)bs($bitSizeMin:$bitSizeStep:$bitSizeMax)")
-    dict = DataSet.readJSONData(sourceFile)  
-    suite = BenchmarkGroup()
-    #R, x = PolynomialRing(QQ, "x")
-    samp = 5
-    sec = 10
-    for type in polyTypes
-        suite[type]= BenchmarkGroup()
-        for degree = degreeMin:degreeStep:degreeMax
-            for bitSize = bitSizeMin:bitSizeStep:bitSizeMax
-                cluster = "$degree-$(bitSize)"
-                categoryVincent = "$(cluster)v"
-                detailedDesctiptionVincent = "$type-$categoryVincent"            
-                suite[type][categoryVincent] = @benchmarkable performanceSet($dict, $type, $cluster, vincentSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionVincent))
-                categorySturm =  "$(cluster)s"
-                detailedDesctiptionSturm = "$type-$categorySturm"  
-                suite[type][categorySturm] = @benchmarkable performanceSet($dict, $type, $cluster, sturmSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionSturm))
-                categoryOscar =  "$(cluster)o"
-                detailedDesctiptionOscar = "$type-$categoryOscar" 
-                suite[type][categoryOscar] = @benchmarkable performanceSet($dict, $type, $cluster, oscarSolver) samples=samp seconds=sec setup=(println($detailedDesctiptionOscar))
-            end
-        end
-    end
-    results = run(suite)    
-    BenchmarkTools.save("t($tString)d($degreeMin:$degreeStep:$degreeMax)bs($bitSizeMin:$bitSizeStep:$bitSizeMax).json",results)
-end
+
 
 function bencmarkSingle(sourceFile, type, degree, bitSize, index)
     dict = DataSet.readJSONData(sourceFile)  
@@ -121,12 +96,201 @@ function  tt()
     println("mig ",DataSet.getPolynomialCoefficients(dict,"mig","10-100",1))
 end
 
+function benchmarkSetGroup(sourceFile, polyTypes, degs, bss, solvers, toindex, samp, sec)
+    fname = getJsonFileName(polyTypes,degs,bss,solvers,toindex,samp,sec)
+    println("Benchmark test for set of polynomials $fname")
+    writeLog("\n$fname\tsolving")
+    dict = DataSet.readJSONData(sourceFile)  
+    suite = BenchmarkGroup()  
+    found= 0
+    notFound=0  
+    for type in polyTypes
+        suite[type]= BenchmarkGroup()
+        for degree in degs
+            for bitSize in bss
+                cluster = "$degree-$(bitSize)"
+                cls = DataSet.getCluster(dict,type,cluster)
+                if(length(cls)>1)                    
+                    for ai in solvers
+                        found = found+1
+                        category = "$cluster$ai"
+                        solverFunction = solverDict[ai]
+                        #println(solverFunction)
+                        detailedDescription = "$type-$category"  
+                        suite[type][category] = @benchmarkable performanceSet($cls, $solverFunction, $toindex) samples=samp seconds=sec setup=(println($detailedDescription)) 
+                    end
+                else
+                    notFound =notFound+length(solvers)
+               end
+            end
+        end
+    end
+    tstart= time()
+    results = run(suite, verbose = true, seconds = 10) 
+    elapsedTime =time()-tstart
+    detail = "($(found) of $(found+notFound))\ttime: $elapsedTime"
+    success = (found!=0)
+    if (!success)
+         detail ="$detail empty"
+    else
+       detail = "$detail $((notFound==0) ? "full" : "missing")"
+       BenchmarkTools.save(fname,results) 
+    end    
+    println("elapsed time: $detail")        
+    writeLog("\t$detail") 
+    return  success
+end
 
+function readBenchmark(filename)    
+    res = BenchmarkTools.load(filename)
+    println("reading benchmark file: $filename")
+    suite = res[1]
+    #println(suite)
+    for ti in vars["typ"]
+        if(ti in keys(suite))
+            println(ti)
+            for di in vars["deg"]
+                for bi in vars["bs"]                    
+                    for ai in vars["alg"]
+                        bmi = "$di-$bi$ai"
+                        if(bmi in keys(suite[ti]))
+                            println("\t$bmi")
+                        end
+                    end
+                    
+                end
+            end
+        end
+    end
+end
+vars = Dict("typ"=> ["int", "rat", "irr", "coe", "mig", "mix"],
+"deg"=>[10, 15, 20, 30, 50, 100],
+"bs"=>[50,70,100,150,200,500,1000],
+"alg"=>["v","s","o"]
+)
+solverDict = Dict("v"=>vincentSolver, "s"=>sturmSolver, "o"=>oscarSolver)
+function createEmpteSolveDictionary()    
+    dicsolve = Dict()
+    for type in vars["typ"]
+        dtype = Dict()
+        for degree in vars["deg"]
+            for bitSize in vars["bs"]
+                cluster = "$degree-$(bitSize)"
+                vs =[]
+                for algs in vars["alg"]
+                    push!(vs, false)
+                end
+                dtype[cluster]=vs
+            end
+        end
+        dicsolve[type] = dtype
+    end
+    println(dicsolve)
+    FileUtility.writeToFile("solve3.json", JSON.json(dicsolve))
+end
+function summaryDataset()
+    dict = DataSet.readJSONData("solve3.json")
+    ts = ["int", "rat", "irr", "coe", "mig", "mix"]
+    ds = [10, 15, 20, 30, 50, 100]
+    bs = [50,70,100,150,200,500,1000]
+    mrg =join(map(i->string(i),bs),"\t")
+    for ti in ts
+        println("$ti \t\t $mrg ")
+        println("------------------------------------------------------------------")
+        for di in ds
+            print("$di\t\t")
+            for bi in bs
+                cluster = "$di-$bi"
+                ri = get(dict[ti],cluster,[])
+                for vi in ri
+                    #print("$algs\t")
+                    print(vi ? 1 : 0)
+                end
+                print("\t")
+            end
+            print("\n")
+        end
+        print("\n")
+    end
+end
+function updateSolve(polyTypes, degs, bss)
+    tString = join( polyTypes,"-")
+    println("Updating solve t($tString)d($degs)bs($bss)")
+    dict = DataSet.readJSONData("ds3.json")  
+    dsolve = DataSet.readJSONData("solve3.json")
+    tstart= time()
+    for type in polyTypes
+        for degree in degs
+            for bitSize in bss
+                cluster = "$degree-$bitSize"   
+                r1 = performanceSet(dict, type, cluster, vincentSolver, 100)   
+                dsolve[type][cluster][1]=true
+                FileUtility.writeToFile("solve3.json", JSON.json(dsolve))
+                println("$type-$cluster-v")
+
+                # r2 = performanceSet(dict, type, cluster, sturmSolver, 100)
+                # dsolve[type][cluster][2]=true
+                # FileUtility.writeToFile("solve3.json", JSON.json(dsolve))
+                # println("$type-$cluster-s")
+
+                r3 = performanceSet(dict, type, cluster, oscarSolver, 100)
+                dsolve[type][cluster][3]=true
+                FileUtility.writeToFile("solve3.json", JSON.json(dsolve))
+                println("$type-$cluster-o")
+            end
+        end
+    end    
+    
+    println("elapsed time: $(time()-tstart)") 
+    
+    summaryDataset()
+end
+function getJsonFileName(types,degs,bss,solvers,toindex,samp,sec)
+    return "bm/t[$(join( types,"-"))]d[$(join( degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex][$samp-$sec].json"
+end
+function writeLog(textToLog)
+    logFile ="bm/log.txt"
+    rd = FileUtility.readFromFile(logFile)
+    FileUtility.writeToFile(logFile,"$rd$textToLog")
+end
+function t5()
+    types = ["int"]
+    degs = [15] 
+    bss = [50]
+    solvers = ["v","o"]
+    toindex = 100
+    samp = 5
+    sec = 10
+    for ti in ["mix"]#,"rat","irr","coe","mix"]
+        for bi in [50,200]
+            if(benchmarkSetGroup("ds3.json", [ti], degs, [bi], solvers, toindex,samp,sec))
+                readBenchmark(getJsonFileName([ti], degs, [bi], solvers, toindex,samp,sec))
+            end
+        end
+    end
+end
+t5()
+# f1 = "ds3-t(int)d([10])bs([50])(1).json"
+# f2 = "ds3-t(int)d([10])bs([500])(1).json"
+# readBenchmark(f1)
+# readBenchmark(f2)
+#mergeBenchmarks()
+
+
+#nn= time()
+#summaryDataset()
+#updateSolve(["int"], [10,15,20,30,50,100], [1000])
+#println("elapse time(s) $(time()-nn)")
+
+#benchmarkSetGroup("ds3.json", ["int"], [20] ,  [100], 10)
+#[10,15,20,30,50,100]
 #tt()
 #benchMarkToIntegerCoefficient("ds.json","rat",20,130,1)
 #nn= time()
 
-tt()
+#tt()
 #bencmarkSingle("ds.json", "int", 10, 100, 1)
 #benchmarkSetGroup("ds.json", ["int"], 10,1,10,  100,1,100)
+
 #println("elapse time(s) $(time()-nn)")
+

@@ -56,6 +56,8 @@ function readJSONData(sourceFile)
     dict = JSON.parse(js)
     return dict
 end
+
+
 #=
 function checkAllDataset(dict, checker:: Function)
     # !! LONG RUNNING FUNCTION. ALREADY CHECKED FOR "ds.json". !!
@@ -78,15 +80,39 @@ function checkAllDataset(dict, checker:: Function)
     end
     return true
 end=#
+function summaryDataset()
+    dict = readJSONData("ds3.json")
+    ts = ["int", "rat", "irr", "coe", "mig", "mix"]
+    ds = [10, 15, 20, 30, 50, 100]
+    bs = [50,70,100,150,200,500,1000]
+    mrg =join(map(i->string(i),bs),"\t")
+    for ti in ts
+        println("$ti \t\t $mrg ")
+        println("------------------------------------------------------------------")
+        for di in ds
+            print("$di\t\t")
+            for bi in bs
+                cluster = "$di-$bi"
+                ri = get(dict[ti],cluster,[])
+                print("$(length(ri))\t")
+            end
+            print("\n")
+        end
+        print("\n")
+    end
+end
 
 function demofunction()
     dict = readJSONData("ds.json")
-    cfs = getPolynomialCoefficients(dict,"mig","20-130",1)
-    println(cfs)
+    for i=1:100
+    cfs = getPolynomialCoefficients(dict,"rat","10-80",i)
+    println("$i $cfs")
+    end
 end
 
+demofunction()
 end
-DataSet.readJSONData("ds.json")
+#DataSet.summaryDataset()
 #DataSet.demofunction()
 
 #DataSet.fillJSONData("ds.json")

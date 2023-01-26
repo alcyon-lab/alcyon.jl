@@ -1,0 +1,8 @@
+
+bm/t[int]d[10-15-20]b[50]s[v-s-o][100][5-10].json	solving	(9 of 9)	time: 51.2388551235199 full
+bm/t[int]d[10-15-20]b[200]s[v-s-o][100][5-10].json	solving	(9 of 9)	time: 96.70751595497131 full
+bm/t[mix]d[10-15-20]b[50]s[v-s-o][100][5-10].json	solving
+bm/t[mix]d[15]b[50]s[s][100][5-10].json	solving
+bm/t[mix]d[15]b[50]s[o-v][100][5-10].json	solving	(2 of 2)	time: 11.2100510597229 full
+bm/t[mix]d[15]b[50]s[v-o][100][5-10].json	solving	(2 of 2)	time: 11.320194959640503 full
+bm/t[mix]d[15]b[200]s[v-o][100][5-10].json	solving	(2 of 2)	time: 19.95702600479126 full
