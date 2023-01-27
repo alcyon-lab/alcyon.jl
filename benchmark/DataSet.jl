@@ -81,10 +81,10 @@ function checkAllDataset(dict, checker:: Function)
     return true
 end=#
 function summaryDataset()
-    dict = readJSONData("ds3.json")
+    dict = readJSONData("ds4/ds5.json")
     ts = ["int", "rat", "irr", "coe", "mig", "mix"]
-    ds = [10, 15, 20, 30, 50, 100]
-    bs = [50,70,100,150,200,500,1000]
+    ds = [10, 12, 15, 20, 30]
+    bs = [50,70,100,150,200]
     mrg =join(map(i->string(i),bs),"\t")
     for ti in ts
         println("$ti \t\t $mrg ")
@@ -94,7 +94,8 @@ function summaryDataset()
             for bi in bs
                 cluster = "$di-$bi"
                 ri = get(dict[ti],cluster,[])
-                print("$(length(ri))\t")
+                cnt = min(100, length(ri))
+                print("$cnt\t")
             end
             print("\n")
         end
@@ -112,7 +113,7 @@ end
 
 #demofunction()
 end
-#DataSet.summaryDataset()
+DataSet.summaryDataset()
 #DataSet.demofunction()
 
 #DataSet.fillJSONData("ds.json")

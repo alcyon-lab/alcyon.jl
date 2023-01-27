@@ -273,7 +273,7 @@ function fillRootData(dict, degree, repeat, strType, rootGen:: Function)
     writeLog(detail)
     return count 
 end
-fillJSONData("ds4/ds4.json")
+#fillJSONData("ds4/ds4.json")
 
 
 

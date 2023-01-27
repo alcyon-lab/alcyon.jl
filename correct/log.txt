@@ -135,4 +135,12 @@
  t: mix d: 30 bs: 100 i: 69	Not squarefree: 
  t: mix d: 30 bs: 100 i: 76	Not squarefree: 
  t: mix d: 30 bs: 100 i: 78	Not squarefree: 
- t: mix d: 30 bs: 100 i: 80	Not squarefree: 	correct (missing)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	empty	correct (full)	correct (full)	correct (full)	correct (full)
+ t: mix d: 30 bs: 100 i: 80	Not squarefree: 	correct (missing)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	empty	correct (full)	correct (full)	correct (full)	correct (full)[int]d[10]b[50-70-100-150-200]s[][1]	time: 1.0234370231628418 
+int Count: 50
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 5
+degree Count: 50
+multiple root Count: 0
+zero root Count: 0

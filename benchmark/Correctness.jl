@@ -2,6 +2,7 @@
 using Polynomials
 using Oscar
 using StringBuilders
+using JSON
 
 #include("../IntervalCheck/IntervalCheck.jl")
 include("OscarIntervalCheck.jl")
@@ -208,53 +209,77 @@ function  tt()
         end
     end
 end
-function writeLog(textToLog, logFile="correct/log.txt")
+function writeLog(textToLog, logFile="ds4/log1.txt")
     rd = FileUtility.readFromFile(logFile)
     FileUtility.writeToFile(logFile,"$rd$textToLog")
 end
 function getsetName(types,degs,bss,solvers,toindex)
     return "[$(join(types,"-"))]d[$(join(degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex]"
 end
-function cGroup(sourceFile, types, degs, bss, solvers, toindex, checkFunction)
-    fname = getsetName(types,degs,bss,solvers,toindex)
-    println("Correctnes check for set of polynomials $fname")
-    
+function cGroup(sourceFile, types, degs, bss, solvers, toindex)
+    setName = getsetName(types,degs,bss,solvers,toindex)
+    println("Correctnes check for set of polynomials $setName")
+    writeLog("$setName")
+    tstart = time()
     dict = DataSet.readJSONData(sourceFile)  
-    found= 0
-    notFound=0  
-    zeroRoot =0
+    intCount = 0
+    ratCount = 0
+    irrCount = 0
+    polynomCount = 0
+    degreCount = 0
+    multipleRoots = 0
+    zeroRoot = 0
     for type in types
         for degree in degs
             for bitSize in bss
                 cluster = "$degree-$(bitSize)"
+                println(cluster)
                 cls = DataSet.getCluster(dict,type,cluster)
                 if(length(cls)>1)
-                    found = found+1
+                    
                     for ii = 1:toindex
                         #println("$type-$cluster-$ii")
                         coefs = DataSet.parsePolynomial(cls[ii])
-                        res, ttt = checkFunction(coefs)
-                        if(!res)
-                            zeroRoot= zeroRoot+1
+                        oscarRealRoots = getOscarRealRoots(coefs)
+                        intCount = intCount + length(filter(item-> isInteger(item), oscarRealRoots ))
+                        ratCount = ratCount + length(filter(item-> isRational(item), oscarRealRoots ))
+                        irrCount = irrCount + length(filter(item-> isIrrational(item), oscarRealRoots ))
+                        polynomCount = polynomCount +1
+                        degreCount = degreCount + (length(coefs)-1)
 
-                            #return
+                        polynom = Polynomial(coefs)
+                        if(!PolynomialUtility.isSquareFree(polynom))
+                            println("multiple root: $degree-$bitSize $ii")
+                            multipleRoots = multipleRoots +1
                         end
+                    
+                        if(coefs[1]==0)
+                            println("zero root: $degree-$bitSize $ii")
+                            zeroRoot = zeroRoot+1
+                        end
+
+
 
                     end 
                 else
-                    notFound = notFound+1
+                    
                end
             end
         end
     end
-    success = (found!=0)
-    if (!success)
-         detail ="empty"
-    else
-       detail = ((notFound==0) ? "correct (full)" : "correct (missing)")
-    end    
-    println("zero roots: $zeroRoot")        
-    #writeLog("\t$detail") 
+
+   
+    res = "int Count: $intCount\n"
+    res = "$(res)rat Count: $ratCount\n"
+    res = "$(res)irr Count: $irrCount\n"
+    res = "$(res)complex Count: $(degreCount-intCount-ratCount-irrCount)\n"
+    res = "$(res)polynom Count: $polynomCount\n"
+    res = "$(res)degree Count: $degreCount\n"
+    res = "$(res)multiple root Count: $multipleRoots\n"
+    res = "$(res)zero root Count: $zeroRoot\n"
+
+    println(res)        
+    writeLog("\ttime: $(time()-tstart) \n$res") 
 
 end
 
@@ -271,23 +296,33 @@ function parseRationalOscarRoot(str)
     end
     #parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); 
 end
-function checkIrrationalRoots(cfs)
+
+isRational = (oscarRoot) -> occursin(r"of\s*\d+x\s*[-+]",string(oscarRoot))
+isIrrational = (oscarRoot) -> occursin(r"of\s*\d*x\^\d+",string(oscarRoot))
+isInteger = (oscarRoot) -> occursin(r"of\s*x\s*[-+]",string(oscarRoot))
+
+function showOthers(cfs, isOfType)
     R, x = PolynomialRing(QQ, "x") 
     oscarPoly = R(cfs)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     realRoots = filter(r -> isreal(r), rootsAll)
     count=0
     countInt=0
-    for ri in realRoots        
-        isirr = occursin(r"x\^",string(ri))
-        if(!isirr)
-            println("$ri not irrational")
-            countInt=countInt+1
+    for ri in realRoots         
+        if(!isOfType(ri))
+            println("$ri not suitable type")
+            #countInt=countInt+1
         end 
      end
-    return true
-    #
 end
+function getOscarRealRoots(cfs)
+    R, x = PolynomialRing(QQ, "x") 
+    oscarPoly = R(cfs)
+    rootsAll =  Oscar.roots( oscarPoly, QQBar)
+    realRoots = filter(r -> isreal(r), rootsAll)
+    return realRoots
+end
+
 
 function checkRationalRoots(cfs)
     R, x = PolynomialRing(QQ, "x") 
@@ -313,12 +348,40 @@ end
 function checkbitsize(cfs)
     println(PolynomialUtility.getBitSizeOfVector(cfs))
 end
+
+function removePlynom(type, degree, bitSize, fromfile, tofile)
+    dict = DataSet.readJSONData(fromfile)  
+    cluster = "$degree-$bitSize"
+    println(cluster)
+    cls = DataSet.getCluster(dict,type,cluster)
+    i=1
+    while i<100
+        coefs = DataSet.parsePolynomial(cls[i])
+        polynom = Polynomial(coefs)
+        if(!PolynomialUtility.isSquareFree(polynom))
+            println("multiple root: $degree-$bitSize $i")
+            deleteat!(cls,i)
+        elseif(coefs[1]==0)
+            println("zero root: $degree-$bitSize $i")
+            deleteat!(cls,i)
+        else
+            i=i+1
+        end
+    end 
+    println(length(cls))  
+    FileUtility.writeToFile(tofile, JSON.json(dict))   
+end
 #cGroup("ds.json", ["irr"], [10,11,12,13,14,15,16,17,18,19,20], [80,90,100,110,120,130], [], 100, checkbitsize)
 #cGroup("ds.json", ["irr"], [10,11,12,13,14], [80], [], 100, checkbitsize)
-cGroup("ds4/ds4.json", ["mix"], [10,12,15,20,30], [50,70,100,150,200], [], 100, checkSingle)
-
-
-
+#cGroup("ds4/ds4.json", ["irr"], [10,12,15,20,30], [50,70,100,150,200], [], 1)
+ds = [10,12,15,20,30]
+bs = [50,70,100,150,200]
+#cGroup("ds4/ds5.json", ["rat"], ds, bs, [], 100)
+# cGroup("ds4/ds5.json", ["rat"], ds, bs, [], 100)
+# cGroup("ds4/ds5.json", ["irr"], ds, bs, [], 100)
+# cGroup("ds4/ds5.json", ["mix"], ds, bs, [], 100)
+#cGroup("ds4/ds5.json", ["coe"], ds, bs, [], 100)
+#removePlynom("mix", 30, 70, "ds4/ds5.json", "ds4/ds5.json")
 #tt()
 
 
