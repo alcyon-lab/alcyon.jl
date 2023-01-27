@@ -254,15 +254,15 @@ function writeLog(textToLog)
     FileUtility.writeToFile(logFile,"$rd$textToLog")
 end
 function t5()
-    types = ["int"]
-    degs = [15] 
-    bss = [50]
-    solvers = ["v","o"]
+    types = ["mix"]
+    degs = [30] 
+    bss = [200]
+    solvers = ["v","o","s"]
     toindex = 100
-    samp = 5
-    sec = 10
-    for ti in ["mix"]#,"rat","irr","coe","mix"]
-        for bi in [50,200]
+    samp = 1
+    sec = 1
+    for ti in types
+        for bi in bss
             if(benchmarkSetGroup("ds3.json", [ti], degs, [bi], solvers, toindex,samp,sec))
                 readBenchmark(getJsonFileName([ti], degs, [bi], solvers, toindex,samp,sec))
             end

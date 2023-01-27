@@ -6,3 +6,14 @@ bm/t[mix]d[15]b[50]s[s][100][5-10].json	solving
 bm/t[mix]d[15]b[50]s[o-v][100][5-10].json	solving	(2 of 2)	time: 11.2100510597229 full
 bm/t[mix]d[15]b[50]s[v-o][100][5-10].json	solving	(2 of 2)	time: 11.320194959640503 full
 bm/t[mix]d[15]b[200]s[v-o][100][5-10].json	solving	(2 of 2)	time: 19.95702600479126 full
+bm/t[mix]d[30]b[50]s[v-o-s][1][1-1].json	solving	(0 of 3)	time: 3.523366928100586 empty
+bm/t[mix]d[30]b[200]s[v-o-s][1][1-1].json	solving	(3 of 3)	time: 14.550063133239746 full
+bm/t[mix]d[30]b[50]s[v-o-s][10][1-1].json	solving	(0 of 3)	time: 3.2823660373687744 empty
+bm/t[mix]d[30]b[200]s[v-o-s][10][1-1].json	solving	(3 of 3)	time: 47.93357491493225 full
+bm/t[int]d[30]b[200]s[v-o-s][10][1-1].json	solving	(3 of 3)	time: 21.759413957595825 full
+bm/t[rat]d[30]b[200]s[v-o-s][10][1-1].json	solving	(3 of 3)	time: 44.480979204177856 full
+bm/t[int]d[30]b[200]s[v-o-s][100][1-1].json	solving	(3 of 3)	time: 134.86512684822083 full
+bm/t[rat]d[30]b[200]s[v-o-s][100][1-1].json	solving	(3 of 3)	time: 353.5994279384613 full
+bm/t[irr]d[30]b[200]s[v-o-s][100][1-1].json	solving	(3 of 3)	time: 225.18530702590942 full
+bm/t[coe]d[30]b[200]s[v-o-s][100][1-1].json	solving
+bm/t[mix]d[30]b[200]s[v-o-s][100][1-1].json	solving	(3 of 3)	time: 387.48640394210815 full

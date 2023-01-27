@@ -72,10 +72,9 @@ function checkSingle(cfs)
     #print("\t Oscar")
     oscarPoly = R(cfs)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
-    realRoots = filter(r -> isreal(r), rootsAll )
+    realRoots = filter(r -> isreal(r), rootsAll ) 
     #println("\t finished $(time()-tstart)")
     polynom = Polynomial(cfs)
-
 
 
     if(!PolynomialUtility.isSquareFree(polynom))
@@ -84,12 +83,12 @@ function checkSingle(cfs)
     end
 
     if(cfs[1]==0)
-        println("Has trivial root 0: ",polynom)
+        #println("Has trivial root 0: ")#,polynom)
         return false, "Has trivial root 0: "
     end
 
-
- #=    tstart= time()
+#=
+     tstart= time()
     print("\t Sturm")    
     intervalSturm = sturmSolver(polynom)         
     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
@@ -97,20 +96,21 @@ function checkSingle(cfs)
         #println("$(type)-$(cluster)-$index")                        
         println("Sturm intervals not correct")
         return false
-    end 
+    end  
     println("\t finished $(time()-tstart)")
     tstart= time()
     print("\t Vincent")
     intervalVincent = vincentSolver(polynom)
-    if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
+     if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalVincent))
         println(polynom)
         #println("$(type)-$(cluster)-$index")  
         println("Vincent intervals not correct")
         return false
-    end 
-    println("\t finished $(time()-tstart)") =#
-    #println("Interval correct")
-    return true, "Interval correct"
+    end     
+    println("\t finished $(time()-tstart)") 
+    println("Interval correct")
+    =# 
+    return true, ""
 end
 
 
@@ -208,21 +208,21 @@ function  tt()
         end
     end
 end
-function writeLog(textToLog)
-    logFile ="correct/log.txt"
+function writeLog(textToLog, logFile="correct/log.txt")
     rd = FileUtility.readFromFile(logFile)
     FileUtility.writeToFile(logFile,"$rd$textToLog")
 end
 function getsetName(types,degs,bss,solvers,toindex)
     return "[$(join(types,"-"))]d[$(join(degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex]"
 end
-function cGroup(sourceFile, types, degs, bss, solvers, toindex)
+function cGroup(sourceFile, types, degs, bss, solvers, toindex, checkFunction)
     fname = getsetName(types,degs,bss,solvers,toindex)
     println("Correctnes check for set of polynomials $fname")
-    writeLog("\n$fname\tchecking")
+    
     dict = DataSet.readJSONData(sourceFile)  
     found= 0
     notFound=0  
+    zeroRoot =0
     for type in types
         for degree in degs
             for bitSize in bss
@@ -231,15 +231,15 @@ function cGroup(sourceFile, types, degs, bss, solvers, toindex)
                 if(length(cls)>1)
                     found = found+1
                     for ii = 1:toindex
-                        #println("$cluster-$ii")
+                        #println("$type-$cluster-$ii")
                         coefs = DataSet.parsePolynomial(cls[ii])
-                        res, det = checkSingle(coefs)
+                        res, ttt = checkFunction(coefs)
                         if(!res)
-                            errtext = "t: $type d: $degree bs: $bitSize i: $ii\t$det"
-                            println("errtext")
-                            writeLog("\n $errtext")
+                            zeroRoot= zeroRoot+1
+
                             #return
                         end
+
                     end 
                 else
                     notFound = notFound+1
@@ -253,12 +253,69 @@ function cGroup(sourceFile, types, degs, bss, solvers, toindex)
     else
        detail = ((notFound==0) ? "correct (full)" : "correct (missing)")
     end    
-    println("result: $detail")        
-    writeLog("\t$detail") 
+    println("zero roots: $zeroRoot")        
+    #writeLog("\t$detail") 
+
 end
 
-cGroup("ds3.json", ["mix"], [10,15,20,30,50], [50,70,100], [], 100)
+function parseRationalOscarRoot(str)
+    rroot = r"(?<=Root)\s*[\-]?\d*\.\d*[e*[\-\+]*\d*]?\s*(?=of)"
+    if(occursin(rroot,str))
+        rt = strip(string(match(rroot,str).match))        
+        floatVal = parse(Float64,rt)
+        intVal = floor(Int64,floatVal)
+        isInteger = (floatVal==intVal)
+        return isInteger
+    else
+        return "unknown"
+    end
+    #parseRational = (str::AbstractString) -> (spl= split(string(match(RegexRational,str).match),"//"); 
+end
+function checkIrrationalRoots(cfs)
+    R, x = PolynomialRing(QQ, "x") 
+    oscarPoly = R(cfs)
+    rootsAll =  Oscar.roots( oscarPoly, QQBar)
+    realRoots = filter(r -> isreal(r), rootsAll)
+    count=0
+    countInt=0
+    for ri in realRoots        
+        isirr = occursin(r"x\^",string(ri))
+        if(!isirr)
+            println("$ri not irrational")
+            countInt=countInt+1
+        end 
+     end
+    return true
+    #
+end
 
+function checkRationalRoots(cfs)
+    R, x = PolynomialRing(QQ, "x") 
+    oscarPoly = R(cfs)
+    rootsAll =  Oscar.roots( oscarPoly, QQBar)
+    realRoots = filter(r -> isreal(r), rootsAll)
+    count=0
+    countInt=0
+    for ri in realRoots        
+        isint = parseRationalOscarRoot(string(ri))
+        warn = isint ? "\t\t INTEGER!!!!!!!!" : ""
+        count= count+1
+        if(isint)
+            println("$ri $warn")
+            countInt=countInt+1
+            #return false
+        end    
+        #println("$ri")        
+    end
+    return true
+    #
+end 
+function checkbitsize(cfs)
+    println(PolynomialUtility.getBitSizeOfVector(cfs))
+end
+#cGroup("ds.json", ["irr"], [10,11,12,13,14,15,16,17,18,19,20], [80,90,100,110,120,130], [], 100, checkbitsize)
+#cGroup("ds.json", ["irr"], [10,11,12,13,14], [80], [], 100, checkbitsize)
+cGroup("ds4/ds4.json", ["mix"], [10,12,15,20,30], [50,70,100,150,200], [], 100, checkSingle)
 
 
 

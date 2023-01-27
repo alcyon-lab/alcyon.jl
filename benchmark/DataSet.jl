@@ -103,14 +103,14 @@ function summaryDataset()
 end
 
 function demofunction()
-    dict = readJSONData("ds.json")
-    for i=1:100
-    cfs = getPolynomialCoefficients(dict,"rat","10-80",i)
+    dict = readJSONData("ds4/ds4.json")
+    for i=1:50
+    cfs = getPolynomialCoefficients(dict,"rat","20-70",i)
     println("$i $cfs")
     end
 end
 
-demofunction()
+#demofunction()
 end
 #DataSet.summaryDataset()
 #DataSet.demofunction()

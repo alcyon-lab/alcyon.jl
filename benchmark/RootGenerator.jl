@@ -23,9 +23,9 @@ function generateRationalRoots(degree, numBound, dummy)
     counter = 0
     while(totalDegree < degree)
         randomNum = signGenerator() * integerGenerator(numBound)
-        randomDen = signGenerator() * integerGenerator(numBound,2)
-        rat = randomNum // randomDen
-        if(!(rat in roots))
+        randomDen = signGenerator() * integerGenerator(numBound,2) 
+        rat = randomNum // randomDen 
+        if( (denominator(rat)!=1) &&  !(rat in roots))
             totalDegree = totalDegree+1
             push!(roots,rat)
         end  

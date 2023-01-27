@@ -135,4 +135,4 @@
  t: mix d: 30 bs: 100 i: 69	Not squarefree: 
  t: mix d: 30 bs: 100 i: 76	Not squarefree: 
  t: mix d: 30 bs: 100 i: 78	Not squarefree: 
- t: mix d: 30 bs: 100 i: 80	Not squarefree: 	correct (missing)
+ t: mix d: 30 bs: 100 i: 80	Not squarefree: 	correct (missing)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	correct (full)	empty	correct (full)	correct (full)	correct (full)	correct (full)
