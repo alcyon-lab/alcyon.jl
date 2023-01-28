@@ -51,34 +51,20 @@ end
 CF (VAS) algorithm.
   """
 
-  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int, sb)::Polynomial{<:Number} 
-
-    # counter[1] = counter[1]+1
-    # cfs = coeffs(polynom)
-    # deg = length(cfs)-1
-    # counter[2] = ((counter[2] * (counter[1]-1)) +deg)/counter[1]
-    # deg > counter[3] && (counter[3]=deg)
-    # bs = PolynomialUtility.getBitSizeOfVector(cfs)
-    # counter[4] = ((counter[4] * (counter[1]-1)) +bs)/counter[1]
-    # bs > counter[5] && (counter[5]=bs)
-    # append!(sb, "$(counter[1]) deg:$(deg) bs: $(bs)\n")
-
+  function VAS(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)#::Polynomial{<:Number} 
     count_sign_changes= PolynomialUtility.signCount(coeffs(polynom))    
     if(count_sign_changes==0)
-      #append!(sb, "no root\n")
-        return polynom
+        return #polynom
     elseif(count_sign_changes==1) 
       addedInterval = getInterval(cf,sign)   
-        push!(intervals,addedInterval)            
-        #append!(sb, "addedInterval: $addedInterval\n")    
-        return polynom
+        push!(intervals,addedInterval)              
+        return #polynom
     end   
     isOneRoot = (polynom(1)==0)
     if(isOneRoot)
       cf_root_1= deepcopy(cf)    
       cf_root_1[end]=cf_root_1[end]+1
-      root_corresponding_to_1=getConvergents(cf_root_1)[2]*sign 
-      #append!(sb, "*********ROOT FOUND: [$root_corresponding_to_1,$root_corresponding_to_1]\n")  
+      root_corresponding_to_1=getConvergents(cf_root_1)[2]*sign  
       pq, rem = PolynomialUtility.syntheticDivision(polynom,  1)
       if(rem==0)      
         polynom = pq
@@ -91,7 +77,6 @@ CF (VAS) algorithm.
         polynom= PolynomialUtility.transformation(polynom,modifiedlb)          
         cf[end]=cf[end]+modifiedlb 
     end
-    #append!(sb, "lowerbound: $lowerbound\n")  
     
     polynom01 = PolynomialUtility.revTransformation(polynom,1)
     cf01 = deepcopy(cf)
@@ -100,13 +85,10 @@ CF (VAS) algorithm.
     polynom1inf = PolynomialUtility.transformation(polynom,1)
     cf1inf = deepcopy(cf)
     cf1inf[end]=cf1inf[end]+1
+    VAS(polynom01,cf01,intervals,sign)  
 
-    #append!(sb, "callFor (01) cf: $cf \n") 
-    VAS(polynom01,cf01,intervals,sign,sb)  
-
-    #append!(sb, "callFor (1inf) cf: $cf \n") 
-    VAS(polynom1inf,cf1inf,intervals,sign,sb)    
-   return polynom     
+    VAS(polynom1inf,cf1inf,intervals,sign)    
+   #return polynom     
   end
 
   """ 
@@ -157,13 +139,13 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
 
   function Vincent(polynom::Polynomial{T}) where T<:Number    
 
-    cf=[BigInt(0)]
+    cf=[Int128(0)]
     intervals=Vector{Vector{Number}}()
 
     sign =1
-    sb =StringBuilder() 
     
-    VAS(polynom,cf,intervals,sign,sb)
+    
+    VAS(polynom,cf,intervals,sign)
     #println("polynom before: $polynom")
      for interval in intervals 
       if(interval[1]==interval[2])
@@ -175,21 +157,11 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     end     
     #println("polynom after reduction: $polynom")
     polynom_minus= PolynomialUtility.minusPolynomial(polynom)
-    cf_minus=[BigInt(0)]
+    cf_minus=[Int128(0)]
     sign= -1
-    append!(sb, "Minus Polynomial\n")
-    VAS(polynom_minus,cf_minus,intervals,sign, sb )
-    
-    FileUtility.writeToFile("VincentDetailed.txt",String(sb))
+    VAS(polynom_minus,cf_minus,intervals,sign)
 
     sortIntervals(intervals)
-    for i=1:lastindex(intervals)
-      #println("one root in (", intervals[i][1], ", ", intervals[i][2], ")")
-    end
-
-    if(length(intervals)==0)
-        #println("no real root")
-    end
     
     return intervals
   end
@@ -218,7 +190,7 @@ Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) metho
     append!(sb, "Minus Polynomial\n")
     VAS(polynom_minus,cf_minus,intervals,sign, sb )
     #summary = "count: $(counter[1]) deg mean: $(round(counter[2])) deg max: $(round(counter[3])) bs mean: $(round(counter[4])) bs max: $(round(counter[5]))"
-    append!(sb,summary)
+    #append!(sb,"")
     #FileUtility.writeToFile("VincentDetailed.txt",String(sb))
 
     sortIntervals(intervals)

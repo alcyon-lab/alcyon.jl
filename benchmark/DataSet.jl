@@ -22,11 +22,11 @@ parseCoefficient = (s::AbstractString) -> isRational(s) ? parseRational(s) : (is
 function parsePolynomial(s::AbstractString) 
     spl = split(s, ",")
     vv =[]
-    type= BigInt
+    type= T
     for i=1:lastindex(spl)
         prs = parseCoefficient(spl[i])
         if(typeof(prs)<:Rational)
-            type= Rational{BigInt}
+            type= Rational{T}
         end
         push!(vv, prs)
     end
@@ -113,7 +113,7 @@ end
 
 #demofunction()
 end
-DataSet.summaryDataset()
+#DataSet.summaryDataset()
 #DataSet.demofunction()
 
 #DataSet.fillJSONData("ds.json")

@@ -163,11 +163,7 @@ function readBenchmark(filename)
         end
     end
 end
-vars = Dict("typ"=> ["int", "rat", "irr", "coe", "mig", "mix"],
-"deg"=>[10, 15, 20, 30, 50, 100],
-"bs"=>[50,70,100,150,200,500,1000],
-"alg"=>["v","s","o"]
-)
+
 solverDict = Dict("v"=>vincentSolver, "s"=>sturmSolver, "o"=>oscarSolver)
 function createEmpteSolveDictionary()    
     dicsolve = Dict()
@@ -254,22 +250,47 @@ function writeLog(textToLog)
     FileUtility.writeToFile(logFile,"$rd$textToLog")
 end
 function t5()
-    types = ["mix"]
+    types = ["int"]
     degs = [30] 
-    bss = [200]
+    bss = [50]
     solvers = ["v","o","s"]
     toindex = 100
-    samp = 1
-    sec = 1
+    samp = 5
+    sec = 10
     for ti in types
         for bi in bss
-            if(benchmarkSetGroup("ds3.json", [ti], degs, [bi], solvers, toindex,samp,sec))
+            if(benchmarkSetGroup("ds4/ds5.json", [ti], degs, [bi], solvers, toindex,samp,sec))
                 readBenchmark(getJsonFileName([ti], degs, [bi], solvers, toindex,samp,sec))
             end
         end
     end
 end
-t5()
+function t6()
+#=     pars = Dict(
+        "type"=> ["int", "rat", "irr", "coe", "mig", "mix"],
+        "deg"=>[10, 12, 15, 20, 30],
+        "bs"=>[50,70,100,150,200],
+        "alg"=>["v","s","o"],
+        "count"=>150
+        ) =#
+    #30-200 9:12-9:30
+    #30-150 9:30-9:43
+    #20-200 9:57-10:09
+    types = ["mig"] 
+    degs = [10]#[10, 12, 15, 20, 30] 
+    bss =  [200]#[50, 70, 100,150,200]
+    solvers = ["o"]#,"s","o"]
+    toindex = 100
+    samp = 5
+    sec = 20
+    for ti in types
+        tsingle= [ti]
+        if(benchmarkSetGroup("ds4/ds5.json",tsingle, degs, bss, solvers, toindex,samp,sec))
+            readBenchmark(getJsonFileName(tsingle, degs, bss, solvers, toindex,samp,sec))
+        end
+    end
+end
+t6()
 # f1 = "ds3-t(int)d([10])bs([50])(1).json"
 # f2 = "ds3-t(int)d([10])bs([500])(1).json"
 # readBenchmark(f1)

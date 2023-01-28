@@ -68,37 +68,29 @@ function checkCorrectness(sourceFile, polyTypes, degreeMin, degreeStep, degreeMa
 end
 
 function checkSingle(cfs)
+    dtime = Dict()
     R, x = PolynomialRing(QQ, "x") 
+    polynom = Polynomial(cfs)
+
     tstart= time()
-    #print("\t Oscar")
+    print("\t Oscar")
     oscarPoly = R(cfs)
     rootsAll =  Oscar.roots( oscarPoly, QQBar)
     realRoots = filter(r -> isreal(r), rootsAll ) 
-    #println("\t finished $(time()-tstart)")
-    polynom = Polynomial(cfs)
+    otime= time()-tstart
+    dtime["o"] =  otime
+    println("\t finished $otime")     
 
-
+#= 
     if(!PolynomialUtility.isSquareFree(polynom))
         println("Not squarefree: ",polynom)
         return false, "Not squarefree: "
     end
-
     if(cfs[1]==0)
-        #println("Has trivial root 0: ")#,polynom)
+        println("Has trivial root 0: ")
         return false, "Has trivial root 0: "
-    end
+    end =#
 
-#=
-     tstart= time()
-    print("\t Sturm")    
-    intervalSturm = sturmSolver(polynom)         
-    if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
-        println(polynom)
-        #println("$(type)-$(cluster)-$index")                        
-        println("Sturm intervals not correct")
-        return false
-    end  
-    println("\t finished $(time()-tstart)")
     tstart= time()
     print("\t Vincent")
     intervalVincent = vincentSolver(polynom)
@@ -107,11 +99,28 @@ function checkSingle(cfs)
         #println("$(type)-$(cluster)-$index")  
         println("Vincent intervals not correct")
         return false
-    end     
-    println("\t finished $(time()-tstart)") 
-    println("Interval correct")
-    =# 
-    return true, ""
+    end   
+   vtime= time()-tstart
+    dtime["v"] =  vtime  
+    println("\t finished $vtime") 
+
+
+#=     tstart= time()
+    print("\t Sturm")    
+    intervalSturm = sturmSolver(polynom)         
+    if(!OscarInterval.checkRootsCorrect(polynom, realRoots, intervalSturm))
+        println(polynom)
+        #println("$(type)-$(cluster)-$index")                        
+        println("Sturm intervals not correct")
+        return false
+    end   
+    stime= time()-tstart
+    dtime["s"] =  stime
+    println("\t finished $stime") =#
+
+   println("Interval correct")
+
+    return true, dtime
 end
 
 
@@ -169,11 +178,7 @@ function sturmDetail(sourceFile, degree, bitSize, _index)
     end
 
 end
-#= vars = Dict("typ"=> ["int", "rat", "irr", "coe", "mig", "mix"],
-"deg"=>[10, 15, 20, 30, 50, 100],
-"bs"=>[50,70,100,150,200,500,1000],
-"alg"=>["v","s","o"]
-) =#
+
 function  tt()
     dict = DataSet.readJSONData("ds3.json")
     R, x = PolynomialRing(QQ, "x") 
@@ -209,7 +214,7 @@ function  tt()
         end
     end
 end
-function writeLog(textToLog, logFile="ds4/log1.txt")
+function writeLog(textToLog, logFile="correct/log.txt")
     rd = FileUtility.readFromFile(logFile)
     FileUtility.writeToFile(logFile,"$rd$textToLog")
 end
@@ -371,11 +376,37 @@ function removePlynom(type, degree, bitSize, fromfile, tofile)
     println(length(cls))  
     FileUtility.writeToFile(tofile, JSON.json(dict))   
 end
+
+
+
+function c27()
+    fname = "ds4/ds5.json"
+    type = "int"
+    degree = 20 #20
+    bitsize = 100 #130
+    index = 82  #20  
+    dict = DataSet.readJSONData(fname)
+    cluster = DataSet.getCluster(dict, type, "$degree-$(bitsize)")
+    
+    cfs = DataSet.parsePolynomial(cluster[index])
+    #println("$index:  $cfs")
+    icorrect, dtime = checkSingle(cfs)
+    
+    for i =1:index
+
+
+    end
+    
+    #writeLog("$type-$degree-$bitsize-$index\t$dtime\n")
+    
+    
+end
+
+c27()
 #cGroup("ds.json", ["irr"], [10,11,12,13,14,15,16,17,18,19,20], [80,90,100,110,120,130], [], 100, checkbitsize)
 #cGroup("ds.json", ["irr"], [10,11,12,13,14], [80], [], 100, checkbitsize)
 #cGroup("ds4/ds4.json", ["irr"], [10,12,15,20,30], [50,70,100,150,200], [], 1)
-ds = [10,12,15,20,30]
-bs = [50,70,100,150,200]
+
 #cGroup("ds4/ds5.json", ["rat"], ds, bs, [], 100)
 # cGroup("ds4/ds5.json", ["rat"], ds, bs, [], 100)
 # cGroup("ds4/ds5.json", ["irr"], ds, bs, [], 100)
@@ -383,10 +414,6 @@ bs = [50,70,100,150,200]
 #cGroup("ds4/ds5.json", ["coe"], ds, bs, [], 100)
 #removePlynom("mix", 30, 70, "ds4/ds5.json", "ds4/ds5.json")
 #tt()
-
-
-
-
 
 #VincentDetail("ds.json",  20,  130, 10)
 #sturmDetail("ds.json",  20,  130, 10)

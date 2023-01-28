@@ -58,9 +58,7 @@ end
 """
 recursively finds intervals where sign count difference is 1 and appends to inetrvals vector
 """
-function bisection(sturmSequence, lower, sc_lower, upper, sc_upper,intervals)
-    #println("bidection: $lower, $sc_lower, $upper, $sc_upper, $intervals ")
-    #counter[1] = counter[1] +1
+function bisection(sturmSequence, lower, sc_lower, upper, sc_upper, intervals)
     if(upper-lower>2)
         mid= round(Int128,(upper+lower)*Float64(0.5))
     else
@@ -101,7 +99,6 @@ function findIntervals(sturmSequence)
     intervals=Vector{Vector{Number}}()
     upper = PolynomialUtility.PUB(sturmSequence[1])
     lower = -upper  
-    #counter = [0]  
     if(sc_zero < sc_minus_inf)
         if(sc_zero == sc_minus_inf-1)
             push!(intervals,[-1//0,0//1])

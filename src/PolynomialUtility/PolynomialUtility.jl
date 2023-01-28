@@ -199,11 +199,18 @@ Calculates p(-x)
         (maxValue< vv) && (maxValue =vv)
       end      
     end
-    return BigFloat(2* maxValue)
+    retval = BigFloat(2* maxValue)
+    if retval==0
+    end
+    return retval
    end
   @inline function PLB(polynom::Polynomial) 
     revPoly = revPolynomial(polynom)
-    return  floor(BigInt, 1/Kioustelidis_Float(revPoly))
+    revUpperBound = Kioustelidis_Float(revPoly)
+    if(revUpperBound==0)
+      revUpperBound = cauchyII_Float(revPoly)
+    end
+    return  floor(BigInt, 1/revUpperBound)
    end
    @inline function PUB(polynom::Polynomial)
     return ceil(BigInt, Kioustelidis_Float(polynom))
