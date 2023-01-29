@@ -1,0 +1,24 @@
+{
+
+    "metadata":{
+        "NAME":"example",
+        "NODES":"6",
+        "INPUTS":"3",
+        "OUTPUTS":"1"
+    },
+    "nodes": [
+        {
+            "NODE_TYPE": "INPUT",
+            "OPNAME": "null",
+            "NAME": "initial",
+            "ANNOTATION":"ann.",
+            "INPUTS": [
+
+            ],
+            "TARGETS": [
+                
+            ],
+            "RET_TYPE":"int"
+        }
+    ]
+}
