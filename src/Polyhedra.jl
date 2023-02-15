@@ -1,20 +1,24 @@
 module Polyhedra
+    using ..Geometry
 
-    include("Geometry.jl")
-    using .Geometry
 
     export Vertex, Polyhedron, Polytope, Cone, Fan, Ray
 
-    abstract type AbstractPolyhedron end
+    ##### Abstract Types
+    include("Polyhedra/AbstractPolyhedron.jl")
+    include("Polyhedra/AbstractPolyhedralComplex.jl")
+
     abstract type AbstractPolytope end
     abstract type AbstractCone end
-    abstract type PolyhedralComplex end
 
     include("Polyhedra/Vertex.jl")
     include("Polyhedra/Ray.jl")
-    include("Polyhedra/Cone.jl")
+
     include("Polyhedra/Polyhedron.jl")
     include("Polyhedra/Polytope.jl")
+  
+    include("Polyhedra/Cone.jl")
     include("Polyhedra/Fan.jl")
 
+    println("Using package Polyhedra.")
 end
