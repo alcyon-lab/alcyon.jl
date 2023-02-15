@@ -126,7 +126,6 @@ function IsInsideAnotherCone2(inner::Polyhedra.Polyhedron, outer::Polyhedra.Poly
 end
 
 function ChamberComplex(A::Matrix{<:Real}, uab::Polyhedra.Polyhedron, computedCones::Vector{Polyhedra.Polyhedron}, lib::Polyhedra.Library=DefaultLib; depth::Int=1)
-    @debug "$depth| ###########################"
     push!(computedCones, uab)
     @debug "$depth| ---"
     bs = FindOuterFeasibleBs(A, uab)
@@ -148,7 +147,6 @@ function ChamberComplex(A::Matrix{<:Real}, uab::Polyhedra.Polyhedron, computedCo
             ChamberComplex(A, newUab, computedCones, lib, depth=depth + 1)
         end
     end
-    @debug "---"
 end
 
 function ChamberComplex(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)

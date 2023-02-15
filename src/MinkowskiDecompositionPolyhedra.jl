@@ -94,9 +94,7 @@ function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=Default
     # U(A) <- {x ∈ ℝᵐ : rᵀx >= 0 for r ∈ R}
     krCone = Polyhedra.polyhedron(conichull(kr...), lib)
     Polyhedra.intersect!(krCone, hrep(orthantCone))
-    @debug "Rays before vredreduce: $(nrays(krCone))"
     removevredundancy!(krCone)
-    @debug "Rays after vredreduce: $(nrays(krCone))"
     krPosConeRays = collect(rays(krCone))
     rm = size(krPosConeRays, 1)
     krHalfspaces = Array{Polyhedra.HalfSpace}(undef, rm)
