@@ -8,7 +8,7 @@ __citation_list = Dict{String,String}()
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
 const __DBLP_rec_link = "https://dblp.org/rec/"
 const __citation_regex = r"cite[(\"]+([^\"]*)[\")]*"
-
+const __page_size = 10
 
 function cite(key_or_query::Union{String,SubString{String}}) end
 
@@ -59,10 +59,15 @@ function dblp_query(query_key::String)
     elseif dblp_get_hitcount(json_str) == "1"
         bibkey = json_get_bibkey(json_str, 1)
     else
-        println("Choose a publication from below for the key: ", query_key)
-        dblp_print_titles(json_str)
-        input = readline()
-        choice = Base.parse(Int64, input)
+        println("Choose a publication for the query: ", query_key)
+        hitcount = Base.parse(Int64, dblp_get_hitcount(json_str))
+        dblp_print_titles(json_str, min(__page_size, hitcount))
+        choice = 0
+        while choice < 1 || choice > min(__page_size, hitcount)
+            print("> ")
+            input = readline()
+            choice = Base.parse(Int64, input)
+        end
         bibkey = json_get_bibkey(json_str, choice)
     end
     return bibkey
@@ -85,10 +90,8 @@ function dblp_get_bibfile(json_str, index)
     return String(bib.body)
 end
 
-function dblp_print_titles(json_str)
-    max_print = 10
-    hitcount = Base.parse(Int64, dblp_get_hitcount(json_str))
-    for i = 1:min(max_print, hitcount)
+function dblp_print_titles(json_str, range::Int)
+    for i = 1:range
         hit = json_str["result"]["hits"]["hit"][i]
         println(i, ": ", hit["info"]["title"])
     end
