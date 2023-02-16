@@ -194,7 +194,7 @@ function ChamberComplex(A::Matrix{<:Real}, lib::Polyhedra.Library=DefaultLib)
         b = A * point
         push!(bs, convert(Polyhedra.Array{Rational}, b))
     end
-    b = max.(bs...) + max.(bs[1], bs[2]) + max.(bs[1], bs[3])
+    b = (max.(bs...) + max.(bs[1], bs[2]) + max.(bs[1], bs[3])) .+ 10
     return ChamberComplex(A, b, lib)
 end
 
