@@ -1,26 +1,25 @@
 module Citation
+export @enable_citations, @disable_citations, cite, export_citations
 
 using HTTP
 using JSON
 
-__citation_flag = false
 __citation_list = Dict{String,String}()
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
 const __DBLP_rec_link = "https://dblp.org/rec/"
 const __citation_regex = r"@cite[(\"]+([^\"]*)[\")]*"
 
-macro cite(str::String)
-    if __citation_flag
-        :(push!(__citation_list, $str => ""))
+
+function cite(key_or_query::String) end
+
+macro enable_citations()
+    @eval cite(key_or_query::String) = begin
+        push!(__citation_list, key_or_query => "")
     end
 end
 
-macro enable_citations()
-    global __citation_flag = true
-end
-
 macro disable_citations()
-    global __citation_flag = false
+    @eval cite(key_or_query::String) = nothing
 end
 
 function export_citations(out::IO)
@@ -30,7 +29,7 @@ function export_citations(out::IO)
 end
 
 function find_citation(citation::String)
-    split_cit = split(citation, ":", limit = 2)
+    split_cit = split(citation, ":", limit=2)
     bib = nothing
     if length(split_cit) == 1
         bibkey = dblp_query(citation)
