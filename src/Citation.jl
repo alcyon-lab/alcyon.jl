@@ -1,5 +1,5 @@
 module Citation
-export @enable_citations, @disable_citations, cite, export_citations
+export @enable_citations, @disable_citations, cite, export_citations, cite_from_file
 
 using HTTP
 using JSON
@@ -7,19 +7,19 @@ using JSON
 __citation_list = Dict{String,String}()
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
 const __DBLP_rec_link = "https://dblp.org/rec/"
-const __citation_regex = r"@cite[(\"]+([^\"]*)[\")]*"
+const __citation_regex = r"cite[(\"]+([^\"]*)[\")]*"
 
 
-function cite(key_or_query::String) end
+function cite(key_or_query::Union{String,SubString{String}}) end
 
 macro enable_citations()
-    @eval cite(key_or_query::String) = begin
+    @eval cite(key_or_query::Union{String,SubString{String}}) = begin
         push!(__citation_list, key_or_query => "")
     end
 end
 
 macro disable_citations()
-    @eval cite(key_or_query::String) = nothing
+    @eval cite(key_or_query::Union{String,SubString{String}}) = nothing
 end
 
 function export_citations(out::IO)
@@ -98,7 +98,7 @@ function cite_from_file(filename::String)
     lines = readlines(filename)
     for line in lines
         if (m = match(__citation_regex, line)) !== nothing
-            push!(__citation_list, m.captures[1] => "")
+            cite(m.captures[1])
         end
     end
 end
