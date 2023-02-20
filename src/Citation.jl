@@ -1,14 +1,10 @@
 module Citation
-export @enable_citations, @disable_citations, cite, export_citations, cite_from_file
 
 using HTTP
 using JSON
 
-__citation_list = Dict{String,String}()
-const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
-const __DBLP_rec_link = "https://dblp.org/rec/"
-const __citation_regex = r"cite[(\"]+([^\"]*)[\")]*"
-const __page_size = 10
+export @enable_citations, @disable_citations
+export cite, export_citations, cite_from_file, replace_queries
 
 function cite(key_or_query::Union{String,SubString{String}}) end
 
@@ -27,6 +23,38 @@ function export_citations(out::IO)
         print(out, find_citation(key))
     end
 end
+
+function cite_from_file(filename::String)
+    lines = readlines(filename)
+    for line in lines
+        if (m = match(__citation_regex, line)) !== nothing
+            cite(m.captures[1])
+        end
+    end
+end
+
+function replace_queries(filename::String, overwrite::Bool=false)
+    lines = readlines(filename)
+    split_name = splitext(filename)
+    output_file = overwrite ? filename : split_name[1] * "_cited" * split_name[2]
+    open(output_file, "w") do out
+        for line in lines
+            if (m = match(__citation_regex, line)) !== nothing
+                key = __citation_list[m[1]]
+                if key !== ""
+                    line = replace(line, __citation_regex => "cite(\"$key\")")
+                end
+            end
+            println(out, line)
+        end
+    end
+end
+
+__citation_list = Dict{String,String}()
+const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
+const __DBLP_rec_link = "https://dblp.org/rec/"
+const __citation_regex = r"cite[(\"]+([^\"]*)[\")]*"
+const __page_size = 10
 
 function find_citation(citation::String)
     split_cit = split(citation, ":", limit=2)
@@ -94,32 +122,6 @@ function dblp_print_titles(json_str, range::Int)
     for i = 1:range
         hit = json_str["result"]["hits"]["hit"][i]
         println(i, ": ", hit["info"]["title"])
-    end
-end
-
-function cite_from_file(filename::String)
-    lines = readlines(filename)
-    for line in lines
-        if (m = match(__citation_regex, line)) !== nothing
-            cite(m.captures[1])
-        end
-    end
-end
-
-function replace_queries(filename::String, overwrite::Bool=false)
-    lines = readlines(filename)
-    split_name = splitext(filename)
-    output_file = overwrite ? filename : split_name[1] * "_cited" * split_name[2]
-    open(output_file, "w") do out
-        for line in lines
-            if (m = match(__citation_regex, line)) !== nothing
-                key = __citation_list[m[1]]
-                if key !== ""
-                    line = replace(line, __citation_regex => "cite(\"$key\")")
-                end
-            end
-            println(out, line)
-        end
     end
 end
 end #end of module
