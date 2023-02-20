@@ -106,16 +106,16 @@ function cite_from_file(filename::String)
     end
 end
 
-function replace_queries(filename::String)
+function replace_queries(filename::String, overwrite::Bool=false)
     lines = readlines(filename)
     split_name = splitext(filename)
-    output_file = split_name[1] * "_cited" * split_name[2]
+    output_file = overwrite ? filename : split_name[1] * "_cited" * split_name[2]
     open(output_file, "w") do out
         for line in lines
             if (m = match(__citation_regex, line)) !== nothing
                 key = __citation_list[m[1]]
                 if key !== ""
-                    line = replace(line, __citation_regex => "@cite(\"$key\")")
+                    line = replace(line, __citation_regex => "cite(\"$key\")")
                 end
             end
             println(out, line)
