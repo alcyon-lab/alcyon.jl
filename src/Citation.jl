@@ -4,7 +4,7 @@ using HTTP
 using JSON
 
 export @enable_citations, @disable_citations
-export cite, export_citations, cite_from_file, replace_queries
+export cite, resolve_queries, export_citations, cite_from_file, replace_queries
 
 function cite(key_or_query::Union{String,SubString{String}}) end
 
@@ -16,6 +16,16 @@ end
 
 macro disable_citations()
     @eval cite(key_or_query::Union{String,SubString{String}}) = nothing
+end
+
+function resolve_queries()
+    for (key, v) in __citation_list
+        split_cit = split(key, ":", limit=2)
+        if length(split_cit) == 1
+            bibkey = dblp_query(key)
+            __citation_list[key] = "DBLP:" * bibkey
+        end
+    end
 end
 
 function export_citations(out::IO)
@@ -60,9 +70,7 @@ function find_citation(citation::String)
     split_cit = split(citation, ":", limit=2)
     bib = nothing
     if length(split_cit) == 1
-        bibkey = dblp_query(citation)
-        __citation_list[citation] = "DBLP:" * bibkey
-        bib = dblp_bib_record(bibkey)
+        return find_citation(__citation_list[citation])
     elseif split_cit[1] == "DBLP"
         bib = dblp_bib_record(String(split_cit[2]))
     else
@@ -101,7 +109,7 @@ function dblp_query(query_key::String)
     return bibkey
 end
 
-function dblp_bib_record(record_key::String)
+function dblp_bib_record(record_key::Union{String,SubString{String}})
     res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
     if res.status != 200
         return nothing
