@@ -7,6 +7,8 @@ using LinearAlgebra
 using LinearAlgebraX
 using Logging
 using Polyhedra
+
+include("Helpers.jl")
 include("MinkowskiDecompositionPolyhedra.jl")
 include("ChamberComplex.jl")
 
