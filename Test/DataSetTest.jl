@@ -1,7 +1,7 @@
 using Test
 using Polynomials
 
-include("../benchmark/DataSet.jl")
+include("../benchmark/dataset/DataSet.jl")
 
 # isRational
 @test DataSet.isRational("1") == false
@@ -46,22 +46,22 @@ include("../benchmark/DataSet.jl")
 @test DataSet.parseInteger("  +27") == 27
 
 # parseRational
-@test DataSet.parseRational(" 75//4") == 75//4
-@test DataSet.parseRational("-75//4") == -75//4
+@test DataSet.parseRational(" 75//4") == 75 // 4
+@test DataSet.parseRational("-75//4") == -75 // 4
 @test DataSet.parseRational("4//1") == 4
 @test DataSet.parseRational("-4//1") == -4
 
 # parseCoefficient
 @test DataSet.parseCoefficient("1") == 1
-@test DataSet.parseCoefficient("1//7") == 1//7
-@test DataSet.parseCoefficient("-1//7") == -1//7
+@test DataSet.parseCoefficient("1//7") == 1 // 7
+@test DataSet.parseCoefficient("-1//7") == -1 // 7
 @test DataSet.parseCoefficient("3//1") == 3
 
 
 # parsePolynomial
 @test DataSet.parsePolynomial("1,2,3") == [1, 2, 3]
-@test DataSet.parsePolynomial("1,2//7,3") == [1//1, 2//7, 3//1]
-@test DataSet.parsePolynomial("1,-2//7,3") == [1//1, -2//7, 3//1]
-@test DataSet.parsePolynomial(" 1//7289,-2//7,-3 ") == [1//7289, -2//7, -3//1]
+@test DataSet.parsePolynomial("1,2//7,3") == [1 // 1, 2 // 7, 3 // 1]
+@test DataSet.parsePolynomial("1,-2//7,3") == [1 // 1, -2 // 7, 3 // 1]
+@test DataSet.parsePolynomial(" 1//7289,-2//7,-3 ") == [1 // 7289, -2 // 7, -3 // 1]
 
 
