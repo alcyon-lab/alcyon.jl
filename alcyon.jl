@@ -4,29 +4,27 @@ greet() = print("alcyon: a computational platform for algebra, combinatorics, ge
 
 # Submodules of alcyon
 
-include("Symbolics.jl")
-using .Symbolics
+#include("Symbolics.jl")
+#using .Symbolics
 
-include("Algebra.jl")
-using .Algebra
+#include("Algebra.jl")
+#using .Algebra
 
-include("LinearAlgebra.jl")
-using .LinearAlgebra
+#include("LinearAlgebra.jl")
+#using .LinearAlgebra
 
-include("Geometry.jl")
+include("packages/Geometry/src/Geometry.jl")
 using .Geometry
 
-include("Polyhedra.jl")
-using .Polyhedra
 
-include("Combinatorics.jl")
-using .Combinatorics
+#include("Combinatorics.jl")
+#using .Combinatorics
 
-include("Optimization.jl")
-using .Optimization
+#include("Optimization.jl")
+#using .Optimization
 
-include("AI.jl")
-using .AI
+#include("AI.jl")
+#using .AI
 
 #function tet(n)
 #    return n+1
@@ -35,9 +33,9 @@ using .AI
 #v = Vertex([0,1]) 
 #cone=Cone([[1,0],[0,1]],[1,1],[true,true])
 
-A = [[1,1,1],[2,1,3],[0,1,2]]
-b = [1,2,3]
-e = [true,true,true]
+#A = [[1,1,1],[2,1,3],[0,1,2]]
+#b = [1,2,3]
+#e = [true,true,true]
 
 #cone = Cone(A,b)
 #println(cone)

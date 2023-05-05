@@ -1,3 +1,7 @@
+using CDDLib
+using Polyhedra
+
+
 module Geometry
 
     export Point, Line
@@ -6,8 +10,8 @@ module Geometry
     abstract type AbstractLine end
 
 
-    include("Geometry/Point.jl")
-    include("Geometry/Line.jl")
+    include("Point.jl")
+    include("Line.jl")
 
     println("Using package Geometry.")
 end # module
