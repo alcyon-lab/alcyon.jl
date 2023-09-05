@@ -1,0 +1,139 @@
+using BenchmarkTools
+using Plots
+using JSON
+include("FileUtility.jl")
+
+
+pars = Dict(
+    "type" => ["int", "rat", "irr", "coe", "mig", "mix"],
+    "deg" => [10, 12, 15, 20, 30],
+    "bs" => [50, 70, 100, 150, 200],
+    "solver" => ["v", "s", "o", "g"],
+    "count" => 150
+)
+solverLong = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage")
+longForm = (short) -> (short in pars["solver"]) ? solverLong[short] : short
+function _getDict(ss="plot-data.json")
+    js = FileUtility.readFromFile(ss)
+    dString = JSON.parse(js)
+    dint = Dict()
+    for (kt, vt) in dString
+        dint[kt] = Dict()
+        for (ks, vs) in vt
+            dint[kt][ks] = Dict()
+            for (kd, vd) in vs
+                dint[kt][ks][parse(Int, kd)] = Dict()
+                for (kb, vb) in vd
+                    dint[kt][ks][parse(Int, kd)][parse(Int, kb)] = vb
+                end
+            end
+        end
+    end
+    return return dint
+end
+
+function plotBM(dict, ft, fx)
+    fvar = (fx in pars["deg"]) ? "bs" : "deg"
+    svar = (ft in pars["solver"]) ? "type" : "solver"
+    xd = pars[fvar]
+    td = pars[svar]
+    xs = []
+    ys = []
+    for (i, q) in enumerate(td)
+        push!(xs, [])
+        push!(ys, [])
+        for (j, m) in enumerate(xd)
+            (p1, p2) = (svar == "solver") ? (ft, q) : (q, ft)
+            (p3, p4) = (fvar == "deg") ? (m, fx) : (fx, m)
+            v = getVal(dict, p1, p2, p3, p4)
+            if (v != "empty")
+                push!(xs[i], m)
+                push!(ys[i], v)
+            end
+        end
+    end
+
+    maxFirst = ys[1][1]
+    vlast = []
+    maxIndex = 1
+    for (i, data) in enumerate(ys)
+        if (length(data) > 1)
+            if (length(data) > length(ys[maxIndex]))
+                maxIndex = i
+            end
+            (data[1] > maxFirst) && (maxFirst = data[1])
+            push!(vlast, last(data))
+        end
+    end
+    sort!(vlast, rev=true)
+    vl2 = length(vlast) > 1 ? vlast[2] : vlast[1]
+    vmax = min((2 * max(maxFirst, vl2)), vlast[1])
+    plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=fvar, ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
+    for i = 1:length(xs)
+        if (length(xs[i]) > 1 && i != maxIndex)
+            plot!(xs[i], ys[i], label=longForm(td[i]), linewidth=3, thickness_scaling=1)
+        end
+    end
+    savefig("fig/$(longForm(ft))$fx.png")
+end
+
+function plot3D(dict, tp, solver)
+    if (tp in keys(dict))
+        if (solver in keys(dict[tp]))
+            dd = dict[tp][solver]
+            z = zeros(Float64, length(pars["deg"]), length(pars["bs"]))
+            for (i, degree) in enumerate(pars["deg"])
+                for (j, bs) in enumerate(pars["bs"])
+                    if (degree in keys(dd))
+                        if (bs in keys(dd[degree]))
+                            z[i, j] = dd[degree][bs]
+                        end
+                    end
+                end
+            end
+            fl = "$(tp)-$(longForm(solver))"
+            surface(pars["deg"], pars["bs"], z, title=fl, xlabel="degree", ylabel="bit size", zlabel="time(ns)")
+            savefig("fig/P3d-$fl.png")
+        end
+    end
+end
+
+
+function getVal(dict, type, solver, degree, bs)
+    if (type in keys(dict))
+        if (solver in keys(dict[type]))
+            if (degree in keys(dict[type][solver]))
+                if (bs in keys(dict[type][solver][degree]))
+                    return dict[type][solver][degree][bs]
+                end
+            end
+        end
+    end
+    return "empty"
+end
+
+function plot2d()
+    dict = _getDict("comb2.json")
+    for ss in ["type", "solver"]
+        for s in pars[ss]
+            for tt in ["deg", "bs"]
+                for bs in pars[tt]
+                    plotBM(dict, s, bs)
+                end
+            end
+        end
+    end
+end
+
+function plot3d()
+    dict = _getDict("comb2.json")
+    for tp in pars["type"]
+        for slv in pars["solver"]
+            plot3D(dict, tp, slv)
+        end
+    end
+
+end
+
+plot2d()
+plot3d()
