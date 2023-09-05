@@ -27,7 +27,7 @@ function SturmOnlySequence()
     savefig(plot(
             [bar(df, x=:name, y=y, name=String(y)) for y in [:Sequence, :Remaining]],
             Layout(title="Sturm Sequence", barmode="stack", xtitle="degree-bitsize")
-        ), "tez/bar_sturm.png")
+        ), "chart/bar_sturm.png")
 end
 
 function integerCoeff()
@@ -55,7 +55,7 @@ function integerCoeff()
             savefig(plot(
                     [bar(df, x=:name, y=y, name=String(y)) for y in [:int, :rat]],
                     Layout(title="Rational-Integer coefficient")
-                ), "tez/int_effect-$t-$s.png")
+                ), "chart/int_effect-$t-$s.png")
         end
     end
 
@@ -93,7 +93,7 @@ function boundsEffect()
             savefig(plot(
                     [bar(df, x=:name, y=y, name=String(y)) for y in [:cauchy, :kioustelidis]],
                     Layout(title="Bound Effect ($(s))")
-                ), "tez/bound-effect-$t-$s.png")
+                ), "chart/bound-effect-$t-$s.png")
         end
     end
 
