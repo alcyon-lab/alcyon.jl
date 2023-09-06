@@ -13,7 +13,7 @@ pars = Dict(
 )
 solverLong = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage")
 longForm = (short) -> (short in pars["solver"]) ? solverLong[short] : short
-function _getDict(ss="plot-data.json")
+function _getDict(ss="data/plot-data.json")
     js = FileUtility.readFromFile(ss)
     dString = JSON.parse(js)
     dint = Dict()
@@ -68,13 +68,13 @@ function plotBM(dict, ft, fx)
     sort!(vlast, rev=true)
     vl2 = length(vlast) > 1 ? vlast[2] : vlast[1]
     vmax = min((2 * max(maxFirst, vl2)), vlast[1])
-    plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=fvar, ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
+    Plots.plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=fvar, ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
     for i = 1:length(xs)
         if (length(xs[i]) > 1 && i != maxIndex)
-            plot!(xs[i], ys[i], label=longForm(td[i]), linewidth=3, thickness_scaling=1)
+            Plots.plot!(xs[i], ys[i], label=longForm(td[i]), linewidth=3, thickness_scaling=1)
         end
     end
-    savefig("fig/$(longForm(ft))$fx.png")
+    Plots.savefig("out/fig/$(longForm(ft))$fx.png")
 end
 
 function plot3D(dict, tp, solver)
@@ -92,8 +92,8 @@ function plot3D(dict, tp, solver)
                 end
             end
             fl = "$(tp)-$(longForm(solver))"
-            surface(pars["deg"], pars["bs"], z, title=fl, xlabel="degree", ylabel="bit size", zlabel="time(ns)")
-            savefig("fig/P3d-$fl.png")
+            Plots.surface(pars["deg"], pars["bs"], z, title=fl, xlabel="degree", ylabel="bit size", zlabel="time(ns)")
+            Plots.savefig("out/fig/P3d-$fl.png")
         end
     end
 end
@@ -113,7 +113,7 @@ function getVal(dict, type, solver, degree, bs)
 end
 
 function plot2d()
-    dict = _getDict("comb2.json")
+    dict = _getDict("data/comb2.json")
     for ss in ["type", "solver"]
         for s in pars[ss]
             for tt in ["deg", "bs"]
@@ -126,7 +126,7 @@ function plot2d()
 end
 
 function plot3d()
-    dict = _getDict("comb2.json")
+    dict = _getDict("data/comb2.json")
     for tp in pars["type"]
         for slv in pars["solver"]
             plot3D(dict, tp, slv)

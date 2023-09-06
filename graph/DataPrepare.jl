@@ -8,7 +8,7 @@ types = ["int", "rat", "irr", "mix", "coe", "mig"]
 solversShort = ["v", "s", "o", "g"]
 degs = [10, 12, 15, 20, 30]
 bss = [50, 70, 100, 150, 200]
-mainDir = "ds5/"
+mainDir = "data/juliadata/"
 dsolver = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage")
 
 function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
@@ -45,7 +45,7 @@ function getDict()
             end
         end
     end
-    FileUtility.writeToFile("plot-data.json", JSON.json(dict))
+    FileUtility.writeToFile("data/plot-data.json", JSON.json(dict))
     return dict
 end
 
@@ -54,7 +54,7 @@ function combineSage()
 
     ts = ["int", "irr", "mig"]
     for ti in ts
-        sourceFile = "sage-t($(ti))d(10-12-15-20-30)b(50-70-100-150-200)(100).json"
+        sourceFile = "data/sagedata/sage-t($(ti))d(10-12-15-20-30)b(50-70-100-150-200)(100).json"
         js = FileUtility.readFromFile(sourceFile)
         dictSage = JSON.parse(js)
         dd = dictSage[ti]
@@ -73,9 +73,9 @@ function combineSage()
             dict[ti]["g"][degree][bs] = v * convertSectoNanosec
         end
     end
-    FileUtility.writeToFile("comb2.json", JSON.json(dict))
+    FileUtility.writeToFile("data/comb2.json", JSON.json(dict))
 end
 
 end
 
-FigIsolation.combineSage()
+DataPrepare.combineSage()
