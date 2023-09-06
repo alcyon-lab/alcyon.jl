@@ -54,7 +54,7 @@ end
 """
 Reads json file and returns dictionary
 """
-function readJSONData(sourceFile)
+function readJSONData(sourceFile="../../results/ds/ds.json")
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
     return dict
