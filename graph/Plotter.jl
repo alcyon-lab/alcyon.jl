@@ -8,10 +8,11 @@ pars = Dict(
     "type" => ["int", "rat", "irr", "coe", "mig", "mix"],
     "deg" => [10, 12, 15, 20, 30],
     "bs" => [50, 70, 100, 150, 200],
-    "solver" => ["v", "s", "o", "g"],
+    "solver" => ["o", "g", "m"],
     "count" => 150
 )
-solverLong = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage")
+#
+solverLong = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage", "m" => "Mpsolve")
 longForm = (short) -> (short in pars["solver"]) ? solverLong[short] : short
 function _getDict(ss="data/plot-data.json")
     js = FileUtility.readFromFile(ss)
@@ -52,10 +53,16 @@ function plotBM(dict, ft, fx)
             end
         end
     end
+    if (length(ys[1]) == 0)
+        maxFirst = ys[2][1]
+        maxIndex = 2
+    else
+        maxFirst = ys[1][1]
+        maxIndex = 1
+    end
 
-    maxFirst = ys[1][1]
     vlast = []
-    maxIndex = 1
+
     for (i, data) in enumerate(ys)
         if (length(data) > 1)
             if (length(data) > length(ys[maxIndex]))
@@ -67,7 +74,7 @@ function plotBM(dict, ft, fx)
     end
     sort!(vlast, rev=true)
     vl2 = length(vlast) > 1 ? vlast[2] : vlast[1]
-    vmax = min((2 * max(maxFirst, vl2)), vlast[1])
+    vmax = min((2 * max(maxFirst, vl2)), vlast[1]) * 1.1
     Plots.plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=fvar, ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
     for i = 1:length(xs)
         if (length(xs[i]) > 1 && i != maxIndex)
@@ -113,11 +120,12 @@ function getVal(dict, type, solver, degree, bs)
 end
 
 function plot2d()
-    dict = _getDict("data/comb2.json")
+    dict = _getDict("data/comb3.json")
     for ss in ["type", "solver"]
         for s in pars[ss]
             for tt in ["deg", "bs"]
                 for bs in pars[tt]
+                    println("plotting ", s, "-", bs, "-", tt, "-", ss)
                     plotBM(dict, s, bs)
                 end
             end
@@ -126,7 +134,7 @@ function plot2d()
 end
 
 function plot3d()
-    dict = _getDict("data/comb2.json")
+    dict = _getDict("data/comb3.json")
     for tp in pars["type"]
         for slv in pars["solver"]
             plot3D(dict, tp, slv)

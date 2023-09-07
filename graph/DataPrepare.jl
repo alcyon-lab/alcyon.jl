@@ -23,7 +23,7 @@ function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
 end
 
 
-function getDict()
+function generateJuliaDict()
     dict = Dict()
     for type in types
         dict[type] = Dict()
@@ -46,11 +46,10 @@ function getDict()
         end
     end
     FileUtility.writeToFile("data/plot-data.json", JSON.json(dict))
-    return dict
 end
 
 function combineSage()
-    dict = getDict()
+    dict = _getDict("data/plot-data.json")
 
     ts = ["int", "irr", "mig"]
     for ti in ts
@@ -76,6 +75,71 @@ function combineSage()
     FileUtility.writeToFile("data/comb2.json", JSON.json(dict))
 end
 
+function _getDict(fname)
+    js = FileUtility.readFromFile(fname)
+    dict = JSON.parse(js)
+    return dict
 end
 
-DataPrepare.combineSage()
+function getAverage(valSeperatedComma)
+    vi = split(valSeperatedComma, ",")
+    vals = Int64[]
+    for ti in vi
+        trm = strip(ti)
+        if (trm != "")
+            push!(vals, parse(Int64, trm))
+        end
+    end
+    return mean(vals)
+end
+function parseFields(typedegreebyte)
+    type = SubString(typedegreebyte, 22, 24)
+    db = SubString(typedegreebyte, 26, length(typedegreebyte))
+    sp = split(db, "-")
+    deg = strip(sp[1])
+    bs = strip(sp[2])
+    return [type, deg, bs]
+end
+
+function combineMpsolve()
+    dict = _getDict("data/comb2.json")
+
+    ts = ["int", "irr", "mig", "coe", "mix", "mig"]
+    for ti in ts
+        sourceFile = "data/mpsolvedata/f-all.txt"
+        fileContent = FileUtility.readFromFile(sourceFile)
+        spl = split(fileContent, "\n")
+
+        for si in spl
+            if (contains(si, ">>"))
+                s2 = split(si, ">>")
+
+                count = s2[3]
+                if (strip(count) == "100")
+                    fs = parseFields(s2[1])
+                    ave = getAverage(s2[2])
+                    type = fs[1]
+                    deg = fs[2]
+                    bs = fs[3]
+                    if (!("m" in keys(dict[type])))
+                        dict[type]["m"] = Dict()
+                    end
+                    if (!(deg in keys(dict[type]["m"])))
+                        dict[type]["m"][deg] = Dict()
+                    end
+                    if (!(bs in keys(dict[type]["m"][deg])))
+                        dict[type]["m"][deg][bs] = Dict()
+                    end
+                    mili2Nano = 1e6
+                    dict[type]["m"][deg][bs] = ave * mili2Nano
+                end
+            end
+        end
+    end
+    FileUtility.writeToFile("data/comb3.json", JSON.json(dict))
+end
+
+
+end
+
+DataPrepare.tryme()
