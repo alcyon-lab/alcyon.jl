@@ -16,18 +16,13 @@ type = "mig"
 cls = DataSet.getCluster(dict, type, cluster)
 cfs = DataSet.parsePolynomial(cls[1])
 
-_precision = 10
-(roots, rad) = mps_roots(cfs, _precision);
+println(cfs)
 
-println("coeffs: ", cfs)
-println("\n Roots MPSolve:")
-for root in roots
-    println(root)
-end
 
+#=
 R, x = PolynomialRing(QQ, "x")
 rootsOscar = Oscar.roots(R(cfs), QQBar)
 println("\n Roots Oscar:")
 for root in rootsOscar
     println(root)
-end
+end=#
