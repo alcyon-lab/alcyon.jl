@@ -54,7 +54,7 @@ end
 """
 Reads json file and returns dictionary
 """
-function readJSONData(sourceFile="../../results/ds/ds.json")
+function readJSONData(sourceFile="ds.json")
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
     return dict
@@ -66,7 +66,8 @@ end
 
 
 
+println("50", ": \n", (DataSet.getCluster(DataSet.readJSONData(), "irr", "20-50"))[1])
 
-
+#println("200", ": \n", (DataSet.getCluster(DataSet.readJSONData(), "int", "10-200"))[1])
 
 

@@ -1,120 +1,100 @@
 module RootGenerator
-T=BigInt
+T = BigInt
 
 signGenerator = () -> (rand(0:1) == 0) ? -1 : 1
-integerGenerator = (max,min=1) -> T(rand(min:max))
+integerGenerator = (max, min=1) -> T(rand(min:max))
 
 
 function tryAddToSet(set, rootBase, rootDegree)
     for (i, item) in enumerate(set)
-        itemDegree = item[2]           
+        itemDegree = item[2]
         itemBase = item[1]
-        if (itemBase ^ rootDegree== rootBase ^ itemDegree)   
+        if (itemBase^rootDegree == rootBase^itemDegree)
             return false
-        end        
+        end
     end
     push!(set, [rootBase, rootDegree])
     return true
 end
 
-function generateRationalRoots(degree, numBound, dummy)
-    roots =Set()
-    totalDegree = 0
-    counter = 0
-    while(totalDegree < degree)
-        randomNum = signGenerator() * integerGenerator(numBound)
-        randomDen = signGenerator() * integerGenerator(numBound,2) 
-        rat = randomNum // randomDen 
-        if( (denominator(rat)!=1) &&  !(rat in roots))
-            totalDegree = totalDegree+1
-            push!(roots,rat)
-        end  
-        counter =counter + 1  
-        if(counter>degree*100)
-            println(roots)
-            throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
-        end          
-    end
-    return roots
-end
+
+
 function generateIntegerRoots(degree, numBound, dummy)
-    roots =Set{BigInt}()
+    roots = Vector{BigInt}()
     totalDegree = 0
     counter = 0
-    while(totalDegree < degree)
+    while (totalDegree < degree)
         randomInt = signGenerator() * integerGenerator(numBound)
-        if(!(randomInt in roots))
-            totalDegree = totalDegree+1
-            push!(roots,randomInt)
-        end  
-        counter =counter + 1  
-        if(counter>degree*100)
+        totalDegree = totalDegree + 1
+        push!(roots, randomInt)
+        counter = counter + 1
+        if (counter > degree * 100)
             println(roots)
             throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
-        end          
+        end
     end
     return roots
 end
 function generateComplexRoots(halfDegree, numBound)
-    complexRootSet=Set()
-    deg =0
-    while(deg<halfDegree*2)
+    complexRootSet = Set()
+    deg = 0
+    while (deg < halfDegree * 2)
         coefficientReal = signGenerator() * integerGenerator(numBound, 1)
         coefficientImg = integerGenerator(numBound, 1)
-        if([coefficientReal, coefficientImg] in complexRootSet)
+        if ([coefficientReal, coefficientImg] in complexRootSet)
             continue
         else
-            push!(complexRootSet,[coefficientReal, coefficientImg])
-            deg= deg+2
+            push!(complexRootSet, [coefficientReal, coefficientImg])
+            deg = deg + 2
         end
     end
     return complexRootSet
 end
 
 function generateIrrationalRoots(degree::Int, numBound, indexBound)
-    if(degree<2)
+    if (degree < 2)
         throw(DomainError("Degree must be 3 or more"))
-    elseif(numBound<1 || indexBound<1) 
+    elseif (numBound < 1 || indexBound < 1)
         throw(DomainError("Bounds must be 2 or more"))
-    elseif(numBound<degree-1)
+    elseif (numBound < degree - 1)
         #throw(DomainError("Numerator bound must be larger than degree-1"))
     end
-    totalDegree=0
+    totalDegree = 0
     remainingIndexBound = indexBound
-    if degree<remainingIndexBound
-        remainingIndexBound=degree
+    if degree < remainingIndexBound
+        remainingIndexBound = degree
     end
-    roots =Set()
+    roots = Set()
     counter = 0
-    while(true)
+    while (true)
         rootBase = integerGenerator(numBound)
-        if(remainingIndexBound<4)
+        if (remainingIndexBound < 4)
             rootDegree = remainingIndexBound
         else
-            rootDegree = integerGenerator(remainingIndexBound,2)
+            rootDegree = integerGenerator(remainingIndexBound, 2)
         end
-        rval =  rootBase^(1/rootDegree)
-        if(floor(rval)==rval )  
+        rval = rootBase^(1 / rootDegree)
+        if (floor(rval) == rval)
             #println(roots)
             #println("omit integer rb: $rootBase rd: $rootDegree") 
-        elseif(degree == totalDegree + rootDegree + 1)
+        elseif (degree == totalDegree + rootDegree + 1)
             #println(roots)
             #println("omit one one degree left rb: $rootBase rd: $rootDegree") 
-        elseif(tryAddToSet(roots, rootBase, rootDegree))
+        elseif (tryAddToSet(roots, rootBase, rootDegree))
             totalDegree = totalDegree + rootDegree
-            if(totalDegree == degree)
+            if (totalDegree == degree)
                 break
-            elseif(totalDegree>degree)
+            elseif (totalDegree > degree)
                 println(roots)
                 throw(ErrorException("Irrationl degree exceeded (degree: $degree bound:$numBound)"))
-            end            
-            (degree - totalDegree < remainingIndexBound) && (remainingIndexBound = degree - totalDegree ) 
-        end  
-        counter =counter+1
-        if(counter>100* degree) 
+            end
+            (degree - totalDegree < remainingIndexBound) && (remainingIndexBound = degree - totalDegree)
+        end
+        counter = counter + 1
+        if (counter > 100 * degree)
             println(roots)
             throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
-        end   
+        end
     end
     return roots
 end

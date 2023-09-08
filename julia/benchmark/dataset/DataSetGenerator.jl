@@ -37,7 +37,7 @@ function fillMignotteData(dict, degree, repeat)
     for bitSize = 10:100
         for i = 1:repeat
             polynom, type = getMignottePolynomial(ZRing, degree, bitSize)
-            tryAddToDict(dict, polynom, type) && (count = count + 1)
+            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
         end
     end
     return count
@@ -49,7 +49,7 @@ function fillRandomCoefficientData(dict, degree, repeat)
     for bitSize = 40:120
         for i = 1:repeat
             polynom, type = getRandomIntegerCoefficientPolynomial(RRing, degree, bitSize)
-            tryAddToDict(dict, polynom, type) && (count = count + 1)
+            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
         end
     end
     return count
@@ -65,7 +65,7 @@ function fillIrrationalRootData(dict, degree, repeat)
             set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indeBound)
             polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))
             type = irr::PolyType
-            tryAddToDict(dict, polynom, type) && (count = count + 1)
+            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
         end
     end
     return count
@@ -81,7 +81,7 @@ function fillRationalRootData(dict, degree, repeat)
             set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indexBound)
             polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))
             type = rat::PolyType
-            tryAddToDict(dict, polynom, type) && (count = count + 1)
+            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
         end
     end
     return count
@@ -94,24 +94,22 @@ function deserializeCoefficientVector(cfs)
 end
 
 function isInSet(deg, bs)
-    return (deg in vars["deg"] && bs in vars["bs"])
+    return (deg in pars["deg"] && bs in pars["bs"])
 end
-function tryAddToDict(dict, cfs, type)
+function tryAddToDict(dict, cfs, type, roots)
     bitsize = PolynomialUtility.getBitSizeOfVector(cfs)
     deg = length(cfs) - 1
     ds = "$deg-$bitsize"
-    #println("out: $ds")
     if (isInSet(deg, bitsize))
-        println("ins: $ds")
         di = get(dict, type, 0)
         v = get(di, ds, 0)
         if v != 0
             if (length(v) < pars["count"])
-                push!(v, serializeCoefficientVector(cfs))
+                push!(v, [serializeCoefficientVector(cfs), serializeCoefficientVector(roots)])
                 return true
             end
         else
-            di[ds] = [serializeCoefficientVector(cfs)]
+            di[ds] = [[serializeCoefficientVector(cfs), serializeCoefficientVector(roots)]]
             return true
         end
         return false
@@ -120,12 +118,12 @@ function tryAddToDict(dict, cfs, type)
         return false
     end
 end
-function pritnDictTree(dict, types=vars["typ"], dgs=vars["deg"])
+function pritnDictTree(dict, types=pars["type"], dgs=pars["deg"])
     for (key, d2) in dict
         println(key)
         if (key in types)
             for d in dgs
-                for b in vars["bs"]
+                for b in pars["bs"]
                     cls = "$d-$b"
                     v = get(d2, cls, 0)
                     if (v != 0)
@@ -140,21 +138,21 @@ function pritnDictTree(dict, types=vars["typ"], dgs=vars["deg"])
 end
 
 
-function writeLog(textToLog, logFile="ds/log.txt")
+function writeLog(textToLog, logFile="log.txt")
     rd = FileUtility.readFromFile(logFile)
     FileUtility.writeToFile(logFile, "$rd$textToLog")
 end
 
 pars = Dict(
-    "type" => ["int", "rat", "irr", "coe", "mig", "mix"],
-    "deg" => [10, 12, 15, 20, 30],
-    "bs" => [50, 70, 100, 150, 200],
+    "type" => ["int", "irr", "coe", "mig", "mix"],
+    "deg" => [20, 40, 60, 80, 100],
+    "bs" => [50, 100, 150, 200, 250],
     "alg" => ["v", "s", "o"],
-    "count" => 150
+    "count" => 35
 )
 function getEmptyDictionary()
     dict = Dict()
-    for tp in vars["type"]
+    for tp in pars["type"]
         dict[tp] = Dict()
     end
     return dict
@@ -195,7 +193,7 @@ function fillMixData(dict, degree, repeat, strType)
         bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
         #println(p7)   
         println("degree: $degree repeat: $i  bsPolynom: $bsPolynom dg: $(length(cfs)-1) ")
-        tryAddToDict(dict, cfs, strType) && (count = count + 1)
+        tryAddToDict(dict, cfs, strType, []) && (count = count + 1)
     end
     println("$count polynoms added to dataset")
     return count
@@ -210,25 +208,12 @@ function fillMignotteData(dict, degree, bitSize, repeat, strType)
         bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
         deg = length(cfs) - 1
         println("degree: $degree repeat: $i bsRoots: $bitSize  bsPolynom: $bsPolynom dg: $deg ")
-        tryAddToDict(dict, cfs, strType) && (count = count + 1)
+        tryAddToDict(dict, cfs, strType, []) && (count = count + 1)
     end
     println("$count polynoms added to dataset")
     return count
 end
 
-function fillJSONData(sourceFile)
-    js = FileUtility.readFromFile(sourceFile)
-    dict = JSON.parse(js) #getEmptyDictionary() #
-    d1 = [30]#,12,15,20,30]#,20,30]#,50,100]
-    dt = "mix"
-    repeat = 1000
-    #bitSize = 100
-    for degree in d1
-        fillMixData(dict, degree, repeat, dt)
-    end
-    pritnDictTree(dict, [dt])
-    FileUtility.writeToFile(sourceFile, JSON.json(dict))
-end
 
 function fillCoeData(dict, degs, repeat, strType)
     RRing, x = PolynomialRing(QQ, "x")
@@ -250,49 +235,102 @@ function fillCoeData(dict, degs, repeat, strType)
     return count
 end
 
-function fillRootData(dict, degree, repeat, strType, rootGen::Function)
-    #RRing, x = PolynomialRing(QQ, "x") 
-    count = 0
-    lg = ceil(Int64, log2(degree)) - 1
-    #for bitSize=lg:lg
-    numBound = 100 #2 ^ bitSize
-    bitSize = ceil(Int128, log2(numBound))
-    for i = 1:repeat
-        rootSet = rootGen(degree, numBound, 5)
-        cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)
-
-        bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
-        deg = length(cfs) - 1
-        println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg nb: $numBound")
-
-        tryAddToDict(dict, cfs, strType) && (count = count + 1)
-
+function isDictUnique(dict)
+    for (t, tv) in dict
+        for (db, dv) in tv
+            spl = split(db, "-")
+            d = spl[1]
+            b = spl[2]
+            println(t, "//", d, "//", b)
+            set = Set{String}()
+            for pi in dv
+                push!(set, pi[1])
+            end
+            if (length(set) != length(dv))
+                println("NOT UNIQUE ", t, "-", db, ":", length(set))
+                return false
+            end
+        end
     end
-    detail = "t($strType)d($degree) fillRootData repeat:$repeat bsRoots:$bitSize $count polynoms added to ds4\n"
-    println(detail)
-    writeLog(detail)
-    return count
+    println("UNIQUE")
+    return true
+
 end
 
-#= 
-function fillJSONData(sourceFile)    
-    js = FileUtility.readFromFile(sourceFile)
-    dict = JSON.parse(js)
-    #dg = [10,11,12,13,14,15,16,17,18,19,20]
-    dg = [20]
-    for i =1:lastindex(dg)
-        degree = dg[i]
-        println("degree:$degree")
-        count =0
-        count = count + fillMignotteData(dict,degree,500)
-        count = count + fillRandomCoefficientData(dict,degree,1000)
-        count = count + fillIrrationalRootData(dict, degree,1000)
-        count = count + fillRationalRootData(dict, degree,5000)
-        count = count + fillIntegerRootData(dict, degree,5000)
-        println("$count added")
-        printDataOfDegree(dict,degree,79,131)
-    end
-    FileUtility.writeToFile(sourceFile, JSON.json(dict))  
-end =#
 
+
+
+function fillIntData(dict)
+    d1 = [20, 40, 60, 80, 100]
+    bs = [250, 100, 150, 200, 250]
+    #[15, 90, 500, 2500, 15000]
+    #nb = [[15], [10, 11, 12], [10, 11, 12], [10, 11, 12], [10, 11, 12]]
+    repeat = 1000
+    for (index, degree) in enumerate(d1)
+        println("DEG:", degree)
+
+        #nbs = nb[index]
+        count = 0
+        numBound = 10
+        for bi in bs
+            iteration = 0
+            v = get(dict["int"], "$degree-$bi", 0)
+            while (v == 0 || length(v) < 35) && iteration < 500
+                rootSet = RootGenerator.generateIntegerRoots(degree, numBound, 5)
+                cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)
+                bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
+                numBound = numBound * bi / bsPolynom
+                println("degree: $degree repeat: $iteration bs: $bi bsPolynom: $bsPolynom dg: $degree nb: $numBound")
+                tryAddToDict(dict, cfs, "int", rootSet) && (count = count + 1)
+                iteration += 1
+            end
+        end
+        detail = "t(int)d($degree) fillRootData repeat:$repeat  $count polynoms added to ds4\n"
+        println(detail)
+        writeLog(detail)
+    end
+
+end
+
+
+function fillJSONData()
+    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+    fillIntData(dict)
+    pritnDictTree(dict, ["int"])
+    isDictUnique(dict)
+
+    FileUtility.writeToFile("ds50.json", JSON.json(dict))
+end
+
+function callDictFunction(dict, func, types=pars["type"], dgs=pars["deg"])
+    for (key, d2) in dict
+        println(key)
+        if (key in types)
+            for d in dgs
+                for b in pars["bs"]
+                    cls = "$d-$b"
+                    v = get(d2, cls, 0)
+                    if (v != 0)
+                        for vi in v
+                            func(d, b, vi)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+
+function checkDict()
+    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+    callDictFunction(dict, (deg, bs, arr) -> PolynomialUtility.getBitSizeOfVector(deserializeCoefficientVector(arr[1])) != bs && println("hata", deg, " ", bs))
+end
+
+
+#fillJSONData()
+#v = get(dict["int"], "$degree-$bi", 0)
+#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
+checkDict()
+isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
 
