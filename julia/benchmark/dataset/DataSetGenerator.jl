@@ -215,25 +215,6 @@ function fillMignotteData(dict, degree, bitSize, repeat, strType)
 end
 
 
-function fillCoeData(dict, degs, repeat, strType)
-    RRing, x = PolynomialRing(QQ, "x")
-    count = 0
-    for degree in degs
-        bitSize = 100 + 1
-        numBound = BigInt(2)^bitSize
-        for i = 1:repeat
-            p = rand(RRing, degree, -numBound:numBound)
-            cfs = coefficients(p)
-            bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
-            deg = length(cfs) - 1
-            println("degree: $degree repeat: $i bsRoots:$bitSize  bsPolynom: $bsPolynom dg: $deg nb: $numBound")
-            tryAddToDict(dict, cfs, strType) && (count = count + 1)
-        end
-    end
-
-    println("$count polynoms added to dataset")
-    return count
-end
 
 function isDictUnique(dict)
     for (t, tv) in dict
@@ -255,6 +236,35 @@ function isDictUnique(dict)
     println("UNIQUE")
     return true
 
+end
+
+
+function callDictFunction(dict, func, types=pars["type"], dgs=pars["deg"])
+    for (key, d2) in dict
+        println(key)
+        if (key in types)
+            for d in dgs
+                for b in pars["bs"]
+                    cls = "$d-$b"
+                    v = get(d2, cls, 0)
+                    if (v != 0)
+                        for vi in v
+                            func(d, b, vi)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+
+function checkDict()
+    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+    isDictUnique(dict)
+    callDictFunction(dict, (deg, bs, arr) -> PolynomialUtility.getBitSizeOfVector(deserializeCoefficientVector(arr[1])) != bs && println("ERROR BS", deg, " ", bs))
+    callDictFunction(dict, (deg, bs, arr) -> length(deserializeCoefficientVector(arr[1])) != deg + 1 && println("ERROR DEG", deg, " ", bs))
+    pritnDictTree(dict)
 end
 
 
@@ -292,45 +302,39 @@ function fillIntData(dict)
 
 end
 
-
-function fillJSONData()
-    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
-    fillIntData(dict)
-    pritnDictTree(dict, ["int"])
-    isDictUnique(dict)
-
-    FileUtility.writeToFile("ds50.json", JSON.json(dict))
-end
-
-function callDictFunction(dict, func, types=pars["type"], dgs=pars["deg"])
-    for (key, d2) in dict
-        println(key)
-        if (key in types)
-            for d in dgs
-                for b in pars["bs"]
-                    cls = "$d-$b"
-                    v = get(d2, cls, 0)
-                    if (v != 0)
-                        for vi in v
-                            func(d, b, vi)
-                        end
-                    end
-                end
+function fillCoeData(dict,)
+    count = 0
+    repeat = 50
+    for degree in [20, 40, 60, 80, 100]
+        bs = [51, 101, 151, 201, 251]
+        for bitSize in bs
+            numBound = BigInt(2)^bitSize
+            for i = 1:repeat
+                cfs = RootGenerator.generateIntegerRoots(degree + 1, numBound)
+                bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
+                println("degree: $degree repeat: $i bsRandomLimit:$bitSize  bsPolynom: $bsPolynom nb: $numBound")
+                tryAddToDict(dict, cfs, "coe", []) && (count = count + 1)
             end
         end
     end
+
+    println("$count polynoms added to dataset")
+    return count
 end
 
-
-function checkDict()
+function fillJSONData()
     dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
-    callDictFunction(dict, (deg, bs, arr) -> PolynomialUtility.getBitSizeOfVector(deserializeCoefficientVector(arr[1])) != bs && println("hata", deg, " ", bs))
+    #fillIntData(dict)
+    fillCoeData(dict)
+    FileUtility.writeToFile("ds50.json", JSON.json(dict))
+    pritnDictTree(dict)
 end
 
 
 #fillJSONData()
 #v = get(dict["int"], "$degree-$bi", 0)
 #pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
-checkDict()
-isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
+fillJSONData()
+#checkDict()
+
 

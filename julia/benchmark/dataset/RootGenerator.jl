@@ -19,7 +19,7 @@ end
 
 
 
-function generateIntegerRoots(degree, numBound, dummy)
+function generateIntegerRoots(degree, numBound)
     roots = Vector{BigInt}()
     totalDegree = 0
     counter = 0
@@ -28,10 +28,6 @@ function generateIntegerRoots(degree, numBound, dummy)
         totalDegree = totalDegree + 1
         push!(roots, randomInt)
         counter = counter + 1
-        if (counter > degree * 100)
-            println(roots)
-            throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
-        end
     end
     return roots
 end
