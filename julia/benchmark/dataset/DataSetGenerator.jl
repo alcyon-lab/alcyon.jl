@@ -16,44 +16,9 @@ function getRandomIntegerCoefficientPolynomial(pRing, degree::Int, bitSize::Int)
     return (p, coe::PolyType)
 end
 
-function getMignottePolynomial(pRing, degree, bitSize)
-    aBound = BigInt(2)^bitSize
-    a = RootGenerator.integerGenerator(aBound, 2)
-    c = zeros(BigInt, degree + 1)
-    c[1] = -2
-    c[2] = 4 * a
-    c[3] = -2 * a * aMignotte
-    c[degree+1] = 1
-    return c
-end
 
 
 
-
-
-function fillMignotteData(dict, degree, repeat)
-    ZRing, x = PolynomialRing(ZZ, "x")
-    count = 0
-    for bitSize = 10:100
-        for i = 1:repeat
-            polynom, type = getMignottePolynomial(ZRing, degree, bitSize)
-            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
-        end
-    end
-    return count
-end
-
-function fillRandomCoefficientData(dict, degree, repeat)
-    RRing, x = PolynomialRing(QQ, "x")
-    count = 0
-    for bitSize = 40:120
-        for i = 1:repeat
-            polynom, type = getRandomIntegerCoefficientPolynomial(RRing, degree, bitSize)
-            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
-        end
-    end
-    return count
-end
 function fillIrrationalRootData(dict, degree, repeat)
     RRing, x = PolynomialRing(QQ, "x")
     count = 0
@@ -70,6 +35,23 @@ function fillIrrationalRootData(dict, degree, repeat)
     end
     return count
 end
+
+
+
+
+
+function fillRandomCoefficientData(dict, degree, repeat)
+    RRing, x = PolynomialRing(QQ, "x")
+    count = 0
+    for bitSize = 40:120
+        for i = 1:repeat
+            polynom, type = getRandomIntegerCoefficientPolynomial(RRing, degree, bitSize)
+            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
+        end
+    end
+    return count
+end
+
 function fillRationalRootData(dict, degree, repeat)
     RRing, x = PolynomialRing(QQ, "x")
     count = 0
@@ -170,7 +152,7 @@ function fillMixData(dict, degree, repeat, strType)
         numBound = 10#2^(4)
         irrRoot = RootGenerator.generateIrrationalRoots(perc, numBound, 4)
         p1 = PolynomialWithRoots.getPolynomialCoefficients(irrRoot)
-        intRoot = RootGenerator.generateIntegerRoots(perc, numBound, 1)
+        intRoot = RootGenerator.generateIntegerRoots(perc, numBound)
         p2 = PolynomialWithRoots.getPolynomialCoefficients(intRoot)
         p3Oscar = rand(RRing, perc, -numBound:numBound)
         p3 = coefficients(p3Oscar)
@@ -218,23 +200,29 @@ end
 
 function isDictUnique(dict)
     for (t, tv) in dict
+        println(t, ": ")
         for (db, dv) in tv
             spl = split(db, "-")
             d = spl[1]
             b = spl[2]
-            println(t, "//", d, "//", b)
+            #println(t, "//", d, "//", b)
             set = Set{String}()
             for pi in dv
                 push!(set, pi[1])
+                if (t == "mig")
+                    #println(t, "-", d, "-", b, ":", pi[1])
+                end
+
             end
             if (length(set) != length(dv))
                 println("NOT UNIQUE ", t, "-", db, ":", length(set))
-                return false
+                #return false
             end
         end
+        println(t, " checked\n")
     end
-    println("UNIQUE")
-    return true
+    #println("UNIQUE")
+    #return true
 
 end
 
@@ -261,10 +249,11 @@ end
 
 function checkDict()
     dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
-    isDictUnique(dict)
+
     callDictFunction(dict, (deg, bs, arr) -> PolynomialUtility.getBitSizeOfVector(deserializeCoefficientVector(arr[1])) != bs && println("ERROR BS", deg, " ", bs))
     callDictFunction(dict, (deg, bs, arr) -> length(deserializeCoefficientVector(arr[1])) != deg + 1 && println("ERROR DEG", deg, " ", bs))
     pritnDictTree(dict)
+    isDictUnique(dict)
 end
 
 
@@ -322,19 +311,48 @@ function fillCoeData(dict,)
     return count
 end
 
+function getMignottePolynomial(degree, bitSize)
+    aBound = BigInt(2)^bitSize
+    a = RootGenerator.integerGenerator(aBound, 2)
+    c = zeros(BigInt, degree + 1)
+    c[1] = -2
+    c[2] = 4 * a
+    c[3] = -2 * a * a
+    c[degree+1] = 1
+    return c
+end
+
+function fillMignotteData(dict)
+    repeat = 100
+    count = 0
+    for degree in [20, 40, 60, 80, 100]
+        for bitSize in [25, 50, 75, 100, 125]
+            for i = 1:repeat
+                cfs = getMignottePolynomial(degree, bitSize)
+                tryAddToDict(dict, cfs, "mig", []) && (count = count + 1)
+            end
+        end
+    end
+    return count
+end
+
+
 function fillJSONData()
     dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
     #fillIntData(dict)
-    fillCoeData(dict)
+    #fillCoeData(dict)
+    fillMignotteData(dict)
+
     FileUtility.writeToFile("ds50.json", JSON.json(dict))
-    pritnDictTree(dict)
+    #pritnDictTree(dict)
+    checkDict()
 end
 
 
 #fillJSONData()
 #v = get(dict["int"], "$degree-$bi", 0)
 #pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
-fillJSONData()
-#checkDict()
+#fillJSONData()
+isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
 
 
