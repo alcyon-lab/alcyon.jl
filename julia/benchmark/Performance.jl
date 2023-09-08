@@ -10,17 +10,20 @@ include("dataset/DataSet.jl")
 include("FileUtility.jl")
 include("../src/PolynomialUtility/PolynomialUtility.jl")
 
-R, x = PolynomialRing(QQ, "x")
+
+R, x = PolynomialRing(ZZ, "x")
+
 vincentSolver = (cfs) -> VincentModule.Vincent(Polynomial(cfs))
 sturmSolver = (cfs) -> SturmModule.Sturm(Polynomial(cfs))
 sturmOnlySeqSolver = (cfs) -> SturmModule.SturmOnlySequence(Polynomial(cfs))
-oscarSolver = (cfs) -> Oscar.roots(R(cfs), QQBar)
+oscarSolver = (cfs) -> Oscar.roots(R(cfs), CalciumQQBar)
 
 solverDict = Dict("v" => vincentSolver, "s" => sturmSolver, "o" => oscarSolver, "s2" => sturmOnlySeqSolver)
 
 
 function performanceSet(cls, solver::Function, toindex, toInt::Function)
-    for index = 1:toindex
+    lim = min(toindex, length(cls))
+    for index = 1:lim
         cfs = DataSet.parsePolynomial(cls[index])
         cfs2 = toInt(cfs)
         performanceSinglePolynomial(cfs2, solver)
@@ -77,11 +80,11 @@ function benchmarkSetGroup(dict, writeFilePrefix, polyTypes, degs, bss, solvers,
 end
 
 function getJsonFileName(prefix, types, degs, bss, solvers, toindex, samp, sec)
-    return "results/bm/$prefix-t[$(join( types,"-"))]d[$(join( degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex][$samp-$sec].json"
+    return "benchmark/$prefix-t[$(join( types,"-"))]d[$(join( degs,"-"))]b[$(join(bss,"-"))]s[$(join( solvers,"-"))][$toindex][$samp-$sec].json"
 end
 
 function writeLog(textToLog)
-    logFile = "results/bm/log.txt"
+    logFile = "benchmark/log.txt"
     rd = FileUtility.readFromFile(logFile)
     FileUtility.writeToFile(logFile, "$rd$textToLog")
 end
@@ -123,4 +126,10 @@ function benchMarkToIntegerCoefficient()
 end
 
 
-benchmarkSetGroup(DataSet.readJSONData("results/ds/ds.json"), "Deneme", ["irr"], [10, 12], [50], ["v", "s", "o"], 100, 5, 20, x -> x)
+#benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "Deneme", ["int","irr","mig","coe"], [20,40,60,80,100], [50,100,150,200,250], ["o"], 30, 5, 20, x -> x)
+benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "DS", ["int"], [20, 40, 60, 80, 100], [100, 150, 200, 250], ["o"], 30, 5, 20, x -> x)
+
+#R, x = PolynomialRing(QQ, "x")
+
+
+#try1()

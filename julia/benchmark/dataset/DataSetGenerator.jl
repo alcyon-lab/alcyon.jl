@@ -127,44 +127,6 @@ function getPolynom(dict, type, deg, bs, index)
     return deserializeCoefficientVector(p)
 end
 
-function fillMixData(dict, degree, repeat, strType)
-    RRing, x = PolynomialRing(QQ, "x")
-    count = 0
-    for i = 1:repeat
-        perc = floor(Int, degree / 5)
-        numBound = 10#2^(4)
-        irrRoot = RootGenerator.generateIrrationalRoots(perc, numBound, 4)
-        p1 = PolynomialWithRoots.getPolynomialCoefficients(irrRoot)
-        intRoot = RootGenerator.generateIntegerRoots(perc, numBound)
-        p2 = PolynomialWithRoots.getPolynomialCoefficients(intRoot)
-        p3Oscar = rand(RRing, perc, -numBound:numBound)
-        p3 = coefficients(p3Oscar)
-        p4 = Polynomial(p1) * Polynomial(p2) * Polynomial(p3)
-        cfsi = Polynomials.coeffs(p4)
-        deg = length(cfsi) - 1
-        remDeg = degree - deg
-        degRat = perc
-        if ((remDeg - degRat) % 2 == 1)
-            degRat = degRat + 1
-        end
-        ratRoot = RootGenerator.generateRationalRoots(degRat, numBound, 1)
-        p5 = PolynomialWithRoots.getPolynomialCoefficients(ratRoot)
-
-        halfDeg = floor(Int, (remDeg - degRat) / 2)
-        cr = RootGenerator.generateComplexRoots(halfDeg, numBound)
-        p6 = PolynomialWithRoots.getPolynomialWitComplexRoots(cr)
-        p7 = p4 * Polynomial(p5) * Polynomial(p6)
-        cfs = Polynomials.coeffs(p7)
-        bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
-        #println(p7)   
-        println("degree: $degree repeat: $i  bsPolynom: $bsPolynom dg: $(length(cfs)-1) ")
-        tryAddToDict(dict, cfs, strType, []) && (count = count + 1)
-    end
-    println("$count polynoms added to dataset")
-    return count
-
-end
-
 function fillMignotteData(dict, degree, bitSize, repeat, strType)
     RRing, x = PolynomialRing(QQ, "x")
     count = 0
@@ -258,7 +220,7 @@ function fillIntData(dict)
             iteration = 0
             v = get(dict["int"], "$degree-$bi", 0)
             while (v == 0 || length(v) < 35) && iteration < 500
-                rootSet = RootGenerator.generateIntegerRoots(degree, numBound, 5)
+                rootSet = RootGenerator.generateIntegerRoots(degree, numBound)
                 cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)
                 bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
                 println("degree: $degree repeat: $iteration bs: $bi bsPolynom: $bsPolynom dg: $degree nb: $numBound")
@@ -354,18 +316,97 @@ function fillIrrationalRootData(dict)
 end
 
 
+function fillMixData(dict)
+    RRing, x = PolynomialRing(QQ, "x")
+    count = 0
+    repeat = 10
+    indexBound = 5
+    for degree in [20, 40, 60, 80, 100]
+        for bitSize in [50, 100, 150, 200, 250]
+            percDeg = floor(Int, degree / 3)
+            percBs = floor(Int, bitSize / percDeg)
+            numBound = BigInt(2)^percBs
+            irrBound = floor(BigInt, numBound / 2)
+            irrRoot = RootGenerator.generateIrrationalRoots(percDeg, irrBound, indexBound)
+            c1 = PolynomialWithRoots.getPolynomialCoefficients(irrRoot)
+            intRoot = RootGenerator.generateIntegerRoots(percDeg, numBound)
+            c2 = PolynomialWithRoots.getPolynomialCoefficients(intRoot)
+            p3 = Polynomial(c1) * Polynomial(c2)
+            c3 = Polynomials.coeffs(p3)
+            deg = length(c3) - 1
+            bsc3 = PolynomialUtility.getBitSizeOfVector(c3)
+            remBs = bitSize - bsc3
+            remDeg = degree - deg
+            boundOscar = floor(BigInt, numBound / 100)
+            bsPolynom = bitSize
+            println("degree: $degree bs: $bitSize bsPolynom: $bsc3 degPoly: $(deg) ")
+            #=
+            for i = 1:repeat
+                println("i:$i")
+                boundOscar = floor(BigInt, boundOscar * bitSize / bsPolynom)
+                cOscar = rand(RRing, remDeg, -boundOscar:boundOscar)
+                p4 = p3 * Polynomial(coefficients(cOscar))
+                c4 = Polynomials.coeffs(p4)
+                bsPolynom = PolynomialUtility.getBitSizeOfVector(c4)
+                degPoly = length(c4) - 1
+                println("degree: $degree repeat: $i bs: $bitSize bsPolynom: $bsPolynom degPoly: $(degPoly) ")
+                if (degree == degPoly && bitSize == bsPolynom)
+                    merged = Vector{Any}()
+                    for r in intRoot
+                        push!(merged, r)
+                    end
+                    for r in irrRoot
+                        push!(merged, r)
+                    end
+                    i = repeat + 1
+                    #tryAddToDict(dict, cfs, strType, merged) && (count = count + 1)
+                end
+                println("i:$i fin")
+
+            end=#
+        end
+    end
+    println("$count polynoms added to dataset")
+    return count
+end
+
+
+
+
 function fillJSONData()
     dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
     #fillIntData(dict)
     #fillCoeData(dict)
     #fillMignotteData(dict)
-    fillIrrationalRootData(dict)
-
-    FileUtility.writeToFile("ds50.json", JSON.json(dict))
-    pritnDictTree(dict, ["irr"])
-    checkDict()
+    #fillIrrationalRootData(dict)
+    #fillMixData(dict)
+    #FileUtility.writeToFile("ds50.json", JSON.json(dict))
+    #pritnDictTree(dict, ["irr"])
+    #checkDict()
 end
 
+function convertOnlyCoeff()
+    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+    dict2 = Dict()
+    for (type, d2) in dict
+        dict2[type] = Dict()
+        for (cluster, d3) in d2
+            if length(d3) >= 30
+                arr = []
+                for element in d3
+                    push!(arr, element[1])
+                end
+                dict2[type][cluster] = arr
+            else
+                #dict2[type][cluster] =[]
+            end
+        end
+    end
+    FileUtility.writeToFile("ds50C.json", JSON.json(dict2))
+
+end
+
+convertOnlyCoeff()
 
 #fillJSONData()
 #v = get(dict["int"], "$degree-$bi", 0)
@@ -373,5 +414,6 @@ end
 #fillJSONData()
 #isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
 #pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")), ["irr"])
-checkDict()
+#checkDict()
+#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
 
