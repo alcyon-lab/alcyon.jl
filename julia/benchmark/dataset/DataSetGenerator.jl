@@ -8,7 +8,6 @@ include("RootGenerator.jl")
 include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
-#@enum PolyType int rat irr coe mig
 
 function getRandomIntegerCoefficientPolynomial(pRing, degree::Int, bitSize::Int)
     coeffBound = BigInt(2)^(bitSize + 1)
@@ -19,22 +18,6 @@ end
 
 
 
-function fillIrrationalRootData(dict, degree, repeat)
-    RRing, x = PolynomialRing(QQ, "x")
-    count = 0
-    for bitSize = 10:100
-        numBound = BigInt(2)^bitSize
-        denBound = 1
-        indeBound = 5
-        for i = 1:repeat
-            set = RootGenerator.generateUniqueRoots(degree, numBound, denBound, indeBound)
-            polynom = RRing(PolynomialWithRoots.getPolynomialCoefficients(set))
-            type = irr::PolyType
-            tryAddToDict(dict, polynom, type, []) && (count = count + 1)
-        end
-    end
-    return count
-end
 
 
 
@@ -278,9 +261,9 @@ function fillIntData(dict)
                 rootSet = RootGenerator.generateIntegerRoots(degree, numBound, 5)
                 cfs = PolynomialWithRoots.getPolynomialCoefficients(rootSet)
                 bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
-                numBound = numBound * bi / bsPolynom
                 println("degree: $degree repeat: $iteration bs: $bi bsPolynom: $bsPolynom dg: $degree nb: $numBound")
                 tryAddToDict(dict, cfs, "int", rootSet) && (count = count + 1)
+                numBound = numBound * bi / bsPolynom
                 iteration += 1
             end
         end
@@ -335,16 +318,51 @@ function fillMignotteData(dict)
     end
     return count
 end
+function isClusterFull(dict, type, degree, bs)
+    if (type in keys(dict))
+        cls = "$degree-$bs"
+        if (cls in keys(dict[type]))
+            v = dict[type][cls]
+            return length(v) == pars["count"]
+        end
+    end
+    return false
+end
+
+function fillIrrationalRootData(dict)
+    count = 0
+    repeat = 500
+    for degree in [20, 40, 60, 80, 100]
+        for bitSize in [25, 50, 75, 100, 125]
+            numBound = BigInt(2)^(bitSize / 5)
+            indexBound = 5
+            for i = 1:repeat
+                if isClusterFull(dict, "irr", degree, bitSize)
+                    i = repeat
+                else
+                    set = RootGenerator.generateIrrationalRoots(degree, numBound, indexBound)
+                    cfs = PolynomialWithRoots.getPolynomialCoefficients(set)
+                    bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
+                    #println("degree: $degree repeat: $i bs: $bitSize bsPolynom: $bsPolynom nb: $numBound")
+                    tryAddToDict(dict, cfs, "irr", collect(set)) && (count = count + 1)
+                    numBound = numBound * bitSize / bsPolynom
+                end
+            end
+        end
+    end
+    println(count, " irr roots added")
+end
 
 
 function fillJSONData()
     dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
     #fillIntData(dict)
     #fillCoeData(dict)
-    fillMignotteData(dict)
+    #fillMignotteData(dict)
+    fillIrrationalRootData(dict)
 
     FileUtility.writeToFile("ds50.json", JSON.json(dict))
-    #pritnDictTree(dict)
+    pritnDictTree(dict, ["irr"])
     checkDict()
 end
 
@@ -353,6 +371,7 @@ end
 #v = get(dict["int"], "$degree-$bi", 0)
 #pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
 #fillJSONData()
-isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
-
+#isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
+#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")), ["irr"])
+checkDict()
 

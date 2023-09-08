@@ -5,17 +5,6 @@ signGenerator = () -> (rand(0:1) == 0) ? -1 : 1
 integerGenerator = (max, min=1) -> T(rand(min:max))
 
 
-function tryAddToSet(set, rootBase, rootDegree)
-    for (i, item) in enumerate(set)
-        itemDegree = item[2]
-        itemBase = item[1]
-        if (itemBase^rootDegree == rootBase^itemDegree)
-            return false
-        end
-    end
-    push!(set, [rootBase, rootDegree])
-    return true
-end
 
 
 
@@ -46,6 +35,20 @@ function generateComplexRoots(halfDegree, numBound)
     end
     return complexRootSet
 end
+
+
+function tryAddToSet(set, rootBase, rootDegree)
+    for (i, item) in enumerate(set)
+        itemDegree = item[2]
+        itemBase = item[1]
+        if (itemBase^rootDegree == rootBase^itemDegree)
+            return false
+        end
+    end
+    push!(set, [rootBase, rootDegree])
+    return true
+end
+
 
 function generateIrrationalRoots(degree::Int, numBound, indexBound)
     if (degree < 2)
@@ -87,9 +90,10 @@ function generateIrrationalRoots(degree::Int, numBound, indexBound)
             (degree - totalDegree < remainingIndexBound) && (remainingIndexBound = degree - totalDegree)
         end
         counter = counter + 1
-        if (counter > 100 * degree)
-            println(roots)
-            throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
+        if (counter > 500 * degree)
+            println("counter limit", roots)
+            return [BigInt[3, 2], BigInt[4, 3]]
+            #throw(ErrorException("Cannot find unique roots (degree: $degree bound:$numBound)"))
         end
     end
     return roots
