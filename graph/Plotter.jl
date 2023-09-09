@@ -123,7 +123,7 @@ function plot2d(file)
     dict = _getDict(file)
     for ss in ["type", "solver"]
         #for s in pars[ss]
-        for s in ["mig"]
+        for s in ["int"]
             for tt in ["deg", "bs"]
                 for bs in pars[tt]
                     println("plotting ", s, "-", bs, "-", tt, "-", ss)
