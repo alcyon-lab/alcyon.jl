@@ -4,12 +4,12 @@ using Plots
 using JSON
 include("FileUtility.jl")
 
-types = ["int", "rat", "irr", "mix", "coe", "mig"]
-solversShort = ["v", "s", "o", "g"]
-degs = [10, 12, 15, 20, 30]
-bss = [50, 70, 100, 150, 200]
+types = ["int", "irr", "coe", "mig"]
+solversShort = ["o", "g"]
+degs = [20, 40, 60, 80, 100]
+bss = [50, 100, 150, 200, 250]
 mainDir = "data/juliadata/"
-dsolver = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage")
+dsolver = Dict("o" => "Oscar", "g" => "Sage")
 
 function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
     files = readdir(mainDir)
@@ -23,12 +23,12 @@ function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
 end
 
 
-function generateJuliaDict()
+function generateJuliaData()
     dict = Dict()
     for type in types
         dict[type] = Dict()
         for solver in solversShort
-            fileName = findFile(type, 10, 30, 50, 200, solver)
+            fileName = findFile(type, 20, 80, 50, 250, solver)
             if (fileName != "nofile")
                 dict[type][solver] = Dict()
                 res = BenchmarkTools.load("$mainDir$fileName")[1]
@@ -45,15 +45,15 @@ function generateJuliaDict()
             end
         end
     end
-    FileUtility.writeToFile("data/plot-data.json", JSON.json(dict))
+    FileUtility.writeToFile("data/julia-data10.json", JSON.json(dict))
 end
 
 function combineSage()
-    dict = _getDict("data/plot-data.json")
+    dict = _getDict("data/julia-data10.json")
 
-    ts = ["int", "irr", "mig"]
+    ts = ["int", "mig", "irr", "coe"]
     for ti in ts
-        sourceFile = "data/sagedata/sage-t($(ti))d(10-12-15-20-30)b(50-70-100-150-200)(100).json"
+        sourceFile = "data/sagedata/DSsage-t(int-irr-coe-mig)d(20-40-60-80-100)b(50-100-150-200-250)(30).json"
         js = FileUtility.readFromFile(sourceFile)
         dictSage = JSON.parse(js)
         dd = dictSage[ti]
@@ -72,7 +72,7 @@ function combineSage()
             dict[ti]["g"][degree][bs] = v * convertSectoNanosec
         end
     end
-    FileUtility.writeToFile("data/comb2.json", JSON.json(dict))
+    FileUtility.writeToFile("data/combined-data10.json", JSON.json(dict))
 end
 
 function _getDict(fname)
@@ -93,20 +93,23 @@ function getAverage(valSeperatedComma)
     return mean(vals)
 end
 function parseFields(typedegreebyte)
-    type = SubString(typedegreebyte, 22, 24)
-    db = SubString(typedegreebyte, 26, length(typedegreebyte))
+    spl = split(string(typedegreebyte), "/")
+    last = length(spl)
+
+    type = strip(spl[last-1])
+    db = strip(spl[last])
     sp = split(db, "-")
     deg = strip(sp[1])
     bs = strip(sp[2])
     return [type, deg, bs]
 end
 
-function combineMpsolve()
-    dict = _getDict("data/comb2.json")
+function combineTxtData(dict, sourceFile, solver)
+    #dict = _getDict("data/comb4.json")
 
-    ts = ["int", "irr", "mig", "coe", "mix", "mig"]
+    ts = ["int", "irr", "mig", "coe"]
     for ti in ts
-        sourceFile = "data/mpsolvedata/f-all.txt"
+        #sourceFile = "data/mpsolvedata/f.txt"
         fileContent = FileUtility.readFromFile(sourceFile)
         spl = split(fileContent, "\n")
 
@@ -115,31 +118,41 @@ function combineMpsolve()
                 s2 = split(si, ">>")
 
                 count = s2[3]
-                if (strip(count) == "100")
+                if (strip(count) == "30")
                     fs = parseFields(s2[1])
                     ave = getAverage(s2[2])
                     type = fs[1]
                     deg = fs[2]
                     bs = fs[3]
-                    if (!("m" in keys(dict[type])))
-                        dict[type]["m"] = Dict()
+                    println("$type $deg $bs ave: $ave ")
+                    if (!(solver in keys(dict[type])))
+                        dict[type][solver] = Dict()
                     end
-                    if (!(deg in keys(dict[type]["m"])))
-                        dict[type]["m"][deg] = Dict()
+                    if (!(deg in keys(dict[type][solver])))
+                        dict[type][solver][deg] = Dict()
                     end
-                    if (!(bs in keys(dict[type]["m"][deg])))
-                        dict[type]["m"][deg][bs] = Dict()
+                    if (!(bs in keys(dict[type][solver][deg])))
+                        dict[type][solver][deg][bs] = Dict()
                     end
                     mili2Nano = 1e6
-                    dict[type]["m"][deg][bs] = ave * mili2Nano
+                    dict[type][solver][deg][bs] = ave * mili2Nano
                 end
             end
         end
     end
-    FileUtility.writeToFile("data/comb3.json", JSON.json(dict))
+    #FileUtility.writeToFile("data/comb5.json", JSON.json(dict))
+    return dict
+end
+function combineMpsolveSLV()
+    dict = _getDict("data/combined-data10.json")
+    dict = combineTxtData(dict, "data/mpsolvedata/f.txt", "m")
+    dict = combineTxtData(dict, "data/slvdata/f-slv.txt", "s")
+    FileUtility.writeToFile("data/combined-data11.json", JSON.json(dict))
 end
 
 
 end
 
-DataPrepare.tryme()
+#DataPrepare.generateJuliaData()
+#DataPrepare.combineSage()
+#DataPrepare.combineMpsolveSLV()

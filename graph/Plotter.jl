@@ -5,16 +5,16 @@ include("FileUtility.jl")
 
 
 pars = Dict(
-    "type" => ["int", "rat", "irr", "coe", "mig", "mix"],
-    "deg" => [10, 12, 15, 20, 30],
-    "bs" => [50, 70, 100, 150, 200],
-    "solver" => ["o", "g", "m"],
-    "count" => 150
+    "type" => ["int", "irr", "coe", "mig"],
+    "deg" => [20, 40, 60, 80, 100],
+    "bs" => [50, 100, 150, 200, 250],
+    "solver" => ["m", "o", "s", "g"],
+    "count" => 30
 )
 #
-solverLong = Dict("v" => "Vincent", "s" => "Sturm", "o" => "Oscar", "g" => "Sage", "m" => "Mpsolve")
+solverLong = Dict("m" => "Mpsolve", "s" => "Slv", "o" => "Oscar", "g" => "Sage")
 longForm = (short) -> (short in pars["solver"]) ? solverLong[short] : short
-function _getDict(ss="data/plot-data.json")
+function _getDict(ss)
     js = FileUtility.readFromFile(ss)
     dString = JSON.parse(js)
     dint = Dict()
@@ -119,10 +119,11 @@ function getVal(dict, type, solver, degree, bs)
     return "empty"
 end
 
-function plot2d()
-    dict = _getDict("data/comb3.json")
+function plot2d(file)
+    dict = _getDict(file)
     for ss in ["type", "solver"]
-        for s in pars[ss]
+        #for s in pars[ss]
+        for s in ["mig"]
             for tt in ["deg", "bs"]
                 for bs in pars[tt]
                     println("plotting ", s, "-", bs, "-", tt, "-", ss)
@@ -133,8 +134,8 @@ function plot2d()
     end
 end
 
-function plot3d()
-    dict = _getDict("data/comb3.json")
+function plot3d(file)
+    dict = _getDict(file)
     for tp in pars["type"]
         for slv in pars["solver"]
             plot3D(dict, tp, slv)
@@ -143,5 +144,5 @@ function plot3d()
 
 end
 
-plot2d()
-plot3d()
+plot2d("data/combined-data11.json")
+plot3d("data/combined-data11.json")

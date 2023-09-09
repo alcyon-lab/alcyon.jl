@@ -32,7 +32,7 @@ function checkCorrectness(sourceFile, polyTypes, degrees, bss, indexMin=1, index
                     tstart = time()
                     print("\t Oscar")
                     oscarPoly = R(cfs)
-                    rootsAll = Oscar.roots(oscarPoly, QQBar)
+                    rootsAll = Oscar.roots(oscarPoly, CalciumQQBar)
                     realRoots = filter(r -> isreal(r), rootsAll)
 
                     println("\t finished $(time()-tstart)")
@@ -69,7 +69,7 @@ function checkCorrectness(sourceFile, polyTypes, degrees, bss, indexMin=1, index
 end
 
 
-checkCorrectness("results/ds/ds.json", ["int"], [10, 20], [100], 5, 5)
+checkCorrectness("ds50C.json", ["mig"], [20, 40, 60, 80, 100], [50], 1, 1)
 
 
 
