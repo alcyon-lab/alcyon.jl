@@ -5,14 +5,15 @@ include("FileUtility.jl")
 
 
 pars = Dict(
-    "type" => ["int", "irr", "coe", "mig"],
-    "deg" => [20, 40, 60, 80, 100],
-    "bs" => [50, 100, 150, 200, 250],
+    "type" => ["coe"],
+    "deg" => [5, 10, 15, 20, 25],
+    "bs" => [1000, 2000, 3000, 4000, 5000],
     "solver" => ["m", "o", "s", "g"],
     "count" => 30
 )
 #
-solverLong = Dict("m" => "Mpsolve", "s" => "Slv", "o" => "Oscar", "g" => "Sage")
+axisLong = Dict("deg" => "Degree", "bs" => "Bitsize")
+solverLong = Dict("m" => "MPSolve", "s" => "SLV", "o" => "OSCAR", "g" => "SageMath")
 longForm = (short) -> (short in pars["solver"]) ? solverLong[short] : short
 function _getDict(ss)
     js = FileUtility.readFromFile(ss)
@@ -47,6 +48,7 @@ function plotBM(dict, ft, fx)
             (p1, p2) = (svar == "solver") ? (ft, q) : (q, ft)
             (p3, p4) = (fvar == "deg") ? (m, fx) : (fx, m)
             v = getVal(dict, p1, p2, p3, p4)
+            #println("$p1 $p2 $p3 $p4 $v")
             if (v != "empty")
                 push!(xs[i], m)
                 push!(ys[i], v)
@@ -60,6 +62,7 @@ function plotBM(dict, ft, fx)
         maxFirst = ys[1][1]
         maxIndex = 1
     end
+    println(ys)
 
     vlast = []
 
@@ -75,7 +78,7 @@ function plotBM(dict, ft, fx)
     sort!(vlast, rev=true)
     vl2 = length(vlast) > 1 ? vlast[2] : vlast[1]
     vmax = min((2 * max(maxFirst, vl2)), vlast[1]) * 1.1
-    Plots.plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=fvar, ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
+    Plots.plot(xs[maxIndex], ys[maxIndex], ylims=(0, vmax), title=longForm(ft), xlabel=axisLong[fvar], ylabel="time(ns)", label=longForm(td[maxIndex]), linewidth=3, thickness_scaling=1, xticks=xs[maxIndex])
     for i = 1:length(xs)
         if (length(xs[i]) > 1 && i != maxIndex)
             Plots.plot!(xs[i], ys[i], label=longForm(td[i]), linewidth=3, thickness_scaling=1)
@@ -99,7 +102,7 @@ function plot3D(dict, tp, solver)
                 end
             end
             fl = "$(tp)-$(longForm(solver))"
-            Plots.surface(pars["deg"], pars["bs"], z, title=fl, xlabel="degree", ylabel="bit size", zlabel="time(ns)")
+            Plots.surface(pars["deg"], pars["bs"], z, title=fl, xlabel="Degree", ylabel="Bitsize", zlabel="time(ns)")
             Plots.savefig("out/fig/P3d-$fl.png")
         end
     end
@@ -122,8 +125,8 @@ end
 function plot2d(file)
     dict = _getDict(file)
     for ss in ["type", "solver"]
-        #for s in pars[ss]
-        for s in ["int"]
+        for s in pars[ss]
+            #for s in ["int"]
             for tt in ["deg", "bs"]
                 for bs in pars[tt]
                     println("plotting ", s, "-", bs, "-", tt, "-", ss)
@@ -144,5 +147,5 @@ function plot3d(file)
 
 end
 
-plot2d("data/combined-data11.json")
-plot3d("data/combined-data11.json")
+plot3d("data/combined-dataBig2.json")
+plot2d("data/combined-dataBig2.json")

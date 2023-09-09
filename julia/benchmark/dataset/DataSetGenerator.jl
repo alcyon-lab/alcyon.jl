@@ -61,28 +61,7 @@ end
 function isInSet(deg, bs)
     return (deg in pars["deg"] && bs in pars["bs"])
 end
-function tryAddToDict(dict, cfs, type, roots)
-    bitsize = PolynomialUtility.getBitSizeOfVector(cfs)
-    deg = length(cfs) - 1
-    ds = "$deg-$bitsize"
-    if (isInSet(deg, bitsize))
-        di = get(dict, type, 0)
-        v = get(di, ds, 0)
-        if v != 0
-            if (length(v) < pars["count"])
-                push!(v, [serializeCoefficientVector(cfs), serializeCoefficientVector(roots)])
-                return true
-            end
-        else
-            di[ds] = [[serializeCoefficientVector(cfs), serializeCoefficientVector(roots)]]
-            return true
-        end
-        return false
-    else
-        #println("not in set $ds")
-        return false
-    end
-end
+
 function pritnDictTree(dict, types=pars["type"], dgs=pars["deg"])
     for (key, d2) in dict
         println(key)
@@ -109,11 +88,11 @@ function writeLog(textToLog, logFile="log.txt")
 end
 
 pars = Dict(
-    "type" => ["int", "irr", "coe", "mig", "mix"],
-    "deg" => [20, 40, 60, 80, 100],
-    "bs" => [50, 100, 150, 200, 250],
+    "type" => ["coe"],
+    "deg" => [5, 10, 15, 20, 25],
+    "bs" => [1000, 2000, 3000, 4000, 5000],
     "alg" => ["v", "s", "o"],
-    "count" => 35
+    "count" => 30
 )
 function getEmptyDictionary()
     dict = Dict()
@@ -236,25 +215,6 @@ function fillIntData(dict)
 
 end
 
-function fillCoeData(dict,)
-    count = 0
-    repeat = 50
-    for degree in [20, 40, 60, 80, 100]
-        bs = [51, 101, 151, 201, 251]
-        for bitSize in bs
-            numBound = BigInt(2)^bitSize
-            for i = 1:repeat
-                cfs = RootGenerator.generateIntegerRoots(degree + 1, numBound)
-                bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
-                println("degree: $degree repeat: $i bsRandomLimit:$bitSize  bsPolynom: $bsPolynom nb: $numBound")
-                tryAddToDict(dict, cfs, "coe", []) && (count = count + 1)
-            end
-        end
-    end
-
-    println("$count polynoms added to dataset")
-    return count
-end
 
 function getMignottePolynomial(degree, bitSize)
     aBound = BigInt(2)^bitSize
@@ -370,45 +330,67 @@ function fillMixData(dict)
     return count
 end
 
+function tryAddToDict(dict, cfs, type)
+    bitsize = PolynomialUtility.getBitSizeOfVector(cfs)
+    deg = length(cfs) - 1
+    ds = "$deg-$bitsize"
+    if (isInSet(deg, bitsize))
+        di = get(dict, type, 0)
+        v = get(di, ds, 0)
+        if v != 0
+            if (length(v) < pars["count"])
+                push!(v, serializeCoefficientVector(cfs))
+                return true
+            end
+        else
+            di[ds] = [serializeCoefficientVector(cfs)]
+            return true
+        end
+        return false
+    else
+        #println("not in set $ds")
+        return false
+    end
+end
+
+function fillCoeData(dict,)
+    count = 0
+    repeat = 30
+    for degree in pars["deg"]
+        bs = pars["bs"]
+        for bitSize in bs
+            numBound = BigInt(2)^(bitSize + 1)
+            for i = 1:repeat
+                cfs = RootGenerator.generateIntegerRoots(degree + 1, numBound)
+                bsPolynom = PolynomialUtility.getBitSizeOfVector(cfs)
+                println("degree: $degree repeat: $i bsRandomLimit:$bitSize  bsPolynom: $bsPolynom")
+                tryAddToDict(dict, cfs, "coe") && (count = count + 1)
+            end
+        end
+    end
+
+    println("$count polynoms added to dataset")
+    return count
+end
 
 
 
 function fillJSONData()
-    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+
+    dict = JSON.parse(FileUtility.readFromFile("dsBig.json"))
     #fillIntData(dict)
-    #fillCoeData(dict)
+    fillCoeData(dict)
     #fillMignotteData(dict)
     #fillIrrationalRootData(dict)
     #fillMixData(dict)
-    #FileUtility.writeToFile("ds50.json", JSON.json(dict))
+    FileUtility.writeToFile("dsBig.json", JSON.json(dict))
     #pritnDictTree(dict, ["irr"])
     #checkDict()
 end
 
-function convertOnlyCoeff()
-    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
-    dict2 = Dict()
-    for (type, d2) in dict
-        dict2[type] = Dict()
-        for (cluster, d3) in d2
-            if length(d3) >= 30
-                arr = []
-                for element in d3
-                    push!(arr, element[1])
-                end
-                dict2[type][cluster] = arr
-            else
-                #dict2[type][cluster] =[]
-            end
-        end
-    end
-    FileUtility.writeToFile("ds50C.json", JSON.json(dict2))
 
-end
 
-convertOnlyCoeff()
-
-#fillJSONData()
+fillJSONData()
 #v = get(dict["int"], "$degree-$bi", 0)
 #pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
 #fillJSONData()

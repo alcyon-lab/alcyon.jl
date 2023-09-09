@@ -129,7 +129,5 @@ end
 #benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "Deneme", ["int","irr","mig","coe"], [20,40,60,80,100], [50,100,150,200,250], ["o"], 30, 5, 20, x -> x)
 #benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "DS", ["mig"], [20, 40, 60, 80, 100], [50, 100, 150, 200, 250], ["o"], 30, 5, 20, x -> x)
 
-#R, x = PolynomialRing(QQ, "x")
+benchmarkSetGroup(DataSet.readJSONData("dsBig.json"), "DSBig", ["coe"], [5, 10, 15, 20, 25], [1000, 2000, 3000, 4000, 5000], ["o"], 30, 5, 20, x -> x)
 
-
-#try1()

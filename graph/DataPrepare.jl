@@ -4,12 +4,12 @@ using Plots
 using JSON
 include("FileUtility.jl")
 
-types = ["int", "irr", "coe", "mig"]
-solversShort = ["o", "g"]
-degs = [20, 40, 60, 80, 100]
-bss = [50, 100, 150, 200, 250]
+types = ["coe"]
+solversShort = ["o", "g", "m", "s"]
+degs = [5, 10, 15, 20, 25]
+bss = [1000, 2000, 3000, 4000, 5000]
 mainDir = "data/juliadata/"
-dsolver = Dict("o" => "Oscar", "g" => "Sage")
+dsolver = Dict("o" => "OSCAR", "g" => "SageMath", "m" => "MPSolve", "s" => "SLV")
 
 function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
     files = readdir(mainDir)
@@ -28,7 +28,7 @@ function generateJuliaData()
     for type in types
         dict[type] = Dict()
         for solver in solversShort
-            fileName = findFile(type, 20, 80, 50, 250, solver)
+            fileName = findFile(type, 5, 25, 1000, 5000, solver)
             if (fileName != "nofile")
                 dict[type][solver] = Dict()
                 res = BenchmarkTools.load("$mainDir$fileName")[1]
@@ -45,15 +45,15 @@ function generateJuliaData()
             end
         end
     end
-    FileUtility.writeToFile("data/julia-data10.json", JSON.json(dict))
+    FileUtility.writeToFile("data/julia-dataBig.json", JSON.json(dict))
 end
 
 function combineSage()
-    dict = _getDict("data/julia-data10.json")
+    dict = _getDict("data/julia-dataBig.json")
 
-    ts = ["int", "mig", "irr", "coe"]
+    ts = ["coe"]
     for ti in ts
-        sourceFile = "data/sagedata/DSsage-t(int-irr-coe-mig)d(20-40-60-80-100)b(50-100-150-200-250)(30).json"
+        sourceFile = "data/sagedata/DSBigsage-t(coe)d(5-10-15-20-25)b(1000-2000-3000-4000-5000)(30).json"
         js = FileUtility.readFromFile(sourceFile)
         dictSage = JSON.parse(js)
         dd = dictSage[ti]
@@ -72,7 +72,7 @@ function combineSage()
             dict[ti]["g"][degree][bs] = v * convertSectoNanosec
         end
     end
-    FileUtility.writeToFile("data/combined-data10.json", JSON.json(dict))
+    FileUtility.writeToFile("data/combined-dataBig.json", JSON.json(dict))
 end
 
 function _getDict(fname)
@@ -105,11 +105,11 @@ function parseFields(typedegreebyte)
 end
 
 function combineTxtData(dict, sourceFile, solver)
-    #dict = _getDict("data/comb4.json")
 
-    ts = ["int", "irr", "mig", "coe"]
+
+    ts = ["coe"]
     for ti in ts
-        #sourceFile = "data/mpsolvedata/f.txt"
+
         fileContent = FileUtility.readFromFile(sourceFile)
         spl = split(fileContent, "\n")
 
@@ -144,10 +144,10 @@ function combineTxtData(dict, sourceFile, solver)
     return dict
 end
 function combineMpsolveSLV()
-    dict = _getDict("data/combined-data10.json")
-    dict = combineTxtData(dict, "data/mpsolvedata/f.txt", "m")
+    dict = _getDict("data/combined-dataBig.json")
+    dict = combineTxtData(dict, "data/mpsolvedata/f_big_mps.txt", "m")
     dict = combineTxtData(dict, "data/slvdata/f-slv.txt", "s")
-    FileUtility.writeToFile("data/combined-data11.json", JSON.json(dict))
+    FileUtility.writeToFile("data/combined-dataBig2.json", JSON.json(dict))
 end
 
 
@@ -155,4 +155,4 @@ end
 
 #DataPrepare.generateJuliaData()
 #DataPrepare.combineSage()
-DataPrepare.combineMpsolveSLV()
+#DataPrepare.combineMpsolveSLV()
