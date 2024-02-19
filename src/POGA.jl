@@ -90,7 +90,7 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vecto
 
             # println("Rational Function")
             if rf_as_string
-                cone_rf_str = ComputeRationalFunctionStr(cone, fpp)
+                cone_rf_str = ComputeRationalFunctionStr(s_cone, fpp)
                 # println(cone_rf_str)
                 if count != 1
                     cone_rf_str = "($(count)*($(cone_rf_str)))"
@@ -101,7 +101,7 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vecto
                     r_str = cone_rf_str
                 end
             else
-                cone_rf_s = ComputeRationalFunction(cone, fpp, x) * count
+                cone_rf_s = ComputeRationalFunction(s_cone, fpp, x) * count
                 # println(cone_rf_s)
                 r += cone_rf_s
             end
