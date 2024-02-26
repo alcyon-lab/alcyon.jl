@@ -3,6 +3,7 @@ module POGA
 using Symbolics
 
 include("Cone.jl")
+include("CallableRationalFunction.jl")
 include("ComputeRationalFunction.jl")
 include("CombinationOfCones.jl")
 include("EliminateCoordinates.jl")
@@ -52,7 +53,7 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) w
     if rf_as_string
         return list_of_cones, fpps, r_str
     else
-        return list_of_cones, fpps, r
+        return list_of_cones, fpps, CallableRationalFunction(r, x)
     end
 
 end
@@ -121,6 +122,7 @@ export
     Ray,
     Cone,
     CombinationOfCones,
+    CallableRationalFunction,
     # Functions
     ComputeRationalFunction,
     ComputeRationalFunctionStr,
