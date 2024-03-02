@@ -76,13 +76,13 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vecto
     fpps = []
 
     for val in values
-        # println("Substitude $(val) for α")
+        # println("Substitute $(val) for α")
         r = 0
         r_str = ""
         inner_fpps = Dict()
         for (cone, count) in list_of_cones.cones
-            s_cone = substitude_cone(cone, Dict(α => val))
-            # println("Substituded cone")
+            s_cone = substitute_cone(cone, Dict(α => val))
+            # println("Substituted cone")
             # println(summary(s_cone))
             fpp = EnumerateFundamentalParallelepiped(s_cone)
             inner_fpps[s_cone] = fpp
