@@ -69,9 +69,9 @@ function generating_number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
         t=2*t_max
         U=vcat(U,[A[j]^i for i in t:2*t-1, j in 1:nvars])
         Values=vcat(Values,[blackbox(U[i,:]) for i in t:2*t-1])
-        V=vcat(V,[values[i+j-1] for i in t_max+1:t, j in 1:t_max])
+        V=vcat(V,[Values[i+j-1] for i in t_max+1:t, j in 1:t_max])
         #println("Update rows: ",V)
-        V=hcat(V,[values[i+j-1] for i in 1:t, j in t_max+1:t])
+        V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
         Vtemp=matrix(Nemo.QQ,t,t,V)
         t_max=t
@@ -144,9 +144,9 @@ function generating_number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
         t=2*t_max
         U=vcat(U,[A[j]^i for i in t:2*t-1, j in 1:nvars])
         Values=vcat(Values,[blackbox(U[i,:]) for i in t:2*t-1])
-        V=vcat(V,[values[i+j-1] for i in t_max+1:t, j in 1:t_max])
+        V=vcat(V,[Values[i+j-1] for i in t_max+1:t, j in 1:t_max])
         #println("Update rows: ",V)
-        V=hcat(V,[values[i+j-1] for i in 1:t, j in t_max+1:t])
+        V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
         Vtemp=matrix(Nemo.QQ,t,t,V)
         t_max=t
