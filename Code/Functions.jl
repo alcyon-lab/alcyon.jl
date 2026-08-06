@@ -115,7 +115,7 @@ end
 function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
-    Values=fill(0,2*t-1)
+    Values=Vector{Any}(undef,2*t-1)
 
     for i in 1:2*t-1
         U=U.*A
@@ -155,7 +155,7 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
     while counter<zero_
 
         t=2*t_max
-        Values=vcat(Values,fill(0,t))
+        Values=vcat(Values,Vector{Any}(undef,t))
         for i in t:2*t-1
             U=U.*A
             Values[i]=blackbox(U)
@@ -278,7 +278,7 @@ end
 function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
-    Values=fill(0,2*t-1)
+    Values=Vector{Any}(undef,2*t-1)
 
     for i in 1:2*t-1
         U=U.*A
@@ -315,7 +315,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
     while counter<zero_
 
         t=2*t_max
-        Values=vcat(Values,fill(0,t))
+        Values=vcat(Values,Vector{Any}(undef,t))
         for i in t:2*t-1
             U=U.*A
             Values[i]=blackbox(U)
@@ -475,3 +475,492 @@ function number_of_monomials_bm_list(blackbox,nvars,t=50,zero_=1)
     println("The type of the list is: ",typeof(L_prev))
     return t,l,Values
 end
+
+###Find k:=exact number of monomials AND Λ:=minimal polynomial with BERLEKAMP-MASSEY
+###LIST VERSION
+#Saves points U
+function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    U=permutedims(U)
+    #println("The Values are: ",Values)
+    L = QQ.([1])
+    B= QQ.([])
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        D_cur=Values[step]
+        if step>1 && deg_>0
+            D_cur+=sum(L[end-i]*Values[step-i] for i in 1:deg_)
+        end
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=vcat(B,0)
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = vcat(B,0)
+            B=L
+            #println("The updated B is: ",B_)
+            L=vcat(fill(0,deg_+1-length(L)),L)-((D_cur//D).*vcat(fill(0,deg_+1-length(B_shifted)),B_shifted))
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=vcat(B,0)
+            L=L-((D_cur//D).*vcat(fill(0,deg_+1-length(B)),B))
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=vcat(U,permutedims([A[j]^(step+1) for j in 1:nvars]))
+        Values=vcat(Values,[blackbox(U[end,:])])
+        #println("The previous minimal polynomial is: ",B)
+        if B==[0]
+            B=[]
+        end
+        #println("The updated minimal polynomial is: ",L)
+    end
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+#Does not save points U
+function number_of_monomials_bm_list2(blackbox,nvars,zero_=1)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=A
+    Values=[blackbox(U)]
+    #println("The Values are: ",Values)
+    L = QQ.([1])
+    B= QQ.([])
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        D_cur=Values[step]
+        if step>1 && deg_>0
+            D_cur+=sum(L[end-i]*Values[step-i] for i in 1:deg_)
+        end
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=vcat(B,0)
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = vcat(B,0)
+            B=L
+            #println("The updated B is: ",B_)
+            L=vcat(fill(0,deg_+1-length(L)),L)-((D_cur//D).*vcat(fill(0,deg_+1-length(B_shifted)),B_shifted))
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=vcat(B,0)
+            L=L-((D_cur//D).*vcat(fill(0,deg_+1-length(B)),B))
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=U.*A
+        Values=vcat(Values,[blackbox(U)])
+        #println("The previous minimal polynomial is: ",B)
+        if B==[0]
+            B=[]
+        end
+        #println("The updated minimal polynomial is: ",L)
+    end
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+###POLYNOMIAL VERSION
+#Saves points U
+function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    U=permutedims(U)
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=L-(D_cur//D)*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            L=L-(D_cur//D)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=vcat(U,permutedims([A[j]^(step+1) for j in 1:nvars]))
+        Values=vcat(Values,[blackbox(U[end,:])])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+#Does not save points U
+function number_of_monomials_bm_pol2(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=L-(D_cur//D)*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            L=L-(D_cur//D)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=U.*A
+        Values=vcat(Values,[blackbox(U)])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+
+###POLYNOMIAL VERSION MULTIPLY L BY D
+#Saves points U
+function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    U=permutedims(U)
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=D*L-D_cur*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            L=D*L-D_cur*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=vcat(U,permutedims([A[j]^(step+1) for j in 1:nvars]))
+        Values=vcat(Values,[blackbox(U[end,:])])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    L=L/coefficients(L)[0]
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+#Does not save points U
+function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=D*L-D_cur*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            L=D*L-D_cur*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=U.*A
+        Values=vcat(Values,[blackbox(U)])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    L=L/coefficients(L)[0]
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+###POLYNOMIAL VERSION BREAK UP D_cur//D
+#Saves points U
+function number_of_monomials_bm_pol5(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    U=permutedims(U)
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            temp=D_cur//D
+            L=denominator(temp)*L-numerator(temp)*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            temp=D_cur//D
+            L=denominator(temp)*L-numerator(temp)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=vcat(U,permutedims([A[j]^(step+1) for j in 1:nvars]))
+        Values=vcat(Values,[blackbox(U[end,:])])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    L=L/coefficients(L)[0]
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+#Does not save points U
+function number_of_monomials_bm_pol6(blackbox,nvars,zero_=1)
+    R,x = polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[A[j] for j in 1:nvars]
+    #println("The points of interpolation are: ",U)
+    Values=[blackbox(U)]
+    #println("The Values are: ",Values)
+    L = R(1)
+    B= R(0)
+    deg_=0
+    D=1
+    counter=0
+    step=0
+    #println("enter loop")
+    while zero_>counter
+        step+=1
+        #println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=x*B
+            #println("The updated B is: ",B)
+            if 2*deg_<step
+                counter+=1
+                #println("We encountered ",counter," consecutive nonzero discrepancies")
+            end
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            counter=0
+            deg_=step-deg_
+            B_shifted = x*B
+            B=L
+            #println("The updated B is: ",B_)
+            temp=D_cur//D
+            L=denominator(temp)*L-numerator(temp)*B_shifted
+            
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            counter=0
+            B=x*B
+            temp=D_cur//D
+            L=denominator(temp)*L-numerator(temp)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+        U=U.*A
+        Values=vcat(Values,[blackbox(U)])
+        #println("The previous minimal polynomial is: ",B)
+        #println("The updated minimal polynomial is: ",L)
+    end
+    L=L/coefficients(L)[0]
+    t=length(L)-1
+    return t,reverse(L),Values[1:2*t]
+end
+
