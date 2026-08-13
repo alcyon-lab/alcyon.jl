@@ -234,8 +234,8 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
     end
 
     while counter<zero_
-
         t=2*t_max
+        println("checking for t= ",t)
         U=vcat(U,[A[j]^i for i in t:2*t-1, j in 1:nvars])
         Values=vcat(Values,[blackbox(U[i,:]) for i in t:2*t-1])
         V=vcat(V,[Values[i+j-1] for i in t_max+1:t, j in 1:t_max])
