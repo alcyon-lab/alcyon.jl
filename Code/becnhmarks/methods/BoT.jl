@@ -221,6 +221,7 @@ function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer,
             
         end
 
+            # TODO Is it really a problem
         if gcd(numvalD, m) != 1
             throw(ArgumentError("evaluate_mod: unlucky prime m=$m, combined denominator $numvalD is not invertible mod $m"))
         end
