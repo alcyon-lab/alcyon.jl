@@ -1,6 +1,6 @@
- include(joinpath(@__DIR__, "methods", "Functions.jl"))
+ include(joinpath(@__DIR__, "methods", "BoT.jl"))
 
-rf = parse_rat(joinpath(@__DIR__, "example3.rat"))
+rf = parse_rat(joinpath(@__DIR__, "example1.rat"))
 # println(rf)
 
 
