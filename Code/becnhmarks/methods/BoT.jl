@@ -1,8 +1,7 @@
 using Nemo
 using Primes
-
-using Nemo
-
+using LinearAlgebra
+ 
 # Parser + evaluator for LattE's `.rat` files (from `latte-count
 # --multivariate-generating-function`): a polytope's lattice-point
 # generating function, given as an UNSIMPLIFIED sum of rational functions
@@ -159,8 +158,8 @@ end
 function evaluate(rf::RatFunction, pt::AbstractVector)
     total = zero(pt[1])
     for term in rf.terms
-        numval = sum(c * prod(pt[j]^e[j] for j in 1:rf.nvars) for (c, e) in term.num)
-        denval = prod(1 - prod(pt[j]^e[j] for j in 1:rf.nvars) for e in term.den)
+        numval = sum(c * prod( (e[j]>0 ? pt[j]^e[j] : throw("Oops") )  for j in 1:rf.nvars) for (c, e) in term.num)
+        denval = prod( prod([ (e[j]<0 ? pt[j]^e[j] : 1) for j in 1:rf.nvars]) - prod([ (e[j]>0 ? pt[j]^e[j] : 1) for j in 1:rf.nvars]) for e in term.den)
         total += numval // denval
     end
     return total
@@ -194,105 +193,33 @@ prime) if some `b[j]` is not invertible mod `m` and is needed at a
 negative exponent, or if the combined denominator is not invertible mod
 `m`.
 """
-function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer, m::Integer)
+function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Int64}, p::Integer, m::Int64)
 
-    nums = []
-    dens = []
+    nums = Int64[]
+    dens = Int64[]
 
     for t in rf.terms
-        # println(nums,dens)
-        numvalN = 0
-        numvalD = 1
+        num = 0
         for (c, e) in t.num
-
-            numN = 1
-            numD = 1
-
-            for j in 1:rf.nvars
-                if  e[j] < 0 
-                    numD = mod(numD * b[j]^(div(-p * e[j],m) + mod(-p * e[j], m )), m)
-                else 
-                    numN = mod(numN * b[j]^(div(p * e[j],m) + mod(p * e[j], m )), m)
-                end
-                
-            end
-            numvalN = mod(numvalN * numD + numvalD * mod(c, m) * numN  , m)
-            numvalD = mod(numvalD * numD,  m)
-            
+            num = mod(num + mod(c, m) * prod([  (e[j]<0  ? invmod(b[j], m) : b[j])^(div(p * abs(e[j]),m) + mod(p * abs(e[j]), m )) for j in 1:rf.nvars ]) , m)
         end
 
-            # TODO Is it really a problem
-        if gcd(numvalD, m) != 1
-            throw(ArgumentError("evaluate_mod: unlucky prime m=$m, combined denominator $numvalD is not invertible mod $m"))
-        end
-
-        newN = mod( numvalN * invmod(numvalD, m),m)
-
-        if newN != 0
-            
-            denvalN = 1
-            denvalD = 1
+        if num != 0
+            den = 1
             for e in t.den
-
-                denN = 1
-                denD = 1
-
-                for j in 1:rf.nvars
-                    if  e[j] < 0 
-                        denD = mod(denD * b[j]^(div(-p * e[j],m) + mod(-p * e[j], m )), m)
-                    else 
-                        denN = mod(denN * b[j]^(div(p * e[j],m) + mod(p * e[j], m )), m)
-                    end
-                    
+                den = mod( den * (1- prod([ mod(( e[j] < 0 ?  invmod(b[j],m) : b[j])^(div(p * abs(e[j]),m) + mod(p * abs(e[j]), m )),m) for j in 1:rf.nvars]) ) ,m)
+                if den == 0
+                    throw(ArgumentError("Unlucky prime $m: denominator factor $(monomial_str(1, e)) evaluates to 0 mod $m"))
                 end
-                denvalN = mod(denvalN*(denD - denN)  , m)
-                denvalD = mod(denvalD*denD,  m)
-                
             end
-
-            if gcd(denvalD, m) != 1
-                throw(ArgumentError("evaluate_mod: unlucky prime m=$m, combined denominator $denvalD is not invertible mod $m"))
-            end
-            # println("denvalN", denvalN)
-            # println("denvalD", denvalD)
-            # println("invmod(denvalD, m)", invmod(denvalD, m))
-            
-            newD = mod( denvalN * invmod(denvalD, m),m)
-
-            if newD==newN
-                push!(dens, 1)
-                push!(nums, 1)    
-            else
-                push!(dens, newD)
-                push!(nums, newN)
-            end
+            push!(dens, den)
+            push!(nums, num)
         end
+        # println(nums, dens)
     end
 
-    N = nums[1]
-    D = dens[1]
-    for i in 2:length(nums)
-        N = mod( N * dens[i] + D * nums[i]  ,m)
-        D = mod( D * dens[i]  ,m)
-    end
-
-    # facts = [ mod(prod([ (i==j ? 1 : dens[j]) for j in 1:length(rf.terms) ]),m) for (i, t) in enumerate(rf.terms) ]
+    return mod(sum([ mod(nums[i]*invmod(dens[i], m), m) for i in 1:length(nums)]),m)
     
-    # N = mod(sum([ mod(facts[i]* n, m) for (i,n) in enumerate(nums) ]),m)
-
-    # D = mod(prod(dens),m)
-
-    # println("numerator: ", N, "   denominator: ", D)
-    # Check D's invertibility BEFORE the N==0 shortcut: if two terms' own
-    # (per-term) denominators both vanish mod m -- a spurious pole that
-    # only cancels once the whole sum is combined -- every cofactor picks
-    # up at least one zero, so N comes out 0 too. That's a 0/0 unlucky
-    # prime, not a genuine zero, and must not be reported as one.
-    gcd(D, m) == 1 || throw(ArgumentError("evaluate_mod: unlucky prime m=$m, combined denominator $D is not invertible mod $m"))
-    if N==0
-        return 0
-    end
-    return mod(N * invmod(D, m), m)
 end
 
 """
@@ -333,68 +260,98 @@ function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, 
     return abs(best_c) * best_rho^k
 end
 
- function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer)
+ function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer, candidates::AbstractVector{<:Integer} )
         max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
         
-        mods = Int[]
-        dets = []
-        prod_mods = BigInt(1)
-        p = Int(maximum(A))
+        mods = Int64[]
+        dets = Int64[]
+        prod_mods = BigInt(1) 
         
-        candidate = nextprime(p)
+        # This is a dictionary to strore the matrices as they are computed. 
+        VD = Dict{Int64,AbstractVector{<:Int64}}()
+ 
+        c=1
         # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
 
         while prod_mods <= max_value
 
-            m = candidate
-            candidate = (p = nextprime(p + 1))
-
+            m = candidates[c]
+            c+=1 
+             # Values = [blackbox([ A[j]^i for j in 1:length(A)]) for i in 1:2*t-1]
             local mValues
             try
                 mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
             catch err
                 err isa ArgumentError || rethrow()
-                # println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+                println("modulus: ", m, " is unlucky, skipping: ", err.msg)
                 continue
             end
-
-            # println("Egine swsta to mod? ", mValues==[ mod(v,m) for v in Values])
-            # println("mValues ", mValues)
-            # println("Values mod ", [ mod(v,m) for v in Values])
-            # println("Values ", Values)
-            # println()
-            # And construct the matrix V mod m
-            M = matrix(Nemo.QQ, t, t, [mValues[i+j-1] for i in 1:t, j in 1:t])
-            # TODO change qq to ZZ
-            # TODO Get the matrix function and type as arguments instead of hardcoding nemo
-            # TODO do not reconstruct the whole matrix every time
-            push!(dets, mod(det(M), m))
+ 
+            M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
+            print(typeof(M))
+            println(M)
+            push!(dets, mod(LinearAlgebra.det(M), m))
             push!(mods, m)
+            VD[m] = mValues
             prod_mods *= m
             if dets[end] != 0
-                # println("modulus: ", m, " has non zero determinant : ", dets)
-                return false
+                return [], false
             end
-            println("modulus: ", m, " has determinant : ", dets[end])
+
+            # println("modulus: ", m, " has determinant : ", dets[end])
 
         end
         # println("moduli", mods)
         # println("determinants: ", dets)
-    return maximum(dets)==0
+    return VD, maximum(dets)==0
 end
 
+
+ function mod_zero_det(VD::Dict{Int, AbstractVector{<:Integer}},  t::Integer)
+        
+        dets = []        
+                
+        for (m,mValues) in VD
+
+            M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
+            # TODO change qq to ZZ
+            # TODO Get the matrix function and type as arguments instead of hardcoding nemo
+            # TODO do not reconstruct the whole matrix every time
+            push!(dets, mod(det(M), m))
+
+            if dets[end] != 0
+                return false
+            end
+
+        end
+        
+    return  maximum(dets)==0
+end
+
+
 ### Functions for binary search
-function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atype="nextprime", det=Nemo.det)
+function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars)
 
-    # We choose the evaluation base point
-    if Atype=="nextprime"
-        A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    end
-
-    
+ 
+    A=[Int64(nextprime(1,i)) for i in 1:nvars]
+        
+    high_primes = reverse(Primes.primes(2^60,2^60+2^20))
+    low_primes = Primes.primes(2^10, 2^20)
+    # low_primes = Primes.primes(2^10, 2^11)
+ 
+    candidates = [ Int64(i) for i in collect(Iterators.Flatten(collect(zip(high_primes,low_primes))))]
+    # candidates = low_primes
+    # println("The candidates are ", candidates)
+    # This is a dictionary to strore the matrices as they are computed. 
+    mVls = Dict{Int64, AbstractVector{<:Int64}}()
+        
     # Here we double and construct the matrix to find zero determinant
     t=2 
-    while !mod_zero_det(blackbox, A, t)
+    while true
+        mVls, zero_det = mod_zero_det(blackbox, A, t, candidates)
+        if zero_det
+            break
+        end
         # We doubled everything
         println("t is ", t, " and the determinant is non zero")
         t*=2
@@ -406,10 +363,12 @@ function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atyp
 
     # Now we have matrix large enough to have a zero determinant, we can use that one. 
 
+    println("We start the binary search")
 
     while u-l>1
         m=Int(l+floor(Int,(u-l)/2))
-        if mod_zero_det(blackbox, A, m)
+        println(" m is ", m, "l is ", l, " u is ", u)
+        if mod_zero_det(mVls, m) 
             u=m
         else
             l=m
@@ -419,5 +378,14 @@ function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atyp
     return l
 end
 
+ 
+
+rf = parse_rat(joinpath(@__DIR__, "..", "example1.rat"))
+ 
+# GC.enable_logging(true)
+# GC.gc()   
+@time binary_search_for_full_rank_via_dets(rf, rf.nvars) 
 
 
+# R,(x0,x1,x2,x3,x4) = laurent_polynomial_ring(Nemo.QQ, [:x0,:x1,:x2,:x3,:x4])
+# @time pp =   x0* x1^(-1)* x2^(-1)* x3^(-1)* x4^(-1)//((1- x0^(-1))*(1- x3)*(1- x2)*(1- x1)*(1- x4)) +  x0* x1^(-1)* x2^(-1)* x3^(-1)* x4//((1- x0^(-1))*(1- x4^(-1))*(1- x3)*(1- x2)*(1- x1)) +  x0* x1^(-1)* x2^(-1)* x3* x4^(-1)//((1- x0^(-1))*(1- x3^(-1))*(1- x2)*(1- x1)*(1- x4)) +  x0* x1^(-1)* x2^(-1)* x3* x4//((1- x0^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x2)*(1- x1)) +  x0* x1^(-1)* x2* x3^(-1)* x4^(-1)//((1- x0^(-1))*(1- x2^(-1))*(1- x3)*(1- x1)*(1- x4)) +  x0* x1^(-1)* x2* x3^(-1)* x4//((1- x0^(-1))*(1- x2^(-1))*(1- x4^(-1))*(1- x3)*(1- x1)) +  x0* x1^(-1)* x2* x3* x4^(-1)//((1- x0^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x1)*(1- x4)) +  x0* x1^(-1)* x2* x3* x4//((1- x0^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x1)) +  x0* x1* x2* x3^(-1)* x4^(-1)//((1- x0^(-1))*(1- x1^(-1))*(1- x2^(-1))*(1- x3)*(1- x4)) +  x0* x1* x2* x3^(-1)* x4//((1- x0^(-1))*(1- x1^(-1))*(1- x2^(-1))*(1- x4^(-1))*(1- x3)) +  x0* x1* x2* x3* x4//((1- x0^(-1))*(1- x1^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x4^(-1))) +  x0* x1* x2* x3* x4^(-1)//((1- x0^(-1))*(1- x1^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x4)) +  x0* x1* x2^(-1)* x3* x4//((1- x0^(-1))*(1- x1^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x2)) +  x0* x1* x2^(-1)* x3* x4^(-1)//((1- x0^(-1))*(1- x1^(-1))*(1- x3^(-1))*(1- x2)*(1- x4)) +  x0* x1* x2^(-1)* x3^(-1)* x4//((1- x0^(-1))*(1- x1^(-1))*(1- x4^(-1))*(1- x3)*(1- x2)) +  x0* x1* x2^(-1)* x3^(-1)* x4^(-1)//((1- x0^(-1))*(1- x1^(-1))*(1- x3)*(1- x2)*(1- x4)) +  x0^(-1)* x1* x2* x3* x4//((1- x1^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x0)) +  x0^(-1)* x1* x2* x3* x4^(-1)//((1- x1^(-1))*(1- x2^(-1))*(1- x3^(-1))*(1- x0)*(1- x4)) +  x0^(-1)* x1* x2* x3^(-1)* x4//((1- x1^(-1))*(1- x2^(-1))*(1- x4^(-1))*(1- x3)*(1- x0)) +  x0^(-1)* x1* x2* x3^(-1)* x4^(-1)//((1- x1^(-1))*(1- x2^(-1))*(1- x3)*(1- x0)*(1- x4)) +  x0^(-1)* x1* x2^(-1)* x3* x4//((1- x1^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x2)*(1- x0)) +  x0^(-1)* x1* x2^(-1)* x3* x4^(-1)//((1- x1^(-1))*(1- x3^(-1))*(1- x2)*(1- x0)*(1- x4)) +  x0^(-1)* x1* x2^(-1)* x3^(-1)* x4//((1- x1^(-1))*(1- x4^(-1))*(1- x3)*(1- x2)*(1- x0)) +  x0^(-1)* x1* x2^(-1)* x3^(-1)* x4^(-1)//((1- x1^(-1))*(1- x3)*(1- x2)*(1- x0)*(1- x4)) +  x0^(-1)* x1^(-1)* x2* x3* x4//((1- x2^(-1))*(1- x3^(-1))*(1- x4^(-1))*(1- x1)*(1- x0)) +  x0^(-1)* x1^(-1)* x2* x3* x4^(-1)//((1- x2^(-1))*(1- x3^(-1))*(1- x1)*(1- x0)*(1- x4)) +  x0^(-1)* x1^(-1)* x2* x3^(-1)* x4//((1- x2^(-1))*(1- x4^(-1))*(1- x3)*(1- x1)*(1- x0)) +  x0^(-1)* x1^(-1)* x2* x3^(-1)* x4^(-1)//((1- x2^(-1))*(1- x3)*(1- x1)*(1- x0)*(1- x4)) +  x0^(-1)* x1^(-1)* x2^(-1)* x3* x4//((1- x3^(-1))*(1- x4^(-1))*(1- x2)*(1- x1)*(1- x0)) +  x0^(-1)* x1^(-1)* x2^(-1)* x3* x4^(-1)//((1- x3^(-1))*(1- x2)*(1- x1)*(1- x0)*(1- x4)) +  x0^(-1)* x1^(-1)* x2^(-1)* x3^(-1)* x4//((1- x4^(-1))*(1- x3)*(1- x2)*(1- x1)*(1- x0)) +  x0^(-1)* x1^(-1)* x2^(-1)* x3^(-1)* x4^(-1)//((1- x3)*(1- x2)*(1- x1)*(1- x0)*(1- x4))
