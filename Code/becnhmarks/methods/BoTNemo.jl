@@ -50,12 +50,6 @@ end
 const ATOM_RE = r"^x\[(\d+)\](?:\^\(?(-?\d+)\)?)?$"
 const COEF_RE = r"^\(?(-?\d+)\)?$"
 
-"""
-    parse_monomial(s, nvars) -> (coef, exponents)
-
-Parse a `*`-separated numerator summand into its integer coefficient
-(1 if no numeric atom is present) and its exponent vector.
-"""
 function parse_monomial(s::AbstractString, nvars::Int)
     e = zeros(Int, nvars)
     coef = 1
@@ -145,39 +139,15 @@ function evaluate(rf::RatFunction, pt::AbstractVector)
     return total
 end
 
-"""
-    load_rat_blackbox(path)
-
-Returns `(; honest, nvars)` where `honest(pt)` evaluates the polytope's
-generating function (as parsed from the `.rat` file at `path`) at `pt`
-(a Vector of Nemo.QQ-convertible values), using exact rational arithmetic.
-"""
 function load_rat_blackbox(path::AbstractString)
     rf = parse_rat(path)
     honest(pt) = evaluate(rf, Nemo.QQ.(pt))
     return (; honest, nvars=rf.nvars)
 end
 
-
-"""
-    evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer, m::Integer) -> Integer
-
-Evaluate `rf` at the point `x[j] = b[j]^p` modulo `m`, *without* ever
-forming the exact `b[j]^p` (which can have thousands of digits once `p`
-grows). `m` is assumed prime, so by Fermat's little theorem
-`b[j]^(m-1) ≡ 1 (mod m)` whenever `gcd(b[j], m) = 1` -- so a monomial's
-contribution `(b[j]^p)^e[j] = b[j]^(p*e[j])` only needs the exponent
-`p*e[j]` reduced mod `m-1` before a single small `powermod`, regardless of
-how large `p` or `e[j]` are. Throws an `ArgumentError` (naming the unlucky
-prime) if some `b[j]` is not invertible mod `m` and is needed at a
-negative exponent, or if the combined denominator is not invertible mod
-`m`.
-"""
 function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer, m::Integer)
 
     M=GF(m)
-    nums = []
-    dens = []
     P=M(0)
 
     for t in rf.terms
@@ -198,6 +168,8 @@ function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer,
                     monomial*=M(b[j])^(mod(p * e[j], m-1 ))
                 end
                 if monomial==M(1)
+                    println(t)
+                    println("Unable to compute v$p")
                     throw(ArgumentError("evaluate_mod: unlucky prime m=$m, denominator's monomial $monomial is equal to 1 mod $m"))
                 end
                 den_=den_*(M(1)-monomial)
@@ -208,23 +180,6 @@ function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer,
     return P
 end
 
-"""
-    estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, k::Integer)
-
-Analytic estimate of `max_{i=1}^{k} |f(pt_i)|` where `f = rf` and
-`pt_i = primes.^i`, computed directly from `rf`'s exponent data instead of
-evaluating `rf` anywhere. Unique factorization makes the "weight"
-`μ(e) = ∏ⱼ primes[j]^e[j]` of an exponent vector `e` exact and well
-defined, so a numerator monomial `c*x^e` scales like `μ(e)^i`, and each
-denominator factor `(1 - x^b)` scales like `max(1, μ(b))^i` -- it only
-grows with `i` if `μ(b) > 1`, otherwise `x^b -> 0` and the factor just
-converges to `1`. The whole function is then dominated, as `i` grows, by
-the `(term, numerator monomial)` pair with the largest ratio
-`μ(e) / ∏_b max(1, μ(b))`, raised to the `k`-th power. Exact rational
-arithmetic throughout, so unlike a numeric extrapolation from a couple of
-evaluated points, this can't be thrown off by small-`i` sign cancellation
-and doesn't overflow.
-"""
 function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, k::Integer)
     monomial_weight(e::Vector{Int}) = prod(Rational{BigInt}(primes[j])^e[j] for j in 1:rf.nvars)
 
@@ -246,83 +201,112 @@ function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, 
     return abs(best_c) * best_rho^k
 end
 
-function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer)
-        max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
+function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer, candidates::AbstractVector{<:Integer} )
+    max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
+    # println(max_value)
         
-        mods = Int[]
-        dets = []
-        prod_mods = BigInt(1)
-        p = Int(maximum(A))
-        
-        candidate = nextprime(p)
-        # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
+    mods = []
+    dets = []
+    prod_mods = BigInt(1) 
+    
+    # This is a dictionary to store the matrices as they are computed. 
+    VD = Dict{}()
 
-        while prod_mods <= max_value
+    c=1
+    # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
 
-            m = candidate
-            candidate = (p = nextprime(p + 1))
+    while prod_mods <= max_value
 
-            local mValues
-            try
-                mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
-            catch err
-                err isa ArgumentError || rethrow()
-                # println("modulus: ", m, " is unlucky, skipping: ", err.msg)
-                continue
-            end
-
-            # println("Egine swsta to mod? ", mValues==[ mod(v,m) for v in Values])
-            # println("mValues ", mValues)
-            # println("Values mod ", [ mod(v,m) for v in Values])
-            # println("Values ", Values)
-            # println()
-            # And construct the matrix V mod m
-            M = matrix(GF(m), t, t, [mValues[i+j-1] for i in 1:t, j in 1:t])
-            # TODO change qq to ZZ
-            # TODO Get the matrix function and type as arguments instead of hardcoding nemo
-            # TODO do not reconstruct the whole matrix every time
-            push!(dets, Nemo.det(M))
-            push!(mods, m)
-            prod_mods *= m
-            if dets[end] != GF(m)(0)
-                # println("modulus: ", m, " has non zero determinant : ", dets)
-                return false
-            end
-            println("modulus: ", m, " has determinant : ", dets[end])
+        m = candidates[c]
+        c+=1 
+            # Values = [blackbox([ A[j]^i for j in 1:length(A)]) for i in 1:2*t-1]
+        local mValues
+        try
+            mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
+        catch err
+            err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            continue
         end
-        println("hi1")
-        # println("moduli", mods)
-        # println("determinants: ", dets)
-    return all(iszero,dets)
+
+        M = matrix(GF(m),t,t,[ mValues[i+j-1] for i in 1:t, j in 1:t])
+        # print(typeof(M))
+        # println(M)
+        push!(dets, Nemo.det(M))
+        push!(mods, m)
+        VD[m] = mValues
+        prod_mods *= m
+        if dets[end] != GF(m)(0)
+            return [], false
+        end
+
+        # println("modulus: ", m, " has determinant : ", dets[end])
+
+    end
+    # println("moduli", mods)
+    # println("determinants: ", dets)
+    return VD, all(iszero,dets)
+end
+
+function mod_zero_det(VD::Dict{Any, Any},  t::Integer)
+    dets = []        
+                
+    for (m,mValues) in VD
+
+        M = matrix(GF(m),t,t,[ mValues[i+j-1] for i in 1:t, j in 1:t])
+        # TODO Get the matrix function and type as arguments instead of hardcoding nemo
+        # TODO do not reconstruct the whole matrix every time
+        push!(dets, Nemo.det(M))
+
+        if dets[end] != GF(m)(0)
+            return false
+        end
+
+    end
+        
+    return  all(iszero,dets)
 end
 
 ### Functions for binary search
-function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atype="nextprime")
+function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars)
 
-    # We choose the evaluation base point
-    if Atype=="nextprime"
-        A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    end
-
-    
+ 
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+        
+    high_primes = reverse(Primes.primes(2^60,2^60+2^20))
+    low_primes = Primes.primes(2^30, 2^30+2^20)
+    # low_primes = Primes.primes(2^10, 2^11)
+ 
+    candidates = [ BigInt(i) for i in collect(Iterators.Flatten(collect(zip(high_primes,low_primes))))]
+    # candidates = high_primes
+    # println("The candidates are ", candidates)
+    # This is a dictionary to strore the matrices as they are computed. 
+    mVls = Dict{}()
+        
     # Here we double and construct the matrix to find zero determinant
     t=2 
-    while !mod_zero_det(blackbox, A, t)
+    while true
+        mVls, zero_det = mod_zero_det(blackbox, A, t, candidates)
+        if zero_det
+            break
+        end
         # We doubled everything
         println("t is ", t, " and the determinant is non zero")
         t*=2
         println("t is now", t)
     end
-    println("hi2")
+
     u = t  
     l = t//2
 
     # Now we have matrix large enough to have a zero determinant, we can use that one. 
 
+    println("We start the binary search")
 
     while u-l>1
         m=Int(l+floor(Int,(u-l)/2))
-        if mod_zero_det(blackbox, A, m)
+        println(" m is ", m, "l is ", l, " u is ", u)
+        if mod_zero_det(mVls, m) 
             u=m
         else
             l=m
@@ -330,4 +314,36 @@ function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atyp
     end
     println("The rank is ", l)
     return l
+end
+
+###DIFFERENT APPROACH
+
+function number_of_monomials_for_polynomial(box,nvars,t=50)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    p=nextprime(t+1)
+    U=[A[i]^(p-1) for i in 1:nvars]
+    # println("hi1")
+    value=evaluate_(box,Nemo.QQ.(U))
+    
+    v_mod=mod(value,p)
+    println("number of value: ",p-1)
+    println("value: ",value)
+    println("modular value: ",v_mod)
+    t=2*max(v_mod,t)
+    while true
+        # println("hi2")
+        p=nextprime(t+1)
+        U=[A[i]^(p-1) for i in 1:nvars]
+        value=evaluate_(box,Nemo.QQ.(U))
+        if v_mod==mod(value,p)
+            t=v_mod
+            break
+        end
+        v_mod=mod(value,p)
+        println("number of value: ",p-1)
+        println("value: ",value)
+        println("modular value: ",v_mod)
+        t=2*max(v_mod,t)
+    end
+    return t
 end
