@@ -129,7 +129,18 @@ function Base.show(io::IO, rf::RatFunction)
     print(io, join(sprint.(show, rf.terms), " + "))
 end
 
-function evaluate(rf::RatFunction, pt::AbstractVector)
+function native_simplify_count(rf::RatFunction)
+    K, xs = laurent_polynomial_ring(Nemo.QQ, ["x$(i)" for i in 0:rf.nvars-1])
+    total = zero(K)
+    for term in rf.terms
+        numval = sum(c*prod(xs[j]^e[j] for j in 1:rf.nvars) for (c,e) in term.num)
+        denval = prod(1 - prod(xs[j]^e[j] for j in 1:rf.nvars) for e in term.den)
+        total += numval // denval
+    end
+    return length(numerator(total))
+end
+
+function evaluate_rat(rf::RatFunction, pt::AbstractVector)
     total = zero(pt[1])
     for term in rf.terms
         numval = sum(c * prod(pt[j]^e[j] for j in 1:rf.nvars) for (c, e) in term.num)
@@ -141,7 +152,7 @@ end
 
 function load_rat_blackbox(path::AbstractString)
     rf = parse_rat(path)
-    honest(pt) = evaluate(rf, Nemo.QQ.(pt))
+    honest(pt) = evaluate_rat(rf, pt)
     return (; honest, nvars=rf.nvars)
 end
 
@@ -320,30 +331,329 @@ end
 
 function number_of_monomials_for_polynomial(box,nvars,t=50)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    t=max(t,nvars)
     p=nextprime(t+1)
     U=[A[i]^(p-1) for i in 1:nvars]
     # println("hi1")
-    value=evaluate_(box,Nemo.QQ.(U))
-    
-    v_mod=mod(value,p)
-    println("number of value: ",p-1)
-    println("value: ",value)
-    println("modular value: ",v_mod)
+    value=evaluate_rat(box,Nemo.QQ.(U))
+    v_mod=Int(lift(Nemo.ZZ,GF(p)(value)))
+    # println("number of value: ",p-1)
+    # println("value: ",value)
+    # println("modular value: ",v_mod)
     t=2*max(v_mod,t)
     while true
         # println("hi2")
         p=nextprime(t+1)
         U=[A[i]^(p-1) for i in 1:nvars]
-        value=evaluate_(box,Nemo.QQ.(U))
-        if v_mod==mod(value,p)
-            t=v_mod
+        value=evaluate_rat(box,Nemo.QQ.(U))
+        temp=Int(lift(Nemo.ZZ,GF(p)(value)))
+        if v_mod==temp
+            t=temp
             break
         end
-        v_mod=mod(value,p)
-        println("number of value: ",p-1)
-        println("value: ",value)
-        println("modular value: ",v_mod)
+        v_mod=temp
+        # println("number of value: ",p-1)
+        # println("value: ",value)
+        # println("modular value: ",v_mod)
         t=2*max(v_mod,t)
     end
     return t
+end
+
+function min_pol_hankel(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    V=hcat([Values[i+j-1] for i in 1:k,j in 1:k],[Values[k+i] for i in 1:k])
+    Vtemp=matrix(Nemo.QQ,k,k+1,V)
+    l=Nemo.nullspace(Vtemp)[2]
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    L=sum([l[i]*p^(i-1) for i in 1:k+1])
+    return L
+end
+
+function min_pol_bm_list(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    L = QQ.([1])
+    B= QQ.([])
+    deg_=0
+    D=1
+    for step in 1:2*k 
+        println("WE ARE AT STEP ",step)
+        D_cur=Values[step]
+        if step>1 && deg_>0
+            D_cur+=sum(L[end-i]*Values[step-i] for i in 1:deg_)
+        end
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=vcat(B,0)
+            #println("The updated B is: ",B)
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            deg_=step-deg_
+            B_shifted = vcat(B,0)
+            B=L
+            #println("The updated B is: ",B_)
+            L=vcat(fill(0,deg_+1-length(L)),L)-((D_cur//D).*vcat(fill(0,deg_+1-length(B_shifted)),B_shifted))
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            B=vcat(B,0)
+            L=L-((D_cur//D).*vcat(fill(0,deg_+1-length(B)),B))
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+    end
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    l=sum([L[i]*p^(i-1) for i in 1:k+1])
+    return l
+end
+
+function min_pol_bm_pol(box,nvars,k)
+    G,p = polynomial_ring(Nemo.QQ,"p") #in honour of panagiotiani
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    L = G(1)
+    B= G(0)
+    deg_=0
+    D=1
+    #println("enter loop")
+    for step in 1:2*k
+        println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=p*B
+            #println("The updated B is: ",B)
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            deg_=step-deg_
+            B_shifted = p*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=L-(D_cur//D)*B_shifted
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            B=p*B
+            L=L-(D_cur//D)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+    end
+    return reverse(L)
+end
+
+function min_pol_bm_exteucl(box,nvars,k)
+    G,p = polynomial_ring(Nemo.QQ,"p")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    R_0=p^(2*k)
+    R_1=sum(Values[2*k-i]p^i for i in 0:2*k-1)
+    V_0=G(0)
+    V_1=G(1)
+    while k<=degree(R_1)
+        Q,R=divrem(R_0,R_1)
+        V=V_0-Q*V_1
+        R_0=R_1
+        R_1=R
+        V_0=V_1
+        V_1=V
+        println("step: ",degree(V_1))
+    end
+    return V_1/leading_coefficients(V_1)
+end
+
+###MODULAR MINIMAL POLYNOMIAL
+function chinese_remainder(mod_l,Primes_,k)
+    L=Vector{Any}(undef,k+1)
+    for i in 1:k+1
+        L[i]=crt([mod_l[p][i] for p in Primes_],Primes_,true)
+    end
+    return L
+end
+
+function min_pol_mod_hankel(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    prime_prod=nextprime(2*nextprime(BigInt(k)^10)+1)
+    Primes_=[prime_prod]
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    while prime_prod<max_coeff
+        push!(Primes_,nextprime(Primes_[end]+1))
+        prime_prod*=Primes_[end]
+    end
+    # println("hi1")
+    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_)
+    # println("hi2")
+    for p in Primes_
+        for i in 1:2*k
+            mod_Values[p][i]=evaluate_mod(box,A,i,p)
+        end
+        # println("hi3")
+        V=hcat([mod_Values[p][i+j-1] for i in 1:k,j in 1:k],[mod_Values[p][k+i] for i in 1:k])
+        # println("hi4")
+        Vtemp=matrix(Nemo.GF(p),k,k+1,V)
+        # println("hi5")
+        Vtemp=Nemo.nullspace(Vtemp)[2]
+        mod_l[p]=[lift(Nemo.ZZ,Vtemp[i]) for i in 1:k+1]
+        # println("hi6")
+    end
+    # println("primes: ",Primes_)
+    # println("mod_l: ",mod_l)
+    # println("hi7")
+    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(i-1) for i in 1:k+1])
+end
+
+function min_pol_mod_bm_pol(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    prime_prod=nextprime(2*nextprime(BigInt(k)^2)+1)
+    Primes_=[prime_prod]
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    while prime_prod<max_coeff
+        push!(Primes_,nextprime(Primes_[end]+1))
+        prime_prod*=Primes_[end]
+    end
+    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_)
+    for m in Primes_
+        # println("We are working modulo: ",m)
+        G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
+        for i in 1:2*k
+            mod_Values[m][i]=evaluate_mod(box,A,i,m)
+        end
+        L = G(1)
+        B= G(0)
+        deg_=0
+        D=G(1)
+        for step in 1:2*k 
+            # println("WE ARE AT STEP ",step)
+            coeff=coefficients(L)
+            D_cur=sum(coeff[i]*mod_Values[m][step-i] for i in 0:deg_)
+            #println("The current discrepancy is: ",D_cur)
+            if D_cur==G(0)
+                # println("The updated L is: ",L)
+                B=p*B
+                #println("The updated B is: ",B)
+                #println("The degree stays the same")
+            elseif D_cur!=G(0) && 2*deg_<step
+                # println("Case 2deg<r")
+                deg_=step-deg_
+                B_shifted = p*B
+                B=L
+                #println("The updated B is: ",B_)
+                L=L-(D_cur/D)*B_shifted
+                #println("The updated degree is: ",deg_)
+                D=D_cur
+            elseif D_cur!=G(0) && 2*deg_>=step
+                # println("Case 2deg>=r")
+                B=p*B
+                L=L-(D_cur/D)*B
+                #println("The updated L is: ",L)
+                #println("The updated B is: ",B)
+                #println("The updated degree is: ",deg_)
+            end
+        end
+        temp=coefficients(L)
+        # println(L)
+        # println(temp)
+        mod_l[m]=[lift(Nemo.ZZ,temp[i]) for i in 0:k]
+        # println(mod_l)
+        # println("hi1")
+    end
+    # println("hi2")
+    # println(L)
+    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(k-i+1) for i in 1:k+1])
+end
+
+function min_pol_mod_bm_exteucl(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    prime_prod=nextprime(2*nextprime(BigInt(k)^2)+1)
+    Primes_=[prime_prod]
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    while prime_prod<max_coeff
+        push!(Primes_,nextprime(Primes_[end]+1))
+        prime_prod*=Primes_[end]
+    end
+    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_)
+    for m in Primes_
+        G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
+        for i in 1:2*k
+            mod_Values[m][i]=evaluate_mod(box,A,i,m)
+        end
+        R_0=p^(2*k)
+        R_1=sum(mod_Values[m][2*k-i]p^i for i in 0:2*k-1)
+        V_0=G(0)
+        V_1=G(1)
+        while k<=degree(R_1)
+            Q,R=divrem(R_0,R_1)
+            V=V_0-Q*V_1
+            R_0=R_1
+            R_1=R
+            V_0=V_1
+            V_1=V
+            # println("step: ",degree(V_1))
+        end
+        V_1=V_1/coefficients(V_1)[end]
+        temp=coefficients(V_1)
+        # println("This is temp end: ",temp[end])
+        mod_l[m]=[lift(Nemo.ZZ,temp[i]) for i in 0:k]
+        # println(mod_l)
+        # println("hi1")
+    end
+    # println("hi2")
+    # println(L)
+    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(i-1) for i in 1:k+1])
+end
+
+function exponents_of_pol(L,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    var_names = ["x$i" for i in 0:nvars-1]
+    R,x = laurent_polynomial_ring(Nemo.QQ,var_names)
+    mis=roots(L)
+    # println("mis: ",mis)
+    # println("hi3")
+    ExpN=[Primes.factor(Int(numerator(i))) for i in mis]
+    # println("hi4")
+    ExpD=[Primes.factor(Int(denominator(i))) for i in mis]
+    # println("hi5")
+    Exp=[ (is_empty(ExpN[i][A[j]]) ? 0 : ExpN[i][A[j]] ) - (is_empty(ExpD[i]) ? 0 : ExpD[i][A[j]] ) for i in 1:k, j in 1:nvars ]
+    # println("hi6",)
+    return sum(prod(x[j]^Exp[i,j] for j in 1:nvars) for i in 1:k)
 end
