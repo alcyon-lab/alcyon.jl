@@ -2,17 +2,21 @@ include(joinpath(@__DIR__, "methods", "BoTNemo.jl"))
 using Primes
 using BenchmarkTools
 
-rf = parse_rat(joinpath(@__DIR__, "birkhoff-4.latte.rat"))
-box= load_rat_blackbox(joinpath(@__DIR__, "birkhoff-4.latte.rat"))
-var_names = ["x$i" for i in 0:box[2]-1]
-R,x = laurent_polynomial_ring(Nemo.QQ,var_names)
-g=box.honest([x[i] for i in 1:box[2]])
+rf = parse_rat(joinpath(@__DIR__,"instances", "cube_8.ine.rat"))
+# box= load_rat_blackbox(joinpath(@__DIR__, "example2.rat"))
+# println(box[2])
+# var_names = ["x$i" for i in 0:box[2]-1]
+# R,x = laurent_polynomial_ring(Nemo.QQ,var_names)
+# g=box.honest([x[i] for i in 1:box[2]])
 
-k=number_of_monomials_for_polynomial(rf,rf.nvars,5)
-println("Number of monomials: ",k)
-L=min_pol_mod_hankel(rf,rf.nvars,k)
-println("Minimal polynomial: ",L)
-f=exponents_of_pol(L,rf.nvars,k)
-println("Generating function: ",f)
+# println(rf.nvars)
+# k=@time number_of_monomials_for_polynomial(rf,rf.nvars,3)
+# println("Number of monomials: ",k)
+# L=@time min_pol_mod_hankel(rf,rf.nvars,k,true)
+# LBM=@time min_pol_mod_bm_pol(rf,rf.nvars,k,true)
+# LEE=@time min_pol_mod_bm_exteucl(rf,rf.nvars,k,true)
+# println("Minimal polynomial: ",L)
+# f=@time exponents_of_pol(LBM,rf.nvars,k)
+# println("Generating function: ",f)
 
-println(g==f)
+# println(g==f)

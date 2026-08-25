@@ -331,10 +331,11 @@ end
 
 function number_of_monomials_for_polynomial(box,nvars,t=50)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    t=max(t,nvars)
+    t=max(t,nextprime(3,nvars))
     p=nextprime(t+1)
     U=[A[i]^(p-1) for i in 1:nvars]
     # println("hi1")
+    # println("prime: ",p)
     value=evaluate_rat(box,Nemo.QQ.(U))
     v_mod=Int(lift(Nemo.ZZ,GF(p)(value)))
     # println("number of value: ",p-1)
@@ -352,9 +353,9 @@ function number_of_monomials_for_polynomial(box,nvars,t=50)
             break
         end
         v_mod=temp
-        # println("number of value: ",p-1)
-        # println("value: ",value)
-        # println("modular value: ",v_mod)
+        println("number of value: ",p-1)
+        println("value: ",value)
+        println("modular value: ",v_mod)
         t=2*max(v_mod,t)
     end
     return t
@@ -494,31 +495,55 @@ function min_pol_bm_exteucl(box,nvars,k)
 end
 
 ###MODULAR MINIMAL POLYNOMIAL
-function chinese_remainder(mod_l,Primes_,k)
+function chinese_remainder(mod_l,Primes_,max_,k,flag)
     L=Vector{Any}(undef,k+1)
+    R=Vector{Any}(undef,k+1)
+    # println("hi8")
     for i in 1:k+1
-        L[i]=crt([mod_l[p][i] for p in Primes_],Primes_,true)
+        # println("WHAT IS THE KEYYYY: ",i)
+        # println(Primes_)
+        # println(typeof(mod_l))
+        # println(typeof(mod_l[Primes_[1]]))
+        L[i]=crt([mod_l[p][i] for p in Primes_],Primes_,flag)
+    end
+    # println("hi9")
+    if !flag
+        for i in 1:k+1
+            println("reconstruction step: ",i)
+            # R[i]=reconstruct(L[i],Nemo.ZZ(max_))
+            println(reconstruct(Nemo.ZZ(L[i]),Nemo.ZZ.(max_),Nemo.ZZ.(max_)))
+        end
+        println("hi10")
+        return R
     end
     return L
 end
 
-function min_pol_mod_hankel(box,nvars,k)
+function min_pol_mod_hankel(box,nvars,k,flag=true)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    prime_prod=nextprime(2*nextprime(BigInt(k)^10)+1)
-    Primes_=[prime_prod]
+    p=nextprime(2*nextprime(k^4)+1)
+    Primes_=[]
+    prime_prod=1
     max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
     while prime_prod<max_coeff
-        push!(Primes_,nextprime(Primes_[end]+1))
-        prime_prod*=Primes_[end]
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
     end
     # println("hi1")
-    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
-    mod_l= Dict(p => Any[] for p in Primes_)
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
     # println("hi2")
     for p in Primes_
-        for i in 1:2*k
-            mod_Values[p][i]=evaluate_mod(box,A,i,p)
-        end
         # println("hi3")
         V=hcat([mod_Values[p][i+j-1] for i in 1:k,j in 1:k],[mod_Values[p][k+i] for i in 1:k])
         # println("hi4")
@@ -531,28 +556,40 @@ function min_pol_mod_hankel(box,nvars,k)
     # println("primes: ",Primes_)
     # println("mod_l: ",mod_l)
     # println("hi7")
-    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
     G,p=polynomial_ring(Nemo.QQ,:p)
     return sum([l[i]*p^(i-1) for i in 1:k+1])
 end
 
-function min_pol_mod_bm_pol(box,nvars,k)
+function min_pol_mod_bm_pol(box,nvars,k,flag=true)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    prime_prod=nextprime(2*nextprime(BigInt(k)^2)+1)
-    Primes_=[prime_prod]
+    p=nextprime(2*nextprime(BigInt(k)^4)+1)
+    prime_prod=1
+    Primes_=[]
     max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
     while prime_prod<max_coeff
-        push!(Primes_,nextprime(Primes_[end]+1))
-        prime_prod*=Primes_[end]
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
     end
-    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
-    mod_l= Dict(p => Any[] for p in Primes_)
+    # while prime_prod<max_coeff
+    #     push!(Primes_,nextprime(Primes_[end]+1))
+    #     prime_prod*=Primes_[end]
+    # end
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
     for m in Primes_
         # println("We are working modulo: ",m)
         G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
-        for i in 1:2*k
-            mod_Values[m][i]=evaluate_mod(box,A,i,m)
-        end
         L = G(1)
         B= G(0)
         deg_=0
@@ -594,27 +631,36 @@ function min_pol_mod_bm_pol(box,nvars,k)
     end
     # println("hi2")
     # println(L)
-    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
     G,p=polynomial_ring(Nemo.QQ,:p)
     return sum([l[i]*p^(k-i+1) for i in 1:k+1])
 end
 
-function min_pol_mod_bm_exteucl(box,nvars,k)
+function min_pol_mod_bm_exteucl(box,nvars,k,flag=true)
     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    prime_prod=nextprime(2*nextprime(BigInt(k)^2)+1)
-    Primes_=[prime_prod]
+    p=nextprime(2*nextprime(BigInt(k)^4)+1)
+    prime_prod=1
+    Primes_=[]
     max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
     while prime_prod<max_coeff
-        push!(Primes_,nextprime(Primes_[end]+1))
-        prime_prod*=Primes_[end]
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
     end
-    mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
-    mod_l= Dict(p => Any[] for p in Primes_)
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
     for m in Primes_
         G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
-        for i in 1:2*k
-            mod_Values[m][i]=evaluate_mod(box,A,i,m)
-        end
+
         R_0=p^(2*k)
         R_1=sum(mod_Values[m][2*k-i]p^i for i in 0:2*k-1)
         V_0=G(0)
@@ -637,7 +683,7 @@ function min_pol_mod_bm_exteucl(box,nvars,k)
     end
     # println("hi2")
     # println(L)
-    l=chinese_remainder(mod_l,Nemo.ZZ.(Primes_),k)
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
     G,p=polynomial_ring(Nemo.QQ,:p)
     return sum([l[i]*p^(i-1) for i in 1:k+1])
 end
