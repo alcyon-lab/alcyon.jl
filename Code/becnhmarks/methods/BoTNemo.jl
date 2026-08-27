@@ -330,17 +330,16 @@ end
 ###DIFFERENT APPROACH
 
 function number_of_monomials_for_polynomial(box,nvars,t=50)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    t=max(t,nextprime(3,nvars))
-    p=nextprime(t+1)
+    A=[BigInt(2) for i in 1:nvars]
+    p=nextprime(t+3)
     U=[A[i]^(p-1) for i in 1:nvars]
-    # println("hi1")
-    # println("prime: ",p)
+    println("hi1")
+    println("prime: ",p)
     value=evaluate_rat(box,Nemo.QQ.(U))
     v_mod=Int(lift(Nemo.ZZ,GF(p)(value)))
-    # println("number of value: ",p-1)
-    # println("value: ",value)
-    # println("modular value: ",v_mod)
+    println("number of value: ",p-1)
+    println("value: ",value)
+    println("modular value: ",v_mod)
     t=2*max(v_mod,t)
     while true
         # println("hi2")
@@ -702,4 +701,10 @@ function exponents_of_pol(L,nvars,k)
     Exp=[ (is_empty(ExpN[i][A[j]]) ? 0 : ExpN[i][A[j]] ) - (is_empty(ExpD[i]) ? 0 : ExpD[i][A[j]] ) for i in 1:k, j in 1:nvars ]
     # println("hi6",)
     return sum(prod(x[j]^Exp[i,j] for j in 1:nvars) for i in 1:k)
+end
+
+function check_bounded(box,nvars,n)
+    for i in 1:n
+        
+    end
 end
