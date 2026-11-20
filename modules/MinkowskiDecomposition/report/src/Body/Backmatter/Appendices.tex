@@ -1,0 +1,407 @@
+\chapter*{Appendices}
+\addcontentsline{toc}{chapter}{Appendices}
+
+\section*{Appendix 1: Implemented Algorithm}
+\label{Appendix 1}
+The algorithm given in paper \cite{Paper.76}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Imgs/algorithm.png}
+    \caption{Algorithm}
+    \label{fig:algorithm}
+\end{figure}
+
+\newpage
+\section*{Appendix 2: API Documentation}
+\label{appendix2}
+Generated with Documenter.jl \cite{Documenter.jl}
+\bigskip\bigskip
+
+{
+% paragraphs
+\setlength{\parindent}{0pt}
+\lstset{
+    basicstyle = \scriptsize\ttfamily,
+    breaklines = true,
+    columns = fullflexible,
+    frame = leftline,
+    keepspaces = true,
+    showstringspaces = false,
+    xleftmargin = 3pt,
+}
+\setminted{
+    breaklines = true,
+    fontsize = \scriptsize,
+    frame = leftline,
+}
+\scriptsize
+\label{497075891912965612}{}
+{\large Exporteds}
+
+\label{3319860258957886024}{}
+
+\hypertarget{9106228343787197217}{\texttt{MinkowskiDecomposition.CalculateSummands}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+CalculateSummands(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
+\end{minted}
+
+Compute all Minkowski Decompositions of a given, integral d-dimensional polytope \(P = {x ∈ R^d : Ax ≤ b}\)
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+
+
+\item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+\textbf{Keyword Arguments}
+
+\begin{itemize}
+\item \texttt{ignoreScaling::Bool=false}: option to ignore scaling calculations and adding 0 dimensioned summands
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{6794715554773600291}{\texttt{MinkowskiDecomposition.VisualizeDecomposition}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+VisualizeDecomposition(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
+\end{minted}
+
+Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d polytopes. The result figure is contains the input polytope, summand polytopes and the sum of the summands.
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\) where \(d <= 4\)
+
+
+\item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+\textbf{Keyword Arguments}
+
+\begin{itemize}
+\item \texttt{ignoreScaling::Bool=false}: option to ignore scaling calculations and adding 0 dimensioned summands
+
+\end{itemize}
+
+
+\end{adjustwidth}
+
+{\large Inner functions / methods}
+
+\label{4096611982444108061}{}
+
+\hypertarget{17726834807442816793}{\texttt{MinkowskiDecomposition.DefaultLib}}  -- {Constant.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+\begin{minted}{julia}
+DefaultLib = CDDLib.Library(:exact)
+\end{minted}
+
+Default backend library for Polyhedra.jl, if no library is specified, this will be used.
+
+
+
+\end{adjustwidth}
+\hypertarget{3245792793891908336}{\texttt{MinkowskiDecomposition.BuildHyperPlanesAndHalfSpaces}}  -- {Method.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
+\end{minted}
+
+Build hyperplanes where \(a_i = b\) and halfspaces where \(a_i <= b\) from A and b
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+
+
+\item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{946638061035321381}{\texttt{MinkowskiDecomposition.BuildOrthantCone}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+BuildOrthantCone(dim::Int, [lib::Polyhedra.Library=DefaultLib])
+\end{minted}
+
+Build orthant cone in given dimension
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{dim::Int}: dimension of desired cone
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{11164266915045382559}{\texttt{MinkowskiDecomposition.BuildPolyhedraPolytope}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib])
+\end{minted}
+
+Build Polytope P from inequality system \(Ax <= b\), \(P = {x ∈ R^d : Ax ≤ b}\)
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+
+
+\item \texttt{b::Polyhedra.Vector\{Rational\}}: \(b ∈ R^m\)
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{4723697165533770172}{\texttt{MinkowskiDecomposition.BuildSummandsFromUAb}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, UAb::Polyhedra.Polyhedron, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false])
+\end{minted}
+
+Build the summands from the computed \(U(A)_b\) cone. It adds the 0 dimensioned summands and calculate the scales of the summands so that the sum of the result gives the input summand if \texttt{ignoreScaling} is false.
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+
+
+\item \texttt{b::Polyhedra.Vector\{Rational\}}: \(b ∈ R^m\), b vector of the input polytope
+
+
+\item \texttt{UAb::Polyhedra.Polyhedron}: \(U(A)_b\) cone
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+\textbf{Keyword Arguments}
+
+\begin{itemize}
+\item \texttt{ignoreScaling::Bool=false}: option to ignore scaling calculations and adding 0 dimensioned summands
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{10605659856061724614}{\texttt{MinkowskiDecomposition.BuildUACone}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+BuildUACone(A::Polyhedra.Matrix{<:Real}, [lib::Polyhedra.Library=DefaultLib])
+\end{minted}
+
+Build U(A) cone that is explained in the paper from \(A ∈ Z^{d×m}\)
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\)
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{11518396426661868600}{\texttt{MinkowskiDecomposition.CalculateLambdas}}  -- {Method.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Polyhedra.Vector{<:Real})
+\end{minted}
+
+Write b as a linear combination of bs, return the coefficients as bs.
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{bs::Polyhedra.Vector\{<:Polyhedra.Array\{<:Real\}\}}: b vectors of summand polytopes
+
+
+\item \texttt{b::Polyhedra.Vector\{<:Real\}}: b vector of the input polytope
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{5196160123679560097}{\texttt{MinkowskiDecomposition.CalculateSumOfSummands}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
+\end{minted}
+
+Compute the sum of the given polytopes, the result has no redundancy.
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{summands::Array\{Polyhedra.Polyhedron\}}: summand polytope list
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+
+\end{adjustwidth}
+\newpage
+\hypertarget{3409564260249581427}{\texttt{MinkowskiDecomposition.GetAllFacesOfPolytope}}  -- {Method.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
+\end{minted}
+
+Get all faces of given polytope. The result list is ordered by dimension of the faces (vertices, edges, ..., facets)
+
+
+\begin{lstlisting}
+Note: it only returns 0 dimensional faces for now, it should be enough for the algorithm to work
+\end{lstlisting}
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{polytope::Polyhedra.Polyhedron}: Polytope
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{17927233464678781592}{\texttt{MinkowskiDecomposition.GetEnclosingHyperPlaneIndices}}  -- {Method.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{<:Real})
+\end{minted}
+
+Filter the hyperplanes which are superset of the given face (contains the face).
+
+
+\begin{lstlisting}
+Note: it only works for 0 dimensional faces for now, it should be enough for the algorithm to work
+\end{lstlisting}
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{hyperplanes::Array\{HyperPlane\}}: HyperPlane set to be filtered
+
+
+\item \texttt{face::Vector\{<:Real\}}: Face to be checked if it{\textquotesingle}s a subset of the hyperplanes
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{17775098638064585870}{\texttt{MinkowskiDecomposition.GetRaysOfKernel}}  -- {Method.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
+\end{minted}
+
+Get rays of ker(A)
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{At::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{d×m}\) a matrix whose row vectors \(a_i ∈ Z^m\)
+
+\end{itemize}
+
+
+\end{adjustwidth}
+\hypertarget{5433187285074511359}{\texttt{MinkowskiDecomposition.MinkowskiSummandsPolyhedra}}  -- {Function.}
+
+\begin{adjustwidth}{2em}{0pt}
+
+
+\begin{minted}{julia}
+MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
+\end{minted}
+
+Compute all Minkowski Decompositions of a given, integral d-dimensional polytope \(P = {x ∈ R^d : Ax ≤ b}\)
+
+\textbf{Arguments}
+
+\begin{itemize}
+\item \texttt{A::Polyhedra.Matrix\{<:Real\}}: \(A ∈ Z^{m*d}\) a matrix whose row vectors \(a_i ∈ Z^d\) positively span \(R^d\)
+
+
+\item \texttt{b::Polyhedra.Vector\{<:Real\}}: \(b ∈ R^m\)
+
+
+\item \texttt{lib::Polyhedra.Library=DefaultLib}: backend library for Polyhedra.jl
+
+\end{itemize}
+\textbf{Keyword Arguments}
+
+\begin{itemize}
+\item \texttt{ignoreScaling::Bool=false}: option to ignore scaling calculations and adding 0 dimensioned summands
+
+\end{itemize}
+
+
+\end{adjustwidth}
+}

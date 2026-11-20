@@ -1,0 +1,219 @@
+\chapter{Minkowski Decomposition}
+
+\section{Implementation}
+In the algorithm (see \hyperref[Appendix 1]{Appendix 1}), for every face F, we compute the boundaries of a polytope by altering the boundaries of the halfspaces that make up the input polytope in a way that the resulting polytope includes that face (F). For details, please refer to the study in paper \cite{Paper.76}.
+
+In this implementation, we only compute these boundaries for 0 dimensioned faces (vertices). The main library that is used in implementation is Polyhedra.jl \cite{Polyhedra.jl}. It acts as a interface for polyhedral computation libraries. By default, CDDLib.jl \cite{CDDLib.jl} with exact precision is used as a backend for Polyhedra.jl, but tests and benchmarks also uses LRSLib.jl \cite{LRSLib.jl} with GLPK.jl \cite{GLPK.jl} solver.
+
+After implementing the algorithm in paper, the results were only included summands that are greater than 0-dimensional. This caused issues as the 0-dimensional summands, which act as position transformations, were not included. Additionally, the result summands were computed on the smallest scale, which resulted in the sum of all summands not being equal to the input polytope. 
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Imgs/not-scaled-exp.png}
+    \caption{First implementation result}
+    \label{fig:first-imp}
+\end{figure}
+
+So we added 0 dimensional faces after calculating the summands and computed the input b as a linear combination of the summand b's, then we get the correct scales for summands.
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Imgs/scaled-exp.png}
+    \caption{Second implementation result}
+    \label{fig:second-imp}
+\end{figure}
+
+\bigskip\bigskip\bigskip\bigskip
+For those who want to get the result of the first implementation which only includes the summands that are generated from the $U(A)_b$ cone and not rescaled, there is an option(ignoreScaling=true) to do so, but the sum of the resultant summands will likely not equal the input polytope. Additionally, the method MinkowskiDecomposition.MinkowskiSummandsPolyhedra returns the summands and the $(A)_b$ cone, if some wants to get the $(A)_b$ cone can use this method. This cone can be plugged into MinkowskiDecomposition.BuildSummandsFromUAb with the option (ignoreScaling). See \hyperref[appendix2]{API Documentation} for more info.
+
+\subsection{Visualization Helper}
+{
+This project also contains a helper method that plots the summands.
+It uses Makie.jl \cite{Makie.jl} to plot the polytopes. It supports only 2d and 3d polytopes.
+The output figure is consist of three parts (left, center and right respectively):
+\begin{enumerate}
+    \item Plot of input polytope
+    \item Plot of computed summands
+    \item Plot of sum of the summands
+\end{enumerate}
+See \hyperref[sec:usage.visdecomp]{usage}.
+}
+\begin{figure}[!htbp]
+    \centering
+    \label{fig:visdecompouts}
+    \includegraphics[width=0.8\textwidth]{Imgs/visualization-exp1.png}
+    \includegraphics[width=1\textwidth]{Imgs/visualization-exp2.png}
+    \includegraphics[width=1\textwidth]{Imgs/visualization-exp3.png}
+    \includegraphics[width=0.9\textwidth]{Imgs/visualization-exp4.png}
+    \caption{VisualizeDecomposition(...) Outputs}
+\end{figure}
+
+\newpage
+\section{Usage}
+\label{sec:usage}
+\subsection{Simple Usage}
+\begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\footnotesize, framesep=2mm]{julia}
+# import the package
+using MinkowskiDecomposition
+
+# Initialize the values for input polytope where Ax <= b
+A =  [
+    [1 0]
+    [-1 0]
+    [1 1]
+    [0 -1]
+    [-1 1]
+]
+b = [6, -2, 11, -1, 3]
+
+# Calculate the summands
+summands = CalculateSummands(A,b) # array with size 6, contains 2 0-dim, 1 1-dim, 3 3-dim summands
+sum(summands) # is equal to input polytopes (there may be some precision errors)
+\end{minted}
+\subsubsection{Ignore Scaling}
+\begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\footnotesize, framesep=2mm]{julia}
+using MinkowskiDecomposition
+A =  [
+    [1 0]
+    [-1 0]
+    [1 1]
+    [0 -1]
+    [-1 1]
+]
+b = [6, -2, 11, -1, 3]
+
+summands = CalculateSummands(A,b,ignoreScaling=true)  # array with size 4, contains 1 1-dim, 3 3-dim summands
+sum(summands) # is probably not equal to input polytopes
+\end{minted}
+
+\subsection{Using Different Backends}
+{\small
+Since Polyhedra.jl supports different backends, user can pass the desired backend library as an argument.
+}
+\begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\footnotesize, framesep=2mm]{julia}
+using MinkowskiDecomposition
+using LRSLib # backend library to be used
+using GLPK # LRSLib does not include a solver, we will use GLPK as solver
+
+A =  [
+    [1 0]
+    [-1 0]
+    [1 1]
+    [0 -1]
+    [-1 1]
+]
+b = [6, -2, 11, -1, 3]
+lib = LRSLib.Library(GLPK.Optimizer) # initialize backend lib for Polyhedra.jl
+summands = CalculateSummands(A,b,lib) # pass lib as third parameter
+\end{minted}
+
+\subsubsection{Supported Backends}
+{\small
+
+These backend libraries are tested and working fine:
+\begin{itemize}
+    \item CDDLib.Library(:exact)
+    \item CDDLib.Library(:float)
+    \item LRSLib.Library(solver)
+\end{itemize}
+
+For solvers, we tested GLPK.jl\cite{GLPK.jl} and Clp.jl\cite{Clp.jl}. LRSLib\cite{LRSLib.jl} with GLPK.Optimizer was working fine but Clp.Optimizer was crashing in our working environment.
+
+Also we tested QHull.Library (from QHull.jl \cite{QHull.jl}) but it does not support rays, so it is not supported.
+}
+
+\subsection{Plotting and Visualization}
+Since the results are subtype of Polyhedra.Polytope, you can use Polyhedra.Mesh and some mesh plotting library (e.g. Makie.jl \cite{Makie.jl}, MeshCat.jl \cite{MeshCat.jl}). Note that MeshCat.jl and Makie.jl only supports 2d and 3d polytopes.
+\bigskip\bigskip
+\subsubsection{Meshcat Example}
+{\small This example will show all summands consecutively, 1 second apart}
+\begin{figure}[!hbt]
+    \begin{minipage}{0.5\textwidth}
+    \begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\footnotesize, framesep=2mm]{julia}
+    using MinkowskiDecomposition
+    using MeshCat
+    using Polyhedra
+    
+    A =  [[1 0]
+        [-1 0]
+        [1 1]
+        [0 -1]
+        [-1 1]]
+    b = [6, -2, 11, -1, 3]
+    summands = CalculateSummands(A,b)
+    vis = Visualizer()
+    open(vis)
+    for summand in summands
+        m = Polyhedra.Mesh(summand)
+        setobject!(vis, m)
+        sleep(1)
+    end
+    \end{minted}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=1\textwidth]{Imgs/meshcat-exp.png}
+    \caption{Meshcat Output}
+    \end{minipage}
+\end{figure}
+
+\subsubsection{Makie Example}
+{\small This example will show all summands in a figure}
+
+\begin{figure}[!hbt]
+    \begin{minipage}{0.65\textwidth}
+    \begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\scriptsize, framesep=2mm]{julia}
+    using MinkowskiDecomposition
+    using GLMakie
+    using Polyhedra
+    
+    A =  [[1 0]
+        [-1 0]
+        [1 1]
+        [0 -1]
+        [-1 1]]
+    b = [6, -2, 11, -1, 3]
+    summands = CalculateSummands(A,b)
+    fig = Figure()
+    for i in eachindex(summands)
+        summand = summands[i]
+        # use Axis3 for 3d
+        ax = Axis(fig[(i - 1) % 3, Int(floor((i - 1) / 3))])
+        vertices = collect(points(summand))
+        if size(vertices, 1) > 2
+            GLMakie.mesh!(ax, Polyhedra.Mesh(summand), color=:red, shading=true)
+        elseif size(vertices, 1) == 2
+            GLMakie.lines!(ax, eachrow(hcat(vertices...))..., color=:red)
+        elseif size(vertices, 1) == 1
+            GLMakie.scatter!(ax, eachrow(hcat(vertices...))..., color=:red)
+        end
+    end
+    \end{minted}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\textwidth}
+    \centering
+    \includegraphics[width=1\textwidth]{Imgs/makie-exp.png}
+    \caption{Makie Output}
+    \end{minipage}
+\end{figure}
+
+\subsubsection{VisualizeDecomposition}
+\label{sec:usage.visdecomp}
+\begin{minted}[breaklines,escapeinside=||,mathescape=true, linenos, numbersep=3pt, gobble=2, frame=lines, fontsize=\footnotesize, framesep=2mm]{julia}
+using MinkowskiDecomposition
+
+A =  [
+    [1 0]
+    [-1 0]
+    [1 1]
+    [0 -1]
+    [-1 1]
+]
+b = [6, -2, 11, -1, 3]
+
+fig = VisualizeDecomposition(A,b)
+# it support also lib and ignoreScale just like ComputeSummands
+# VisualizeDecomposition(A,b, CDDLib.Library(:float), ignoreScaling=true)
+\end{minted}
+
+See \hyperref[fig:visdecompouts]{example outputs.}

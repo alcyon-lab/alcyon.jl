@@ -1,0 +1,98 @@
+\documentclass{beamer}
+\usepackage{gtu-presentation}
+\usepackage{enumitem}
+
+\begin{document}
+ 
+\begin{frontpage}
+	\title{Minkowski Decomposition}
+	\author{İsmail Tapan}
+	\date{18 October 2022}
+	\advisor{Zafeirakis Zafeirakopoulos}
+\end{frontpage}
+ 
+\begin{contents}
+	\frametitle{{\color{white} Minkowski Sum in 2D}}
+	\begin{figure}[h]
+		\centering
+		\begin{minipage}{.5\textwidth}
+			\centering
+			\caption{\cite{fig.1.}}
+			\includegraphics[width=1\textwidth]{fig1}
+		\end{minipage}%
+		\begin{minipage}{.5\textwidth}
+			\centering
+			\caption{\cite{fig.2.}}
+			\includegraphics[width=1\textwidth]{fig2}
+		\end{minipage}
+	\end{figure}
+\end{contents}
+ 
+\begin{contents}
+	\frametitle{{\color{white} Minkowski Sum in 3D}}
+	\begin{figure}[h]
+		\caption{\cite{fig.3.}}
+		\centering
+		\includegraphics[width=1\textwidth]{fig3}
+	\end{figure}
+\end{contents}
+ 
+\begin{projectdefinition}
+    \begin{itemize}
+        \item[-] Implementation of an algorithm(published in \cite{paper76}) for computing all possible Minkowski summands of a given polytope in JuliaLang.
+        \item[-] Optimization of the algorithm and the implementation
+        \item[]
+    	\item[] Some applications:
+    	\begin{itemize}
+    	    \item[-] Integer and mixed integer programming \cite{integral:mixed}
+    	    \item[-] Polynomial factorization \cite{decomp:poly}
+    	    \item[-] Implicitization \cite{decomp:geom}
+    	\end{itemize}
+    \end{itemize}
+	
+\end{projectdefinition}
+
+\begin{projectdesign}
+	\begin{figure}[h]
+		\caption{Algorithm, taken from \cite{paper76}}
+		\centering
+		\includegraphics[height=0.6\textwidth]{fig4}
+	\end{figure}
+\end{projectdesign}
+
+\begin{projectrequirements}
+	- An algorithm that computes all possible minkowski summands of a given polytope implemented in JuliaLang using library Polyhedra.jl. \\
+	- Code documentation. \\
+	- Unit tests.
+\end{projectrequirements}
+
+\begin{contents}
+	\frametitle{{\color{white} Timeline}}
+	\begin{itemize}
+	    \item \textbf{Oct 26: Preliminary Presentation}
+	    \item Oct 10 - Nov 7: Research about the polytopes, trying to understanding the algorithm
+	    \item Nov 7 - Nov 30: Implementation of the algorithm
+	    \item \textbf{Dec 07: Secondary Meeting}
+	    \item Nov 30 - Dec 15: Update documentation, make the program ready to use for end-user
+	    \item Dec 15 - Jan 7: Optimization of the algorithm
+	    \item \textbf{Jan 15: Report & Trailer Submissions}
+	    \item \textbf{Jan 18: Final Presentation}
+	    \item \textbf{Jan 19: Demo}
+	\end{itemize}
+	
+\end{contents}
+
+\begin{projectsuccess}
+    \begin{itemize}[leftmargin=*]
+        \item[-] Minkowski decomposition of 3D polytopes in less than 5 secs
+        \item[-] Minkowski decomposition of 5D polytopes in less than 3 mins
+        \item[-] Minkowski decomposition of 10D polytopes in less than 30 mins
+    \end{itemize}
+\end{projectsuccess}
+
+\begin{projectreferences}
+    \footnotesize
+	\bibliographystyle{unsrt}
+\end{projectreferences}
+
+\end{document}
