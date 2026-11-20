@@ -9,10 +9,12 @@
 #     packages/Combinatorics/latte.jl (one parser, producing alcyon.Algebra's
 #     RationalGeneratingFunction; `evaluate` is alcyon.Algebra.evaluate);
 #   * Code/Functions.jl -> packages/Algebra/Polynomials/sparse_interpolation.jl;
-#   * Code/MatrixBOT.jl -> packages/Algebra/Polynomials/sparse_determinants.jl (its versions of
-#     number_of_monomials_rank / generating_monomials / generating_coefficients are
-#     `_matrix_number_of_monomials_rank` etc. there; this alias module's MatrixBOT maps the old
-#     names);
+#   * Code/MatrixBOT.jl -> packages/Algebra/Polynomials/determinants.jl (formerly
+#     sparse_determinants.jl; its `benortiwari` is in sparse_interpolation.jl). Its versions of
+#     number_of_monomials_rank / generating_monomials / generating_coefficients were copies of
+#     the sparse_interpolation.jl functions with another black-box convention; since the
+#     reorganization by concept the library functions are used, and this alias module's
+#     MatrixBOT keeps the old signatures as adapters;
 #   * deprecated/Blackboxes.jl hypercube_brion, cone_sum -> packages/Combinatorics/generating_functions.jl.
 # Benchmarks -> packages/Combinatorics/benchmarks/, Applications -> scripts/, deprecated/,
 # Purgatory/, Code/G4.jl, Code/becnhmarks/ -> archive/ (not loaded). Data:
@@ -46,7 +48,14 @@ module GFPolyhedraArithmetic
         using ....Algebra.Polynomials: SymDet, find_det, alexprocess, benortiwari,
             generating_coefficients, sparse_determinant
         import ....Algebra.Polynomials
-        const number_of_monomials_rank = Polynomials._matrix_number_of_monomials_rank
-        generating_monomials(Values, nvars) = Polynomials._matrix_generating_monomials(Values, nvars)
+        # MatrixBOT's own versions of these two (copies of the sparse_interpolation.jl functions
+        # with the black box `[f, data]` called as f(data, vars, point)) are gone since the
+        # reorganization by concept; these adapters keep the old signatures and results
+        """MatrixBOT's `number_of_monomials_rank([f, data], vars, t, zero_)` -> `(t, values, V)`"""
+        number_of_monomials_rank(bb, vars, t = 50, zero_ = 1) =
+            Polynomials.number_of_monomials_rank(pt -> bb[1](bb[2], vars, pt), length(vars), t, zero_)[1:3]
+        """MatrixBOT's `generating_monomials(values, nvars)` -> `(exponents, roots)`"""
+        generating_monomials(Values, nvars) =
+            (r = Polynomials.generating_monomials(Values, _ -> 1, Polynomials.interpolation_points(nvars)); (r[1], r[3]))
     end
 end

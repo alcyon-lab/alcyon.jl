@@ -6,35 +6,13 @@
 #    PRS:-Var, PRS:-StHa, PRS:-display); PRS.per (sign permanences) is from the Milne port
 #    (Zafeirakis Zafeirakopoulos), moved here from RootIsolation/milne.jl in the
 #    reorganization by concept;
-#  - src/poly.jl: bareiss_det, sylvester_matrix, subresultant (moved here in consolidation
-#    step 2, 2026, which made them work on the polynomial types of alcyon and added
-#    `subresultants` and the univariate methods).
+#  - src/poly.jl: sylvester_matrix, subresultant (moved here in consolidation step 2, 2026,
+#    which made them work on the polynomial types of alcyon and added `subresultants` and the
+#    univariate methods); bareiss_det was here too until the reorganization by concept (now in
+#    determinants.jl).
 
-# ---------------------------------------------------------------------------
-# Determinants (Bareiss, fraction free), from the SLV port (src/poly.jl)
-
-"""    bareiss_det(M) -- determinant of a square matrix of polynomials (fraction free)"""
-function bareiss_det(M::AbstractMatrix{<:AbstractAlcyonPolynomial})
-    n = size(M, 1)
-    n == 0 && return MultivariatePolynomial(1)
-    A = Matrix{MultivariatePolynomial}(multivariate.(M))
-    sgn = 1
-    prev = one(A[1, 1])
-    for k in 1:n-1
-        if iszero(A[k, k])
-            piv = findfirst(i -> !iszero(A[i, k]), k+1:n)
-            piv === nothing && return zero(A[1, 1])
-            piv += k
-            A[k, :], A[piv, :] = A[piv, :], A[k, :]
-            sgn = -sgn
-        end
-        for i in k+1:n, j in k+1:n
-            A[i, j] = divide_exact(A[k, k] * A[i, j] - A[i, k] * A[k, j], prev)
-        end
-        prev = A[k, k]
-    end
-    return sgn == 1 ? A[n, n] : -A[n, n]
-end
+# (bareiss_det, the fraction-free determinant of a polynomial matrix that resultant and
+# subresultant use, is in determinants.jl since the reorganization by concept)
 
 """    sylvester_matrix(a, b, v) -- the Sylvester matrix of a and b with respect to v
 (rows: deg(b) shifts of a, then deg(a) shifts of b; Maple's convention)"""

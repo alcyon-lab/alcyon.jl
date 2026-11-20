@@ -107,7 +107,8 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - Formerly `packages/Geometry/GFPolyhedraArithmetic/` (`alcyon.Geometry.GFPolyhedraArithmetic`,
   now a deprecated alias module). Since consolidation step 4: `Code/Functions.jl` and
   `Code/MatrixBOT.jl` are `packages/Algebra/Polynomials/sparse_interpolation.jl` and
-  `sparse_determinants.jl`; `Benchmarks/RatParser.jl` (merged with the signed parser of
+  `sparse_determinants.jl` (since the reorganization by concept `determinants.jl`, with
+  MatrixBOT's `benortiwari` in `sparse_interpolation.jl`); `Benchmarks/RatParser.jl` (merged with the signed parser of
   `Code/becnhmarks/methods/BoT.jl`) is `packages/Combinatorics/latte.jl`; the black boxes of
   `deprecated/Blackboxes.jl` (`hypercube_brion`, `cone_sum`) and `native_simplify_count` are in
   `packages/Combinatorics/generating_functions.jl`; the benchmarks in
@@ -162,8 +163,8 @@ each consolidated file lists the authors of its code in its header.
   functions (İsmail Tapan; `ComputeRationalFunction`, `ComputeRationalFunctionStr`,
   `CallableRationalFunction` remain as compatibility wrappers) and GFPolyhedraArithmetic's
   `.rat` representation (Betsani, Zafeirakis Zafeirakopoulos).
-- `packages/Algebra/Polynomials/sparse_interpolation.jl`, `sparse_determinants.jl`: sparse
-  interpolation of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+- `packages/Algebra/Polynomials/sparse_interpolation.jl`, `determinants.jl` (formerly
+  `sparse_determinants.jl`): sparse interpolation of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
 - `packages/Combinatorics/` (`alcyon.Combinatorics`): `src/Combinatorics.jl` and
   `src/Combinatorics/Complex.jl` (the alcyon skeleton, first in Sena Erdoğan's commit c74b82c;
   Zafeirakis Zafeirakopoulos) as `Combinatorics.jl` and `complexes.jl`; the generating-function
@@ -214,7 +215,7 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   recorded in its source files. Taken from the copies in https://github.com/zafeirakopoulos/milne
   and https://github.com/zafeirakopoulos/PTOPO. Formerly `packages/Algebra/Polynomials/SLV/`;
   since consolidation step 2: the polynomial algorithms in `packages/Algebra/Polynomials/`
-  (`multivariate.jl`, `subresultants.jl`), the solvers in
+  (`multivariate.jl`, `subresultants.jl`, `bareiss_det` in `determinants.jl`), the solvers in
   `packages/Algebra/Polynomials/RootIsolation/` (`descartes.jl`, `real_solving.jl`, formerly
   `bivariate.jl`; `root_bound` in `packages/Algebra/Polynomials/root_bounds.jl`), the real
   algebraic numbers and intervals in `packages/Arithmetic/` (`real_algebraic_numbers.jl`,

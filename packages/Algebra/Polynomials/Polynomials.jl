@@ -4,13 +4,15 @@
 #   univariate.jl     UnivariatePolynomial (dense, backed by Nemo / AbstractAlgebra)
 #   root_bounds.jl    bounds on the roots of univariate polynomials (Cauchy, Kioustelidis, the
 #                     positive-root bounds of the continued fraction method, root_bound)
-#   subresultants.jl  Sylvester matrix, subresultants, Sylvester-Habicht sequence (module PRS)
+#   subresultants.jl  Sylvester matrix, subresultants, Sylvester-Habicht sequence and sign
+#                     counts (module PRS)
 #   conversions.jl    conversions to and from Nemo, AbstractAlgebra and Polynomials.jl
 #   printing.jl       pretty printing
 #   sparse_interpolation.jl  Ben-Or–Tiwari sparse interpolation, Berlekamp–Massey, Hankel
 #                     monomial counts (GFPolyhedraArithmetic; consolidation step 4)
-#   sparse_determinants.jl   determinants of polynomial matrices by sparse interpolation
-#                     (GFPolyhedraArithmetic's MatrixBOT; consolidation step 4)
+#   determinants.jl   determinants of polynomial matrices: bareiss_det (fraction free, SLV
+#                     port) and by sparse interpolation (GFPolyhedraArithmetic's MatrixBOT;
+#                     consolidation step 4; formerly sparse_determinants.jl)
 #   RootIsolation/    alcyon.Algebra.Polynomials.RootIsolation (Descartes, Sturm, Vincent,
 #                     bivariate solving, Milne); loaded after alcyon.Arithmetic, see below
 #   compat.jl         the former module paths SLV, Milne, RootIsolationBranch (aliases)
@@ -97,9 +99,9 @@ include("conversions.jl")
 include("printing.jl")
 # consolidation step 4: sparse interpolation (Ben-Or–Tiwari, Berlekamp–Massey) and determinants
 # of polynomial matrices by sparse interpolation, from GFPolyhedraArithmetic (Betsani, Zafeirakis
-# Zafeirakopoulos)
+# Zafeirakopoulos); determinants.jl also holds the fraction-free bareiss_det (SLV port)
 include("sparse_interpolation.jl")
-include("sparse_determinants.jl")
+include("determinants.jl")    # bareiss_det (used by resultant and subresultant at run time) too
 
 # The root-isolation algorithms (RootIsolation/) return real algebraic numbers of
 # alcyon.Arithmetic, which itself needs the polynomial types above. So they are loaded in a

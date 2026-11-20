@@ -10,9 +10,16 @@
 #    powers (p_1^i, …, p_n^i) of the first primes; the monomial x^a then corresponds to the
 #    root p^a of the minimal polynomial of the sequence of values (Laurent monomials to
 #    rational roots).
+#  - Code/MatrixBOT.jl (same authors): benortiwari (Ben-Or–Tiwari with a known number of
+#    monomials over the integers, black box `[f, data]`), in sparse_determinants.jl (now
+#    determinants.jl) from consolidation step 4 until the reorganization by concept. Bugs fixed
+#    in consolidation step 4: it used `AbstractAlgebra.ZZ` without importing AbstractAlgebra,
+#    read the prime factorizations at the index j instead of the prime A[j], and assumed that
+#    the null vector of the coefficient system ends with 1 (it is now normalized).
 #  - Consolidation step 4 (2026): Nemo/Primes calls qualified (the code was written with
 #    `using Nemo`, and alcyon.Algebra.Polynomials has its own `coefficients` and
-#    `polynomial_ring`); the functions are otherwise unchanged. The alcyon API at the end
+#    `polynomial_ring`); the functions are otherwise unchanged (reorganization by concept: the
+#    progress output of number_of_monomials_rank is removed). The alcyon API at the end
 #    (`berlekamp_massey`, `ben_or_tiwari`, `sparse_interpolation`, `interpolation_points`)
 #    is new; it is built on these functions.
 #
@@ -25,6 +32,7 @@
 #                                       "2" and "4": the points are not stored)
 #   generating_monomials(values, Q, A)  the roots of the minimal polynomial -> exponents
 #   generating_coefficients(mis, values) the coefficients (transposed Vandermonde system)
+#   benortiwari(blackbox, vars, t)      Ben-Or–Tiwari with t known (Code/MatrixBOT.jl)
 
 
 ### Functions for binary search
@@ -261,7 +269,8 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
 
     while counter<zero_
         t=2*t_max
-        println("checking for t= ",t)
+        # (reorganization by concept: the progress output `println("checking for t= ",t)` is
+        # removed; find_det / sparse_determinant call this function)
         U=vcat(U,[A[j]^i for i in t:2*t-1, j in 1:nvars])
         Values=vcat(Values,[blackbox(U[i,:]) for i in t:2*t-1])
         V=vcat(V,[Values[i+j-1] for i in t_max+1:t, j in 1:t_max])
@@ -414,6 +423,53 @@ function generating_coefficients(mis,Values)
     M=Nemo.matrix(Nemo.QQ,t,t+1,Helper)
     ais=Nemo.nullspace(M)[2]
     return ais[1:t,1]
+end
+
+# from packages/Algebra/Polynomials/sparse_determinants.jl (benortiwari; GFPolyhedraArithmetic,
+# Code/MatrixBOT.jl, Betsani and Zafeirakis Zafeirakopoulos), moved here in the reorganization by
+# concept: Ben-Or–Tiwari of a black box `[f, data]` with a known number of terms, nothing about
+# determinants
+"""
+    benortiwari(blackbox, vars, t = 1)
+
+Ben-Or–Tiwari with a known number `t` of monomials, over the integers: `blackbox = [f, data]`
+is evaluated as `f(data, vars, point)` at the powers `p^0, …, p^(2t-1)` of the first primes;
+returns the polynomial in `vars`. From GFPolyhedraArithmetic, Code/MatrixBOT.jl (fixed in
+consolidation step 4, see the header of this file).
+"""
+function benortiwari(blackbox, vars, t=1)
+
+    nvars =length(vars)
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
+    U=[A[j]^i for i in 0:2*t-1, j in 1:nvars]
+
+    # constant_coefficient should be cast to BigInt
+    Values=[ blackbox[1](blackbox[2],vars,U[i,:]) for i in 1:2*t]
+
+    V=[Values[i+j-1] for i in 1:t,j in 1:t]
+    Vtemp=Nemo.matrix(Nemo.ZZ,t,t,V)
+    t=Nemo.rank(Vtemp)
+    V=V[1:t,1:t]
+    S=[Values[t+i] for i in 1:t]
+    V=hcat(V,S)
+    V=Nemo.matrix(Nemo.ZZ,t,t+1,V)
+    l=Nemo.nullspace(V)[2]
+
+    G, p = Nemo.polynomial_ring(Nemo.ZZ, :p) #in honour of panagiotiani
+
+    L=sum([ l[i]*p^(i-1) for i in 1:t+1])
+    mis=Nemo.roots(L)
+    Exp=[Primes.factor(BigInt(i)) for i in mis]
+    M=[mis[j]^(i-1) for i in 1:t, j in 1:t]
+    values=-Values[1:t]
+    Helper=hcat(M,values)
+    M=Nemo.matrix(Nemo.QQ,t,t+1,Helper)
+    ais=Nemo.nullspace(M)[2]
+    # consolidation step 4: normalize the null vector so that its last entry is 1
+    ais=[ais[i, 1] // ais[t+1, 1] for i in 1:t+1]
+
+    return sum( [ BigInt(numerator(ais[i]))* prod([ vars[j]^Exp[i][A[j]] for j in 1:nvars ]) for i in 1:t])
+
 end
 
 ###Find k:=exact number of monomials AND Λ:=minimal polynomial with BERLEKAMP-MASSEY

@@ -28,7 +28,7 @@ fractions, expressions in given variables and strings. The cones are
 parallelepipeds). The sparse interpolation (Ben-Or–Tiwari [DBLP:conf/stoc/Ben-OrT88](@cite),
 Berlekamp–Massey [DBLP:journals/tit/Massey69](@cite), Hankel determinants and ranks) is in
 [`alcyon.Algebra.Polynomials`](polynomials.md) (`sparse_interpolation.jl`,
-`sparse_determinants.jl`).
+`determinants.jl`).
 
 ```julia
 using alcyon
@@ -58,7 +58,7 @@ Since consolidation step 4:
 | Upstream | Now |
 |---|---|
 | `Code/Functions.jl` | `packages/Algebra/Polynomials/sparse_interpolation.jl` (unchanged functions, Nemo calls qualified; new API `ben_or_tiwari`, `sparse_interpolation`, `berlekamp_massey`) |
-| `Code/MatrixBOT.jl` | `packages/Algebra/Polynomials/sparse_determinants.jl` (bugs fixed: missing AbstractAlgebra import, `nvars` used before its definition, `SymDet` converting a polynomial matrix to QQ, wrong factorization index, unnormalized null vector; new `sparse_determinant`) |
+| `Code/MatrixBOT.jl` | `packages/Algebra/Polynomials/determinants.jl` (formerly `sparse_determinants.jl`; `benortiwari` is in `sparse_interpolation.jl`, MatrixBOT's copies of `number_of_monomials_rank` / `generating_monomials` are replaced by those of `sparse_interpolation.jl` since the reorganization by concept) (bugs fixed: missing AbstractAlgebra import, `nvars` used before its definition, `SymDet` converting a polynomial matrix to QQ, wrong factorization index, unnormalized null vector; new `sparse_determinant`) |
 | `Benchmarks/RatParser.jl` and the signed parser of `Code/becnhmarks/methods/BoT.jl` / `BoTNemo.jl` | `latte.jl` (one parser, producing `RationalGeneratingFunction`) |
 | `deprecated/Blackboxes.jl`: `hypercube`, `hypercube_brion`, `cone_sum`; `deprecated/LatteExamples.jl`: `read_latte_hrep` | `generating_functions.jl`, `latte.jl` (returning generating functions instead of closures) |
 | `Benchmarks/CubeBenchmarks.jl` (`native_simplify_count`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` | `generating_functions.jl` and `benchmarks/` |
@@ -89,7 +89,7 @@ until consolidation step 4.
 What became library code: `Blackboxes.jl`'s `hypercube_brion`, `cone_sum` and the hypercube's
 closed form are in `generating_functions.jl`; `LatteExamples.jl`'s `read_latte_hrep` and
 the signed parser of `BoT.jl` are in `latte.jl`; `Code/Functions.jl` and `Code/MatrixBOT.jl`
-are `packages/Algebra/Polynomials/sparse_interpolation.jl` and `sparse_determinants.jl`. Data
+are `packages/Algebra/Polynomials/sparse_interpolation.jl` and `determinants.jl`. Data
 paths point to `data/GFPolyhedraArithmetic/` (updated in consolidation step 4; `Code/G4.jl`
 loads alcyon instead of including `MatrixBOT.jl`).
 

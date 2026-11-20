@@ -5,7 +5,7 @@
 # Consolidation step 4: moved from packages/Geometry/GFPolyhedraArithmetic/test/runtests.jl
 # (git mv); alcyon.Geometry.GFPolyhedraArithmetic is now a deprecated alias module (the code is
 # in alcyon.Combinatorics (latte.jl) and alcyon.Algebra.Polynomials (sparse_interpolation.jl,
-# sparse_determinants.jl)); `parse_rat` returns a RationalGeneratingFunction (`nvars(rf)` for
+# determinants.jl)); `parse_rat` returns a RationalGeneratingFunction (`nvars(rf)` for
 # `rf.nvars`); the MatrixBOT bugs are fixed.
 #
 # Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
