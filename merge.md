@@ -141,7 +141,8 @@ The two Maple repositories were ported to Julia rather than merged as Maple:
 - **PTOPO** (Christina Katsamaki): topology of parametric plane curves. Drawing returns
   data and SVG. The 3D features are not in the Maple source and were not ported.
 
-Each package's README lists what differs from the Maple code. Tests: SLV 107, Milne 26,
+The documentation pages (`doc/src/rootisolation.md`, `doc/src/curves.md`) list what differs
+from the Maple code. Tests: SLV 107, Milne 26,
 PTOPO 42, all passing.
 
 ### 10. Integration into `packages/` (tag `merged-layout`)
@@ -227,7 +228,7 @@ done as a pure `git mv` commit before the content changed.
 
 - **One subpackage layout for all**: `packages/<Concept>/<Concept>.jl` (module file),
   one `<topic>.jl` per sub-concept, nested `<Subconcept>/` folders with the same pattern,
-  `test/`, `README.md`, and `scripts/`, `benchmarks/`, `data_generators/` for code the
+  `test/`, and `scripts/`, `benchmarks/`, `data_generators/` for code the
   module never loads. No `src/` folders and no `Project.toml` inside `packages/`.
   Subpackages are submodules of `alcyon`, not standalone packages. `src/` holds only
   `src/alcyon.jl`.
@@ -262,11 +263,36 @@ with a comment naming the step, so the "broken" count drops as the steps go.
 | 3 (`18443a20`–`0f7769dc`) | own `Polyhedron`/`Polytope` on a Polyhedra.jl backend (H/V conversion, faces, containment, Minkowski sum); `PolyhedralFan` and a real `normal_fan`; Minkowski decomposition and chamber complex as algorithm files (the `tol` bug that broke every `CalculateSummands` call fixed); XLVII-47's Oscar versions kept in `Geometry/alternatives/`, never loaded; curves split out of PTOPO; `alcyon.Polyhedra` as a compatibility module | 2449 / 15 |
 | 4 (`08cc9f30`–`03fb1d44`) | `mgcd`, `content(p, v)`, `normalize` moved to Polynomials; `alcyon.Geometry.Curves` (`ParametricCurves.jl` = PTOPO, `ImplicitCurves.jl` placeholder); one `RationalGeneratingFunction` type (Laurent exponents, exact evaluation with limits at single-term poles, conversions to POGA's fraction, POGASymbolic's expression and LattE strings) used by cones, Polyhedral Omega and the LattE parser; sparse interpolation (Berlekamp–Massey, Ben-Or–Tiwari, Hankel determinants) in Polynomials; `alcyon.Combinatorics` with Brion-style generating functions and lattice-point counting; GFPolyhedraArithmetic's historical code in `Combinatorics/archive/` | 2783 / 13 |
 | 5 (`3818fb8e`–`a343b427`) | `alcyon.Visualization` (backend-agnostic drawing data + SVG for curves, points, rays, cones, polytopes, fans and Minkowski decompositions; GLMakie as an extension); `alcyon.AI` out of `src/` (Autoencoder and jin Hussein's method-selection network ported to the current Flux API); `alcyon.Optimization` out of `src/`; Citation, MathData, ComputationGraphs (web assets in `assets/`) and SmithNormalForm (now under LinearAlgebra) on the standard layout; root-level leftovers removed or filed under `scripts/`; `test/layout.jl` enforces the layout | 3132 / 13 |
+| 6, docs (`e1d20641`–`6c33ea8e`) | documentation build fixed (`doc/make.jl`, `doc/Project.toml`, root `makeDocs.jl` as entry point); one Documenter page per concept, written from the subpackage READMEs, which were then removed (`test/layout.jl` forbids README files under `packages/`); docstrings for every exported name (`checkdocs = :exports`); citations: `cite("DBLP:…")` calls in the implementing functions (27 calls, 11 papers, each verified against its DBLP record), a scanner in `alcyon.Citation` that attributes citations to functions, a bibliography and a "citations by function" page through DocumenterCitations; `test/check_all.sh` | 3165 / 13 |
 
 The five Polyhedral Omega prototype cases that do not match POGA's cone list (11, 12, 14,
 18, 21) turned out to be *equivalent* decompositions: their generating functions agree
 (checked by exact evaluation). The cone comparison stays `@test_broken`; the equivalence
 is tested.
+
+### Documentation and citations
+
+`test/jl.sh --project=doc doc/make.jl` builds the site into `doc/build/` (gitignored):
+Home, one page per concept, Deprecated aliases, Credits and this file (copied in at build
+time), References (the bibliography) and Citations by function (generated). Build result:
+22 pages, 0 errors, 0 warnings.
+
+Citations work through `alcyon.Citation` (Abdullah Küsgülü's module, bugs fixed) together
+with DocumenterCitations: a function cites a paper with `cite("DBLP:key")` in its body (a
+no-op unless citations are enabled); at build time `doc/citations.jl` parses the sources,
+attributes every `cite` to its enclosing function, fetches missing BibTeX entries into
+`doc/src/refs.bib` (committed, so the build works offline), and links each citing
+function to its references. Cited: Polyhedral Omega (Breuer–Zafeirakopoulos 2015; the
+2024 Julia package paper), PTOPO (Katsamaki–Rouillier–Tsigaridas–Zafeirakopoulos 2020,
+2023), proper reparametrization (Pérez-Díaz 2006), Milne's volume function (Briand–Rosas
+2009), VAS root isolation (Akritas–Strzeboński–Vigklas 2007), Descartes-rule isolation
+(Collins–Akritas 1976), Ben-Or–Tiwari 1988 and Berlekamp–Massey (Massey 1969). Not cited,
+because they are not in DBLP: the Minkowski-summands paper the thesis builds on
+(Emiris–Karasoulou–Tzanaki–Zafeirakopoulos, EuroCG 2016), Milne 1992, Sturm, Vincent
+1836, Brion 1988. Note: dblp.org answers automated clients from this machine with an
+anti-bot challenge, so the entries were fetched from DBLP's SPARQL endpoint instead;
+`Citation.resolve_queries` (which uses the search API) will not work here until that
+changes.
 
 ### Result
 
@@ -282,7 +308,7 @@ Old module paths keep working through deprecated alias modules (`alcyon.Polyhedr
 `Polynomials.Milne`, `Polynomials.RootIsolationBranch`); the root README lists them.
 
 From `merged-layout` to the end of step 5 the suite went from 2029 passing / 131 broken
-to 3132 passing / 13 broken, with 0 failures throughout: 118 recorded bugs in the original
+to 3165 passing / 13 broken (after the docs step), with 0 failures throughout: 118 recorded bugs in the original
 code were fixed during consolidation (each one named in the commit messages and in the
 tests' "fixed in consolidation step N" comments), and the rest of the growth is new tests
 for the consolidated APIs. The remaining 13 broken tests are documented limitations
