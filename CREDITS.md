@@ -17,7 +17,9 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
 
 - **Zafeirakis Zafeirakopoulos**: package definition (2021), Geometry (`Point`, `Line`),
   and Polyhedra (`Vertex`, `Ray`, `Cone`, `Fan`, `Polyhedron`, `Polytope`), 2021. (The Algebra
-  and LinearAlgebra modules are now in `packages/Algebra/` and `packages/LinearAlgebra/`.)
+  and LinearAlgebra modules are now in `packages/Algebra/` and `packages/LinearAlgebra/`; the
+  Polyhedra types in `packages/Geometry/` (`polyhedra.jl`, `polytopes.jl`, `fans.jl`, and
+  `compat.jl` for the alias module `alcyon.Polyhedra`, formerly `src/Polyhedra.jl`).)
 - **Sena Erdoğan**: Documenter.jl documentation (`doc/`, `makeDocs.jl`), docstrings,
   contributor guidelines page (2022–2023). Sena's commit `c74b82c` ("added missing files
   and folders", 2022-02-22) is also where the AI, Algebra, Combinatorics, Linear Algebra,
@@ -36,7 +38,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `packages/ComputationGraphs/CompGraphEditor/` (subpackage `alcyon.ComputationGraphs.CompGraphEditor`; web server in `ext/AlcyonGenieExt.jl`) |
-| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
+| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests in `alternatives/test/`, environment `test/minkdecomp/`); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | `src/ml_optimal_method/` |
 | `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`, `alcyon.jl` |
@@ -121,6 +123,16 @@ each consolidated file lists the authors of its code in its header.
   Zafeirakopoulos; `SymbolicMatrix` also Gizem Sungu) as `LinearAlgebra.jl`, `matrix.jl`,
   `linear_system.jl`, `symbolic_matrix.jl`.
 
+### Reorganized (consolidation step 3, 2026)
+
+- `packages/Geometry/polyhedra.jl`, `polytopes.jl`, `fans.jl`, `polyhedra_backend.jl`:
+  alcyon's `Polyhedron`, `Polytope`, `PolyhedralFan` and `normal_fan` (skeletons by Zafeirakis
+  Zafeirakopoulos, filled in; Polyhedra.jl + CDDLib backend; cone helpers by İsmail Tapan from
+  MinkowskiDecomposition). `packages/Geometry/compat.jl`: `alcyon.Polyhedra` (alias).
+- MinkowskiDecomposition (İsmail Tapan) and PTOPO (Christina Katsamaki): see their sections.
+- XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/`.
+- See `packages/Geometry/README.md`; each file's header lists the origin of its code.
+
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
 Ported to Julia for Alcyon in 2026 (with Claude). The algorithms belong to the original
@@ -139,10 +151,14 @@ Maple authors; each README lists the differences from the Maple code.
   Formerly `packages/Algebra/Polynomials/Milne/`; since consolidation step 2
   `packages/Algebra/Polynomials/RootIsolation/milne.jl` (alias module
   `alcyon.Algebra.Polynomials.Milne`).
-- `packages/Geometry/PTOPO/` (`alcyon.Geometry.PTOPO`): port of **PTOPO**, the topology
-  of parametric curves. Maple original by Christina Katsamaki,
-  https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in `packages/Arithmetic/intervals.jl`
-  since consolidation step 2.
+- `alcyon.Geometry.PTOPO`: port of **PTOPO**, the topology of parametric curves. Maple original
+  by Christina Katsamaki, https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in
+  `packages/Arithmetic/intervals.jl` since consolidation step 2. Since consolidation step 3 the
+  curve code (`Curve`, `parametrization`, `make_proper`, ...) is in
+  `packages/Geometry/curves.jl` (`alcyon.Geometry`) and the topology in
+  `packages/Geometry/ptopo.jl` (module `alcyon.Geometry.PTOPO`); tests in
+  `packages/Geometry/test/ptopo.jl`, README in `packages/Geometry/PTOPO/README.md`. Formerly
+  `packages/Geometry/PTOPO/src/PTOPO.jl`.
 
 ### MathData: `packages/MathData/`
 
@@ -161,7 +177,17 @@ Maple authors; each README lists the differences from the Maple code.
   JSON conversions. Third-party data from the DIMACS challenge.
 - Only the data was merged; the Python/Django application was not (not Julia).
 
-### MinkowskiDecomposition — `packages/Geometry/MinkowskiDecomposition/`
+### MinkowskiDecomposition — `packages/Geometry/` (code) and `packages/Geometry/MinkowskiDecomposition/` (docs)
+
+Since consolidation step 3 the code is part of `alcyon.Geometry`:
+`packages/Geometry/minkowski_decomposition.jl` (was `src/MinkowskiDecompositionPolyhedra.jl`
+and `src/MinkowskiDecomposition.jl`), `chamber_complex.jl` (`src/ChamberComplex.jl`),
+`polyhedra_backend.jl` (`src/Helpers.jl`), `test/minkowski_decomposition.jl`
+(`test/runtests.jl`), `scripts/minkowski_decomposition_gui.jl` (`gui.jl`),
+`benchmarks/minkowski_decomposition.{jl,out}` (`benchmarks.jl`, `benchmark.out`);
+`alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module. These files remain under
+the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keeps the `LICENSE`, `README.md`,
+`docs/`, `report/` and `presentations/`.
 
 - **Author:** İsmail Tapan
 - **Supervisor:** Dr. Zafeirakis Zafeirakopoulos

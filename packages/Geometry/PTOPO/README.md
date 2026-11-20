@@ -4,20 +4,31 @@ Julia port of **PTOPO** (Maple) by **Christina Katsamaki**,
 https://github.com/zafeirakopoulos/PTOPO. PTOPO computes the topology of
 rational parametric curves. Ported on 2026-11-20.
 
-It depends on [SLV.jl](../SLV), the port of the SLV library that PTOPO uses for
-real algebraic numbers (developed by relative path,
-`[sources] SLV = {path = "../SLV"}`). The only other dependency is `Printf`
+## Where the code is (alcyon)
+
+- `packages/Geometry/curves.jl` (`alcyon.Geometry`): the curve concept, `Curve`,
+  `parametrization`, `is_there_point_at_infinity`, `is_proper`, `make_proper`, `mgcd`,
+  `get_phi`, `get_assoc`, `example`.
+- `packages/Geometry/ptopo.jl` (module `alcyon.Geometry.PTOPO`): the topology algorithm; it
+  re-exports the curve names, so `using alcyon.Geometry.PTOPO` gives the whole API.
+- `packages/Geometry/test/ptopo.jl`: the tests.
+
+(Consolidation step 3, 2026: split by concept from `packages/Geometry/PTOPO/src/PTOPO.jl`.)
+Originally the port depended on SLV.jl, the port of the SLV library that PTOPO uses for real
+algebraic numbers; since consolidation step 2 it uses alcyon's polynomials
+(`alcyon.Algebra.Polynomials`), real algebraic numbers (`alcyon.Arithmetic.RootOf`) and
+solvers (`alcyon.Algebra.Polynomials.RootIsolation`). The only other dependency is `Printf`
 (stdlib). There is no plotting dependency.
 
 ## Usage
 
 ```julia
-using PTOPO, SLV
+using alcyon, alcyon.Geometry.PTOPO, alcyon.Algebra.Polynomials.SLV
 t = polyvar(:t)
 c = parametrization([t^2 - 1, t^3 - t], [1, 1])   # nodal cubic, phi = p ./ q
 topology(c)
 point_summary(c)          # prints isolated points, poles, extreme, boundary, cusps, double points
-c.Dt, c.Ct, c.Et          # parameters (SLV.RootOf) of double points, cusps, extreme points
+c.Dt, c.Ct, c.Et          # parameters (alcyon.Arithmetic.RootOf) of double points, cusps, extreme points
 double_points(c)          # [(parameter, exact coordinates at the interval midpoint), ...]
 g = draw(c)               # (points = [(coords, label)], segments = [(p, q)])
 draw_svg(c, "node.svg")   # optional minimal SVG drawing
@@ -74,7 +85,7 @@ parametrization made proper, then reparametrization again.
 
 ## Tests
 
-`test/runtests.jl` checks:
+`packages/Geometry/test/ptopo.jl` checks:
 - nodal cubic: node at (0,0) from t = ±1, extreme points, box, boundary points
 - cusp `(t^2, t^3)`
 - isolated point of `y^2 = x^2(x-1)`
@@ -83,3 +94,4 @@ parametrization made proper, then reparametrization again.
 - an improper parametrization made proper
 - the README curve
 - SVG output, and the 3D limitation
+- that the curve names of `alcyon.Geometry` and `alcyon.Geometry.PTOPO` are the same objects
