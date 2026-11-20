@@ -72,9 +72,11 @@ reset_citations!() = empty!(C.__citation_list)
         @test match(rx, "cite_from_file(\"x.c\")") === nothing
         @test match(rx, "export_citations(stdout)") === nothing
         @test match(rx, "no citation here") === nothing
-        # BUG: the regex has no word boundary, so `recite("x")` / `excite("x")` in source code
-        # is taken as a citation of "x".
-        @test_broken match(rx, "recite(\"x\")") === nothing
+        # fixed: the regex now has a boundary, so `recite("x")` / `excite("x")` are not citations
+        @test match(rx, "recite(\"x\")") === nothing
+        @test match(rx, "excite(\"x\")") === nothing
+        @test match(rx, "Citation.cite(\"x\")")[1] == "x"      # qualified call still counts
+        @test match(rx, "cite( \"spaced\" )")[1] == "spaced"
     end
 
     mktempdir(@__DIR__; prefix = "tmp_citation_") do dir
@@ -102,8 +104,8 @@ reset_citations!() = empty!(C.__citation_list)
             @test haskey(C.__citation_list, "DBLP:journals/cacm/Kernighan73")
             @test haskey(C.__citation_list, "first query")
             @test all(==(""), values(C.__citation_list))
-            # BUG: only the first cite(...) on a line is recorded (match instead of eachmatch).
-            @test_broken haskey(C.__citation_list, "second query")
+            # fixed: every cite(...) on a line is recorded
+            @test haskey(C.__citation_list, "second query")
             @test_throws SystemError C.cite_from_file(joinpath(dir, "does_not_exist.c"))
             disable_citations!()
         end
@@ -118,6 +120,7 @@ reset_citations!() = empty!(C.__citation_list)
             Core.eval(C, :(dblp_query(q::String) = "conf/stub/" * replace(q, " " => "_")))
             C.__citation_list["zafeirakis polyhedral"] = ""
             C.__citation_list["first query"] = ""
+            C.__citation_list["second query"] = ""
             Base.invokelatest(C.resolve_queries)
             @test C.__citation_list["zafeirakis polyhedral"] == "DBLP:conf/stub/zafeirakis_polyhedral"
             @test C.__citation_list["first query"] == "DBLP:conf/stub/first_query"
@@ -134,9 +137,9 @@ reset_citations!() = empty!(C.__citation_list)
             @test !occursin("cite(\"zafeirakis polyhedral\")", txt)
             @test occursin("cite(\"DBLP:journals/cacm/Kernighan73\")", txt)   # bib keys kept
             @test occursin("cite(\"zafeirakis polyhedral\")", read(src, String)) # original untouched
-            # BUG: on a line with two cites, every match is replaced by the key of the FIRST one.
-            @test_broken occursin("cite(\"second query\")", txt)
-            @test count("DBLP:conf/stub/first_query", txt) == 2   # documents the bug above
+            # fixed: on a line with two cites, each is replaced by its own key
+            @test occursin("cite(\"DBLP:conf/stub/first_query\") and cite(\"DBLP:conf/stub/second_query\")", txt)
+            @test count("DBLP:conf/stub/first_query", txt) == 1
 
             cp(src, joinpath(dir, "copy.c"))
             C.replace_queries(joinpath(dir, "copy.c"), true)       # overwrite in place
