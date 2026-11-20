@@ -179,6 +179,8 @@ test/jl.sh test/integrity/runtests.jl                  # the merge itself
 test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # all functional tests
 # XLVII-47's alternative Minkowski/chamber code (needs its own environment; parts need Oscar)
 test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
+test/jl.sh --project=doc doc/make.jl                   # the documentation (Documenter + citations)
+test/check_all.sh                                      # all of the above, stopping at the first failure
 ```
 
 **Merge integrity** (`test/integrity/runtests.jl`, using only git and Test) checks that:
