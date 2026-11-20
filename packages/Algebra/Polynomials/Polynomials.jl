@@ -2,6 +2,8 @@
 #   rings.jl          coefficient rings and the per-ring variable sets (cached polynomial rings)
 #   multivariate.jl   MultivariatePolynomial (sparse, backed by Nemo / AbstractAlgebra)
 #   univariate.jl     UnivariatePolynomial (dense, backed by Nemo / AbstractAlgebra)
+#   root_bounds.jl    bounds on the roots of univariate polynomials (Cauchy, Kioustelidis, the
+#                     positive-root bounds of the continued fraction method, root_bound)
 #   subresultants.jl  Sylvester matrix, subresultants, Sylvester-Habicht sequence (module PRS)
 #   conversions.jl    conversions to and from Nemo, AbstractAlgebra and Polynomials.jl
 #   printing.jl       pretty printing
@@ -41,6 +43,9 @@ variables, so `polyvar(:x) + polyvar(:y)` just works.
 Sparse interpolation of black boxes: `ben_or_tiwari`, `sparse_interpolation`,
 `berlekamp_massey`, `sparse_determinant` (and GFPolyhedraArithmetic's `number_of_monomials_*`).
 
+Bounds on the roots of univariate polynomials: `cauchy_bound`, `cauchy_bound_II`,
+`kioustelidis_bound`, `positive_root_bounds`, `root_bound`.
+
 The root-isolation algorithms are in `alcyon.Algebra.Polynomials.RootIsolation`; real
 algebraic numbers, continued fractions and exact intervals in `alcyon.Arithmetic`.
 """
@@ -66,6 +71,8 @@ export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from
        subresultant, subresultants, content, primitive_part, numer, normalize, mgcd, squarefree_factorization,
        squarefree_part, is_squarefree, factor, taylor_shift, scale, reversal, reflection,
        sign_variations, univariate, multivariate, to_nemo, to_abstractalgebra, to_polynomials_jl
+# bounds on the roots (root_bounds.jl, reorganization by concept)
+export cauchy_bound, cauchy_bound_II, kioustelidis_bound, positive_root_bounds, root_bound
 export PRS
 # sparse interpolation (consolidation step 4); GFPolyhedraArithmetic's own function names
 # (number_of_monomials_*, generating_monomials, ...) are public but not exported
@@ -84,6 +91,7 @@ Base.broadcastable(p::AbstractAlcyonPolynomial) = Ref(p)
 include("rings.jl")
 include("multivariate.jl")
 include("univariate.jl")
+include("root_bounds.jl")      # reorganization by concept: the root bounds, one copy each
 include("subresultants.jl")
 include("conversions.jl")
 include("printing.jl")

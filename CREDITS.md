@@ -37,7 +37,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 
 | Branch | Author(s) | What it contributed | Where it is now |
 |---|---|---|---|
-| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
+| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; since the reorganization by concept `PolynomialUtility` is a compatibility module in `packages/Algebra/Polynomials/compat.jl` and its root bounds are in `packages/Algebra/Polynomials/root_bounds.jl`; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `packages/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests and their environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
@@ -84,11 +84,16 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - A newer, standalone version of the `RootIsolation` branch above (real root isolation
   thesis work: Vincent, Sturm, algebraic numbers, benchmarks against Oscar and MPSolve).
 - Since consolidation step 2: `julia/src/{Sturm,Vincent,PolynomialUtility}` are
-  `RootIsolation/{sturm,vincent,polynomial_utility}.jl`; `julia/src/AlgebraicNumbers/AlgebraicNumber.jl`
+  `RootIsolation/{sturm,vincent,polynomial_utility}.jl` (since the reorganization by concept
+  `PolynomialUtility` is the compatibility module `RootIsolationBranch.PolynomialUtility` in
+  `packages/Algebra/Polynomials/compat.jl`, also bound as `RootIsolation.PolynomialUtility`,
+  and its root bounds are `packages/Algebra/Polynomials/root_bounds.jl`); `julia/src/AlgebraicNumbers/AlgebraicNumber.jl`
   (which did not load) is merged into `packages/Arithmetic/continued_fractions.jl`;
   `julia/benchmark/` is `RootIsolation/benchmarks/` and `data_generators/`; `julia/Test/` is
   `RootIsolation/test/upstream/` and `test/polynomial_utility.jl`; `graph/`, `mpsolve/` are in
-  `RootIsolation/scripts/`; the number helpers are in `packages/Arithmetic/numbers.jl`.
+  `RootIsolation/scripts/`; the number helpers are in `packages/Arithmetic/numbers.jl`
+  (`signCount`, `serializeVector` back in `PolynomialUtility` since the reorganization by
+  concept).
 
 ### GFPolyhedraArithmetic: `packages/Combinatorics/`, `packages/Algebra/Polynomials/` and `data/GFPolyhedraArithmetic/`
 

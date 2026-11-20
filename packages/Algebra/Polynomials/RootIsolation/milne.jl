@@ -29,9 +29,8 @@ function MaxBoundRoots(p::AbstractAlcyonPolynomial; bound::Symbol = :maple)
     isempty(v) && return QQRat(1)
     cs = [constant_value(c) for c in coefficients(p, v[1]) if !iszero(c)]
     lc = cs[end]
-    if bound == :cauchy
-        return 1 + maximum(abs(c / lc) for c in cs[1:end-1]; init = QQRat(0))
-    end
+    # the Cauchy bound is Polynomials.cauchy_bound (root_bounds.jl, reorganization by concept)
+    bound == :cauchy && return cauchy_bound(univariate(p, v[1]))
     bound == :maple || error("bound must be :maple or :cauchy")
     tmp = QQRat(1)
     for r in cs

@@ -11,15 +11,27 @@ polynomial types of [`alcyon.Algebra.Polynomials`](polynomials.md). It is loaded
 
 | File / folder | Contents |
 |---|---|
-| `descartes.jl` | Descartes' rule of signs with bisection: [`descartes`](@ref), [`isolate_real_roots`](@ref), [`descartes_count`](@ref), [`root_bound`](@ref); [`solve_1`](@ref) (real roots as `RootOf`) — SLV port |
+| `descartes.jl` | Descartes' rule of signs with bisection: [`descartes`](@ref), [`isolate_real_roots`](@ref), [`descartes_count`](@ref) ([`root_bound`](@ref), the initial interval, is in `alcyon.Algebra.Polynomials`, `root_bounds.jl`, and re-exported here); [`solve_1`](@ref) (real roots as `RootOf`) — SLV port |
 | `sturm.jl` | Sturm sequences: [`sturm`](@ref), [`sturm_sequence`](@ref), [`count_real_roots`](@ref); module [`SturmModule`](@ref) (`getSturmSequence`, `signCount`, `Sturm`) — h sabri |
 | `vincent.jl` | continued fractions (VAS): [`vincent`](@ref); module [`VincentModule`](@ref) (`Vincent`, `findIntervals`, `sortIntervals`) — h sabri |
-| `polynomial_utility.jl` | module [`PolynomialUtility`](@ref) (h sabri's helpers: synthetic division, transformations, root bounds of Kioustelidis / Cauchy, ...), on alcyon's and on Polynomials.jl polynomials |
 | `bivariate.jl` | [`solve_2`](@ref), [`solve_h_2`](@ref) — SLV port |
-| `milne.jl` | [`solveMilne`](@ref) and its steps (Milne's volume function) — Milne port |
+| `milne.jl` | [`solveMilne`](@ref) and its steps (Milne's volume function) — Milne port (its sign-permanence count `per` is `PRS.per` of `alcyon.Algebra.Polynomials`, re-exported here) |
 | `benchmarks/` | h sabri's benchmarks against Oscar / MPSolve (`Performance.jl`, `correctness/`, `reports/`); `benchmarks/branch/` the versions of the alcyon-lab RootIsolation branch. Not loaded; they need Oscar, BenchmarkTools, ... |
 | `data_generators/` | h sabri's dataset generators (`DataSetGenerator.jl`, `RootGenerator.jl`, `PolynomialWithRoots.jl`, `FloatGenerator.jl`, the reader `DataSet.jl`); `branch/` the branch versions. The data is in `data/rootisolation/` (`data/alcyon-lab-RootIsolation/results/` for the branch) |
 | `scripts/` | `graph/` (plots of the benchmark results, data in `data/rootisolation/graph/data`), `mpsolve/` (MPSolve runs) |
+
+h sabri's module [`PolynomialUtility`](deprecated.md) (synthetic division, transformations, root bounds
+of Kioustelidis / Cauchy, the number helpers, ...; on alcyon's and on Polynomials.jl
+polynomials) was the file `polynomial_utility.jl` of this folder. Since the reorganization by
+concept every one of its functions is h sabri's name for an operation of
+`alcyon.Algebra.Polynomials` (`taylor_shift`, `reversal`, `reflection`, `squarefree_part`,
+`sign_variations`, the root bounds of `root_bounds.jl`) or `alcyon.Arithmetic` (number
+helpers), so it is a compatibility module defined with the deprecated aliases (`compat.jl`,
+`RootIsolationBranch.PolynomialUtility`), still reachable as
+`alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`; `SturmModule` and
+`VincentModule` call the operations directly. Its `signCount` and `serializeVector` were
+`alcyon.Arithmetic.signCount` / `serializeVector` from consolidation step 2 on (now deprecated
+aliases there).
 | `test/` | `runtests.jl` (h sabri's tests and scripts `upstream/`, `polynomial_utility.jl`), `slv.jl`, `milne.jl`, `agreement.jl` |
 
 ## One format for isolating intervals
@@ -123,11 +135,10 @@ the input variables.
 Main.alcyon.Algebra.Polynomials.RootIsolation
 Main.alcyon.Algebra.Polynomials.RootIsolation.SturmModule
 Main.alcyon.Algebra.Polynomials.RootIsolation.VincentModule
-Main.alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility
 ```
 
 ```@autodocs
 Modules = [Main.alcyon.Algebra.Polynomials.RootIsolation, Main.alcyon.Algebra.Polynomials.RootIsolation.SturmModule,
-           Main.alcyon.Algebra.Polynomials.RootIsolation.VincentModule, Main.alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility]
+           Main.alcyon.Algebra.Polynomials.RootIsolation.VincentModule]
 Filter = t -> !(t isa Module)
 ```

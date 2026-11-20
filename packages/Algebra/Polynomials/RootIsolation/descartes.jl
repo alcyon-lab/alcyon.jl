@@ -2,8 +2,8 @@
 # Part of alcyon.Algebra.Polynomials.RootIsolation.
 # Authors and origin: the SLV port (Julia port of the Maple library SLV; original author not
 # recorded in its source files; ported 2026 for alcyon):
-#  - src/upoly.jl (this file, moved with git mv): descartes_count, root_bound,
-#    isolate_real_roots (they replace Maple's `RootFinding[Isolate]` used by SLV:-solve_1; they
+#  - src/upoly.jl (this file, moved with git mv): descartes_count, root_bound (since the
+#    reorganization by concept in Polynomials/root_bounds.jl), isolate_real_roots (they replace Maple's `RootFinding[Isolate]` used by SLV:-solve_1; they
 #    are not part of the original Maple code). Its dense helpers (ueval, ugcd, usqfree, ushift,
 #    uscale, signvar, ...) became operations of UnivariatePolynomial (univariate.jl) and
 #    simplest_rational_between moved to alcyon.Arithmetic (continued_fractions.jl).
@@ -21,18 +21,9 @@ end
 # (reorganization by concept: the port's reversal_full(q), "x^n q(1/x) keeping the degree", was
 # the same polynomial as Polynomials.reversal, rebuilt over QQ; it is replaced by reversal)
 
-"""Power of two strictly bigger than the absolute value of every root (Cauchy)."""
-function root_bound(p::UnivariatePolynomial)
-    cs = coefficients(p)
-    lc = abs(cs[end])
-    m = maximum(abs(c) for c in cs[1:end-1]; init = zero(QQRat))
-    B = 1 + m / lc
-    k = 0
-    while big(2)^k <= B
-        k += 1
-    end
-    QQRat(big(2)^k)
-end
+# root_bound(p), the power of two above the Cauchy bound (the initial interval of the
+# bisection), is in alcyon.Algebra.Polynomials (root_bounds.jl) since the reorganization by
+# concept; RootIsolation re-exports it.
 
 """
     isolate_real_roots(p) -> (rational_roots, intervals, p_deflated)

@@ -7,7 +7,11 @@
 # Polynomials.jl polynomials, converted); the convergent helpers recursiveFraction,
 # getConvergents and getInterval moved to alcyon.Arithmetic (continued_fractions.jl) and are
 # re-exported here; the partial quotients are BigInts (were Int128); `vincent(p)` gives the
-# intervals in the common format of RootIsolation. The upstream file included
+# intervals in the common format of RootIsolation. Reorganization by concept: VincentModule
+# calls the operations of alcyon.Algebra.Polynomials directly (taylor_shift, reversal,
+# reflection, positive_root_bounds of root_bounds.jl) instead of h sabri's PolynomialUtility
+# names, which are now a compatibility module (RootIsolationBranch.PolynomialUtility,
+# compat.jl). The upstream file included
 # benchmark/FileUtility.jl, which it did not use. Bugs fixed: a root at 0 was lost (only x = 1
 # was tested), and the input is made square-free first.
 
@@ -23,13 +27,19 @@ module VincentModule
 
 import Polynomials as PolynomialsJL
 using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, derivative, evaluate,
-    divide_exact, sign_variations, univariate, var, squarefree_part
-using ..PolynomialUtility
-import ..PolynomialUtility
+    divide_exact, sign_variations, univariate, var, squarefree_part, taylor_shift, reversal,
+    reflection, positive_root_bounds, coefficients, constant_value
+using ....Algebra: QQRat
 using .....Arithmetic: recursiveFraction, getConvergents, getInterval
 using .....Citation: cite    # the papers implemented here, cited inside the functions
 
 const PJPoly = PolynomialsJL.AbstractPolynomial
+
+# h sabri's PolynomialUtility.syntheticDivision: p = q (x - a) + r, (q, r) with r a number
+function _synthetic_division(p::UnivariatePolynomial, a)
+  q, r = divrem(p, UnivariatePolynomial([-a, 1], var(p)))
+  return q, QQRat(constant_value(r))
+end
 
 """
 CF (VAS) algorithm.
@@ -48,22 +58,22 @@ function findIntervals(polynom::UnivariatePolynomial, cf::Vector{<:Number}, inte
     cf_root_1 = deepcopy(cf)
     cf_root_1[end] = cf_root_1[end] + 1
     root_corresponding_to_1 = getConvergents(cf_root_1)[2] * sign
-    pq, rem = PolynomialUtility.syntheticDivision(polynom, 1)
+    pq, rem = _synthetic_division(polynom, 1)
     if (rem == 0)
       polynom = pq
     end
     push!(intervals, [root_corresponding_to_1, root_corresponding_to_1])
   end
-  lowerbound = PolynomialUtility.PLB(polynom)
+  lowerbound = positive_root_bounds(polynom)[1]      # PolynomialUtility.PLB
   if lowerbound > 1
     modifiedlb = lowerbound - 1
-    polynom = PolynomialUtility.transformation(polynom, modifiedlb)
+    polynom = taylor_shift(polynom, modifiedlb)        # PolynomialUtility.transformation
     cf[end] = cf[end] + modifiedlb
   end
-  polynom01 = PolynomialUtility.revTransformation(polynom, 1)
+  polynom01 = taylor_shift(reversal(polynom), 1)     # PolynomialUtility.revTransformation
   cf01 = deepcopy(cf)
   push!(cf01, 1)
-  polynom1inf = PolynomialUtility.transformation(polynom, 1)
+  polynom1inf = taylor_shift(polynom, 1)
   cf1inf = deepcopy(cf)
   cf1inf[end] = cf1inf[end] + 1
   findIntervals(polynom01, cf01, intervals, sign)
@@ -98,7 +108,7 @@ function Vincent(polynom::UnivariatePolynomial)
   if degree(polynom) > 0 && evaluate(polynom, 0) == 0
     push!(intervals, [0 // 1, 0 // 1])
     while degree(polynom) > 0 && evaluate(polynom, 0) == 0
-      polynom = PolynomialUtility.divideX(polynom)
+      polynom = UnivariatePolynomial(coefficients(polynom)[2:end], var(polynom))   # p / x
     end
   end
   cf = [BigInt(0)]
@@ -106,20 +116,20 @@ function Vincent(polynom::UnivariatePolynomial)
   findIntervals(polynom, cf, intervals, sign)
   for interval in intervals
     if (interval[1] == interval[2])
-      pq, rem = PolynomialUtility.syntheticDivision(polynom, interval[1])
+      pq, rem = _synthetic_division(polynom, interval[1])
       if (rem == 0)
         polynom = pq
       end
     end
   end
-  polynom_minus = PolynomialUtility.minusPolynomial(polynom)
+  polynom_minus = reflection(polynom)                 # PolynomialUtility.minusPolynomial
   cf_minus = [BigInt(0)]
   sign = -1
   findIntervals(polynom_minus, cf_minus, intervals, sign)
   sortIntervals(intervals)
   return intervals
 end
-Vincent(polynom::PJPoly) = Vincent(PolynomialUtility._u(polynom))
+Vincent(polynom::PJPoly) = Vincent(univariate(polynom))
 Vincent(polynom::AbstractAlcyonPolynomial) = Vincent(univariate(polynom))
 
 end # module VincentModule

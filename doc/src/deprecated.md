@@ -12,6 +12,8 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Geometry.GFPolyhedraArithmetic` (with `MatrixBOT`) | [`alcyon.Combinatorics`](combinatorics.md), [`alcyon.Algebra.Polynomials`](polynomials.md) (sparse interpolation) |
 | `alcyon.LinearAlgebra.POGA` | [`alcyon.LinearAlgebra`](linearalgebra.md) (`PolyhedralOmega`, `polyhedral_omega`), [`alcyon.Geometry`](geometry.md) (cones) |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` (with `AlgebraicNumber`) | [`alcyon.Algebra.Polynomials`](polynomials.md), [`.RootIsolation`](rootisolation.md), [`alcyon.Arithmetic`](arithmetic.md) |
+| `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility` (h sabri's names; also `RootIsolationBranch.PolynomialUtility`) | the operations of [`alcyon.Algebra.Polynomials`](polynomials.md) (`taylor_shift`, `reversal`, `reflection`, `squarefree_part`, `sign_variations`, `kioustelidis_bound`, `cauchy_bound`, `cauchy_bound_II`, `positive_root_bounds`) and the number helpers of [`alcyon.Arithmetic`](arithmetic.md) |
+| `alcyon.Arithmetic.signCount`, `alcyon.Arithmetic.serializeVector` (not exported any more) | `sign_variations` of [`alcyon.Algebra.Polynomials`](polynomials.md); `PolynomialUtility.signCount`, `PolynomialUtility.serializeVector` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | [`alcyon.ComputationGraphs`](computationgraphs.md) |
 | `alcyon.SmithNormalForm` (the load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](linearalgebra.md)) |
 
@@ -28,6 +30,7 @@ Main.alcyon.LinearAlgebra.POGA
 Main.alcyon.Algebra.Polynomials.SLV
 Main.alcyon.Algebra.Polynomials.Milne
 Main.alcyon.Algebra.Polynomials.RootIsolationBranch
+Main.alcyon.Algebra.Polynomials.RootIsolationBranch.PolynomialUtility
 Main.alcyon.Algebra.Polynomials.RootIsolationBranch.AlgebraicNumber
 Main.alcyon.ComputationGraphs.CompGraphEditor
 ```
@@ -39,6 +42,7 @@ Modules = [Main.alcyon.Polyhedra, Main.alcyon.Geometry.PTOPO, Main.alcyon.Geomet
            Main.alcyon.Combinatorics.GFPolyhedraArithmetic, Main.alcyon.Combinatorics.GFPolyhedraArithmetic.MatrixBOT,
            Main.alcyon.LinearAlgebra.POGA, Main.alcyon.Algebra.Polynomials.SLV, Main.alcyon.Algebra.Polynomials.Milne,
            Main.alcyon.Algebra.Polynomials.RootIsolationBranch,
+           Main.alcyon.Algebra.Polynomials.RootIsolationBranch.PolynomialUtility,
            Main.alcyon.Algebra.Polynomials.RootIsolationBranch.AlgebraicNumber,
            Main.alcyon.ComputationGraphs.CompGraphEditor]
 Filter = t -> !(t isa Module)

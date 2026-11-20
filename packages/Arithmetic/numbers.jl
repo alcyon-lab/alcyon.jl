@@ -68,11 +68,11 @@ function getBitSizeOfVector(cs)
     return maxSize
 end
 
-"""    serializeVector(cfs) -- "c1, c2, ..." From RootIsolation (h sabri), PolynomialUtility."""
-serializeVector(cfs) = join(map(item -> string(item), cfs), ", ")
+# serializeVector (a coefficient vector as a string) and signCount (h sabri's name for
+# Polynomials.sign_variations) were here from consolidation step 2 until the reorganization by
+# concept: they are not number helpers. Both are in RootIsolation.PolynomialUtility again (h
+# sabri's API, packages/Algebra/Polynomials/compat.jl). Deprecated aliases (not exported):
+# Arithmetic.signCount below, Arithmetic.serializeVector bound by Polynomials/compat.jl.
 
-"""
-    signCount(v) -- the number of sign changes in `v`, zeros skipped (RootIsolation's name for
-`Polynomials.sign_variations`).
-"""
-signCount(v) = sign_variations(v)
+# deprecated alias of Polynomials.sign_variations (formerly alcyon.Arithmetic.signCount)
+const signCount = sign_variations

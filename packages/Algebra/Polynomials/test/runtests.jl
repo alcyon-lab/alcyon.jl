@@ -164,6 +164,20 @@ end
     @test u * 2 == 2u && u - 1 == UnivariatePolynomial([-3, 0, 1], :t)
 end
 
+# reorganization by concept: the root bounds (root_bounds.jl; h sabri's PolynomialUtility,
+# the SLV port's root_bound, the copies in Arithmetic/continued_fractions.jl)
+@testset "root bounds" begin
+    p = UnivariatePolynomial([97995998, -3959960, 59800, -400, 1])   # as in test/polynomial_utility.jl
+    @test cauchy_bound_II(p) == 1600 && kioustelidis_bound(p) == 800
+    @test cauchy_bound(UnivariatePolynomial([-6, 1, 2])) == 4      # 1 + max(6/2, 1/2)
+    @test cauchy_bound(UnivariatePolynomial([5])) == 1
+    q = UnivariatePolynomial([-6, 11, -6, 1])                         # roots 1, 2, 3
+    lo, hi = positive_root_bounds(q)
+    @test lo isa BigInt && hi isa BigInt && lo <= 1 && hi >= 3
+    @test root_bound(q) == 16 && root_bound(UnivariatePolynomial([-1, 1])) == 4
+    @test all(r -> abs(r) < root_bound(q) && abs(r) < cauchy_bound(q) && r <= kioustelidis_bound(q), 1:3)
+end
+
 @testset "rings: per-ring variable sets, no global state" begin
     R, (a, b) = polynomial_ring(Al.QQ, [:a, :b])
     S, (b2, a2) = polynomial_ring(Al.QQ, [:b, :a])       # same names, other order: another ring
@@ -215,6 +229,10 @@ end
     pj = to_polynomials_jl(u)
     @test pj isa PJ.Polynomial{Rational{BigInt}} && pj == PJ.Polynomial([1, -2, 3])
     @test UnivariatePolynomial(PJ.Polynomial([1, -2, 3])) == u
+    # reorganization by concept: the variable of a Polynomials.jl polynomial is kept
+    @test UnivariatePolynomial(PJ.Polynomial([1, -2, 3], :y)) == univariate(u, :y)
+    @test univariate(PJ.Polynomial([1, -2, 3], :y)) == univariate(u, :y)
+    @test P._convert_like(u, PJ.Polynomial([1])) == pj && P._convert_like(u, x) === u
     @test convert(PJ.Polynomial, u) == pj
     @test to_polynomials_jl(x^2 - 1) == PJ.Polynomial([-1, 0, 1])
 end

@@ -3,7 +3,6 @@
 #   descartes.jl           Descartes' rule of signs with bisection; solve_1 (SLV port)
 #   sturm.jl               Sturm sequences (h sabri; module SturmModule)
 #   vincent.jl             continued fractions / VAS (h sabri; module VincentModule)
-#   polynomial_utility.jl  h sabri's polynomial helpers (module PolynomialUtility)
 #   bivariate.jl           solve_2, solve_h_2 (SLV port)
 #   milne.jl               Milne's volume function (Milne port, Zafeirakis Zafeirakopoulos)
 #   benchmarks/, data_generators/, scripts/   h sabri's benchmarks, dataset generators, plots
@@ -29,7 +28,9 @@ Real root isolation, all on the polynomial types of `alcyon.Algebra.Polynomials`
 * [`solve_1`](@ref): the real roots as real algebraic numbers (`alcyon.Arithmetic.RootOf`).
 * [`solve_2`](@ref), [`solve_h_2`](@ref): real solutions of bivariate systems (SLV);
   [`solveMilne`](@ref): isolating boxes by Milne's volume function.
-* The modules `SturmModule`, `VincentModule`, `PolynomialUtility` keep h sabri's API.
+* The modules `SturmModule`, `VincentModule`, `PolynomialUtility` keep h sabri's API
+  (`PolynomialUtility` is a compatibility module: h sabri's names for operations of
+  `alcyon.Algebra.Polynomials`, e.g. the root bounds of `root_bounds.jl`).
 """
 module RootIsolation
 
@@ -46,12 +47,14 @@ export descartes, sturm, vincent, real_root_intervals, isolate_real_roots, desca
        root_bound, sturm_sequence, count_real_roots
 export solve_1, solve_2, solve_h_2
 export solveMilne, computeVF, computeInitialBox, computePRS, subdiv2, per, computeVF_multires, MaxBoundRoots
+# PolynomialUtility (h sabri's names of polynomial helpers) is a compatibility module since the
+# reorganization by concept: defined in compat.jl (RootIsolationBranch.PolynomialUtility; the
+# file polynomial_utility.jl is gone) and bound here by compat.jl after this module is loaded
 export SturmModule, VincentModule, PolynomialUtility
 
 include("descartes.jl")
 include("bivariate.jl")
 include("milne.jl")
-include("polynomial_utility.jl")
 include("sturm.jl")
 include("vincent.jl")
 

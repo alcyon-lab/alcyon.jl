@@ -67,13 +67,17 @@ UnivariatePolynomial(p::AA.Generic.Poly) = UnivariatePolynomial(p, Val(:convert)
 MultivariatePolynomial(p::AA.Generic.MPoly) = MultivariatePolynomial(p, Val(:convert))
 
 """
-    UnivariatePolynomial(p::Polynomials.AbstractPolynomial, v = :x; base = QQ)
+    UnivariatePolynomial(p::Polynomials.AbstractPolynomial, v = indeterminate(p); base = QQ)
+    univariate(p::Polynomials.AbstractPolynomial)
 
 A Polynomials.jl polynomial as an alcyon polynomial (exact: integer and rational coefficients
-only).
+only), in the variable `v`, by default the indeterminate of `p` (it was `:x`; the same for
+the usual `Polynomial([...])`).
 """
-UnivariatePolynomial(p::PolynomialsJL.AbstractPolynomial, v::Symbol = :x; base = Nemo.QQ) =
+UnivariatePolynomial(p::PolynomialsJL.AbstractPolynomial,
+                     v::Symbol = Symbol(PolynomialsJL.indeterminate(p)); base = Nemo.QQ) =
     UnivariatePolynomial(collect(PolynomialsJL.coeffs(p)), v; base)
+univariate(p::PolynomialsJL.AbstractPolynomial) = UnivariatePolynomial(p)
 
 """
     to_polynomials_jl(u, T = Rational{BigInt}) -> Polynomials.Polynomial{T}
@@ -83,6 +87,14 @@ UnivariatePolynomial(p::PolynomialsJL.AbstractPolynomial, v::Symbol = :x; base =
 to_polynomials_jl(u::UnivariatePolynomial, ::Type{T} = QQRat) where {T} =
     PolynomialsJL.Polynomial(T[T(c) for c in coefficients(u)], var(u))
 to_polynomials_jl(p::MultivariatePolynomial, ::Type{T} = QQRat) where {T} = to_polynomials_jl(univariate(p), T)
+
+# `u` converted back to the polynomial type of `p` (a Polynomials.jl `Polynomial` for a
+# Polynomials.jl `p`, `u` itself for an alcyon `p`): functions that accept both kinds of
+# polynomials, such as h sabri's root-isolation API, return their result this way
+# (reorganization by concept: it replaces `_u` / `_back` of RootIsolation's PolynomialUtility,
+# h sabri, whose `_u` is `univariate`).
+_convert_like(u::UnivariatePolynomial, ::AbstractAlcyonPolynomial) = u
+_convert_like(u::UnivariatePolynomial, ::PolynomialsJL.AbstractPolynomial) = to_polynomials_jl(u)
 
 Base.convert(::Type{PolynomialsJL.Polynomial}, u::UnivariatePolynomial) = to_polynomials_jl(u)
 Base.convert(::Type{PolynomialsJL.Polynomial{T}}, u::UnivariatePolynomial) where {T} = to_polynomials_jl(u, T)

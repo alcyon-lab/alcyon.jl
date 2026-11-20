@@ -38,8 +38,10 @@ using ..Algebra: QQRat                      # the exact rationals (packages/Alge
 
 export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates
-export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector,
-       serializeVector, signCount
+export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector
+# signCount and serializeVector (exported here from consolidation step 2 on) are deprecated
+# aliases since the reorganization by concept (h sabri's names are in
+# RootIsolation.PolynomialUtility): see numbers.jl
 export RootOf, rootof, get_poly, get_multiplicity, get_degree, get_approximation, get_interval,
        get_left, get_right, get_midpoint, get_sgn_left, get_sgn_right, get_sgn_deriv, set_var!,
        is_rational, refine_once!, refine!, copy_rootof

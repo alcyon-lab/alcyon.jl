@@ -108,8 +108,13 @@ end
     @test toIntegerCoefficients([1 // 2, 1 // 3, 2]) == [3, 2, 12]
     @test getBitSizeOfCoefficient(0) == 0 && getBitSizeOfCoefficient(8 // 3) == 4
     @test getBitSizeOfVector([1, 8 // 3, 1024]) == 10
-    @test serializeVector(Any[1, 2 // 3]) == "1, 2//3"
-    @test signCount([1, 0, -1, 2]) == 2
+    # reorganization by concept: serializeVector and signCount are h sabri's names in
+    # RootIsolation.PolynomialUtility again; the former Arithmetic names are deprecated aliases
+    PU = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility
+    @test PU.serializeVector(Any[1, 2 // 3]) == "1, 2//3"
+    @test PU.signCount([1, 0, -1, 2]) == 2
+    @test alcyon.Arithmetic.serializeVector(Any[1, 2 // 3]) == "1, 2//3"      # deprecated alias
+    @test alcyon.Arithmetic.signCount([1, 0, -1, 2]) == 2                     # deprecated alias
 end
 
 @testset "continued_fractions.jl (former RootIsolationBranch tests)" begin

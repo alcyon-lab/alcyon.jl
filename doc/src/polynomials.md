@@ -12,7 +12,8 @@ alcyon, used by all alcyon code.
 | `rings.jl` | coefficient rings, [`PolynomialRing`](@ref), [`polynomial_ring`](@ref), [`polyvar`](@ref); the ring cache |
 | `multivariate.jl` | [`MultivariatePolynomial`](@ref) (`MPoly` over QQ) and its operations |
 | `univariate.jl` | [`UnivariatePolynomial`](@ref) (`UPoly` over QQ) and its operations |
-| `subresultants.jl` | [`sylvester_matrix`](@ref), [`bareiss_det`](@ref), [`subresultant`](@ref), [`subresultants`](@ref), module `PRS` (`StHa`: Sylvester-Habicht sequence, `Var`) |
+| `root_bounds.jl` | bounds on the roots of univariate polynomials: [`cauchy_bound`](@ref), [`cauchy_bound_II`](@ref), [`kioustelidis_bound`](@ref), [`positive_root_bounds`](@ref), [`root_bound`](@ref) (h sabri's `Kioustelidis_Float`, `cauchyI_Float`, `cauchyII_Float`, `PLB`, `PUB` and the SLV port's `root_bound`, one copy each; reorganization by concept) |
+| `subresultants.jl` | [`sylvester_matrix`](@ref), [`bareiss_det`](@ref), [`subresultant`](@ref), [`subresultants`](@ref), module `PRS` (`StHa`: Sylvester-Habicht sequence; `Var`, `per`: sign variations and permanences) |
 | `conversions.jl` | [`to_nemo`](@ref), [`to_abstractalgebra`](@ref), [`to_polynomials_jl`](@ref) and the constructors from Nemo / AbstractAlgebra / Polynomials.jl |
 | `printing.jl` | pretty printing |
 | `sparse_interpolation.jl` | sparse interpolation of black boxes (consolidation step 4, from GFPolyhedraArithmetic): [`ben_or_tiwari`](@ref), [`sparse_interpolation`](@ref), [`berlekamp_massey`](@ref), [`minimal_polynomial`](@ref), [`interpolation_points`](@ref); GFPolyhedraArithmetic's `number_of_monomials_det`/`_det2`/`_rank`/`_rank2` (Hankel determinants and ranks), `number_of_monomials_bm_list`/`_list2`/`_pol`…`_pol4` (Berlekamp–Massey), `generating_monomials`, `generating_coefficients`, `binary_det` (public, not exported) |
@@ -102,7 +103,8 @@ bugs were fixed (see the header of `sparse_determinants.jl`).
   `sparse_determinants.jl` (moved with `git mv` in consolidation step 4).
 - **h sabri** (RootIsolation): the polynomial transformations (`transformation`,
   `revPolynomial`, `minusPolynomial` of `PolynomialUtility.jl`), now `taylor_shift`,
-  `reversal`, `reflection`.
+  `reversal`, `reflection`; the root bounds of `PolynomialUtility.jl` (Kioustelidis, Cauchy,
+  `PLB`/`PUB`), now in `root_bounds.jl`.
 - Consolidation step 2 (2026): the types, the Nemo / AbstractAlgebra backend, the ring cache,
   conversions. The SLV port itself (`solve_1`, `solve_2`, `RootOf`, ...) is now split between
   [`RootIsolation`](rootisolation.md) and [`alcyon.Arithmetic`](arithmetic.md); its notes follow.

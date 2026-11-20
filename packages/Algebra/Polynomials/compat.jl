@@ -72,13 +72,163 @@ end # module Milne
 """
     alcyon.Algebra.Polynomials.RootIsolationBranch
 
-Deprecated alias of h sabri's code from the alcyon-lab RootIsolation branch:
-`PolynomialUtility`, `SturmModule`, `VincentModule` (now in
-`alcyon.Algebra.Polynomials.RootIsolation`) and `AlgebraicNumber` (the continued fractions,
-now in `alcyon.Arithmetic`).
+Deprecated alias of h sabri's code from the alcyon-lab RootIsolation branch: `SturmModule`,
+`VincentModule` (in `alcyon.Algebra.Polynomials.RootIsolation`), `PolynomialUtility` (h sabri's
+names for operations of `alcyon.Algebra.Polynomials` and `alcyon.Arithmetic`, defined here and
+also bound as `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`) and
+`AlgebraicNumber` (the continued fractions, now in `alcyon.Arithmetic`).
 """
 module RootIsolationBranch
-using ..RootIsolation: PolynomialUtility, SturmModule, VincentModule
+using ..RootIsolation: SturmModule, VincentModule
+
+# PolynomialUtility: h sabri's polynomial helpers (RootIsolation, julia/src/PolynomialUtility/
+# PolynomialUtility.jl; from consolidation step 2 until the reorganization by concept the file
+# packages/Algebra/Polynomials/RootIsolation/polynomial_utility.jl, the module
+# RootIsolation.PolynomialUtility). Reorganization by concept: every function here is h sabri's
+# name for an operation of alcyon.Algebra.Polynomials or alcyon.Arithmetic, so the module is a
+# compatibility module: the root bounds are in Polynomials/root_bounds.jl (kioustelidis_bound,
+# cauchy_bound, cauchy_bound_II, positive_root_bounds), the conversions `_u` / `_back` are
+# `univariate` / `_convert_like` (conversions.jl), the square-free part is squarefree_part, the
+# number helpers are in alcyon.Arithmetic (numbers.jl). Sturm and Vincent call those directly.
+# serializeVector (a coefficient vector as a string, for h sabri's data sets) is defined here
+# (it was alcyon.Arithmetic.serializeVector from consolidation step 2 on; that name remains as a
+# deprecated alias, bound below). The functions accept alcyon's UnivariatePolynomial and
+# Polynomials.jl polynomials (the result is then a Polynomials.Polynomial{Rational{BigInt}}).
+"""
+    RootIsolation.PolynomialUtility
+
+The polynomial helpers of h sabri's root isolation code (sign counts, synthetic division,
+Taylor shifts, root bounds of Kioustelidis and Cauchy, ...), on alcyon's
+`UnivariatePolynomial` and on Polynomials.jl polynomials: h sabri's names for operations of
+`alcyon.Algebra.Polynomials` (`taylor_shift`, `reversal`, `reflection`, `squarefree_part`,
+`sign_variations`, `kioustelidis_bound`, `cauchy_bound`, `cauchy_bound_II`,
+`positive_root_bounds`) and of `alcyon.Arithmetic` (`gcdNumber`, `lcmNumber`, bit sizes,
+`toIntegerCoefficients`). A compatibility module (defined in `RootIsolationBranch`).
+"""
+module PolynomialUtility
+
+import Polynomials as PolynomialsJL
+using ....Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, coefficients, degree,
+    leading_coefficient, taylor_shift, reversal, reflection, is_squarefree, var, univariate,
+    squarefree_part, sign_variations, kioustelidis_bound, cauchy_bound, cauchy_bound_II,
+    positive_root_bounds, constant_value, _convert_like
+using ....Algebra: QQRat
+using .....Arithmetic: gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient,
+    getBitSizeOfVector
+
+const PJPoly = PolynomialsJL.AbstractPolynomial
+const AnyPoly = Union{UnivariatePolynomial,PJPoly}
+
+"""lcm of numbers (alcyon.Arithmetic.lcmNumber; the name of PolynomialUtility)"""
+const lcm = lcmNumber
+
+"""
+    signCount(v) -- the number of sign changes in `v`, zeros skipped: h sabri's name for
+`Polynomials.sign_variations` (it was `alcyon.Arithmetic.signCount` from consolidation step 2
+until the reorganization by concept).
+"""
+signCount(v) = sign_variations(v)
+
+"""    serializeVector(cfs) -- "c1, c2, ..." (the coefficient vectors of h sabri's data sets)"""
+# from packages/Arithmetic/numbers.jl (serializeVector; h sabri, PolynomialUtility), moved back
+# here in the reorganization by concept
+serializeVector(cfs) = join(map(item -> string(item), cfs), ", ")
+
+"""
+Gives the leading coefficient of polynomial
+"""
+leading(polynom::PJPoly) = polynom[lastindex(polynom)]
+leading(polynom::UnivariatePolynomial) = iszero(polynom) ? zero(QQRat) : leading_coefficient(polynom)
+
+"""
+Divides polynomial to (x-a) and gives the quotient and the remainder
+"""
+function syntheticDivision(polynom::AnyPoly, a)
+  u = univariate(polynom)
+  q, r = divrem(u, UnivariatePolynomial([-a, 1], var(u)))
+  return _convert_like(q, polynom), QQRat(constant_value(r))
+end
+
+"""
+Divides polynomial to divisor and return minus of remainder polynomial
+"""
+minusRemainder(polynom::AnyPoly, divisor::AnyPoly) =
+  _convert_like(-rem(univariate(polynom), univariate(divisor)), polynom)
+
+"""
+Checks whether polynomial is squarefree
+"""
+isSquareFree(polynom::AnyPoly) = is_squarefree(univariate(polynom))
+
+"""
+Square-free part p / gcd(p, p') (the name is the original one; it is not a factorization):
+h sabri's name of `Polynomials.squarefree_part` (monic result)
+"""
+squareFreeFactorization(polynom::AnyPoly) = _convert_like(squarefree_part(univariate(polynom)), polynom)
+
+"""
+Converts to monic polynomial
+"""
+toMonic(polynom::AnyPoly) = (u = univariate(polynom); _convert_like(u / leading_coefficient(u), polynom))
+
+"""
+Returns the (monic) gcd of two input polynomials
+"""
+gcd(polynom1::AnyPoly, polynom2::AnyPoly) =
+  _convert_like(Base.gcd(univariate(polynom1), univariate(polynom2)), polynom1)
+
+"""
+Long division: (quotient, remainder), or nothing if the divisor has a larger degree
+"""
+function divide(dividend::AnyPoly, divisor::AnyPoly)
+  u, w = univariate(dividend), univariate(divisor)
+  degree(u) < degree(w) && return nothing
+  q, r = divrem(u, w)
+  return _convert_like(q, dividend), _convert_like(r, dividend)
+end
+
+"""
+Divides polynomial by X assuming constant coefficient is zero
+"""
+divideX(polynom::AnyPoly) =
+  (u = univariate(polynom); _convert_like(UnivariatePolynomial(coefficients(u)[2:end], var(u)), polynom))
+
+"""
+Calculates p(x+a)
+"""
+transformation(polynom::AnyPoly, a) = _convert_like(taylor_shift(univariate(polynom), a), polynom)
+"""
+Calculates p(1/x)
+"""
+revPolynomial(polynom::AnyPoly) = _convert_like(reversal(univariate(polynom)), polynom)
+"""
+Calculates p(1/(x+a))
+"""
+revTransformation(polynom::AnyPoly, a) = transformation(revPolynomial(polynom), a)
+"""
+Calculates p(-x)
+"""
+minusPolynomial(polynom::AnyPoly) = _convert_like(reflection(univariate(polynom)), polynom)
+
+"""
+Calculates lower bound (reciprocal of reverse polynomial upper bound): the Kioustelidis bound
+of the positive roots, `Polynomials.kioustelidis_bound`
+"""
+Kioustelidis_Float(poly::AnyPoly) = kioustelidis_bound(univariate(poly))
+
+"""the lower bound of the positive roots, `Polynomials.positive_root_bounds(p)[1]`"""
+PLB(polynom::AnyPoly) = positive_root_bounds(univariate(polynom))[1]
+
+"""the upper bound of the positive roots (the Kioustelidis bound rounded up)"""
+PUB(polynom::AnyPoly) = ceil(BigInt, kioustelidis_bound(univariate(polynom)))
+
+"""the second Cauchy bound of the roots, `Polynomials.cauchy_bound_II`"""
+cauchyII_Float(polynom::AnyPoly) = cauchy_bound_II(univariate(polynom))
+
+"""the Cauchy bound of the roots, `Polynomials.cauchy_bound`, as a `BigFloat`"""
+cauchyI_Float(polynom::AnyPoly) = BigFloat(cauchy_bound(univariate(polynom)))
+
+end # module PolynomialUtility
 
 """
     RootIsolationBranch.AlgebraicNumber
@@ -94,3 +244,11 @@ export ContinuedFraction
 end # module AlgebraicNumber
 
 end # module RootIsolationBranch
+
+# h sabri's PolynomialUtility keeps its path alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility
+# (RootIsolation exports the name; the module is defined above, after RootIsolation is loaded)
+Core.eval(RootIsolation, :(const PolynomialUtility = $(RootIsolationBranch.PolynomialUtility)))
+# deprecated alias: alcyon.Arithmetic.serializeVector (consolidation step 2 until the
+# reorganization by concept) is PolynomialUtility.serializeVector
+Core.eval(parentmodule(_Algebra).Arithmetic,
+          :(const serializeVector = $(RootIsolationBranch.PolynomialUtility.serializeVector)))
