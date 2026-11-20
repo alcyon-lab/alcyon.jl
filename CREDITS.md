@@ -25,7 +25,7 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
   is not certain from git alone.
 - Generated `doc/assets/` files come from Documenter.jl (MIT License).
 
-### Unmerged upstream branches (kept as `alcyon-lab/*` remote-tracking branches)
+### Unmerged upstream branches (kept as local `alcyon-lab/*` branches)
 
 These branches of https://gitlab.com/alcyon-lab/alcyon.jl were imported with their history
 but are not merged into the main code yet:
