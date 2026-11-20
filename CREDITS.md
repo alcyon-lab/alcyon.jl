@@ -22,7 +22,7 @@ When you add or merge code, add an entry here.
   (`ChamberComplex`), visualization (`VisualizeDecomposition`), a GUI (`gui.jl`),
   benchmarks, tests, documentation, the project report and presentations.
 - The full upstream commit history was kept in this repository through `git subtree`.
-  To see it, run `git log -- modules/MinkowskiDecomposition`.
+  To see it, run `git log fd40658^2` (the upstream side of the merge commit `fd40658`).
 
 #### Third-party material inside this component
 
