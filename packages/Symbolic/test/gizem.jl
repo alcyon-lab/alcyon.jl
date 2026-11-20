@@ -3,7 +3,7 @@
 # src/Test.jl.
 #
 # Consolidation step 1: that code is now part of alcyon.Symbolic (packages/Symbolic/
-# Expressions.jl, Piecewise.jl, Util.jl; demo packages/Symbolic/examples/gizem_demo.jl), so these
+# Expressions.jl, Piecewise.jl, Util.jl; demo packages/Symbolic/scripts/gizem_demo.jl), so these
 # tests run against alcyon.Symbolic instead of a sandbox copy of the standalone files. The old
 # module names GI (Init), GS (Structures), GT (Types), GU (Util) all point to alcyon.Symbolic.
 #
@@ -15,7 +15,7 @@ using alcyon
 const SYMBOLIC_DIR = normpath(joinpath(@__DIR__, ".."))
 
 module GizemDemoSandbox
-    # packages/Symbolic/examples/gizem_demo.jl is the author's demo script (module SymbolicDemo)
+    # packages/Symbolic/scripts/gizem_demo.jl is the author's demo script (module SymbolicDemo)
 end
 
 const GI = alcyon.Symbolic
@@ -178,10 +178,10 @@ quietly(f) = redirect_stdout(f, devnull)
         @test GU.putUniqElement(Any[1], Any[2, 1, 3]) == Any[1, 2, 3]
     end
 
-    @testset "demo script (packages/Symbolic/examples/gizem_demo.jl) runs" begin
+    @testset "demo script (packages/Symbolic/scripts/gizem_demo.jl) runs" begin
         ok = quietly() do
             try
-                Core.eval(GizemDemoSandbox, :(include($(joinpath(SYMBOLIC_DIR, "examples", "gizem_demo.jl")))))
+                Core.eval(GizemDemoSandbox, :(include($(joinpath(SYMBOLIC_DIR, "scripts", "gizem_demo.jl")))))
                 true
             catch e
                 @error "gizem_demo.jl failed" exception = e

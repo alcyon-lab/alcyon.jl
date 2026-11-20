@@ -10,7 +10,7 @@ which `alcyon.LinearAlgebra.POGASymbolic` uses.)
 | `Expressions.jl` | expression utilities: `symbols`, `substitute`, `evaluate`, `getSymbols`, `getIndices`, `getOperations`, `getExpressions`, `isIndex`, `isOperation` |
 | `Piecewise.jl` | piecewise structures: `Constraint`, `CaseCondition` (alias `Condition`), `CaseValue`, `IndexSet`, `Case`, `simplify`; constructors `createConstraint`, `createCondition`, `createIndexSet`, `createValue` |
 | `Util.jl` | `putUniqElement` |
-| `examples/gizem_demo.jl` | a demo of the index-set constructors |
+| `scripts/gizem_demo.jl` | a demo of the index-set constructors |
 | `test/` | tests (`runtests.jl`, `gizem.jl`), run from the root `test/runtests.jl` |
 
 No method is added to Base functions on Base types: arithmetic on the symbolic part of a

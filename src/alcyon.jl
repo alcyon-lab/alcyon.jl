@@ -14,7 +14,7 @@ using .Algebra
 include("LinearAlgebra.jl")
 using .LinearAlgebra
 
-include("../packages/Geometry/src/Geometry.jl")
+include("../packages/Geometry/Geometry.jl")
 using .Geometry
 
 include("Polyhedra.jl")

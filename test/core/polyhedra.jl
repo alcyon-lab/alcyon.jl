@@ -1,4 +1,4 @@
-# Tests for alcyon.Polyhedra (src/Polyhedra.jl, which includes packages/Geometry/src/
+# Tests for alcyon.Polyhedra (src/Polyhedra.jl, which includes packages/Geometry/
 # Vertex.jl, Ray.jl, Polyhedron.jl, Polytope.jl, Cone.jl, Fan.jl, AbstractPolyhedron.jl, ...).
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
 #
