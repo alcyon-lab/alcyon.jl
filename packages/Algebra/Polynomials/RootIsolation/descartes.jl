@@ -11,6 +11,8 @@
 # Consolidation step 2 (2026): works on UnivariatePolynomial; `descartes` gives the isolating
 # intervals in the common format of this module.
 
+using ....Citation: cite     # the papers implemented here, cited inside the functions
+
 """Descartes bound on the number of roots of p in the open interval (a, b)."""
 function descartes_count(p::UnivariatePolynomial, a, b)
     q = scale(taylor_shift(p, a), b - a)  # roots in (0,1)
@@ -41,6 +43,7 @@ with rational endpoints that are not roots and that contains no rational root;
 the intervals isolate the roots of `p_deflated` = p / prod (x - r) over the rational roots r.
 """
 function isolate_real_roots(p::UnivariatePolynomial)
+    cite("DBLP:conf/issac/CollinsA76")   # real root isolation by Descartes' rule of signs
     rats = QQRat[]
     ints = Tuple{QQRat,QQRat}[]
     degree(p) <= 0 && return rats, ints, p
@@ -102,10 +105,12 @@ end
     descartes(p) -> Vector{Tuple{Rational{BigInt},Rational{BigInt}}}
 
 The real roots of the univariate polynomial `p` (any, not necessarily square-free), isolated
-by Descartes' rule of signs and bisection: sorted, pairwise disjoint intervals, `(r, r)` for
+by Descartes' rule of signs and bisection (Collins and Akritas,
+[DBLP:conf/issac/CollinsA76](@cite)): sorted, pairwise disjoint intervals, `(r, r)` for
 a rational root `r` and the open interval `(a, b)` for each other root.
 """
 function descartes(p::AbstractAlcyonPolynomial)
+    cite("DBLP:conf/issac/CollinsA76")
     u = UPoly(univariate(p))
     degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
     rats, ints, _ = isolate_real_roots(squarefree_part(u))

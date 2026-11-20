@@ -5,6 +5,14 @@ greet() = print("alcyon: a computational platform for algebra, combinatorics, ge
 # Submodules of alcyon. Every subpackage is a folder packages/<Concept>/ with its module file
 # <Concept>.jl (consolidation steps 1-5, 2026); the load order below follows the dependencies.
 
+# alcyon.Citation (packages/Citation) is loaded first: it has no dependency inside alcyon, and
+# every subpackage may `using ..Citation: cite` to cite the papers it implements inside its
+# functions (`cite("DBLP:…")`, a no-op unless citations are enabled; the documentation lists
+# them by function).
+include("../packages/Citation/Citation.jl")   # subpackage packages/Citation
+using .Citation
+export Citation
+
 include("../packages/Symbolic/Symbolic.jl")   # subpackage packages/Symbolic (alcyon.Symbolic)
 using .Symbolic
 """
@@ -65,10 +73,6 @@ Core.eval(Geometry.PTOPO, :(const draw_svg = $(Visualization.draw_svg)))
 
 include("../packages/Optimization/Optimization.jl")   # subpackage packages/Optimization
 using .Optimization
-
-include("../packages/Citation/Citation.jl")   # subpackage packages/Citation
-using .Citation
-export Citation
 
 include("../packages/MathData/MathData.jl")   # subpackage packages/MathData
 export MathData

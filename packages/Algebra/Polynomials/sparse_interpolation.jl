@@ -917,6 +917,8 @@ box is evaluated at its powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`.
 """
 interpolation_points(n::Integer) = [BigInt(Primes.nextprime(1, i)) for i in 1:n]
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
+
 """
     berlekamp_massey(s) -> (L, Λ)
 
@@ -927,10 +929,12 @@ connection polynomial `1 + Λ_1 z + … + Λ_L z^L`. If `s_k = Σ_{j=1}^t c_j m_
 `m_j` and `length(s) ≥ 2t`, then `L = t` and the `m_j` are the roots of
 `z^L + Λ_1 z^{L-1} + … + Λ_L` (`reverse(Λ)`, see [`minimal_polynomial`](@ref)).
 
-The textbook algorithm; GFPolyhedraArithmetic's black-box variants (with early termination)
-are `number_of_monomials_bm_list` … `number_of_monomials_bm_pol4`.
+The textbook algorithm ([DBLP:journals/tit/Massey69](@cite)); GFPolyhedraArithmetic's
+black-box variants (with early termination) are `number_of_monomials_bm_list` …
+`number_of_monomials_bm_pol4`.
 """
 function berlekamp_massey(s::AbstractVector)
+    cite("DBLP:journals/tit/Massey69")   # the Berlekamp–Massey algorithm
     x = [s[i] isa Union{Integer,Rational} ? Rational{BigInt}(s[i]) : s[i] for i in eachindex(s)]
     isempty(x) && return 0, [1]
     o = one(x[1])
@@ -971,6 +975,8 @@ of the linearly recurrent sequence `s` (highest degree first), by [`berlekamp_ma
 """
 minimal_polynomial(s::AbstractVector) = berlekamp_massey(s)[2]
 
+_nemo_QQ(x::Union{Integer,Rational}) = Nemo.QQ(x)
+_nemo_QQ(x) = x
 """
     ben_or_tiwari(blackbox, n; zero_ = 4, method = :bm) -> Dict{Vector{Int}, Rational{BigInt}}
 
@@ -981,12 +987,12 @@ zero discrepancies of Berlekamp–Massey (`method = :bm`, `number_of_monomials_b
 Hankel determinants (`method = :det`, `number_of_monomials_det`); then the monomials are the
 roots of the minimal polynomial, factored over the primes of [`interpolation_points`](@ref)
 (`generating_monomials`), and the coefficients solve a transposed Vandermonde system
-(`generating_coefficients`). Ben-Or and Tiwari (1988); the algorithms of GFPolyhedraArithmetic
+(`generating_coefficients`). Ben-Or and Tiwari [DBLP:conf/stoc/Ben-OrT88](@cite), with
+Berlekamp–Massey [DBLP:journals/tit/Massey69](@cite); the algorithms of GFPolyhedraArithmetic
 (Betsani, Zafeirakis Zafeirakopoulos).
 """
-_nemo_QQ(x::Union{Integer,Rational}) = Nemo.QQ(x)
-_nemo_QQ(x) = x
 function ben_or_tiwari(blackbox, n::Integer; zero_::Integer = 4, method::Symbol = :bm)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/tit/Massey69")
     blackbox_q = pt -> _nemo_QQ(blackbox(pt))    # exact values in Nemo's QQ
     t, vals = if method === :bm
         r = number_of_monomials_bm_list(blackbox_q, n, zero_)
@@ -1019,6 +1025,7 @@ negative exponents; use `ben_or_tiwari` for Laurent polynomials). The second for
 the black box `pt -> p(pt)` (a check of the algorithm).
 """
 function sparse_interpolation(blackbox, vars::AbstractVector{Symbol}; kw...)
+    cite("DBLP:conf/stoc/Ben-OrT88")
     terms = ben_or_tiwari(blackbox, length(vars); kw...)
     any(e -> any(<(0), e), keys(terms)) &&
         throw(ArgumentError("the black box is a Laurent polynomial (negative exponents); use ben_or_tiwari"))

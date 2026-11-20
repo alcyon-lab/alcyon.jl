@@ -202,13 +202,17 @@ end
 """Properness test: the gcd of the associated polynomials is constant."""
 is_proper(c::Curve) = degree(_gcd_h(c)) <= 0
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
+
 """
     make_proper(c) -> (Q, (Ck, Cl))
 
-Algorithm of Sonia Perez-Diaz: a proper reparametrization `Q` (list of
-`(numerator, denominator)` pairs in `T`) and `R = Ck/Cl` with `phi = Q o R`.
+Algorithm of Sonia Perez-Diaz [DBLP:journals/cagd/Perez-Diaz06](@cite): a proper
+reparametrization `Q` (list of `(numerator, denominator)` pairs in `T`) and `R = Ck/Cl` with
+`phi = Q o R`.
 """
 function make_proper(c::Curve)
+    cite("DBLP:journals/cagd/Perez-Diaz06")
     T, S = c.T, c.S
     Sv, Tv = polyvar(S), polyvar(T)
     TH = _gcd_h(c) * (Sv - Tv)
@@ -239,7 +243,9 @@ function make_proper(c::Curve)
     Q, (Ck, Cl)
 end
 
+"""    get_phi(c::Curve) -> [(p_1, q_1), ...]   the (proper) parametrization `phi = p ./ q` of the curve"""
 get_phi(c::Curve) = [(c.NP[i], c.DP[i]) for i in 1:c.n]
+"""    get_assoc(c::Curve) -> [h_1(s, t), ...]   the associated polynomials `h_i = p_i(s) q_i(t) - p_i(t) q_i(s)` (divided by `s - t`)"""
 get_assoc(c::Curve) = c.h
 
 # ---------------------------------------------------------------------------
@@ -259,6 +265,7 @@ function example(n::Integer)
     ]
     curves[n]
 end
+"""    curve_example(n) -> (p, q)   the `n`-th example curve of the PTOPO Maple module (`n` in 1:6), in the variable `t`"""
 curve_example(n::Integer) = example(n)
 
 # ---------------------------------------------------------------------------
@@ -271,8 +278,9 @@ _sortalg(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 """Compute poles, point at infinity, double points, cusps, extreme points,
 intersections with the bounding box, the sorted parameter list `Tt` and the
-isolated points (Maple `compute_points`)."""
+isolated points (Maple `compute_points`; PTOPO [DBLP:journals/jsc/KatsamakiRTZ23](@cite))."""
 function compute_points(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")
     c.n == 2 || error("PTOPO: the topology is only ported for plane curves (n = 2)")
     compute_poles(c)
     compute_point_at_infinity(c)
@@ -478,6 +486,7 @@ function print_list_points(io::IO, c::Curve, L, str)
 end
 _pts(c::Curve, L) = [(t, _phi_at(c, get_midpoint(t))) for t in L]
 
+"""    poles(c::Curve; io = stdout) -- the parameters (`RootOf`) of the poles of a plane curve after `topology`; printed when `c.verbose`"""
 function poles(c::Curve; io::IO = stdout)
     if c.verbose
         println(io, "* Poles:  ")
@@ -485,6 +494,7 @@ function poles(c::Curve; io::IO = stdout)
     end
     c.Pt
 end
+"""    point_at_infinity(c::Curve; io = stdout) -- the point at infinity (coordinates) or `nothing`; printed when `c.verbose`"""
 function point_at_infinity(c::Curve; io::IO = stdout)
     if c.p_inf !== nothing && c.verbose
         println(io, "* Point at infinity:")
@@ -496,10 +506,15 @@ function _printed(c, io, title, L)
     c.verbose && (println(io, title); print_list_points(io, c, L, ""))
     _pts(c, L)
 end
+"""    extreme_points(c::Curve; io = stdout) -> [(t, (x, y)), ...]   the extreme points (parameter, coordinates at the interval midpoint); printed when `c.verbose`"""
 extreme_points(c::Curve; io::IO = stdout) = _printed(c, io, "* Extreme points:", c.Et)
+"""    boundary_points(c::Curve; io = stdout) -> [(t, (x, y)), ...]   the intersections with the bounding box"""
 boundary_points(c::Curve; io::IO = stdout) = _printed(c, io, "* Boundary points:", c.Bdt)
+"""    cusps(c::Curve; io = stdout) -> [(t, (x, y)), ...]   the cusps"""
 cusps(c::Curve; io::IO = stdout) = _printed(c, io, "* Cusps:", c.Ct)
+"""    double_points(c::Curve; io = stdout) -> [(t, (x, y)), ...]   the double (multiple) points, one entry per parameter"""
 double_points(c::Curve; io::IO = stdout) = _printed(c, io, "* Double points:", c.Dt)
+"""    isolated_points(c::Curve; io = stdout) -- the isolated real points (found numerically, not certified)"""
 function isolated_points(c::Curve; io::IO = stdout)
     if c.verbose
         println(io, "* Isolated points:")
@@ -507,12 +522,14 @@ function isolated_points(c::Curve; io::IO = stdout)
     end
     c.IP_lst
 end
+"""    point_summary(c::Curve; io = stdout) -- print every kind of point of interest (isolated, at infinity, poles, extreme, boundary, cusps, double points)"""
 function point_summary(c::Curve; io::IO = stdout)
     isolated_points(c; io); point_at_infinity(c; io); poles(c; io); extreme_points(c; io)
     boundary_points(c; io); cusps(c; io); double_points(c; io)
     nothing
 end
 
+"""    get_box(c::Curve) -- the bounding box `[xmin, xmax, ymin, ymax]` used by the topology computation"""
 get_box(c::Curve) = c.box
 
 # ---------------------------------------------------------------------------
@@ -522,9 +539,12 @@ get_box(c::Curve) = c.box
     topology(c) -> Vector{Vector{RootOf}}
 
 Compute all points and split the sorted parameters at the poles into sequences
-`Sq`; consecutive parameters of a sequence bound a topologically trivial arc.
+`Sq`; consecutive parameters of a sequence bound a topologically trivial arc. The algorithm
+of PTOPO [DBLP:journals/jsc/KatsamakiRTZ23](@cite), [DBLP:conf/issac/KatsamakiRTZ20](@cite)
+(the Maple package: [DBLP:journals/cca/KatsamakiRTZ20](@cite)).
 """
 function topology(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20"); cite("DBLP:journals/cca/KatsamakiRTZ20")
     _log(c, "* Compute topology... \n")
     compute_points(c)
     Sq = Vector{RootOf}[]

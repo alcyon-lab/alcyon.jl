@@ -30,6 +30,7 @@ using ..Geometry: PolyhedralCone, CombinationOfCones, EliminateCoordinates,
     substitute_cone, generating_function
 using ..Symbolic: Value
 using ..Algebra: RationalGeneratingFunction, to_fraction, poga_string
+using ..Citation: cite       # the papers implemented here, cited inside the functions
 
 export PolyhedralOmega, MacmahonLifting, polyhedral_omega
 
@@ -43,6 +44,7 @@ rays the columns of `[I; A]`. From POGA (İsmail Tapan), src/MacmahonLifting.jl 
 `T<:Value`, POGASymbolic `T<:Number`; consolidation step 1: any entry type).
 """
 function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T})::PolyhedralCone{T} where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the MacMahon lifting
     size_a = size(A)
     Id = _identity_matrix(T, size_a[2])
     new_matrix = vcat(Id, A)
@@ -82,9 +84,13 @@ Polyhedral Omega for `A x ≥ b, x ≥ 0` (an equation is given as two inequalit
 combination of cones, their fundamental parallelepipeds and the rational generating function
 `r` in `x1, …, x_(n+m)` (an AbstractAlgebra fraction, or a String with `rf_as_string`); the
 first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s.
-From POGA (İsmail Tapan), src/POGA.jl.
+From POGA (İsmail Tapan), src/POGA.jl. References: the Polyhedral Omega algorithm
+[DBLP:journals/corr/BreuerZ15](@cite) and its Julia package POGA
+[DBLP:journals/cca/AyyildizDTZ24](@cite).
 """
 function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; rf_as_string::Bool=false) where {T<:Value}
+    cite("DBLP:journals/corr/BreuerZ15")   # the algorithm
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
     macmahon_cone = MacmahonLifting(A, b)
     # println("Macmahon Cone")
     # println(summary(macmahon_cone))
@@ -200,9 +206,12 @@ of the generating functions of the cones (the same function as the fraction of
 `PolyhedralOmega`). For a bounded solution set,
 `count_lattice_points(polyhedral_omega(A, b))` is the number of solutions. With an objective
 `f`, one generating function for each value of the symbolic apex entry in `values`.
-(consolidation step 4)
+(consolidation step 4) References: [DBLP:journals/corr/BreuerZ15](@cite),
+[DBLP:journals/cca/AyyildizDTZ24](@cite).
 """
 function polyhedral_omega(A::Base.Matrix, b::Base.Vector)
+    cite("DBLP:journals/corr/BreuerZ15")
+    cite("DBLP:journals/cca/AyyildizDTZ24")
     cones = EliminateCoordinates(MacmahonLifting(Base.Matrix{Value}(A), Base.Vector{Value}(b)), size(b, 1))
     gf = RationalGeneratingFunction{Int}(size(A, 2))
     for (cone, count) in cones.cones
@@ -234,6 +243,7 @@ module POGA
         ComputeRationalFunctionStr, EliminateLastCoordinate, EliminateCoordinates,
         EnumerateFundamentalParallelepiped, substitute_cone, flip, isforward, primitive, vrep_matrix
     using ...LinearAlgebra: MacmahonLifting, PolyhedralOmega
+    "Deprecated name of `alcyon.Geometry.PolyhedralCone` (POGA's `Cone`)."
     const Cone = PolyhedralCone   # deprecated name
     export
         # Types

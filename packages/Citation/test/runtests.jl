@@ -200,4 +200,89 @@ reset_citations!() = empty!(C.__citation_list)
         @test_skip C.dblp_bib_record("journals/cacm/Kernighan73") isa String
         @test_skip C.dblp_get_bibfile(Dict(), 1) isa String
     end
+
+    @testset "citations in Julia sources, by function (sources.jl)" begin
+        mktempdir(@__DIR__; prefix = "tmp_citation_") do dir
+            src = joinpath(dir, "code.jl")
+            write(src, """
+            # a comment with cite("not a call")
+            using Something
+            cite("top level")
+            \"\"\"
+                f(x)
+            a docstring mentioning cite("in a docstring")
+            \"\"\"
+            function f(x)
+                cite("DBLP:journals/cacm/Kernighan73")
+                return x + 1
+            end
+            g(x) = (cite("short form"); x)
+            h(x::T) where {T} = begin
+                cite("where form")
+                x
+            end
+            M.k(x) = cite("qualified name")
+            (p::Callable)(x) = Citation.cite("functor")
+            module Outer
+                module Inner
+                    function nested()
+                        cite("in a nested module"); cite("twice")
+                    end
+                end
+                function outer(y)
+                    s = "cite(\\"in a string\\")"
+                    map(y) do z
+                        cite("in a do block")
+                    end
+                end
+            end
+            function anon()
+                map(x -> cite("in an anonymous function"), 1:2)
+            end
+            function noname end
+            """)
+            cs = C.citations_in_file(src)
+            @test cs isa Vector{C.SourceCitation}
+            keys_found = [c.key for c in cs]
+            @test keys_found == ["top level", "DBLP:journals/cacm/Kernighan73", "short form",
+                                 "where form", "qualified name", "functor", "in a nested module",
+                                 "twice", "in a do block", "in an anonymous function"]
+            @test !("not a call" in keys_found) && !("in a docstring" in keys_found) &&
+                  !("in a string" in keys_found)
+            byfunc = Dict(c.key => c.func for c in cs)
+            @test byfunc["top level"] === nothing
+            @test byfunc["DBLP:journals/cacm/Kernighan73"] == "f"
+            @test byfunc["short form"] == "g"
+            @test byfunc["where form"] == "h"
+            @test byfunc["qualified name"] == "M.k"
+            @test byfunc["functor"] == "Callable"
+            @test byfunc["in a nested module"] == "nested" && byfunc["twice"] == "nested"
+            @test byfunc["in a do block"] == "outer"
+            @test byfunc["in an anonymous function"] == "anon"
+            bymod = Dict(c.key => c.modules for c in cs)
+            @test bymod["top level"] == String[] && bymod["in a nested module"] == ["Outer", "Inner"]
+            @test bymod["in a do block"] == ["Outer"]
+            @test all(c -> c.file == src, cs)
+            srclines = readlines(src)
+            for c in cs      # the line of the call
+                @test occursin("cite(\"" * c.key * "\")", srclines[c.line])
+            end
+            @test C.citation_keys(cs) == sort(unique(keys_found))
+            @test C.dblp_key("DBLP:journals/cacm/Kernighan73") == "journals/cacm/Kernighan73"
+            @test C.dblp_key("a query") === nothing
+
+            # a directory scan: skips the unloaded folders and tests, sorted by path
+            mkpath(joinpath(dir, "sub", "test")); mkpath(joinpath(dir, "sub", "scripts"))
+            write(joinpath(dir, "sub", "topic.jl"), "k(x) = cite(\"in a subfolder\")\n")
+            write(joinpath(dir, "sub", "test", "runtests.jl"), "cite(\"in a test\")\n")
+            write(joinpath(dir, "sub", "scripts", "s.jl"), "cite(\"in a script\")\n")
+            write(joinpath(dir, "notes.txt"), "cite(\"not julia\")\n")
+            all_cs = C.citations_in_directory(dir)
+            @test [c.key for c in all_cs] == vcat(keys_found, ["in a subfolder"])
+            @test "in a test" in [c.key for c in C.citations_in_directory(dir; exclude = ("scripts",))]
+            @test isempty(C.citations_in_directory(joinpath(dir, "sub", "scripts"); exclude = ()) |>
+                          x -> filter(c -> c.key != "in a script", x))
+            @test_throws SystemError C.citations_in_file(joinpath(dir, "missing.jl"))
+        end
+    end
 end

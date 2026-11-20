@@ -19,6 +19,15 @@
 # alcyon.Algebra.RationalGeneratingFunction (the signed sum of the generating functions of the
 # cones), then built in the Symbolics variables (`to_expression`, as ComputeRationalFunction(
 # cone, fpp, x) did per cone); CallableRationalFunction wraps it.
+"""
+    alcyon.LinearAlgebra.POGASymbolic
+
+Polyhedral Omega with Symbolics.jl output (İsmail Tapan's POGA, `symbolic.jl` branch): the
+same algorithm as `alcyon.LinearAlgebra.PolyhedralOmega`, on the shared cones of
+`alcyon.Geometry`, returning the generating function as a [`CallableRationalFunction`](@ref)
+in Symbolics variables. Kept side by side with the AbstractAlgebra-based version.
+References: [DBLP:journals/corr/BreuerZ15](@cite), [DBLP:journals/cca/AyyildizDTZ24](@cite).
+"""
 module POGASymbolic
 
 using Symbolics
@@ -30,13 +39,27 @@ using ...LinearAlgebra: MacmahonLifting
 import ...Algebra
 using ...Algebra: RationalGeneratingFunction, to_expression, poga_string
 using ...Geometry: generating_function
+using ...Citation: cite      # the papers implemented here, cited inside the functions
 
+"Deprecated name of `alcyon.Geometry.PolyhedralCone` (POGASymbolic's `Cone`)."
 const Cone = PolyhedralCone   # deprecated name
 
 include("CallableRationalFunction.jl")
 include("SymbolicUtils.jl")
 
+"""
+    POGASymbolic.PolyhedralOmega(A, b; rf_as_string = false) -> (cones, fpps, rf)
+    POGASymbolic.PolyhedralOmega(A, b, f, values; rf_as_string = false) -> (cones, fpps, rfs)
+
+Polyhedral Omega (İsmail Tapan's POGA, `symbolic.jl` branch) for the system `A x ≥ b`: the
+signed combination of cones of `EliminateCoordinates`, their fundamental parallelepipeds, and
+the generating function as a [`CallableRationalFunction`](@ref) in Symbolics.jl variables
+`x[1:n]` (or as POGA's string with `rf_as_string`). With an objective `f` and `values`, one
+generating function per value of the symbolic apex entry. Same algorithm as
+`alcyon.LinearAlgebra.PolyhedralOmega`, with Symbolics.jl output.
+"""
 function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) where {T<:Number}
+    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")
     macmahon_cone = MacmahonLifting(A, b)
     # println("Macmahon Cone")
     # println(summary(macmahon_cone))
@@ -83,6 +106,7 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) w
 end
 
 function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vector{T}; rf_as_string::Bool=false) where {T<:Number}
+    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")
     @variables α
     macmahon_cone = MacmahonLifting(A, b, f, α)
     # println("Macmahon Cone")

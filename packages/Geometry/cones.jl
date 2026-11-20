@@ -190,6 +190,8 @@ end
 # PolyhedralCone
 # =============================================================================================
 
+using ..Citation: cite       # the papers implemented here, cited inside the functions
+
 # from alcyon packages/Geometry/src/Cone.jl (Zafeirakis Zafeirakopoulos)
 abstract type ConeProperty end
 abstract type simplicial <: ConeProperty end
@@ -197,6 +199,11 @@ abstract type pointed <: ConeProperty end
 abstract type fulldimensional <: ConeProperty end
 abstract type forward <: ConeProperty end
 
+"""
+    AbstractCone <: AbstractPolyhedron
+
+Supertype of cones; [`PolyhedralCone`](@ref) is its concrete type.
+"""
 abstract type AbstractCone <: AbstractPolyhedron end
 
 """
@@ -605,6 +612,7 @@ The combination of (forward) cones whose sum is the projection of `cone` that dr
 coordinate, intersected with the halfspace (last coordinate ≥ 0) as in Polyhedral Omega.
 """
 function EliminateLastCoordinate(cone::PolyhedralCone{T})::CombinationOfCones{T} where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the elimination step
     result = CombinationOfCones{T}()
     last_apex = cone.apex[end]
     indices = []

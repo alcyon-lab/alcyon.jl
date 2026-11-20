@@ -130,6 +130,7 @@ function cone_sum(pieces, nvars::Integer)
 end
 
 # --- simplification by sparse interpolation ---------------------------------------------------
+using ..Citation: cite       # the papers implemented here, cited inside the functions
 
 """
     count_monomials(f; zero_ = 4, method = number_of_monomials_bm_pol4)
@@ -137,12 +138,14 @@ end
 The number of monomials of the Laurent polynomial `f` (e.g. the generating function of a
 polytope, whose monomials are its lattice points), found by black-box sparse interpolation:
 `f` is evaluated (exactly, in Nemo's QQ) at the powers of the first primes and the monomials are
-counted by Berlekamp–Massey with `zero_` consecutive zero discrepancies (any of
-GFPolyhedraArithmetic's `number_of_monomials_bm_*` can be given as `method`). This is the
-method of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+counted by Berlekamp–Massey [DBLP:journals/tit/Massey69](@cite) with `zero_` consecutive zero
+discrepancies (any of GFPolyhedraArithmetic's `number_of_monomials_bm_*` can be given as
+`method`). This is the method of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos),
+sparse interpolation in the sense of Ben-Or and Tiwari [DBLP:conf/stoc/Ben-OrT88](@cite).
 """
 function count_monomials(f::RationalGeneratingFunction; zero_::Integer = 4,
                          method = Polynomials.number_of_monomials_bm_pol4)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:conf/stoc/Ben-OrT88")
     bb = load_rat_blackbox(f)
     return method(bb.honest, bb.nvars, zero_)[1]
 end

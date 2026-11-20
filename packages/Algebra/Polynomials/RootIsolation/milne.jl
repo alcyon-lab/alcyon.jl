@@ -56,14 +56,17 @@ function MaxBoundRoots(p::AbstractAlcyonPolynomial; bound::Symbol = :maple)
     tmp
 end
 
+using ....Citation: cite     # the papers implemented here, cited inside the functions
+
 """
     computeVF(h1, h2; x = :x, y = :y, u = :u, t = :t, s = :s) -> (S0, S1)
 
 Milne's volume function `S0(u, t, s) = Res_x(Res_y(h1, U), Res_y(h2, U))` with
 `U = u + (x - t)(y - s)`, divided by the largest power of `u`, and its derivative
-`S1 = dS0/du`.
+`S1 = dS0/du` (on Milne's volume function see [DBLP:journals/jsc/BriandR09](@cite)).
 """
 function computeVF(h1, h2; x::Symbol = :x, y::Symbol = :y, u::Symbol = :u, t::Symbol = :t, s::Symbol = :s)
+    cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
     X, Y, U, T, S = polyvar(x), polyvar(y), polyvar(u), polyvar(t), polyvar(s)
     upol = U + (X - T) * (Y - S)
     S0 = resultant(resultant(MPoly(h1), upol, y), resultant(MPoly(h2), upol, y), x)
@@ -156,6 +159,7 @@ like the five numbers returned by the Maple version.  `bound = :cauchy` uses a
 guaranteed root bound for the initial box (see [`MaxBoundRoots`](@ref)).
 """
 function solveMilne(h1, h2, sel::Integer = 1; x::Symbol = :x, y::Symbol = :y, bound::Symbol = :maple)
+    cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
     u, t, s = _fresh(:u, h1, h2), _fresh(:t, h1, h2), _fresh(:s, h1, h2)
     time1 = time()
     S0, S1 = computeVF(h1, h2; x, y, u, t, s)

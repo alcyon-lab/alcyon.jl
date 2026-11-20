@@ -4,6 +4,8 @@
 # since the merge (packages/Citation/src/Citation.jl), on the standard layout
 # (packages/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
 # unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
+#   sources.jl   citations found by parsing Julia files, with the enclosing function (for the
+#                documentation, doc/make.jl; 2026)
 """
 A module to help you cite your code `inside` your code. 
 Currently only uses DBLP as the citation source.
@@ -234,4 +236,6 @@ function dblp_print_titles(json_str, range::Int)
         println(i, ": ", hit["info"]["title"])
     end
 end
+
+include("sources.jl")   # citations in Julia source files, by function (documentation, 2026)
 end #end of module

@@ -27,6 +27,7 @@ using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, de
 using ..PolynomialUtility
 import ..PolynomialUtility
 using .....Arithmetic: recursiveFraction, getConvergents, getInterval
+using .....Citation: cite    # the papers implemented here, cited inside the functions
 
 const PJPoly = PolynomialsJL.AbstractPolynomial
 
@@ -84,9 +85,12 @@ function sortIntervals(intervals::Vector{Vector{T}}) where {T<:Number}
 end
 
 """
-Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) method.
+Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) method
+(the continued fractions method of Vincent, Akritas and Strzeboński,
+[DBLP:conf/casc/AkritasSV07](@cite)).
   """
 function Vincent(polynom::UnivariatePolynomial)
+  cite("DBLP:conf/casc/AkritasSV07")   # the continued fractions (VAS) method
   intervals = Vector{Vector{Number}}()
   # consolidation step 2: square-free part first (repeated roots are reported once)
   degree(polynom) > 0 && (polynom = divide_exact(polynom, gcd(polynom, derivative(polynom))))
