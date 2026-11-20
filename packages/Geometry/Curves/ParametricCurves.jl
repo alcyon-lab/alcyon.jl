@@ -1,52 +1,268 @@
-# Julia port of PTOPO (Maple) by Christina Katsamaki, https://github.com/zafeirakopoulos/PTOPO. Ported 2026-11-20.
+# Parametric curves and their topology (PTOPO: parametric curve topology).
 #
-# Topology of rational parametric plane curves: poles, point at infinity,
-# cusps, multiple (double) points, extreme points, isolated points, intersections
-# with a bounding box, and the graph (segments) describing the topology.
-# Uses the SLV package (real algebraic numbers).
-# Consolidation step 2 (2026): moved onto the polynomial types of alcyon.Algebra.Polynomials, the
-# real algebraic numbers of alcyon.Arithmetic (RootOf) and the solvers of
-# alcyon.Algebra.Polynomials.RootIsolation (formerly all in the SLV port); Box2D moved to
-# alcyon.Arithmetic (re-exported here); the coefficient type QQ is Rational{BigInt} (QQRat).
-# Consolidation step 3 (2026): this file was packages/Geometry/PTOPO/src/PTOPO.jl (moved with
-# git mv). The curve concept (Curve, parametrization, properness, make_proper, mgcd, the
-# examples) moved to packages/Geometry/curves.jl (alcyon.Geometry), unchanged; this module
-# keeps the topology algorithm and re-exports the curve names, so `using alcyon.Geometry.PTOPO`
-# gives the same API as before.
+# Rational parametric curves t -> (p1(t)/q1(t), ..., pn(t)/qn(t)): the Curve type
+# (`ParametricCurve`), parametrization (with reparametrization when there is a point at
+# infinity), properness and proper reparametrization (algorithm of Sonia Perez-Diaz), the
+# example curves; and the topology of plane curves: poles, point at infinity, cusps, double
+# points, extreme points, isolated points, intersections with a bounding box, and the graph
+# (segments) describing the topology.
+#
+# Part of alcyon.Geometry.Curves (module file packages/Geometry/Curves/Curves.jl). Authors and
+# origin:
+#  - Christina Katsamaki, PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO (the
+#    algorithms, the Maple module's state variables, the examples).
+#  - The Julia port (2026-11-20), packages/Geometry/PTOPO/src/PTOPO.jl; mgcd was written for
+#    the port (Maple used its own gcd).
+#  - Consolidation step 2 (2026): moved onto the polynomial types of alcyon.Algebra.Polynomials,
+#    the real algebraic numbers of alcyon.Arithmetic (RootOf, Box2D) and the solvers of
+#    alcyon.Algebra.Polynomials.RootIsolation (formerly all in the SLV port); the coefficient
+#    type QQ is Rational{BigInt} (QQRat).
+#  - Consolidation step 3 (2026): split by concept into packages/Geometry/curves.jl (the curve
+#    code, in alcyon.Geometry) and packages/Geometry/ptopo.jl (the topology, module
+#    alcyon.Geometry.PTOPO).
+#  - Consolidation step 4 (2026): this file is the former ptopo.jl (moved with git mv) with the
+#    former curves.jl merged in (so `git log --follow -C` / `git blame -C -C` find both); the
+#    module wrapper of PTOPO is gone, the functions are part of alcyon.Geometry.Curves;
+#    mgcd, content(p, v) and normalize are in alcyon.Algebra.Polynomials; draw and draw_svg
+#    are in drawing.jl (they move to alcyon.Visualization in step 5).
+#    alcyon.Geometry.PTOPO remains as a deprecated alias module (Geometry.jl).
+#
+# The functions are moved unchanged.
+
+const QQ = QQRat   # PTOPO's name for the coefficient type
 
 """
-    PTOPO
+    Curve
+# ---------------------------------------------------------------------------
+# Data
 
-Topology of parametric curves `t -> (p1(t)/q1(t), p2(t)/q2(t))`.  The Maple
-module keeps its state in module variables; here the state lives in a
-[`Curve`](@ref) object returned by [`parametrization`](@ref) and passed to the
-other functions.  Only plane curves are supported for the topology.
+# Box2D: the axis-aligned bounding box (Maple submodule Box2D), now alcyon.Arithmetic.Box2D
+
+
+State of a PTOPO computation (the module variables of the Maple code):
+`T, S` variable names, `n` dimension, `NP, DP` numerators/denominators of `phi`,
+`h` associated polynomials, `p_inf` point at infinity, `box`, `Ht` parameters of
+the solutions of the h-system, `Pt` poles, `Dt` double points, `Ct` cusps,
+`Et` extreme points, `Bdt` intersections with the box, `Tt` all sorted parameters,
+`Sq` parameter sequences (topology), `IP_lst` isolated points, and the index
+lists `idxSt, idxSPt, idxDt, idxCt`.
 """
-module PTOPO
+mutable struct Curve
+    T::Symbol
+    S::Symbol
+    n::Int
+    NP::Vector{MPoly}
+    DP::Vector{MPoly}
+    h::Vector{MPoly}
+    p_inf::Union{Nothing,Vector{QQRat}}
+    box::Union{Nothing,Box2D}
+    Ht::Vector{RootOf}
+    Pt::Vector{RootOf}
+    Dt::Vector{RootOf}
+    Ct::Vector{RootOf}
+    Et::Vector{RootOf}
+    Bdt::Vector{RootOf}
+    Tt::Vector{RootOf}
+    Sq::Vector{Vector{RootOf}}
+    IP_lst::Vector{Vector{Float64}}
+    idxSt::Vector{Vector{Int}}
+    idxSPt::Vector{Vector{Vector{Int}}}
+    idxDt::Vector{Int}
+    idxCt::Vector{Int}
+    verbose::Bool
+end
 
-using Printf
-# alcyon integration: the polynomials, algebraic numbers and solvers of alcyon (formerly the
-# in-tree SLV port, alcyon.Algebra.Polynomials.SLV)
-using ...Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients, lcoeff, subs,
-           resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate, univariate,
-           multivariate, squarefree_factorization, primitive_part, leading_coefficient
-using ...Algebra.Polynomials.RootIsolation: solve_1, solve_h_2
-using ...Arithmetic: RootOf, compare, is_equal, is_in_list, sign_at_1, compute_rational_in_between,
-           get_midpoint, get_approximation, refine!, Box2D, _msort
-const QQ = QQRat
-# consolidation step 3: the curve concept is in alcyon.Geometry (curves.jl)
-using ..Geometry: Curve, parametrization, is_proper, make_proper, is_there_point_at_infinity,
-           get_phi, get_assoc, example, mgcd, _log, _phi_at, _evalq
+"""    ParametricCurve -- the name of `Curve` that says what it is (consolidation step 4)"""
+const ParametricCurve = Curve
 
-export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_infinity,
-       compute_points, get_phi, get_assoc, get_box, topology, draw, draw_svg, isolated_points,
-       point_at_infinity, poles, extreme_points, cusps, double_points, boundary_points,
-       point_summary, example, mgcd
+_log(c::Curve, args...) = c.verbose && print(args...)
 
-_par(t::RootOf) = get_midpoint(t)
-_par(t) = QQ(t)
-_label(t::RootOf) = t.other
-_label(t) = "o"
+# ---------------------------------------------------------------------------
+# Multivariate gcd (needed for properness): `mgcd`, and the helpers `_content(p, v)` and
+# `_normalize(p)`, were written here for the PTOPO port; since consolidation step 4 they are
+# alcyon.Algebra.Polynomials.mgcd, content(p, v) and normalize (packages/Algebra/Polynomials/
+# multivariate.jl).
+
+# ---------------------------------------------------------------------------
+# Rational functions in one variable
+
+function _reduce(num::MPoly, den::MPoly, T::Symbol)
+    iszero(den) && error("zero denominator")
+    iszero(num) && return MPoly(), MPoly(1)
+    g = multivariate(gcd(univariate(num, T), univariate(den, T)))
+    num, den = divide_exact(num, g), divide_exact(den, g)
+    # integer coefficients, positive leading coefficient of the denominator
+    cs = filter(!iszero, vcat(coefficients(univariate(num, T)), coefficients(univariate(den, T))))
+    l = reduce(lcm, denominator.(cs))
+    gg = reduce(gcd, numerator.(cs .* l))
+    num, den = num * (l // gg), den * (l // gg)
+    if constant_value(lcoeff(den, T)) < 0
+        num, den = -num, -den
+    end
+    num, den
+end
+
+_evalq(p::MPoly, T::Symbol, r) = constant_value(subs(p, T => QQRat(r)))
+_phi_at(c::Curve, r) = [_evalq(c.NP[i], c.T, r) / _evalq(c.DP[i], c.T, r) for i in 1:c.n]
+# ---------------------------------------------------------------------------
+# Initialization
+
+"""
+    parametrization(p, q; T = :t, S = :s, t0 = nothing, verbose = true) -> Curve
+    parametrization(phi::Vector{<:Tuple}; ...)    # phi[i] = (numerator, denominator)
+
+Set the parametrization `phi = [p[1]/q[1], ..., p[n]/q[n]]` (polynomials in
+`T`).  If there is a point at infinity the curve is reparametrized with
+`T -> (t0*T + 1)/(T - t0)`, with `t0` random in 1..15 unless given.  If the
+parametrization is not proper it is made proper (algorithm of Perez-Diaz).
+"""
+function parametrization(p::AbstractVector, q::AbstractVector; T::Symbol = :t, S::Symbol = :s,
+                         t0 = nothing, verbose::Bool = true)
+    c = Curve(T, S, 0, MPoly[], MPoly[], MPoly[], nothing, nothing, RootOf[], RootOf[], RootOf[],
+              RootOf[], RootOf[], RootOf[], RootOf[], Vector{RootOf}[], Vector{Float64}[],
+              Vector{Int}[], Vector{Vector{Int}}[], Int[], Int[], verbose)
+    initialize!(c, MPoly.(collect(p)), MPoly.(collect(q)); t0)
+end
+parametrization(phi::AbstractVector{<:Tuple}; kw...) =
+    parametrization([f[1] for f in phi], [f[2] for f in phi]; kw...)
+
+function initialize!(c::Curve, p1::Vector{MPoly}, q1::Vector{MPoly}; t0 = nothing)
+    T, S = c.T, c.S
+    if is_there_point_at_infinity(p1, q1, T)
+        _log(c, "\t \t  There is a point at infinity. We reparametrize.... \n\n \n")
+        p, q = random_reparametrization(p1, q1, T; t0)
+    else
+        p, q = p1, q1
+    end
+    c.n = length(p)
+    NP = MPoly[]; DP = MPoly[]
+    for i in 1:c.n
+        a, b = _reduce(p[i], q[i], T)
+        push!(NP, a); push!(DP, b)
+    end
+    for i in 1:c.n
+        (isconstant(NP[i]) && isconstant(DP[i])) && error("***  One of the coordinates is a constant...***")
+    end
+    c.NP, c.DP = NP, DP
+    # h_i(s, t) = (p_i(t) q_i(s) - p_i(s) q_i(t)) / (s - t)
+    Sv, Tv = polyvar(S), polyvar(T)
+    c.h = [numer(divide_exact(NP[i] * subs(DP[i], T => Sv) - subs(NP[i], T => Sv) * DP[i], Sv - Tv))
+           for i in 1:c.n]
+    if is_proper(c)
+        _log(c, "\n ----****---- The parametrization is  proper  ----****---- \n")
+    else
+        _log(c, "\n ----****---- The parametrization is NOT proper  ----****---- \n")
+        Q, _ = make_proper(c)
+        _log(c, "        The new parametrization is ", join(["($a)/($b)" for (a, b) in Q], ", "), " \n")
+        return initialize!(c, [a for (a, _) in Q], [b for (_, b) in Q]; t0)
+    end
+    c
+end
+
+"""true if every coordinate has deg p_i <= deg q_i (the curve has an affine point at T = infinity)."""
+is_there_point_at_infinity(p::AbstractVector, q::AbstractVector, T::Symbol = :t) =
+    all(degree(MPoly(p[i]), T) <= degree(MPoly(q[i]), T) for i in eachindex(p))
+
+# f((t0*T+1)/(T-t0)) * (T-t0)^d
+function _homsubs(f::MPoly, T::Symbol, t0, d::Int)
+    Tv = polyvar(T)
+    cs = coefficients(f, T)
+    r = MPoly()
+    for k in 0:length(cs)-1
+        r = r + cs[k+1] * (t0 * Tv + 1)^k * (Tv - t0)^(d - k)
+    end
+    r
+end
+
+function random_reparametrization(p::Vector{MPoly}, q::Vector{MPoly}, T::Symbol; t0 = nothing)
+    t0 = t0 === nothing ? rand(1:15) : t0
+    Tv = polyvar(T)
+    P = MPoly[]; Q = MPoly[]
+    for i in eachindex(p)
+        dp, dq = max(degree(p[i], T), 0), max(degree(q[i], T), 0)
+        a = _homsubs(p[i], T, t0, dp); b = _homsubs(q[i], T, t0, dq)
+        if dp >= dq
+            push!(P, a); push!(Q, b * (Tv - t0)^(dp - dq))
+        else
+            push!(P, a * (Tv - t0)^(dq - dp)); push!(Q, b)
+        end
+    end
+    P, Q
+end
+
+function _gcd_h(c::Curve)
+    g = c.h[1]
+    for i in 2:c.n
+        g = mgcd(g, c.h[i])
+    end
+    g
+end
+
+"""Properness test: the gcd of the associated polynomials is constant."""
+is_proper(c::Curve) = degree(_gcd_h(c)) <= 0
+
+"""
+    make_proper(c) -> (Q, (Ck, Cl))
+
+Algorithm of Sonia Perez-Diaz: a proper reparametrization `Q` (list of
+`(numerator, denominator)` pairs in `T`) and `R = Ck/Cl` with `phi = Q o R`.
+"""
+function make_proper(c::Curve)
+    T, S = c.T, c.S
+    Sv, Tv = polyvar(S), polyvar(T)
+    TH = _gcd_h(c) * (Sv - Tv)
+    m = degree(TH, S)
+    m == 1 && return [(c.NP[i], c.DP[i]) for i in 1:c.n], (Tv, MPoly(1))
+    CoeffList = [coeff(TH, S, i) for i in 0:m]
+    idx = nothing
+    for i in 1:length(CoeffList)-1
+        for j in i+1:length(CoeffList)
+            if degree(mgcd(CoeffList[i], CoeffList[j])) == 0
+                idx = (i, j); break
+            end
+        end
+        idx === nothing || break
+    end
+    idx === nothing && error("make_proper: no coprime pair of coefficients found")
+    Ck, Cl = CoeffList[idx[1]], CoeffList[idx[2]]
+    G = Sv * Cl - Ck
+    xs = Symbol("_x_ptopo")
+    X = polyvar(xs)
+    Q = Tuple{MPoly,MPoly}[]
+    for i in 1:c.n
+        L = resultant(X * c.DP[i] - c.NP[i], G, T)
+        a = coeff(L, xs, m - 1); b = coeff(L, xs, m)
+        # K = -a / b / m, a rational function of S; then S -> T
+        push!(Q, _reduce(subs(-a, S => Tv), subs(b * m, S => Tv), T))
+    end
+    Q, (Ck, Cl)
+end
+
+get_phi(c::Curve) = [(c.NP[i], c.DP[i]) for i in 1:c.n]
+get_assoc(c::Curve) = c.h
+
+# ---------------------------------------------------------------------------
+# Examples
+
+"""    example(n) -> (p, q)   the examples of the Maple module (in the variable t); exported as
+`curve_example` (consolidation step 4: `example` is too generic a name to export)."""
+function example(n::Integer)
+    t = polyvar(:t)
+    curves = [
+        ([t^5 * (2t - 1), (2t - 1)^3], [t^7, t^7]),
+        ([t^2 + 1, MPoly(1)], [t^4 + 1, t^3]),
+        ([(t^2 - 1) * (t^4 - 1 + 9t^2), -(t^8 - 2t^6 + 2t^2 - 1 - 54t^4)], [9t^2 * (t^2 + 1), 27 * (t^2 + 1) * t^3]),
+        ([44 + 37t^3 - 23t^2 + 87t, 95 - 61t^3 - 8t^2 - 29t], [10 + 29t^3 + 98t^2 - 23t, 40 + 11t^3 - 49t^2 - 47t]),
+        ([(t^2 - 1) * (t^4 - 1 + 9t^2), -(t^8 - 2t^6 + 2t^2 - 1 - 54t^4)], [9t^2 * (t^2 + 1), 27 * (t^2 + 1) * t^3]),
+        ([3t^4 + 4t^3 + 32t^2 + 28t + 99, (t^2 + t + 7)^3], [(t^2 + t + 7) * (t^2 + 1), (t + 6) * (t^2 + 1)^2]),
+    ]
+    curves[n]
+end
+curve_example(n::Integer) = example(n)
+
+# ---------------------------------------------------------------------------
+# Topology of plane curves (formerly ptopo.jl, module PTOPO)
+
 _sortalg(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 # ---------------------------------------------------------------------------
@@ -56,7 +272,7 @@ _sortalg(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 intersections with the bounding box, the sorted parameter list `Tt` and the
 isolated points (Maple `compute_points`)."""
 function compute_points(c::Curve)
-    c.n == 2 || error("PTOPO.jl: the topology is only ported for plane curves (n = 2)")
+    c.n == 2 || error("PTOPO: the topology is only ported for plane curves (n = 2)")
     compute_poles(c)
     compute_point_at_infinity(c)
     compute_double_points_and_cusps(c)
@@ -335,83 +551,3 @@ function topology(c::Curve)
     Sq
 end
 topology(p::AbstractVector, q::AbstractVector; kw...) = (c = parametrization(p, q; kw...); topology(c); c)
-
-get_points(L, R, d) = d == 0 ? Any[L, R] : Any[L, compute_rational_in_between(L, R, d)..., R]
-
-"""
-    draw(c; NN = 2) -> (points, segments)
-
-The graph of the topology as data (the Maple version returns a plot):
-`points` is a list of `(coords, label)` with label "b"/"o" (boundary or sample
-point, black), "e" (extreme, khaki), "i" (isolated, red asterisk) or a
-combination of "c"/"d" (cusp/double point, red box); `segments` is a list of
-coordinate pairs.  Coordinates are `Float64`, computed exactly at the rational
-parameters or at the midpoints of the isolating intervals.
-"""
-function draw(c::Curve; NN::Integer = 2)
-    isempty(c.Tt) && topology(c)
-    pts = Tuple{Vector{Float64},String}[]
-    segs = Tuple{Vector{Float64},Vector{Float64}}[]
-    co(t) = Float64.(_phi_at(c, _par(t)))
-    seg!(a, b) = push!(segs, (co(a), co(b)))
-    pt!(a) = push!(pts, (co(a), _label(a)))
-    for L in c.Sq
-        for i in 1:length(L)-1
-            (L[i].other == "b" && L[i+1].other == "b") && continue
-            points = get_points(L[i], L[i+1], NN)
-            for j in 1:length(points)-1
-                seg!(points[j], points[j+1]); pt!(points[j]); pt!(points[j+1])
-            end
-        end
-        # We might need to connect the first and the last point
-        if L[1].other != "b" || L[end].other != "b"
-            lst1 = [L[1].J[1] - i for i in 1:NN]
-            seg!(L[1], lst1[1])
-            foreach(i -> seg!(lst1[i], lst1[i+1]), 1:NN-1)
-            foreach(pt!, lst1)
-            lst2 = [L[end].J[2] + i for i in 1:NN]
-            seg!(L[end], lst2[1])
-            foreach(i -> seg!(lst2[i], lst2[i+1]), 1:NN-1)
-            foreach(pt!, lst2)
-            seg!(lst1[NN], lst2[NN])
-        end
-    end
-    foreach(p -> push!(pts, (p, "i")), c.IP_lst)
-    (points = pts, segments = segs)
-end
-draw(p::AbstractVector, q::AbstractVector; NN::Integer = 3, kw...) = draw(topology(p, q; kw...); NN)
-
-"""
-    draw_svg(c, filename; NN = 2, size = 500)
-
-Optional minimal drawing without plotting dependencies: writes the graph of
-[`draw`](@ref) as an SVG file (Maple colours), in the bounding box.
-"""
-function draw_svg(c::Curve, filename::AbstractString; NN::Integer = 2, size::Integer = 500)
-    g = draw(c; NN)
-    b = c.box
-    l, r, bo, to = Float64(b.left), Float64(b.right), Float64(b.bottom), Float64(b.top)
-    X(x) = (x - l) / (r - l) * size
-    Y(y) = size - (y - bo) / (to - bo) * size
-    col(lbl) = lbl in ("b", "o") ? "black" : lbl == "e" ? "khaki" : lbl == "r" ? "blue" : "red"
-    open(filename, "w") do io
-        println(io, """<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" viewBox="0 0 $size $size">""")
-        println(io, """<rect x="0" y="0" width="$size" height="$size" fill="white" stroke="black"/>""")
-        for (p, q) in g.segments
-            @printf(io, "<line x1=\"%.3f\" y1=\"%.3f\" x2=\"%.3f\" y2=\"%.3f\" stroke=\"green\" stroke-width=\"1.5\"/>\n",
-                    X(p[1]), Y(p[2]), X(q[1]), Y(q[2]))
-        end
-        for (p, lbl) in g.points
-            if lbl in ("b", "o", "e", "r")
-                @printf(io, "<circle cx=\"%.3f\" cy=\"%.3f\" r=\"3\" fill=\"%s\"/>\n", X(p[1]), Y(p[2]), col(lbl))
-            else
-                @printf(io, "<rect x=\"%.3f\" y=\"%.3f\" width=\"7\" height=\"7\" fill=\"red\"/>\n", X(p[1]) - 3.5, Y(p[2]) - 3.5)
-            end
-        end
-        println(io, "</svg>")
-    end
-    filename
-end
-
-
-end # module PTOPO

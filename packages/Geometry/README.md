@@ -13,14 +13,12 @@ Module file: `Geometry.jl`.
 | `fans.jl` | `AbstractPolyhedralComplex`, `PolyhedralFan{T}`, `maximal_cones`, `normal_fan(P)` |
 | `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): `CalculateSummands`, `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`, `VisualizeDecomposition` (with `using GLMakie`, extension `ext/AlcyonGLMakieExt.jl`) |
 | `chamber_complex.jl` | `ChamberComplex` (Polyhedra.jl cones), `chamber_complex` (alcyon Polyhedra) |
-| `curves.jl` | rational parametric curves: `Curve`, `parametrization`, `is_proper`, `make_proper`, `get_phi`, `get_assoc` (from PTOPO) |
-| `ptopo.jl` | module `alcyon.Geometry.PTOPO`: topology of rational plane curves (re-exports the names of `curves.jl`) |
+| `Curves/` | nested module `alcyon.Geometry.Curves` (own README and tests): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder), drawing (`drawing.jl`, moves to `alcyon.Visualization` in step 5) |
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`) |
 | `GFPolyhedraArithmetic/` | subpackage `alcyon.Geometry.GFPolyhedraArithmetic` (own README and tests) |
 | `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `README.md`, `LICENSE` (GPL-3.0), `docs/`, `report/`, `presentations/` |
-| `PTOPO/` | `README.md` of the PTOPO port |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own README and tests) |
-| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl`, `ptopo.jl` |
+| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
 | `scripts/` | `minkowski_decomposition_gui.jl` (GLMakie GUI, standalone) |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
 
@@ -79,9 +77,12 @@ graduation project are in `MinkowskiDecomposition/`.
 
 ## Curves and PTOPO
 
-`Curve` (`curves.jl`) is a rational parametric curve `t -> (p_i(t)/q_i(t))_i`, made proper on
-construction (`parametrization`); `alcyon.Geometry.PTOPO` computes the topology of plane
-curves (`topology`, `draw`, ...). See `PTOPO/README.md`.
+`alcyon.Geometry.Curves` (`Curves/`, since consolidation step 4): `Curve` (= `ParametricCurve`)
+is a rational parametric curve `t -> (p_i(t)/q_i(t))_i`, made proper on construction
+(`parametrization`); the PTOPO port (parametric curve topology; Christina Katsamaki) computes
+the topology of plane curves (`topology`, `draw`, ...); `ImplicitCurve` is a placeholder for
+implicit curves. `alcyon.Geometry` re-exports the curve names; `alcyon.Geometry.PTOPO` is a
+deprecated alias module. See `Curves/README.md`.
 
 ## Credits
 
@@ -100,7 +101,7 @@ curves (`topology`, `draw`, ...). See `PTOPO/README.md`.
   `PolyhedralFan` skeletons and `normal_fan` stub, `alcyon.Polyhedra`, 2021; docstrings by Sena
   Erdoğan.
 - **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO, ported to
-  Julia in 2026: `curves.jl`, `ptopo.jl`.
+  Julia in 2026: `Curves/` (parametric curve topology).
 - **XLVII-47** (email mucahitucer): the alternative implementation in `alternatives/`.
 - Subpackages: see their READMEs and `CREDITS.md`.
 - Reorganized in consolidation step 1 (2026): `cones.jl` merges the cone code of POGA,

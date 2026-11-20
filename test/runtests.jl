@@ -37,7 +37,7 @@ end
             ("Algebra.Polynomials", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
-            ("Geometry (cones, polyhedra, fans, Minkowski decomposition, curves, PTOPO)", "Geometry"),
+            ("Geometry (cones, polyhedra, fans, Minkowski decomposition, Curves (PTOPO))", "Geometry"),
             ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),
             ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
             ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),

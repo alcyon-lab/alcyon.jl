@@ -151,14 +151,16 @@ Maple authors; each README lists the differences from the Maple code.
   Formerly `packages/Algebra/Polynomials/Milne/`; since consolidation step 2
   `packages/Algebra/Polynomials/RootIsolation/milne.jl` (alias module
   `alcyon.Algebra.Polynomials.Milne`).
-- `alcyon.Geometry.PTOPO`: port of **PTOPO**, the topology of parametric curves. Maple original
-  by Christina Katsamaki, https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in
-  `packages/Arithmetic/intervals.jl` since consolidation step 2. Since consolidation step 3 the
-  curve code (`Curve`, `parametrization`, `make_proper`, ...) is in
-  `packages/Geometry/curves.jl` (`alcyon.Geometry`) and the topology in
-  `packages/Geometry/ptopo.jl` (module `alcyon.Geometry.PTOPO`); tests in
-  `packages/Geometry/test/ptopo.jl`, README in `packages/Geometry/PTOPO/README.md`. Formerly
-  `packages/Geometry/PTOPO/src/PTOPO.jl`.
+- `alcyon.Geometry.Curves` (formerly `alcyon.Geometry.PTOPO`): port of **PTOPO**, parametric
+  curve topology (the topology of parametric curves). Maple original by Christina Katsamaki,
+  https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in
+  `packages/Arithmetic/intervals.jl` since consolidation step 2. Since consolidation step 4 the
+  code is the nested module `alcyon.Geometry.Curves`: `packages/Geometry/Curves/ParametricCurves.jl`
+  (curves and topology), `drawing.jl` (`draw`, `draw_svg`); tests and README in
+  `packages/Geometry/Curves/`; `mgcd` (written for the port), `content(p, v)` and `normalize` are
+  in `packages/Algebra/Polynomials/multivariate.jl`; `alcyon.Geometry.PTOPO` is a deprecated
+  alias module. Formerly `packages/Geometry/PTOPO/src/PTOPO.jl`, then (step 3)
+  `packages/Geometry/curves.jl` and `packages/Geometry/ptopo.jl`.
 
 ### MathData: `packages/MathData/`
 

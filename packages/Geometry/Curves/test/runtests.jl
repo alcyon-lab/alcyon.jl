@@ -1,13 +1,18 @@
-# Tests for the Julia port of PTOPO (Maple) by Christina Katsamaki,
-# https://github.com/zafeirakopoulos/PTOPO.
-# Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv); the curve
-# code is in packages/Geometry/curves.jl (alcyon.Geometry), the topology in ptopo.jl
-# (alcyon.Geometry.PTOPO, which re-exports the curve names); tests of that split at the end.
+# Tests of alcyon.Geometry.Curves (packages/Geometry/Curves): parametric curves and their
+# topology, the Julia port of PTOPO (parametric curve topology; Maple) by Christina Katsamaki,
+# https://github.com/zafeirakopoulos/PTOPO; implicit curves (placeholder).
+# Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv) to
+# packages/Geometry/test/ptopo.jl. Consolidation step 4: moved here (git mv); the curve code is
+# the nested module alcyon.Geometry.Curves (ParametricCurves.jl, ImplicitCurves.jl, drawing.jl),
+# alcyon.Geometry.PTOPO is a deprecated alias module; tests of the aliases at the end.
+#
+# Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 using Test
-# alcyon integration: test the in-tree subpackage through the alcyon module path
 using alcyon
-using alcyon.Geometry.PTOPO
+using alcyon.Geometry.Curves
 using alcyon.Algebra.Polynomials.SLV
+using alcyon.Arithmetic: Box2D   # (get_box returns an alcyon.Arithmetic.Box2D)
+const PTOPO = alcyon.Geometry.PTOPO
 
 const t = polyvar(:t)
 
@@ -34,7 +39,7 @@ function sameset(A, B; tol = 1e-9)
     true
 end
 
-@testset "PTOPO" begin
+@testset "Curves (PTOPO)" begin
 
 @testset "nodal cubic (t^2-1, t^3-t)" begin
     c = parametrization([t^2 - 1, t^3 - t], [1, 1]; verbose = false)
@@ -150,6 +155,48 @@ end
     # a non-proper parametrization (t -> t^2) is made proper on construction
     d = G.parametrization([t^2, t^4 + 1], [1, 1]; verbose = false)
     @test G.is_proper(d) && maximum(degree(f, :t) for (f, _) in G.get_phi(d)) == 2
+end
+
+@testset "alcyon.Geometry.Curves and the PTOPO alias (consolidation step 4)" begin
+    G = alcyon.Geometry
+    C = alcyon.Geometry.Curves
+    @test ParametricCurve === Curve === G.Curve === C.Curve
+    @test G.example === C.example && curve_example(2) == C.example(2)
+    # the deprecated alias module re-exports the old API of PTOPO
+    for n in (:Curve, :Box2D, :parametrization, :is_proper, :make_proper,
+              :is_there_point_at_infinity, :compute_points, :get_phi, :get_assoc, :get_box,
+              :topology, :draw, :draw_svg, :isolated_points, :point_at_infinity, :poles,
+              :extreme_points, :cusps, :double_points, :boundary_points, :point_summary,
+              :example, :mgcd)
+        @test n in names(PTOPO) && getfield(PTOPO, n) === getfield(C, n)
+    end
+    @test PTOPO.mgcd === alcyon.Algebra.Polynomials.mgcd
+    @test PTOPO.Box2D === alcyon.Arithmetic.Box2D
+    # the step-3 names of alcyon.Geometry are still exported
+    @test issubset([:Curve, :ParametricCurve, :parametrization, :is_proper, :make_proper,
+                    :is_there_point_at_infinity, :get_phi, :get_assoc, :ImplicitCurve, :Curves],
+                   names(G))
+    # every exported name is defined
+    @test all(n -> isdefined(C, n), names(C))
+    @test all(n -> isdefined(PTOPO, n), names(PTOPO))
+    # the whole PTOPO API still works through the alias
+    c = PTOPO.parametrization([t^2, t^3], [1, 1]; verbose = false)
+    PTOPO.topology(c)
+    @test length(PTOPO.cusps(c)) == 1
+end
+
+@testset "implicit curves (placeholder, consolidation step 4)" begin
+    x, y, z = polyvar(:x), polyvar(:y), polyvar(:z)
+    E = ImplicitCurve(y^2 - x^3 - x, [:x, :y])
+    @test E isa ImplicitCurve && E.equations == [y^2 - x^3 - x] && E.vars == [:x, :y]
+    @test ImplicitCurve(y^2 - x^3).vars == [:x, :y]
+    S = ImplicitCurve([x^2 + y^2 - 1, z - x], [:x, :y, :z])     # a space curve
+    @test length(S.equations) == 2
+    @test_throws ArgumentError ImplicitCurve(x + z, [:x, :y])
+    @test occursin("= 0", sprint(show, E))
+    c = parametrization([t^2 - 1, t^3 - t], [1, 1]; verbose = false)
+    err = try implicitize(c); nothing catch e; e end
+    @test err isa ErrorException && occursin("not implemented yet", err.msg)
 end
 
 end

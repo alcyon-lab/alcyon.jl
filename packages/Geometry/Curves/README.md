@@ -1,19 +1,36 @@
-# PTOPO.jl
+# alcyon.Geometry.Curves
+
+Curves in alcyon. Module file: `Curves.jl` (module `alcyon.Geometry.Curves`).
+
+| File | Contents |
+|---|---|
+| `ParametricCurves.jl` | rational parametric curves `t -> (p_i(t)/q_i(t))_i`: `Curve` (= `ParametricCurve`), `parametrization`, `is_there_point_at_infinity`, `is_proper`, `make_proper`, `get_phi`, `get_assoc`, `curve_example` (= `Curves.example`); the topology of plane curves (PTOPO): `compute_points`, `topology`, `poles`, `point_at_infinity`, `cusps`, `double_points`, `extreme_points`, `isolated_points`, `boundary_points`, `point_summary`, `get_box` |
+| `ImplicitCurves.jl` | implicit curves (placeholder): `ImplicitCurve` (defining polynomials and variables); `implicitize` (not implemented yet). To be populated with implicit plane/space curves, implicitization of parametric curves and conversion between the implicit and parametric forms |
+| `drawing.jl` | `draw` (the topology graph as data), `draw_svg` (SVG file); moves to `alcyon.Visualization` in consolidation step 5 |
+| `test/runtests.jl` | the tests (run by `packages/Geometry/test/runtests.jl`) |
+
+`alcyon.Geometry` re-exports `Curve`, `ParametricCurve`, `parametrization`, `is_proper`,
+`make_proper`, `is_there_point_at_infinity`, `get_phi`, `get_assoc`, `ImplicitCurve` (the names
+of its step-3 `curves.jl`). `alcyon.Geometry.PTOPO` is a deprecated alias module that re-exports
+the old PTOPO API (including `Box2D`, `example`, `mgcd`). `mgcd`, `content(p, v)` and
+`normalize`, written for the port, are in `alcyon.Algebra.Polynomials` since consolidation
+step 4.
+
+## PTOPO: parametric curve topology
 
 Julia port of **PTOPO** (Maple) by **Christina Katsamaki**,
-https://github.com/zafeirakopoulos/PTOPO. PTOPO computes the topology of
-rational parametric curves. Ported on 2026-11-20.
+https://github.com/zafeirakopoulos/PTOPO. PTOPO (parametric curve topology) computes the
+topology of rational parametric curves. Ported on 2026-11-20.
 
-## Where the code is (alcyon)
+History of the files: the port was `packages/Geometry/PTOPO/src/PTOPO.jl` (module
+`alcyon.Geometry.PTOPO`); consolidation step 3 split it into `packages/Geometry/curves.jl` (the
+curve code, in `alcyon.Geometry`) and `packages/Geometry/ptopo.jl` (the topology);
+consolidation step 4 made the nested module `alcyon.Geometry.Curves`: `ptopo.jl` became
+`ParametricCurves.jl` (git mv) with `curves.jl` merged in, and the drawing went to
+`drawing.jl`. The tests were `packages/Geometry/PTOPO/test/runtests.jl`, then
+`packages/Geometry/test/ptopo.jl`, now `test/runtests.jl` here; this README was
+`packages/Geometry/PTOPO/README.md`.
 
-- `packages/Geometry/curves.jl` (`alcyon.Geometry`): the curve concept, `Curve`,
-  `parametrization`, `is_there_point_at_infinity`, `is_proper`, `make_proper`, `mgcd`,
-  `get_phi`, `get_assoc`, `example`.
-- `packages/Geometry/ptopo.jl` (module `alcyon.Geometry.PTOPO`): the topology algorithm; it
-  re-exports the curve names, so `using alcyon.Geometry.PTOPO` gives the whole API.
-- `packages/Geometry/test/ptopo.jl`: the tests.
-
-(Consolidation step 3, 2026: split by concept from `packages/Geometry/PTOPO/src/PTOPO.jl`.)
 Originally the port depended on SLV.jl, the port of the SLV library that PTOPO uses for real
 algebraic numbers; since consolidation step 2 it uses alcyon's polynomials
 (`alcyon.Algebra.Polynomials`), real algebraic numbers (`alcyon.Arithmetic.RootOf`) and
@@ -23,7 +40,7 @@ solvers (`alcyon.Algebra.Polynomials.RootIsolation`). The only other dependency 
 ## Usage
 
 ```julia
-using alcyon, alcyon.Geometry.PTOPO, alcyon.Algebra.Polynomials.SLV
+using alcyon, alcyon.Geometry.Curves, alcyon.Algebra.Polynomials.SLV
 t = polyvar(:t)
 c = parametrization([t^2 - 1, t^3 - t], [1, 1])   # nodal cubic, phi = p ./ q
 topology(c)
@@ -56,7 +73,7 @@ parametrization made proper, then reparametrization again.
   Maple procedure, but returns them as data instead of a plot.
 - Printing (`poles`, `point_at_infinity`, `extreme_points`, `boundary_points`,
   `cusps`, `double_points`, `isolated_points`, `point_summary`), `get_phi`,
-  `get_assoc`, `get_box`, and `example(n)`.
+  `get_assoc`, `get_box`, and `example(n)` (exported as `curve_example`).
 
 ## Not ported / differences
 
@@ -86,7 +103,7 @@ parametrization made proper, then reparametrization again.
 
 ## Tests
 
-`packages/Geometry/test/ptopo.jl` checks:
+`test/runtests.jl` checks:
 - nodal cubic: node at (0,0) from t = ±1, extreme points, box, boundary points
 - cusp `(t^2, t^3)`
 - isolated point of `y^2 = x^2(x-1)`
@@ -95,4 +112,14 @@ parametrization made proper, then reparametrization again.
 - an improper parametrization made proper
 - the README curve
 - SVG output, and the 3D limitation
-- that the curve names of `alcyon.Geometry` and `alcyon.Geometry.PTOPO` are the same objects
+- that the curve names of `alcyon.Geometry`, `alcyon.Geometry.Curves` and the alias
+  `alcyon.Geometry.PTOPO` are the same objects, and that the alias re-exports the old API
+- `ImplicitCurve` construction, and that `implicitize` throws its not-implemented error
+
+## Credits
+
+- **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO: the
+  algorithms and examples of `ParametricCurves.jl` and `drawing.jl`.
+- Julia port (2026-11-20) for alcyon; moved onto alcyon's polynomial and algebraic-number types
+  in consolidation step 2; reorganized in steps 3 and 4 (see above).
+- `ImplicitCurves.jl`: a skeleton of consolidation step 4.

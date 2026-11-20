@@ -5,9 +5,10 @@ Geometry: points, lines, vertices; polyhedral cones (`PolyhedralCone`, `Ray`,
 `CombinationOfCones`, elimination, fundamental parallelepipeds, generating functions; see
 cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representations with a
 Polyhedra.jl backend, faces, containment, intersection, Minkowski sum); polyhedral fans and
-normal fans; Minkowski decomposition and chamber complexes; rational parametric curves
-(`Curve`). Nested modules: `PTOPO` (topology of plane curves), `GFPolyhedraArithmetic`, and the
-deprecated alias `MinkowskiDecomposition`.
+normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
+(parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
+... are re-exported here), `GFPolyhedraArithmetic`, and the deprecated aliases
+`MinkowskiDecomposition` and `PTOPO`.
 """
 module Geometry
 
@@ -33,7 +34,8 @@ module Geometry
     using LinearAlgebraX: nullspacex
     using Polyhedra: HalfSpace, HyperPlane, conichull, hrep, removehredundancy!,
         removevredundancy!, halfspaces, allhalfspaces, points
-    # used by curves.jl (consolidation step 3; formerly in PTOPO)
+    # used by curves.jl in consolidation step 3 (formerly in PTOPO); since step 4 the curves are
+    # the nested module Curves (Curves/), which imports what it needs itself
     using ..Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients,
         lcoeff, subs, resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate,
         univariate, multivariate, primitive_part, leading_coefficient, mgcd
@@ -59,7 +61,15 @@ module Geometry
     include("fans.jl")               # PolyhedralFan, normal_fan
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
     include("chamber_complex.jl")    # ChamberComplex, chamber_complex
-    include("curves.jl")             # Curve, parametrization, make_proper (from PTOPO)
+
+    # consolidation step 4: alcyon.Geometry.Curves (packages/Geometry/Curves): parametric
+    # curves and their topology (PTOPO), implicit curves. The step-3 names of alcyon.Geometry
+    # (curves.jl) are re-exported, `example` stays reachable as Geometry.example.
+    include("Curves/Curves.jl")
+    using .Curves
+    using .Curves: example
+    export Curves, Curve, ParametricCurve, parametrization, is_proper, make_proper,
+        is_there_point_at_infinity, get_phi, get_assoc, ImplicitCurve
 
     """
         alcyon.Geometry.MinkowskiDecomposition
@@ -81,7 +91,28 @@ module Geometry
 
     # alcyon integration: subpackages in packages/Geometry (alcyon.Geometry.<X>)
     include("GFPolyhedraArithmetic/src/GFPolyhedraArithmetic.jl")
-    include("ptopo.jl")   # module PTOPO; needs alcyon.Algebra.Polynomials and alcyon.Arithmetic (loaded first)
+
+    """
+        alcyon.Geometry.PTOPO
+
+    Deprecated alias module (consolidation step 4): the PTOPO port (parametric curve topology;
+    Christina Katsamaki's Maple package, Julia port 2026) is now alcyon.Geometry.Curves
+    (packages/Geometry/Curves/ParametricCurves.jl, drawing.jl). This module re-exports its old
+    API.
+    """
+    module PTOPO
+        using ..Curves: Curve, parametrization, is_proper, make_proper,
+            is_there_point_at_infinity, compute_points, get_phi, get_assoc, get_box, topology,
+            draw, draw_svg, isolated_points, point_at_infinity, poles, extreme_points, cusps,
+            double_points, boundary_points, point_summary, example, mgcd, Box2D,
+            compute_poles, compute_point_at_infinity, compute_double_points_and_cusps,
+            compute_extreme_points, compute_bounding_box, compute_intersections_with_box_2,
+            compute_isolated_points, random_reparametrization, initialize!, QQ
+        export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_infinity,
+            compute_points, get_phi, get_assoc, get_box, topology, draw, draw_svg,
+            isolated_points, point_at_infinity, poles, extreme_points, cusps, double_points,
+            boundary_points, point_summary, example, mgcd
+    end
 
     println("Using package Geometry.")
 end # module
