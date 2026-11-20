@@ -16,10 +16,10 @@ using ....Citation: cite     # the papers implemented here, cited inside the fun
 """Descartes bound on the number of roots of p in the open interval (a, b)."""
 function descartes_count(p::UnivariatePolynomial, a, b)
     q = scale(taylor_shift(p, a), b - a)  # roots in (0,1)
-    sign_variations(taylor_shift(reversal_full(q), one(QQRat)))
+    sign_variations(taylor_shift(reversal(q), one(QQRat)))
 end
-# x^n q(1/x) keeping the degree n = deg q (a root at 0 of q is a root at infinity)
-reversal_full(q::UnivariatePolynomial) = UnivariatePolynomial(reverse(coefficients(q)), var(q))
+# (reorganization by concept: the port's reversal_full(q), "x^n q(1/x) keeping the degree", was
+# the same polynomial as Polynomials.reversal, rebuilt over QQ; it is replaced by reversal)
 
 """Power of two strictly bigger than the absolute value of every root (Cauchy)."""
 function root_bound(p::UnivariatePolynomial)
