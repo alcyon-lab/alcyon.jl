@@ -271,7 +271,8 @@ curve_example(n::Integer) = example(n)
 # ---------------------------------------------------------------------------
 # Topology of plane curves (formerly ptopo.jl, module PTOPO)
 
-_sortalg(v) = _msort(v, (a, b) -> compare(a, b) == -1)
+# (_sortalg, the sort of real algebraic numbers, is alcyon.Arithmetic.sort_algebraic since the
+# reorganization by concept)
 
 # ---------------------------------------------------------------------------
 # Points of interest
@@ -288,7 +289,7 @@ function compute_points(c::Curve)
     compute_extreme_points(c)
     compute_intersections_with_box_2(c)
     tL = unique(vcat(c.idxCt, c.idxDt))
-    c.Tt = _sortalg(vcat(c.Pt, c.Bdt, c.Et, [c.Ht[i] for i in tL]))
+    c.Tt = sort_algebraic(vcat(c.Pt, c.Bdt, c.Et, [c.Ht[i] for i in tL]))
     compute_isolated_points(c)
     c
 end
@@ -362,7 +363,7 @@ function compute_extreme_points(c::Curve)
     for e in Et
         any(u -> is_equal(u, e), U) || push!(U, e)
     end
-    U = _sortalg(U)
+    U = sort_algebraic(U)
     # exclude the poles, the cusps and the double points
     c.Et = [e for e in U if !is_in_list(e, c.Pt) && !is_in_list(e, c.Ct) && !is_in_list(e, c.Dt)]
     _log(c, "                      -- END\n")
@@ -413,7 +414,7 @@ function compute_intersections_with_box_2(c::Curve)
     Rt = side(fright, DP[2], ftop, fbot, -1, 1)
     Ttop = side(ftop, DP[1], fleft, fright, 1, -1)
     Bt = side(fbot, DP[1], fleft, fright, 1, -1)
-    c.Bdt = _sortalg(vcat(Lt, Rt, Bt, Ttop))
+    c.Bdt = sort_algebraic(vcat(Lt, Rt, Bt, Ttop))
 end
 
 # ---------------------------------------------------------------------------
@@ -563,7 +564,7 @@ function topology(c::Curve)
         nb1 = count(s -> s.other == "b", Sq[1])
         nb2 = count(s -> s.other == "b", Sq[end])
         if nb1 == 1 && nb2 == 1
-            Sq[1] = _sortalg(vcat(Sq[1], Sq[end]))
+            Sq[1] = sort_algebraic(vcat(Sq[1], Sq[end]))
             pop!(Sq)
         end
     end

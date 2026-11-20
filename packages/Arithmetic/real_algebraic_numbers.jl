@@ -106,13 +106,32 @@ function refine_once!(a::RootOf)
     end
     a
 end
-"""    refine!(a::RootOf, nb = 1) -- bisect the isolating interval `nb` times (in place), see `refine_once!`"""
-function refine!(a::RootOf, nb::Integer = 1)
-    for _ in 1:nb
-        refine_once!(a)
+"""
+    refine!(a::RootOf, nb = 1)
+    refine!(a::RootOf; width)
+
+Bisect the isolating interval of `a` (in place, see `refine_once!`): `nb` times, or (with the
+keyword `width`, a positive rational or number) until it is no wider than `width`, i.e.
+`get_right(a) - get_left(a) <= width` (at once for a rational `a`). Returns `a`; e.g.
+`get_midpoint(refine!(a; width = big"1e-30"))` approximates `a` to 1e-30.
+"""
+function refine!(a::RootOf, nb::Integer = 1; width = nothing)
+    if width === nothing
+        for _ in 1:nb
+            refine_once!(a)
+        end
+    else
+        # reorganization by concept: the loop `while a.J[2] - a.J[1] > w; refine!(a, 10); end`
+        # was written out in the tests of Geometry.Curves and RootIsolation (slv.jl)
+        width > 0 || throw(ArgumentError("refine!: width must be positive"))
+        while a.J[2] - a.J[1] > width
+            refine_once!(a)
+        end
     end
     a
 end
+"""    width(a::RootOf) -- the width `get_right(a) - get_left(a)` of the isolating interval (0 for a rational)"""
+width(a::RootOf) = a.J[2] - a.J[1]
 
 function display(io::IO, a::RootOf)
     println(io, "< ", get_poly(a), ", [", a.J[1], ", ", a.J[2], "], ",
@@ -275,6 +294,19 @@ function _msort(v::Vector, lt)
     append!(r, a[i:end]); append!(r, b[j:end])
     r
 end
+
+"""
+    sort_algebraic(v) -> Vector
+
+The real algebraic numbers `v` (`RootOf`s and rationals, compared with [`compare`](@ref)) in
+increasing order. Unlike `sort` (which works through `isless`), it is a stable merge sort
+that never compares an element with itself, so equal numbers keep their order (as in the
+Maple code of PTOPO) and no isolating interval is refined to compare a number with itself.
+"""
+# from packages/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
+# Katsamaki's Maple package), moved here in the reorganization by concept: it is about real
+# algebraic numbers, not curves
+sort_algebraic(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 # ---------------------------------------------------------------------------
 # Sign evaluation (from the SLV port, src/SLV.jl)

@@ -36,6 +36,14 @@ const Ar = alcyon.Arithmetic
     b = refine!(copy_rootof(a), 30)
     @test get_right(b) - get_left(b) < 1 // 10^8 && is_equal(a, b)
     @test abs(get_approximation(b) - sqrt(2)) < 1e-8
+    # reorganization by concept: refinement to a given width, the width of a RootOf, and the
+    # sort of real algebraic numbers (formerly _sortalg of Geometry.Curves)
+    w = refine!(copy_rootof(a); width = big"1e-30")
+    @test width(w) <= big"1e-30" && is_equal(w, a) && abs(get_midpoint(w)^2 - 2) < big"1e-29"
+    @test width(refine!(rootof(7 // 3); width = 1 // 100)) == 0
+    @test_throws ArgumentError refine!(copy_rootof(a); width = 0)
+    v = sort_algebraic([sq3, 3 // 2, sq2, rootof(3 // 2)])
+    @test is_equal(v[1], sq2) && v[2] == 3 // 2 && get_left(v[3]) == 3 // 2 && is_equal(v[4], sq3)
     # equal numbers with different defining polynomials
     c = solve_1(x^4 - 4x^2 + 4)[2]                    # sqrt(2) again, multiplicity 2
     @test compare(sq2, c) == 0 && get_multiplicity(c) == 2

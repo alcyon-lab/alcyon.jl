@@ -27,7 +27,7 @@ using ...Algebra.Polynomials: MPoly, UPoly, polyvar, vars, degree, coeff, coeffi
     univariate, multivariate, squarefree_factorization, primitive_part, leading_coefficient, mgcd
 using ...Algebra.Polynomials.RootIsolation: solve_1, solve_h_2
 using ...Arithmetic: RootOf, compare, is_equal, is_in_list, sign_at_1, compute_rational_in_between,
-    get_midpoint, get_approximation, refine!, Box2D, _msort
+    get_midpoint, get_approximation, refine!, Box2D, sort_algebraic
 
 # the parametric curve, its parametrization and properness (the step-3 names of alcyon.Geometry)
 export Curve, ParametricCurve, parametrization, is_proper, make_proper,

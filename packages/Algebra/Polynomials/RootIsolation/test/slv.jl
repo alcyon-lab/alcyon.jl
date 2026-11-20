@@ -16,12 +16,10 @@ const y = polyvar(:y)
 # Does the isolating interval of `a`, refined to width < 1e-40, contain the real
 # number v (computed with 256-bit BigFloat, so a 1e-60 slack is used)?
 function contains(a::RootOf, v; tol = big"1e-60")
-    while a.J[2] - a.J[1] > big"1e-40"
-        refine!(a, 10)
-    end
+    refine!(a; width = big"1e-40")          # refine! with width: reorganization by concept
     a.J[1] - tol <= v <= a.J[2] + tol
 end
-approx(a::RootOf) = (contains(a, 0); get_midpoint(a))
+approx(a::RootOf) = get_midpoint(refine!(a; width = big"1e-40"))
 
 @testset "SLV" begin
 

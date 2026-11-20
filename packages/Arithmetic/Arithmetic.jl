@@ -43,7 +43,7 @@ export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, get
 # RootIsolation.PolynomialUtility): see numbers.jl
 export RootOf, rootof, get_poly, get_multiplicity, get_degree, get_approximation, get_interval,
        get_left, get_right, get_midpoint, get_sgn_left, get_sgn_right, get_sgn_deriv, set_var!,
-       is_rational, refine_once!, refine!, copy_rootof
+       is_rational, refine_once!, refine!, copy_rootof, sort_algebraic
 export sign_at_1, sign_at_2, is_leq, is_equal, is_geq, compare, is_in_list,
        compute_rational_in_between, print_list_algnum_1, print_list_algnum_2, fdisplay_1, fdisplay_2
 export ContinuedFraction, CFOperation, to_rational, compute, compute_next_convergent, isZero,

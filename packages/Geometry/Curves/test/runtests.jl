@@ -22,13 +22,10 @@ const t = polyvar(:t)
 # coordinates of the point with parameter r, after refining the isolating
 # interval (exact evaluation at the midpoint, converted to Float64)
 function coords(c, r)
-    while r.J[2] - r.J[1] > big"1e-30"
-        refine!(r, 10)
-    end
-    m = get_midpoint(r)
+    m = get_midpoint(refine!(r; width = big"1e-30"))    # refine! with width: reorganization by concept
     [Float64(evaluate(c.NP[i], :t => m) / evaluate(c.DP[i], :t => m)) for i in 1:c.n]
 end
-param(r) = (while r.J[2] - r.J[1] > big"1e-30"; refine!(r, 10); end; Float64(get_midpoint(r)))
+param(r) = Float64(get_midpoint(refine!(r; width = big"1e-30")))
 near(a, b; tol = 1e-9) = maximum(abs.(a .- b)) < tol
 # multiset comparison of point lists up to tolerance
 function sameset(A, B; tol = 1e-9)
