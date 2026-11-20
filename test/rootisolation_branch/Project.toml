@@ -1,7 +1,0 @@
-[deps]
-IterTools = "c8e1da08-722c-5040-9ed9-7db0dc04731e"
-JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
-Polynomials = "f27b6e38-b328-58d1-80ce-0feddd5e7a45"
-StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
-StringBuilders = "db12335b-fddc-5e1b-b0ee-42071d21ae50"
-Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"

@@ -1,9 +1,13 @@
-# Tests for the real-root-isolation code from the alcyon-lab RootIsolation branch:
+# Tests for the real-root-isolation code from the alcyon-lab RootIsolation branch, now the
+# subpackage alcyon.Algebra.Polynomials.RootIsolationBranch
+# (packages/Algebra/Polynomials/RootIsolationBranch):
 #   src/AlgebraicNumbers, src/PolynomialUtility, src/Sturm, src/Vincent
 #   (+ helpers in benchmark/: FileUtility.jl, dataset/*.jl, correctness/OscarIntervalCheck.jl)
 # Original author: h sabri
 #
-# Run:   test/jl.sh --project=test/rootisolation_branch test/rootisolation_branch/runtests.jl
+# Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
+# (moved here from test/rootisolation_branch/runtests.jl; the library modules are now tested
+# through alcyon, the branch's own Test/ scripts still include the source files directly)
 #
 # 1. Runs the branch's own test files Test/*.jl (Test/runAllTests.jl lists them), each in its
 #    own sandbox module. Test/IntervalCheckTest.jl needs Oscar, which is NOT installed (too
@@ -16,9 +20,9 @@
 
 using Test
 using Polynomials
+using alcyon
 
-const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
-const TESTDIR = joinpath(ROOT, "Test")
+const TESTDIR = normpath(joinpath(@__DIR__, "..", "Test"))
 
 quietly(f) = redirect_stdout(f, devnull)
 
@@ -68,20 +72,10 @@ function run_script(path; skip = nothing, broken_lines = Int[])
 end
 ratpoly(roots) = Polynomial(Rational{BigInt}.(coeffs(fromroots(roots))))
 
-module PUSandbox
-    include(joinpath(Main.ROOT, "src", "PolynomialUtility", "PolynomialUtility.jl"))
-end
-module SturmSandbox
-    include(joinpath(Main.ROOT, "src", "Sturm", "Sturm.jl"))
-end
-module VincentSandbox
-    include(joinpath(Main.ROOT, "src", "Vincent", "Vincent.jl"))
-end
-module ANSandbox end
-
-const PU = PUSandbox.PolynomialUtility
-const S = SturmSandbox.SturmModule
-const V = VincentSandbox.VincentModule
+const RIB = alcyon.Algebra.Polynomials.RootIsolationBranch
+const PU = RIB.PolynomialUtility
+const S = RIB.SturmModule
+const V = RIB.VincentModule
 
 @testset "RootIsolation branch" begin
 
@@ -174,9 +168,7 @@ const V = VincentSandbox.VincentModule
     end
 
     @testset "AlgebraicNumbers (continued fraction arithmetic)" begin
-        # the file ends with a demo call that prints; load it quietly
-        quietly(() -> Base.include(ANSandbox, joinpath(ROOT, "src", "AlgebraicNumbers", "AlgebraicNumber.jl")))
-        A = ANSandbox.AlgebraicNumber
+        A = RIB.AlgebraicNumber
         CF = A.ContinuedFraction
         c = CF(528, 173)
         A.compute(c)
