@@ -3,10 +3,21 @@
 # Components that need other environments have their own suites:
 #   test/jl.sh --project=test/ml_optimal_method  test/ml_optimal_method/runtests.jl
 #   test/jl.sh --project=test/minkdecomp         test/minkdecomp/runtests.jl
-#   test/jl.sh --project=test/rootisolation_branch test/rootisolation_branch/runtests.jl
+# The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl; they are
+# run from here. The newer ones (moved from modules/) each run in a fresh module, so that their
+# top-level definitions do not collide.
 
 using Test
 using alcyon
+
+const PKGS = joinpath(@__DIR__, "..", "packages")
+# include a subpackage test file in its own module
+function include_isolated(path)
+    m = Module(Symbol(replace(relpath(path, PKGS), r"[^A-Za-z0-9]" => "_")))
+    Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
+    Base.include(m, path)
+    return nothing
+end
 
 @testset "alcyon" begin
     for f in ("toplevel.jl", "symbolics.jl", "algebra.jl", "linearalgebra.jl",
@@ -18,6 +29,22 @@ using alcyon
     end
     @testset "MathData (packages/MathData)" begin
         include(joinpath(@__DIR__, "..", "packages", "MathData", "test", "runtests.jl"))
+    end
+    for (name, dir) in [
+            ("Algebra.Polynomials.SLV", "Algebra/Polynomials/SLV"),
+            ("Algebra.Polynomials.Milne", "Algebra/Polynomials/Milne"),
+            ("Algebra.Polynomials.RootIsolation", "Algebra/Polynomials/RootIsolation"),
+            ("Algebra.Polynomials.RootIsolationBranch", "Algebra/Polynomials/RootIsolationBranch"),
+            ("Geometry.MinkowskiDecomposition", "Geometry/MinkowskiDecomposition"),
+            ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),
+            ("Geometry.PTOPO", "Geometry/PTOPO"),
+            ("LinearAlgebra.POGA", "LinearAlgebra/PolyhedralOmega"),
+            ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
+            ("ComputationGraphs.CompGraphEditor", "ComputationGraphs/CompGraphEditor"),
+        ]
+        @testset "$name (packages/$dir)" begin
+            include_isolated(joinpath(PKGS, dir, "test", "runtests.jl"))
+        end
     end
     include(joinpath(@__DIR__, "gizem.jl"))
 end

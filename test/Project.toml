@@ -1,4 +1,11 @@
 [deps]
+CDDLib = "3391f64e-dcde-5f30-b752-e11513730f60"
+GLPK = "60bf3e95-4087-53dc-ae20-288a0d20c6a6"
+Genie = "c43c736e-a2d1-11e8-161f-af95117fbd1e"
 HTTP = "cd3eb016-35fb-5094-929b-558a96fad6f3"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+LRSLib = "262c1cb6-76e2-5873-868b-19ece3183cc5"
+Polyhedra = "67491407-f73d-577b-9b50-8179a7c68029"
+Polynomials = "f27b6e38-b328-58d1-80ce-0feddd5e7a45"
+StringBuilders = "db12335b-fddc-5e1b-b0ee-42071d21ae50"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
