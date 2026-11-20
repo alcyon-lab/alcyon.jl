@@ -1,28 +1,85 @@
+# Polyhedral cones: rays, the PolyhedralCone type and everything about cones.
+#
+# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Consolidation step 1
+# (reorganization by mathematical concept) gathered here the cone code that was spread over
+# the tree. Authors and origin of the code in this file:
+#
+#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License), files of
+#    packages/LinearAlgebra/PolyhedralOmega/src/: Cone.jl (Ray, Cone in canonical form, ==,
+#    flip, isforward, primitive, vrep_matrix; this file is that one, moved with git mv),
+#    CombinationOfCones.jl, EliminateCoordinates.jl, EnumerateFundamentalParallelepiped.jl,
+#    ComputeRationalFunction.jl, SubstituteUtils.jl. POGA is the finished version of the
+#    Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (2023-05) with Expr support by
+#    İsmail Tapan (2023-10).
+#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch),
+#    packages/LinearAlgebra/POGASymbolic/src/: its copies of the files above (merged into the
+#    same functions here), ComputeRationalFunction with given variables, substitute_cone.
+#  - Zafeirakis Zafeirakopoulos, alcyon (2021; PO restructuring 2023), with docstrings by
+#    Sena Erdoğan (2022) and Expr edits by İsmail Tapan (2023):
+#    packages/Geometry/src/Cone.jl (Cone with H-representation A, b, e, the cone properties
+#    simplicial/pointed/fulldimensional/forward, FP, det, isforward(::Cone)) and
+#    packages/Geometry/src/Ray.jl (Ray built from Point/Vertex, flip!). Those two files were
+#    removed; their content is merged below.
+#  - Consolidation step 1 (2026): one Ray type, PolyhedralCone{T} (was Cone), hash, lazy
+#    H-representation, cone properties, caching, bug fixes (marked "consolidation step 1").
+#
+# Conventions. A PolyhedralCone{T} is the set
+#     { apex + Σ_j λ_j rays[j] : λ_j ≥ 0, and λ_j > 0 when openness[j] }
+# with a `sign` (true = +) used when cones are added in a CombinationOfCones. Its rays are kept
+# in canonical form: primitive (integral entries divided by their gcd) and sorted, with the
+# openness flags permuted along. Two cones are == when apex, rays and openness agree (the sign
+# is not compared; CombinationOfCones uses it for cancellation).
+# H-representation (A, b, e): the cone is { x : A x ≥ b } where row i is a strict inequality
+# when e[i] is false (e[i] == true means closed). It is optional and computed on demand
+# (`hrepresentation`); `PolyhedralCone(A, b; e)` builds a cone from it.
+
+export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
+    flip, flip!, isforward, primitive, vrep_matrix, hrepresentation,
+    issimplicial, ispointed, isfulldimensional, ambient_dimension,
+    EliminateLastCoordinate, EliminateCoordinates, EnumerateFundamentalParallelepiped,
+    ComputeRationalFunction, ComputeRationalFunctionStr, generating_function, substitute_cone
+
+# =============================================================================================
+# Ray
+# =============================================================================================
+
+"""
+    Ray{T}(direction, apex = zeros)
+    Ray(direction[, apex])
+
+A ray: a `direction` vector and an `apex` (the origin by default). The direction and apex can
+also be given as a `Point` and a `Vertex` (alcyon's old Ray stored them so).
+
+From POGA (İsmail Tapan), src/Cone.jl, merged with alcyon's packages/Geometry/src/Ray.jl
+(Zafeirakis Zafeirakopoulos; Point/Vertex constructors).
+"""
 struct Ray{T}
     direction::Vector{T}
     apex::Vector{T}
 
-    function Ray(direction::Vector{T}) where {T}
-        new{T}(direction, zeros(T, size(direction, 1)))
-    end
-
-    function Ray(direction::Vector{T}, apex::Vector{T}) where {T}
-        new{T}(direction, apex)
-    end
-
-    function Ray{T}(direction::Vector) where {T}
-        new{T}(convert(Vector{T}, direction), zeros(T, size(direction, 1)))
-    end
-
-    function Ray{T}(direction::Vector, apex::Vector) where {T}
-        new{T}(convert(Vector{T}, direction), convert(Vector{T}, apex))
-    end
-
-    function Ray{T}(ray::Ray) where {T}
-        new{T}(ray.direction, ray.apex)
+    function Ray{T}(direction::AbstractVector, apex::AbstractVector) where {T}
+        length(direction) == length(apex) ||
+            throw(DimensionMismatch("ray direction and apex have different lengths"))
+        new{T}(Vector{T}(direction), Vector{T}(apex))   # copies: rays do not alias their input
     end
 end
 
+# from POGA (İsmail Tapan), src/Cone.jl
+Ray{T}(direction::AbstractVector) where {T} = Ray{T}(direction, T[zero(x) for x in direction])
+Ray{T}(ray::Ray) where {T} = Ray{T}(ray.direction, ray.apex)
+Ray(direction::AbstractVector{T}) where {T} = Ray{T}(direction)
+Ray(direction::AbstractVector{T}, apex::AbstractVector{S}) where {T,S} =
+    Ray{promote_type(T, S)}(direction, apex)
+
+# from alcyon packages/Geometry/src/Ray.jl (Zafeirakis Zafeirakopoulos): Point / Vertex
+Ray{T}(direction::Point) where {T} = Ray{T}(direction.coordinates)
+Ray{T}(direction::AbstractVector, apex::Vertex) where {T} = Ray{T}(direction, apex.coordinates)
+Ray{T}(direction::Point, apex::Vertex) where {T} = Ray{T}(direction.coordinates, apex.coordinates)
+Ray(direction::Point) = Ray(direction.coordinates)
+Ray(direction::Union{AbstractVector,Point}, apex::Vertex) =
+    Ray(direction isa Point ? direction.coordinates : direction, apex.coordinates)
+
+# from POGA (İsmail Tapan), src/Cone.jl (alcyon's Ray.jl had the same operations)
 function Base.:+(ray1::Ray{T}, ray2::Ray) where {T}
     return Ray{T}(ray1.direction + ray2.direction, ray1.apex + ray2.apex)
 end
@@ -44,16 +101,24 @@ function Base.:*(ray::Ray{T}, scalar::Value) where {T}
 end
 
 function Base.:*(scalar::Value, ray::Ray{T}) where {T}
-    return ray * scalar.val
+    return ray * scalar
 end
 
 function Base.:-(ray::Ray{T}) where {T}
     return ray * -1
 end
 
-function Base.:(==)(r1::Ray{T1}, r2::Ray{T2}) where {T1,T2}
-    return r1.direction == r2.direction && r1.apex == r2.apex
+# Entry equality that also works for entries whose == is symbolic (Symbolics.Num): then the
+# structural isequal is used. (POGASymbolic compared with === for this reason, which made
+# equal cones unequal.)
+_entry_eq(x, y) = (r = x == y; r isa Bool ? r : isequal(x, y))
+_vec_eq(a::AbstractVector, b::AbstractVector) =
+    length(a) == length(b) && all(_entry_eq(x, y) for (x, y) in zip(a, b))
+
+function Base.:(==)(r1::Ray, r2::Ray)
+    return _vec_eq(r1.direction, r2.direction) && _vec_eq(r1.apex, r2.apex)
 end
+Base.hash(r::Ray, h::UInt) = hash(r.apex, hash(r.direction, hash(:Ray, h)))
 
 function Base.show(io::IO, r::Ray{T}) where {T}
     direction = join(repr.(r.direction), ", ")
@@ -61,10 +126,34 @@ function Base.show(io::IO, r::Ray{T}) where {T}
     print(io, "Ray{::$(T)} ($(direction)) apex: ($(apex))")
 end
 
+"""
+    flip(ray)
+
+The ray with the opposite direction (same apex).
+"""
 function flip(ray::Ray{T}) where {T}
-    return Ray{T}([-e for e in ray.direction])
+    # consolidation step 1: the apex is kept (both POGA's and alcyon's flip dropped it)
+    return Ray{T}([-e for e in ray.direction], ray.apex)
 end
 
+"""
+    flip!(ray)
+
+Reverse the direction of `ray` in place. (Do not use it on a ray of a cone: the cone keeps its
+rays in canonical order; use `flip!(cone)`.)
+"""
+function flip!(ray::Ray)
+    # from alcyon packages/Geometry/src/Ray.jl; consolidation step 1: fixed, it assigned to a
+    # field of the immutable Ray (an error); the direction vector is now negated in place
+    ray.direction .= .-ray.direction
+    return ray
+end
+
+"""
+    isforward(ray)
+
+Whether the first non-zero entry of the direction is positive (`nothing` for the zero ray).
+"""
 function isforward(ray::Ray)
     for e in ray.direction
         if e == 0
@@ -77,6 +166,12 @@ function isforward(ray::Ray)
     end
 end
 
+"""
+    primitive(ray)
+
+The ray scaled so that the gcd of its integral entries is 1 (non-integral entries are not
+used for the gcd). From POGA (İsmail Tapan) and alcyon (Zafeirakis Zafeirakopoulos).
+"""
 function primitive(ray::Ray{T}) where {T}
     filtered_coordinates = collect(map(x -> Integer(x), filter(x -> isinteger(x), ray.direction)))
     if isempty(filtered_coordinates)
@@ -86,57 +181,185 @@ function primitive(ray::Ray{T}) where {T}
     if g == 0
         g = 1
     end
-    # Throw exception if convert(T,e/g) should not happen
-    return Ray{T}(convert(Vector{T}, [e // g for e in ray.direction]), ray.apex)
+    # consolidation step 1: floating-point entries are divided with / (`//` is undefined for
+    # floats, so float rays failed)
+    return Ray{T}(convert(Vector{T}, [e isa AbstractFloat ? e / g : e // g for e in ray.direction]), ray.apex)
 end
 
+# =============================================================================================
+# PolyhedralCone
+# =============================================================================================
 
-struct Cone{T}
+# from alcyon packages/Geometry/src/Cone.jl (Zafeirakis Zafeirakopoulos)
+abstract type ConeProperty end
+abstract type simplicial <: ConeProperty end
+abstract type pointed <: ConeProperty end
+abstract type fulldimensional <: ConeProperty end
+abstract type forward <: ConeProperty end
+
+abstract type AbstractCone <: AbstractPolyhedron end
+
+"""
+    PolyhedralCone{T}(rays, apex, openness = all false, sign = true)
+    PolyhedralCone(rays, apex[, openness[, sign]])
+    PolyhedralCone(A, b; e = nothing)
+
+A (half-open, signed) polyhedral cone `{apex + Σ λ_j rays[j] : λ_j ≥ 0, λ_j > 0 if openness[j]}`.
+`rays` are vectors or `Ray`s; they are stored primitive and sorted (canonical form). The entry
+type `T` can be numeric, `alcyon.Symbolic.Value` (symbolic apex) or Symbolics.jl `Num`.
+
+`PolyhedralCone(A, b; e)` builds the cone `{x : A x ≥ b}` (row i strict when `e[i]` is false;
+`e` defaults to all true) from an H-representation; `A` must be square and invertible
+(a full-dimensional simplicial cone).
+
+Cached data (filled on demand): the H-representation `A, b, e`, `properties` (simplicial,
+pointed, fulldimensional, forward), `FP` (the lattice points of the fundamental
+parallelepiped) and `det` (their number).
+
+From POGA's `Cone` (İsmail Tapan) merged with alcyon's `Cone` (Zafeirakis Zafeirakopoulos).
+"""
+mutable struct PolyhedralCone{T} <: AbstractCone
+    # V-representation (from POGA, src/Cone.jl)
     rays::Vector{Ray{T}}
     apex::Vector{T}
-    openness::Vector{Bool}
+    openness::Vector{Bool}   # alcyon's Cone called it `openess`
 
     # Extra
-    sign::Bool
+    sign::Bool  # true means positive
 
-    function Cone(rays::Vector{Vector{T}}, apex::Vector{T}, openness::Vector{Bool}, sign::Bool=true) where {T}
-        ray_objects = [Ray{T}(ray) for ray in rays]
-        sorted_rays, sorted_openness = _sort_rays(ray_objects, openness)
-        new{T}(sorted_rays, apex, sorted_openness, sign)
-    end
+    # H-representation (from alcyon's Cone): { x : A x ≥ b }, e[i] == false: row i strict
+    A::Union{Nothing,Matrix{T}}
+    b::Union{Nothing,Vector{T}}
+    e::Union{Nothing,Vector{Bool}}
 
-    function Cone(rays::Vector{Ray{T}}, apex::Vector{T}, openness::Vector{Bool}, sign::Bool=true) where {T}
-        sorted_rays, sorted_openness = _sort_rays(rays, openness)
-        new{T}(sorted_rays, apex, sorted_openness, sign)
-    end
+    # Properties (from alcyon's Cone): ConeProperty => holds?, filled on demand
+    properties::Dict{DataType,Bool}
 
-    function Cone{T}(rays::Vector{Ray{R}}, apex::Vector{A}, openness::Vector{Bool}, sign::Bool=true) where {T,R,A}
-        ray_objects = [Ray{T}(ray) for ray in rays]
-        sorted_rays, sorted_openness = _sort_rays(ray_objects, openness)
-        new{T}(sorted_rays, convert(Vector{T}, apex), sorted_openness, sign)
-    end
+    # Computed quantities (from alcyon's Cone)
+    FP::Union{Nothing,Vector{Vector{Int}}}
+    det::Union{Nothing,BigInt}
 
-    function Cone{T}(rays::Vector{Vector{R}}, apex::Vector{A}, openness::Vector{Bool}, sign::Bool=true) where {T,R,A}
-        ray_objects = [Ray{T}(ray) for ray in rays]
-        sorted_rays, sorted_openness = _sort_rays(ray_objects, openness)
-        new{T}(sorted_rays, convert(Vector{T}, apex), sorted_openness, sign)
-    end
-
-    function _sort_rays(rays::Vector{Ray{T}}, openness::Vector{Bool})::Tuple{Vector{Ray{T}},Vector{Bool}} where {T}
-        paired = sort!([(primitive(rays[i]), openness[i]) for i in 1:length(rays)], lt=(x, y) -> isless(x[1].direction, y[1].direction))
-        sorted_rays = [p[1] for p in paired]
-        sorted_openness = [p[2] for p in paired]
-        return sorted_rays, sorted_openness
+    function PolyhedralCone{T}(rays::AbstractVector, apex::AbstractVector,
+                               openness::AbstractVector{Bool} = falses(length(rays)),
+                               sign::Bool = true) where {T}
+        length(openness) == length(rays) ||
+            throw(ArgumentError("a cone needs one openness flag per ray"))
+        ray_objects = Ray{T}[Ray{T}(ray) for ray in rays]
+        sorted_rays, sorted_openness = _sort_rays(ray_objects, collect(Bool, openness))
+        new{T}(sorted_rays, Vector{T}(apex), sorted_openness, sign,
+               nothing, nothing, nothing, Dict{DataType,Bool}(), nothing, nothing)
     end
 end
 
-function Base.:(==)(c1::Cone{T1}, c2::Cone{T2}) where {T1,T2}
-    # TODO: fix ray check
-    return c1.apex == c2.apex && c1.rays == c2.rays && c1.openness == c2.openness
+# from POGA (İsmail Tapan), src/Cone.jl: rays primitive, sorted, openness permuted along
+function _sort_rays(rays::Vector{Ray{T}}, openness::Vector{Bool})::Tuple{Vector{Ray{T}},Vector{Bool}} where {T}
+    paired = sort!([(primitive(rays[i]), openness[i]) for i in 1:length(rays)], lt=(x, y) -> isless(x[1].direction, y[1].direction))
+    sorted_rays = [p[1] for p in paired]
+    sorted_openness = [p[2] for p in paired]
+    return sorted_rays, sorted_openness
 end
 
+# untyped constructors (POGA's Cone(rays, apex, openness, sign) and alcyon's Cone(...))
+PolyhedralCone(rays::AbstractVector{Ray{T}}, apex::AbstractVector{S}, args...) where {T,S} =
+    PolyhedralCone{promote_type(T, S)}(rays, apex, args...)
+PolyhedralCone(rays::AbstractVector{<:AbstractVector{T}}, apex::AbstractVector{S}, args...) where {T,S} =
+    PolyhedralCone{promote_type(T, S)}(rays, apex, args...)
+# apex given as a Vertex (alcyon's Cone stored it so)
+PolyhedralCone(rays::AbstractVector, apex::Vertex, args...) = PolyhedralCone(rays, apex.coordinates, args...)
+PolyhedralCone{T}(rays::AbstractVector, apex::Vertex, args...) where {T} =
+    PolyhedralCone{T}(rays, apex.coordinates, args...)
 
-function Base.summary(io::IO, c::Cone{T}) where {T}
+# ---------------------------------------------------------------------------------------------
+# exact linear algebra helpers (consolidation step 1)
+_exact(x::Value) = _exact(convert(Number, x))
+_exact(x::Number) = Rational{BigInt}(x)
+_exact_matrix(M::AbstractMatrix) = Rational{BigInt}[_exact(x) for x in M]
+
+# rank by Gaussian elimination over the rationals
+function _rank(M::AbstractMatrix{Rational{BigInt}})
+    M = copy(M)
+    m, n = size(M)
+    r = 0
+    for c in 1:n
+        p = findfirst(i -> !iszero(M[i, c]), r+1:m)
+        p === nothing && continue
+        p += r
+        r += 1
+        M[r, :], M[p, :] = M[p, :], M[r, :]
+        for i in r+1:m
+            iszero(M[i, c]) && continue
+            M[i, :] -= (M[i, c] / M[r, c]) * M[r, :]
+        end
+        r == m && break
+    end
+    return r
+end
+
+# the positive multiple of a rational vector that is a primitive integer vector
+function _primitive_integer(v::AbstractVector{Rational{BigInt}})
+    all(iszero, v) && return BigInt.(v)
+    l = lcm(denominator.(v))
+    w = BigInt.(v .* l)
+    return w .÷ gcd(w)
+end
+
+# ---------------------------------------------------------------------------------------------
+# H-representation (from alcyon's Cone(A, b; e), Zafeirakis Zafeirakopoulos)
+
+function PolyhedralCone(A::AbstractMatrix{T}, b::AbstractVector{S}; e::Union{Nothing,AbstractVector{Bool}} = nothing) where {T,S}
+    # consolidation step 1: fixed. alcyon's constructor had the keyword default
+    # `e::Vector{Bool}=Nothing` (a MethodError without e), the range `1::size(b)[1]`, and passed
+    # the type `Nothing` and A, b, e into the wrong fields. Now the V-representation is computed
+    # (for a square invertible A) and the H-representation is kept.
+    m, n = size(A)
+    m == length(b) || throw(DimensionMismatch("A has $(m) rows but b has $(length(b)) entries"))
+    e = e === nothing ? fill(true, m) : collect(Bool, e)
+    length(e) == m || throw(DimensionMismatch("A has $(m) rows but e has $(length(e)) entries"))
+    m == n || throw(ArgumentError("only square (simplicial, full-dimensional) H-representations are supported"))
+    Aq = _exact_matrix(A)
+    _rank(Aq) == n || throw(ArgumentError("the matrix A of the H-representation must be invertible"))
+    Ainv = inv(Aq)
+    apex = Ainv * _exact.(b)                      # the vertex: A apex = b
+    rays = [_primitive_integer(Ainv[:, j]) for j in 1:n]   # A rays[j] = (multiple of) e_j
+    openness = .!e                               # row j strict <=> λ_j > 0
+    R = promote_type(T, S)
+    U = all(isinteger, apex) ? R : promote_type(R, Rational{Int})
+    cone = PolyhedralCone{U}([U.(r) for r in rays], U.(apex), openness, true)
+    cone.A, cone.b, cone.e = Matrix{U}(A), Vector{U}(b), e
+    return cone
+end
+
+"""
+    hrepresentation(cone) -> (A, b, e)
+
+The H-representation `{x : A x ≥ b}` (`e[i] == false`: row i strict) of a full-dimensional
+simplicial cone, computed on first use and cached in the cone.
+"""
+function hrepresentation(cone::PolyhedralCone{T}) where {T}
+    if cone.A === nothing
+        issimplicial(cone) && isfulldimensional(cone) || throw(ArgumentError(
+            "the H-representation is only computed for full-dimensional simplicial cones"))
+        V = _exact_matrix(vrep_matrix(cone))
+        W = inv(V)                                    # λ = W (x - apex)
+        rows = [_primitive_integer(W[i, :]) for i in 1:size(W, 1)]
+        A = Matrix{T}(permutedims(reduce(hcat, rows)))
+        cone.A = A
+        cone.b = Vector{T}(A * cone.apex)
+        cone.e = .!cone.openness
+    end
+    return cone.A, cone.b, cone.e
+end
+
+# ---------------------------------------------------------------------------------------------
+# equality, display (from POGA, src/Cone.jl)
+
+function Base.:(==)(c1::PolyhedralCone, c2::PolyhedralCone)
+    # consolidation step 1: POGASymbolic compared with .=== (always false for equal rays)
+    return _vec_eq(c1.apex, c2.apex) && c1.rays == c2.rays && c1.openness == c2.openness
+end
+Base.hash(c::PolyhedralCone, h::UInt) = hash(c.openness, hash(c.rays, hash(c.apex, hash(:PolyhedralCone, h))))
+
+function Base.summary(io::IO, c::PolyhedralCone{T}) where {T}
     print(io, "Cone: ")
     print(io, "{ R: ")
     for ray in c.rays
@@ -148,8 +371,8 @@ function Base.summary(io::IO, c::Cone{T}) where {T}
     print(io, "($(c.sign ? '+' : '-')) }")
 end
 
-function Base.show(io::IO, c::Cone{T}) where {T}
-    println(io, "Cone{::$(T)}")
+function Base.show(io::IO, c::PolyhedralCone{T}) where {T}
+    println(io, "PolyhedralCone{::$(T)}")
     println(io, "Rays:")
     for ray in c.rays
         println(io, "\t$(ray)")
@@ -162,7 +385,12 @@ function Base.show(io::IO, c::Cone{T}) where {T}
     print(io, "\t$(c.sign ? '+' : '-')")
 end
 
-function vrep_matrix(cone::Cone{T}) where {T}
+"""
+    vrep_matrix(cone)
+
+The matrix whose columns are the rays of the cone.
+"""
+function vrep_matrix(cone::PolyhedralCone{T}) where {T}
     if isempty(cone.rays) || isempty(cone.apex)
         throw(ArgumentError("Cone must have rays and apex defined for V-rep."))
     end
@@ -177,20 +405,566 @@ function vrep_matrix(cone::Cone{T}) where {T}
     return vrep
 end
 
+# ---------------------------------------------------------------------------------------------
+# properties (alcyon's ConeProperty types; consolidation step 1: computed and cached)
 
-function flip(cone::Cone{T}) where {T}
+ambient_dimension(cone::PolyhedralCone) = length(cone.apex)
+
+function _property!(f, cone::PolyhedralCone, P::DataType)
+    get!(() -> f(), cone.properties, P)
+end
+
+_ray_rank(cone::PolyhedralCone) = isempty(cone.rays) ? 0 : _rank(_exact_matrix(vrep_matrix(cone)))
+
+"whether the rays of the cone are linearly independent"
+issimplicial(cone::PolyhedralCone) = _property!(cone, simplicial) do
+    _ray_rank(cone) == length(cone.rays)
+end
+
+"whether the rays of the cone span the ambient space"
+isfulldimensional(cone::PolyhedralCone) = _property!(cone, fulldimensional) do
+    _ray_rank(cone) == ambient_dimension(cone)
+end
+
+"""
+    ispointed(cone)
+
+Whether the cone contains no line. Simplicial cones are pointed; otherwise this is decided
+exactly with Polyhedra.jl and CDDLib (lineality of the conic hull of the rays).
+"""
+ispointed(cone::PolyhedralCone) = _property!(cone, pointed) do
+    isempty(cone.rays) && return true
+    issimplicial(cone) && return true
+    rs = [_exact.(r.direction) for r in cone.rays]
+    p = JuliaPolyhedra.polyhedron(JuliaPolyhedra.conichull(rs...), CDDLib.Library(:exact))
+    JuliaPolyhedra.detectvlinearity!(p)
+    JuliaPolyhedra.nlines(p) == 0
+end
+
+"""
+    isforward(cone)
+
+Whether every ray of the cone is forward (its first non-zero entry is positive).
+"""
+function isforward(cone::PolyhedralCone)
+    # from alcyon packages/Geometry/src/Cone.jl; consolidation step 1: fixed, it read the
+    # never-initialized `properties` field (UndefRefError) and its test was inverted
+    return _property!(cone, forward) do
+        all(r -> isforward(r) === true, cone.rays)
+    end
+end
+
+"""
+    flip(cone)
+
+The forward cone obtained by reversing every backward ray; each reversal toggles the ray's
+openness and the sign. (Brion's / Lawrence–Varchenko flip; the cone's generating function is
+unchanged up to the sign.)
+"""
+function flip(cone::PolyhedralCone{T}) where {T}
+    # from POGA (İsmail Tapan), src/Cone.jl (alcyon's flip(::Cone) was the same)
     sign::Bool = false
     openness = deepcopy(cone.openness)
     rays = deepcopy(cone.rays)
     for i in 1:size(cone.rays, 1)
         if !isforward(cone.rays[i])
-            # change direction 
+            # change direction
             rays[i] = flip(cone.rays[i])
             # change openness
             openness[i] = !cone.openness[i]
-            # change sign   
+            # change sign
             sign = !sign
         end
     end
-    return Cone(rays, cone.apex, openness, xor(sign, cone.sign))
+    return PolyhedralCone{T}(rays, cone.apex, openness, xor(sign, cone.sign))
 end
+
+"""
+    flip!(cone)
+
+`flip` in place (alcyon's documented `flip!(cone)`; consolidation step 1: implemented).
+"""
+function flip!(cone::PolyhedralCone)
+    f = flip(cone)
+    cone.rays, cone.openness, cone.sign = f.rays, f.openness, f.sign
+    cone.A = cone.b = cone.e = nothing
+    empty!(cone.properties)
+    cone.FP = nothing
+    cone.det = nothing
+    return cone
+end
+
+# =============================================================================================
+# Combinations of cones (signed sums with cancellation)
+# from POGA (İsmail Tapan), src/CombinationOfCones.jl
+# =============================================================================================
+
+"""
+    CombinationOfCones{T}()
+
+A formal integer combination of cones: a list of `cone => count` pairs. Adding a cone with the
+same sign increases its count, with the opposite sign decreases it (cancellation).
+"""
+struct CombinationOfCones{T}
+    cones::Vector{Pair{PolyhedralCone{T},Int}}
+
+    function CombinationOfCones(cones::Vector{Pair{PolyhedralCone{T},Int}}) where {T}
+        new{T}(cones)
+    end
+
+    function CombinationOfCones{T}() where {T}
+        new{T}([])
+    end
+end
+
+function Base.:(+)(combination::CombinationOfCones{T}, cone::PolyhedralCone{T}) where {T}
+    newcones::Vector{Pair{PolyhedralCone{T},Int}} = []
+    found = false
+    for (c, count) in combination.cones
+        if cone == c
+            found = true
+            if c.sign == cone.sign
+                push!(newcones, Pair(c, count + 1))
+            else
+                if count - 1 != 0
+                    push!(newcones, Pair(c, count - 1))
+                end
+            end
+        else
+            push!(newcones, Pair(c, count))
+        end
+    end
+    if !found
+        push!(newcones, Pair(cone, 1))
+    end
+    return CombinationOfCones(newcones)
+end
+
+function Base.:(+)(combination::CombinationOfCones{T}, cone::Pair{PolyhedralCone{T},Int}) where {T}
+    c, count = cone
+    for i in 1:count
+        combination += c
+    end
+    return combination
+end
+
+function Base.:(+)(combination1::CombinationOfCones{T}, combination2::CombinationOfCones{T}) where {T}
+    combination = CombinationOfCones(combination1.cones)
+    for pair in combination2.cones
+        combination += pair
+    end
+    return combination
+end
+
+function Base.:(+)(combination::CombinationOfCones{T}, cones::Vector{PolyhedralCone{T}}) where {T}
+    for cone in cones
+        combination += cone
+    end
+    return combination
+end
+
+Base.length(c::CombinationOfCones) = length(c.cones)
+Base.isempty(c::CombinationOfCones) = isempty(c.cones)
+
+function Base.show(io::IO, c::CombinationOfCones{T}) where {T}
+    println(io, "CombinationOfCone{::$(T)}: ")
+    for (cone, count) in c.cones
+        println(io, "\t$(summary(cone)) x $(count)")
+    end
+end
+
+# =============================================================================================
+# Elimination of coordinates (projection of a cone, as a combination of cones)
+# from POGA (İsmail Tapan), src/EliminateCoordinates.jl; POGA required T<:Value and
+# POGASymbolic T<:Number (same code otherwise), merged into one generic version
+# =============================================================================================
+
+"""
+    EliminateLastCoordinate(cone) -> CombinationOfCones
+
+The combination of (forward) cones whose sum is the projection of `cone` that drops its last
+coordinate, intersected with the halfspace (last coordinate ≥ 0) as in Polyhedral Omega.
+"""
+function EliminateLastCoordinate(cone::PolyhedralCone{T})::CombinationOfCones{T} where {T}
+    result = CombinationOfCones{T}()
+    last_apex = cone.apex[end]
+    indices = []
+    if last_apex < 0
+        for j in eachindex(cone.rays)
+            if cone.rays[j].direction[end] > 0
+                push!(indices, j)
+            end
+        end
+    else
+        for j in eachindex(cone.rays)
+            if cone.rays[j].direction[end] < 0
+                push!(indices, j)
+            end
+        end
+        rays = collect(map(r -> Ray{T}(r.direction[1:end-1], r.apex[1:end-1]), cone.rays))
+        result += PolyhedralCone{T}(rays, cone.apex[1:end-1], cone.openness[:], cone.sign)
+    end
+    for j in indices
+        ray_j = cone.rays[j]
+        rays = Vector{Ray{T}}([])
+        for (i, ray_i) in enumerate(cone.rays)
+            sign = last_apex >= 0 ? 1 : -1
+            if i == j
+                ray = -sign * ray_i
+            else
+                ray = sign * (ray_j * ray_i.direction[end] - ray_i * ray_j.direction[end])
+            end
+            reduced_ray = primitive(Ray{T}(ray.direction[1:end-1], ray.apex[1:end-1]))
+            push!(rays, reduced_ray)
+        end
+
+        apex = Vector{T}(cone.apex - (last_apex // ray_j.direction[end]) .* ray_j.direction)
+        reduced_apex = apex[1:end-1]
+
+        openness = deepcopy(cone.openness)
+        openness[j] = false
+
+        new_cone = PolyhedralCone{T}(rays, reduced_apex, openness, cone.sign)
+        new_cone = flip(new_cone)
+        result += new_cone
+    end
+    return result
+end
+
+"""
+    EliminateCoordinates(cone, k) -> CombinationOfCones
+
+Eliminate the last `k` coordinates of `cone` (`EliminateLastCoordinate` `k` times).
+"""
+function EliminateCoordinates(cone::PolyhedralCone{T}, k::Int)::CombinationOfCones{T} where {T}
+    combination = CombinationOfCones{T}()
+    combination += cone
+    for i = 1:k
+        innercombination = CombinationOfCones{T}()
+        for (cone, count) in combination.cones
+            res = EliminateLastCoordinate(cone)
+            for j in 1:count
+                innercombination += res
+            end
+        end
+        combination = innercombination
+    end
+    return combination
+end
+
+# =============================================================================================
+# Lattice points of the fundamental parallelepiped
+# from POGA (İsmail Tapan), src/EnumerateFundamentalParallelepiped.jl (identical in
+# POGASymbolic apart from comments); uses the vendored SmithNormalForm (alcyon.SmithNormalForm,
+# packages/SmithNormalForm, SmithNormalForm.jl by Art, MIT)
+# =============================================================================================
+
+"""
+    EnumerateFundamentalParallelepiped(cone) -> Vector{Vector{Int}}
+
+The lattice points of the fundamental parallelepiped of a simplicial cone, translated by the
+apex and respecting the openness: `{apex + Σ λ_j rays[j] : 0 ≤ λ_j < 1}` (with `0 < λ_j ≤ 1` on
+open rays). Their number is the index of the lattice spanned by the rays. The result is
+cached in `cone.FP` and its size in `cone.det`. A cone with `Value` entries (numeric ones)
+is converted to `PolyhedralCone{Number}` first.
+"""
+function EnumerateFundamentalParallelepiped(cone::PolyhedralCone)
+    return EnumerateFundamentalParallelepiped(PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign))
+end
+
+function EnumerateFundamentalParallelepiped(cone::PolyhedralCone{T}) where {T<:Number}
+    cone.FP === nothing || return cone.FP     # consolidation step 1: cached
+    vrep = Matrix{Int}(vrep_matrix(cone))
+    # println("VREP:", vrep)
+    SMFRes = SmithNormalForm.smith(vrep)
+    S = SmithNormalForm.diagm(SMFRes)
+    Uinv = SMFRes.Sinv
+    Winv = SMFRes.Tinv
+    # println("S: ", S)
+    # println("Uinv: ", Uinv)
+    # println("Winv: ", Winv)
+    dimension = size(vrep, 2) # num of rows
+    ambientDimension = size(vrep, 1) # num of cols
+
+    diagonals = Int64[]
+    for i in 1:dimension
+        if (i <= size(S, 1) && i <= size(S, 2))
+            push!(diagonals, S[i, i])
+        end
+    end
+    # println("diagonals: ", diagonals)
+
+    lastDiagonal = diagonals[end]
+
+    # sprime = [Integer(sk / si) for si in s]
+    sprimeDiagonals = Int64[]
+    for d in diagonals
+        push!(sprimeDiagonals, Int64(lastDiagonal // d))
+    end
+    # println("Prime diagonals: ", sprimeDiagonals)
+    sprime = diagm(sprimeDiagonals)
+
+    # qhat = Uinv * q
+    apex = cone.apex
+    # println("q: ", apex, "\nV: ", vrep)
+
+    # println("uinv: ", Uinv)
+
+    qhat = Uinv * apex
+    # println("qhat: ", qhat)
+
+    # Wprime
+    Wprime = Winv * sprime
+    # println("wprime: ", Wprime)
+
+    # qtrans
+    qtrans = [sum([-Wprime[j, i] * qhat[i] for i = 1:dimension]) for j = 1:dimension]
+    # println("qtrans: ", qtrans)
+
+    #qfrac
+    qfrac = [qtrans[i] - floor(Int, qtrans[i]) for i = 1:dimension]
+    # println("qfrac: ", qfrac)
+
+    #qint
+    qint = [floor(Int, qi) for qi in qtrans]
+    # println("qint: ", qint)
+
+
+
+    #qsummand
+    qsummand = [Int64(qi) for qi in (lastDiagonal * apex + vrep * qfrac)]
+    #println("qsummand", qsummand)
+
+    #openness
+    # consolidation step 1: fixed, `: 0` (an Int) made `inner == 0 && openness[j]` throw a
+    # TypeError whenever the apex is not a lattice point of the cone's lattice (qfrac != 0)
+    openness = [(qfrac[j] == 0 ? cone.openness[j] : false) for j in 1:dimension]
+    #println("openness: ", openness)
+
+    #bigP
+    #res1 = [[1:1:diagonals[i];] for i= 1:dimension]
+    #println("res1: ", res1)
+
+    # CartesianProduct( *[xrange(s[i]) for i in 1:k] )
+    L = Vector{Int}[]
+
+    for v in IterTools.product([(0:diagonals[i]-1) for i in 1:dimension]...)
+        innerRes = []
+        j = 1
+        for qj in qint
+            inner = 0
+            i = 1
+            for vi in v
+                inner += Wprime[j, i] * vi
+                i += 1
+            end
+            inner += qj
+            inner = mod(inner, lastDiagonal)
+
+            if inner == 0 && openness[j]
+                inner = lastDiagonal
+            end
+            append!(innerRes, inner)
+            j += 1
+        end
+        # println("innerRes: : ", innerRes)
+
+        outerRes = []
+        for l in 1:ambientDimension
+            outer = 0
+            j = 1
+            for innerResi in innerRes
+                outer += vrep[l, j] * innerResi
+                j += 1
+            end
+            append!(outerRes, outer) # outerRes is an integral vector
+        end
+        # println("outerRes: ", outerRes)
+        # println("qsummand: ", qsummand)
+        # println("zip: ", collect(zip(outerRes, qsummand)))
+        # push!(L, tuple(collect( ((ai + bi) / lastDiagonal) for (ai,bi) in collect(zip(outerRes, qsummand)) )))
+        push!(L, collect(Int64((ai + bi) // lastDiagonal) for (ai, bi) in collect(zip(outerRes, qsummand))))
+    end
+    cone.FP = L
+    cone.det = length(L)
+    return L
+end
+
+# =============================================================================================
+# Rational generating function of a cone
+# The output types are kept as they were (AbstractAlgebra fraction, Symbolics expression or
+# String); a unified rational-function type is a later consolidation step.
+# =============================================================================================
+
+"""
+    ComputeRationalFunction(cone, fpp)
+
+The generating function `Σ_{p ∈ fpp} x^p / Π_j (1 - x^{rays[j]})` (negated for a negative cone)
+as an AbstractAlgebra fraction in `x1, …, xn` over QQ. From POGA (İsmail Tapan),
+src/ComputeRationalFunction.jl.
+"""
+function ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
+    VV = [string("x", i) for i in 1:length(cone.apex)]
+    S, X = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, VV)
+    # consolidation step 1: fixed, negative exponents (rays like (1, -1), common after the
+    # elimination) threw a DomainError in the polynomial ring; the monomial x^z is now the
+    # fraction x^(z+) // x^(z-)
+    function RationalFunctionOf(z::Vector{<:Number})
+        pos = one(S)
+        neg = one(S)
+        for i in eachindex(z)
+            e = Int(z[i])
+            if e >= 0
+                pos = pos * (X[i]^e)
+            else
+                neg = neg * (X[i]^(-e))
+            end
+        end
+        return pos // neg
+    end
+
+    num = 0
+    for p in parallelepipeds
+        num += RationalFunctionOf(p)
+    end
+
+    den = 1
+    for ray in cone.rays
+        den *= (1 - RationalFunctionOf(ray.direction))
+    end
+
+    res = (num // den)
+    if (!cone.sign)
+        res = -res
+    end
+    return res
+end
+
+"""
+    ComputeRationalFunction(cone, fpp, X)
+
+The same generating function in the given variables `X` (e.g. Symbolics.jl variables), built
+with `/`. From POGASymbolic (İsmail Tapan), src/ComputeRationalFunction.jl.
+"""
+function ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}, X) where {T<:Number}
+    function RationalFunctionOf(z::Vector{<:Number})
+        tmp = 1
+        for i in eachindex(z)
+            tmp = tmp * (X[i]^z[i])
+        end
+        return tmp
+    end
+
+    num = 0
+    for p in parallelepipeds
+        num += RationalFunctionOf(p)
+    end
+
+    den = 1
+    for ray in cone.rays
+        den *= (1 - RationalFunctionOf(ray.direction))
+    end
+
+    res = (num / den)
+    if (!cone.sign)
+        res = -res
+    end
+    return res
+end
+
+"""
+    ComputeRationalFunctionStr(cone, fpp)
+
+The generating function as a string. From POGA (İsmail Tapan), src/ComputeRationalFunction.jl
+(identical in POGASymbolic).
+"""
+function ComputeRationalFunctionStr(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
+    function RationalFunctionOf(z::Vector{<:Number})
+        tmp = ""
+        for i in eachindex(z)
+            if length(tmp) > 0
+                tmp = tmp * " * " * "x$(i)^($(z[i]))"
+            else
+                tmp = "x$(i)^($(z[i]))"
+            end
+        end
+        return "(" * tmp * ")"
+    end
+    num = ""
+    for p in parallelepipeds
+        if (length(num) > 0)
+            num = num * " + " * RationalFunctionOf(p)
+        else
+            num = RationalFunctionOf(p)
+        end
+    end
+    den = ""
+    for ray in cone.rays
+        if (length(den) > 0)
+            den = den * " * " * "(1 - $(RationalFunctionOf(ray.direction)))"
+        else
+            den = "(1 - $(RationalFunctionOf(ray.direction)))"
+        end
+    end
+    res = "(" * num * ")/(" * den * ")"
+    if (!cone.sign)
+        res = "-(" * res * ")"
+    end
+    return res
+end
+
+"""
+    generating_function(cone[, X]; as_string = false)
+
+The rational generating function of the lattice points of a simplicial cone
+(`ComputeRationalFunction` of its fundamental parallelepiped). (consolidation step 1)
+"""
+function generating_function(cone::PolyhedralCone; as_string::Bool = false)
+    c = cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
+    fpp = EnumerateFundamentalParallelepiped(c)
+    return as_string ? ComputeRationalFunctionStr(c, fpp) : ComputeRationalFunction(c, fpp)
+end
+function generating_function(cone::PolyhedralCone, X)
+    c = cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
+    return ComputeRationalFunction(c, EnumerateFundamentalParallelepiped(c), X)
+end
+
+# =============================================================================================
+# Evaluation / substitution of symbolic entries
+# from POGA (İsmail Tapan), src/SubstituteUtils.jl, and POGASymbolic, src/SymbolicUtils.jl
+# (merged: the entry substitution is the extensible function `substitute_entry`; POGASymbolic
+# adds its method for Symbolics.Num)
+# =============================================================================================
+
+"the value of one cone entry after the substitution `subs` (entries without symbols: unchanged)"
+substitute_entry(x, subs) = x
+substitute_entry(x::Value, subs) = Symbolic.evaluate(Symbolic.substitute(x, subs))
+
+_substituted_eltype(::Type{T}) where {T} = T
+_substituted_eltype(::Type{Value}) = Number
+
+substitute_vector(vector::AbstractVector, subs, ::Type{S}) where {S} = S[substitute_entry(x, subs) for x in vector]
+
+function substitute_ray(ray::Ray{T}, subs) where {T}
+    S = _substituted_eltype(T)
+    return Ray{S}(substitute_vector(ray.direction, subs, S), substitute_vector(ray.apex, subs, S))
+end
+
+"""
+    substitute_cone(cone, subs)
+
+The cone with the symbols of its entries replaced by `subs` (a Dict `symbol => value`). A
+`PolyhedralCone{Value}` becomes a `PolyhedralCone{Number}` (POGA); the rays are put back in
+canonical form.
+"""
+function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
+    S = _substituted_eltype(T)
+    return PolyhedralCone{S}(
+        [substitute_ray(r, subs) for r in cone.rays],
+        substitute_vector(cone.apex, subs, S),
+        cone.openness,
+        cone.sign,
+    )
+end
+
+Symbolic.substitute(cone::PolyhedralCone, subs) = substitute_cone(cone, subs)

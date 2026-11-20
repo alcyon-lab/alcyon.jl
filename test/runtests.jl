@@ -36,10 +36,11 @@ end
             ("Algebra.Polynomials.Milne", "Algebra/Polynomials/Milne"),
             ("Algebra.Polynomials.RootIsolation", "Algebra/Polynomials/RootIsolation"),
             ("Algebra.Polynomials.RootIsolationBranch", "Algebra/Polynomials/RootIsolationBranch"),
+            ("Geometry (cones)", "Geometry"),
             ("Geometry.MinkowskiDecomposition", "Geometry/MinkowskiDecomposition"),
             ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),
             ("Geometry.PTOPO", "Geometry/PTOPO"),
-            ("LinearAlgebra.POGA", "LinearAlgebra/PolyhedralOmega"),
+            ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
             ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
             ("ComputationGraphs.CompGraphEditor", "ComputationGraphs/CompGraphEditor"),
         ]

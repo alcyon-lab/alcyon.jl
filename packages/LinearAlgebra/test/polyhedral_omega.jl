@@ -1,13 +1,18 @@
-# alcyon integration: test the in-tree subpackage through the alcyon module path
+# Tests of Polyhedral Omega (POGA, İsmail Tapan): packages/LinearAlgebra/polyhedral_omega.jl and
+# the cones it uses (packages/Geometry/cones.jl).
+# Consolidation step 1: moved from packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the
+# names come from their new homes (alcyon.Geometry: PolyhedralCone (was POGA.Cone),
+# CombinationOfCones, EliminateCoordinates; alcyon.Symbolic: Value; alcyon.LinearAlgebra:
+# MacmahonLifting, PolyhedralOmega).
 using alcyon
-using alcyon.LinearAlgebra.POGA
+using alcyon.Geometry: PolyhedralCone, CombinationOfCones
 using Test
 
 @testset "POGA.jl" begin
     @testset "CombinationOfCones" begin
-        conepos = Cone([[1, 2], [1, 3]], [4, 3], [false, false], true)
-        coneneg = Cone([[1, 2], [1, 3]], [4, 3], [false, false], false)
-        coneother = Cone([[5, 2], [1, 3]], [4, 3], [true, false], true)
+        conepos = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], true)
+        coneneg = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], false)
+        coneother = PolyhedralCone([[5, 2], [1, 3]], [4, 3], [true, false], true)
         combination = CombinationOfCones{Int}()
         @test size(combination.cones, 1) == 0
         combination += conepos

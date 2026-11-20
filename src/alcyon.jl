@@ -11,11 +11,16 @@ const Symbolics = Symbolic   # old name of alcyon.Symbolic, kept as an alias
 include("Algebra.jl")
 using .Algebra
 
-include("LinearAlgebra.jl")
-using .LinearAlgebra
+# vendored SmithNormalForm.jl (MIT, Art), used by the cones of Geometry; also available as
+# alcyon.LinearAlgebra.SmithNormalForm
+include("../packages/SmithNormalForm/src/SmithNormalForm.jl")
 
+# Geometry (cones) is loaded before LinearAlgebra, whose Polyhedral Omega algorithm uses it
 include("../packages/Geometry/Geometry.jl")
 using .Geometry
+
+include("LinearAlgebra.jl")
+using .LinearAlgebra
 
 include("Polyhedra.jl")
 using .Polyhedra

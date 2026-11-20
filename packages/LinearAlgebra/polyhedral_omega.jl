@@ -1,21 +1,85 @@
-# alcyon integration: this subpackage is packages/LinearAlgebra/PolyhedralOmega (POGA, the finished
-# version of the PO prototype). The module keeps its name POGA (alcyon.LinearAlgebra.POGA): it
-# cannot be renamed to PolyhedralOmega, because a Julia module cannot define a function with its
-# own name and its main function is PolyhedralOmega.
-module POGA
+# Polyhedral Omega: the generating function of the non-negative integer solutions of a linear
+# Diophantine system A x ≥ b, by MacMahon lifting, elimination of coordinates (a signed
+# combination of simplicial cones) and enumeration of fundamental parallelepipeds.
+#
+# Part of alcyon.LinearAlgebra (included by src/LinearAlgebra.jl, after alcyon.Geometry).
+# Authors and origin:
+#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License, see LICENSE.POGA),
+#    src/POGA.jl (PolyhedralOmega; this file is that one, moved with git mv) and
+#    src/MacmahonLifting.jl. POGA is the finished version of the Polyhedral Omega prototype of
+#    Zafeirakis Zafeirakopoulos (2023-05; Expr support by İsmail Tapan 2023-10).
+#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch), src/MacmahonLifting.jl: the
+#    positional objective form MacmahonLifting(A, b, f, sym).
+#  - Consolidation step 1 (2026): the cone code (PolyhedralCone, CombinationOfCones,
+#    EliminateCoordinates, EnumerateFundamentalParallelepiped, ComputeRationalFunction,
+#    substitute_cone) moved to alcyon.Geometry (packages/Geometry/cones.jl) and the symbolic
+#    scalar Value to alcyon.Symbolic; this file only keeps the algorithm. It is a file of
+#    alcyon.LinearAlgebra (not a module named POGA any more), so the function
+#    `alcyon.LinearAlgebra.PolyhedralOmega` exists. `alcyon.LinearAlgebra.POGA` remains as a
+#    deprecated alias module (end of this file).
+#
+# NOTE: inside alcyon.LinearAlgebra the names Matrix, Vector, AbstractMatrix, AbstractVector
+# are the module's own placeholder types, so Base's are written Base.Matrix etc. here.
 
-# consolidation step 1: the symbolic scalar Value moved to alcyon.Symbolic (packages/Symbolic)
-using ...Symbolic: Value
-import ...Symbolic
-include("Cone.jl")
-include("ComputeRationalFunction.jl")
-include("CombinationOfCones.jl")
-include("EliminateCoordinates.jl")
-include("EnumerateFundamentalParallelepiped.jl")
-include("MacmahonLifting.jl")
-include("SubstituteUtils.jl")
+using ..Geometry: PolyhedralCone, CombinationOfCones, EliminateCoordinates,
+    EnumerateFundamentalParallelepiped, ComputeRationalFunction, ComputeRationalFunctionStr,
+    substitute_cone
+using ..Symbolic: Value
 
-function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) where {T<:Value}
+export PolyhedralOmega, MacmahonLifting
+
+_identity_matrix(::Type{T}, n::Int) where {T} = T[i == j ? one(T) : zero(T) for i in 1:n, j in 1:n]
+
+"""
+    MacmahonLifting(A, b)
+
+The MacMahon lifting of the system `A x ≥ b`: the cone in `R^(n+m)` with apex `(0, -b)` and
+rays the columns of `[I; A]`. From POGA (İsmail Tapan), src/MacmahonLifting.jl (POGA required
+`T<:Value`, POGASymbolic `T<:Number`; consolidation step 1: any entry type).
+"""
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T})::PolyhedralCone{T} where {T}
+    size_a = size(A)
+    Id = _identity_matrix(T, size_a[2])
+    new_matrix = vcat(Id, A)
+    apex = append!(zeros(T, size_a[2]), -b)
+    openness = zeros(Bool, size_a[2])
+    rays = [Base.Vector{T}(c) for c in eachcol(new_matrix)]
+    return PolyhedralCone{T}(rays, apex, openness)
+end
+
+"""
+    MacmahonLifting(A, b, f, sym)
+    MacmahonLifting(A, b, f; symbol = :a)
+
+The MacMahon lifting with an objective row `f`: an extra coordinate between the variables and
+the constraints, with the symbolic apex entry `sym` (a `Value` symbol, or e.g. a Symbolics.jl
+variable). From POGASymbolic (positional `sym`) and POGA (keyword `symbol`; consolidation
+step 1: the apex entry is `Value(symbol)` instead of POGA's `Expr(symbol)`).
+"""
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, sym)::PolyhedralCone{T} where {T}
+    size_a = size(A)
+    Id = _identity_matrix(T, size_a[2])
+    new_matrix = vcat(Id, transpose(f), A)
+    apex = append!(zeros(T, size_a[2]), T[sym], -b)
+    openness = zeros(Bool, size_a[2])
+    rays = [Base.Vector{T}(c) for c in eachcol(new_matrix)]
+    return PolyhedralCone{T}(rays, apex, openness)
+end
+
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}; symbol::Symbol=Symbol('a'))::PolyhedralCone{T} where {T<:Value}
+    return MacmahonLifting(A, b, f, Value(symbol))
+end
+
+"""
+    PolyhedralOmega(A, b; rf_as_string = false) -> (cones, fpps, r)
+
+Polyhedral Omega for `A x ≥ b, x ≥ 0` (an equation is given as two inequalities). Returns the
+combination of cones, their fundamental parallelepipeds and the rational generating function
+`r` in `x1, …, x_(n+m)` (an AbstractAlgebra fraction, or a String with `rf_as_string`); the
+first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s.
+From POGA (İsmail Tapan), src/POGA.jl.
+"""
+function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; rf_as_string::Bool=false) where {T<:Value}
     macmahon_cone = MacmahonLifting(A, b)
     # println("Macmahon Cone")
     # println(summary(macmahon_cone))
@@ -30,11 +94,11 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) w
 
 
     for (cone, count) in list_of_cones.cones
-        cone = Cone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
+        cone = PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
         fpp = EnumerateFundamentalParallelepiped(cone)
         fpps[cone] = fpp
         # println("Enumerated Parallelepiped")
-        # println(fpp)
+        # println(fpp)
         # println("Rational Function")
         if rf_as_string
             cone_rf_str = ComputeRationalFunctionStr(cone, fpp)
@@ -61,15 +125,22 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) w
 
 end
 
-function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vector{<:Number}; rf_as_string::Bool=false) where {T<:Value}
+"""
+    PolyhedralOmega(A, b, f, values; rf_as_string = false) -> (cones, fpps, rs)
+
+Polyhedral Omega with the objective `f`: the lifted cone gets a symbolic apex entry `α` that
+is eliminated symbolically once; then for each `α` in `values` the cones are evaluated
+(`substitute_cone`) and their generating function computed. From POGA (İsmail Tapan).
+"""
+function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number}; rf_as_string::Bool=false) where {T<:Value}
     α = Symbol("α")
     macmahon_cone = MacmahonLifting(A, b, f, symbol=α)
-    # println("Macmahon Cone")
+    # println("Macmahon Cone")
     # println(summary(macmahon_cone))
     list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1))
 
     # println("Cones")
-    # println(list_of_cones)
+    # println(list_of_cones)
 
     num_of_variables = length(macmahon_cone.apex)
 
@@ -79,7 +150,7 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vecto
     fpps = []
 
     for val in values
-        # println("Substitute $(val) for α")
+        # println("Substitute $(val) for α")
         r = 0
         r_str = ""
         inner_fpps = Dict()
@@ -120,19 +191,39 @@ function PolyhedralOmega(A::Matrix{T}, b::Vector{T}, f::Vector{T}, values::Vecto
     return list_of_cones, fpps, ret
 end
 
-export
-    # Types
-    Value,
-    Ray,
-    Cone,
-    CombinationOfCones,
-    # Functions
-    ComputeRationalFunction,
-    ComputeRationalFunctionStr,
-    MacmahonLifting,
-    EliminateLastCoordinate,
-    EliminateCoordinates,
-    EnumerateFundamentalParallelepiped,
-    PolyhedralOmega
+# consolidation step 1: numeric input is converted to Values (the elimination needs entries
+# that can become rational)
+PolyhedralOmega(A::Base.Matrix{<:Number}, b::Base.Vector{<:Number}; kw...) =
+    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b); kw...)
+PolyhedralOmega(A::Base.Matrix{<:Number}, b::Base.Vector{<:Number}, f::Base.Vector{<:Number}, values::Base.Vector{<:Number}; kw...) =
+    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f), values; kw...)
 
+"""
+    alcyon.LinearAlgebra.POGA
+
+Deprecated: the former module of POGA (packages/LinearAlgebra/PolyhedralOmega). Its names now
+live in alcyon.LinearAlgebra (PolyhedralOmega, MacmahonLifting), alcyon.Geometry (the cones;
+`Cone` is `PolyhedralCone`) and alcyon.Symbolic (`Value`). This module only re-exports them.
+"""
+module POGA
+    using ...Symbolic: Value
+    using ...Geometry: Ray, PolyhedralCone, CombinationOfCones, ComputeRationalFunction,
+        ComputeRationalFunctionStr, EliminateLastCoordinate, EliminateCoordinates,
+        EnumerateFundamentalParallelepiped, substitute_cone, flip, isforward, primitive, vrep_matrix
+    using ...LinearAlgebra: MacmahonLifting, PolyhedralOmega
+    const Cone = PolyhedralCone   # deprecated name
+    export
+        # Types
+        Value,
+        Ray,
+        Cone,
+        CombinationOfCones,
+        # Functions
+        ComputeRationalFunction,
+        ComputeRationalFunctionStr,
+        MacmahonLifting,
+        EliminateLastCoordinate,
+        EliminateCoordinates,
+        EnumerateFundamentalParallelepiped,
+        PolyhedralOmega
 end

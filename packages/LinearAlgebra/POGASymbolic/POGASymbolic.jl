@@ -1,16 +1,31 @@
-# alcyon integration: module renamed from POGA to POGASymbolic (alcyon.LinearAlgebra.POGASymbolic),
-# so that it does not clash with the AbstractAlgebra-based POGA (alcyon.LinearAlgebra.POGA).
+# alcyon.LinearAlgebra.POGASymbolic: Polyhedral Omega with Symbolics.jl output.
+#
+# Author: İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License, see LICENSE),
+# branch `symbolic.jl`, src/POGA.jl (this file, moved with git mv). It is kept side by side with
+# the AbstractAlgebra-based Polyhedral Omega (alcyon.LinearAlgebra.PolyhedralOmega,
+# packages/LinearAlgebra/polyhedral_omega.jl). alcyon integration (Zafeirakis Zafeirakopoulos):
+# module renamed from POGA to POGASymbolic.
+#
+# Consolidation step 1: the copies of the cone code (Cone.jl, CombinationOfCones.jl,
+# EliminateCoordinates.jl, EnumerateFundamentalParallelepiped.jl, ComputeRationalFunction.jl,
+# MacmahonLifting.jl) were removed; this module uses the shared PolyhedralCone and its functions
+# from alcyon.Geometry (packages/Geometry/cones.jl) and MacmahonLifting from
+# alcyon.LinearAlgebra. Cones with Symbolics `Num` entries are PolyhedralCone{Number} (or
+# PolyhedralCone{Num}); their equality now compares contents (POGASymbolic's `.===` made equal
+# cones unequal, so CombinationOfCones did not cancel). Kept here: PolyhedralOmega with
+# Symbolics variables, CallableRationalFunction and the Num substitution.
 module POGASymbolic
 
 using Symbolics
+import ...Geometry
+using ...Geometry: Ray, PolyhedralCone, CombinationOfCones, ComputeRationalFunction,
+    ComputeRationalFunctionStr, EliminateLastCoordinate, EliminateCoordinates,
+    EnumerateFundamentalParallelepiped, substitute_cone
+using ...LinearAlgebra: MacmahonLifting
 
-include("Cone.jl")
+const Cone = PolyhedralCone   # deprecated name
+
 include("CallableRationalFunction.jl")
-include("ComputeRationalFunction.jl")
-include("CombinationOfCones.jl")
-include("EliminateCoordinates.jl")
-include("EnumerateFundamentalParallelepiped.jl")
-include("MacmahonLifting.jl")
 include("SymbolicUtils.jl")
 
 function PolyhedralOmega(A::Matrix{T}, b::Vector{T}; rf_as_string::Bool=false) where {T<:Number}
@@ -122,6 +137,7 @@ end
 export
     # Types
     Ray,
+    PolyhedralCone,
     Cone,
     CombinationOfCones,
     CallableRationalFunction,
@@ -132,6 +148,6 @@ export
     EliminateLastCoordinate,
     EliminateCoordinates,
     EnumerateFundamentalParallelepiped,
-    PolyhedralOmega,
-    PolyhedralOmegaStr
+    PolyhedralOmega
+    # (POGASymbolic also exported PolyhedralOmegaStr, which it never defined)
 end
