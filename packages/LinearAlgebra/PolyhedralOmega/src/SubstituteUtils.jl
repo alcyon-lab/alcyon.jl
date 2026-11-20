@@ -1,8 +1,6 @@
 function substitute(val::T, subs::Dict)::Number where {T<:Value}
-    for pair in subs
-        val = substitute(val, pair)
-    end
-    return eval(val)
+    # consolidation step 1: alcyon.Symbolic's substitute + evaluate (POGA used `eval`)
+    return Symbolic.evaluate(Symbolic.substitute(val, subs))
 end
 
 function substitute_vector(vector::Vector{T}, subs::Dict) where {T<:Value}

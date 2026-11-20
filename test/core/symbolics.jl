@@ -1,5 +1,7 @@
-# Tests for alcyon.Symbolics (src/Symbolics.jl, src/Symbolics/Piecewise.jl).
+# Tests for the piecewise structures of alcyon.Symbolic (packages/Symbolic/Piecewise.jl;
+# formerly alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl).
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
+# More tests of alcyon.Symbolic: packages/Symbolic/test/.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 # or on its own:                   test/jl.sh --project=. test/core/symbolics.jl
@@ -7,8 +9,9 @@
 using Test
 using alcyon
 
-@testset "alcyon.Symbolics (piecewise structures)" begin
-    S = alcyon.Symbolics
+@testset "alcyon.Symbolic (piecewise structures)" begin
+    S = alcyon.Symbolic
+    @test alcyon.Symbolics === S          # old module name kept as an alias
     c = S.Constraint(:(i >= 1), [:i])
     @test c.expr == :(i >= 1) && c.symbols == [:i]
     cc = S.CaseCondition([c, S.Constraint(:(j <= i), [:i, :j])], [:i, :j])

@@ -1,0 +1,241 @@
+# Expression utilities of alcyon.Symbolic.
+#
+# Authors / provenance:
+#  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021: src/Types.jl
+#    (isIndex, isOperation, getIndices, getOperations, getSymbols, getExpressions). The
+#    `module Types` wrapper was dropped; the functions now live in alcyon.Symbolic.
+#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT), src/Value.jl: `symbols`,
+#    `substitute`.
+#  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions).
+
+using MacroTools
+
+# from gizem (Gizem Sungu), src/Types.jl
+function isIndex(symbol::Symbol)
+    symbol_str = string(symbol)
+    if match(r"^[a-z]*$", symbol_str) != nothing
+        return true
+    end
+    return false
+end
+
+
+# from gizem (Gizem Sungu), src/Types.jl
+function isOperation(symbol::Symbol)
+    operations = ["+", "-", ">=", "<=", "==", "*", "&", "%"]
+    if string(symbol) in operations
+        return true
+    end
+    return false
+end
+
+
+
+
+#=======================================================================#
+
+# from gizem (Gizem Sungu), src/Types.jl
+# (consolidation step 1: removed a debugging println of every index found)
+function getIndices(expr::Expr)
+    indices = Array{Symbol,1}(undef,0)
+    for arg in expr.args
+        if arg isa Symbol
+            if isIndex(arg)
+                push!(indices, arg)
+            end
+        elseif arg isa Expr
+            indices = getIndices(arg, indices)
+        end
+    end
+    return indices
+end
+
+
+function getIndices(expr::Expr, indices::Array{Symbol})
+    for arg in expr.args
+        if arg isa Symbol
+            if isIndex(arg)
+                push!(indices, arg)
+            end
+        elseif arg isa Expr
+            indices = getIndices(arg, indices)
+        end
+    end
+    return indices
+end
+
+
+function getIndices(symbols::Array{Symbol})
+    indices = Array{Symbol,1}(undef,0)
+    for symbol in symbols
+        if isIndex(symbol)
+            push!(indices, symbol)
+        end
+    end
+    return indices
+end
+
+#=======================================================================#
+
+# from gizem (Gizem Sungu), src/Types.jl
+function getOperations(expr::Expr)
+    operations = Array{Symbol,1}(undef,0)
+    for arg in expr.args
+        if arg isa Symbol
+            if isOperation(arg)
+                push!(operations, arg)
+            end
+        elseif arg isa Expr
+            operations = getOperations(arg, operations)
+        end
+    end
+    return operations
+end
+
+# consolidation step 1: fixed, the loop body used the undefined name `arg`
+function getOperations(symbols::Array{Symbol})
+    operations = Array{Symbol,1}(undef,0)
+    for symbol in symbols
+        if isOperation(symbol)
+            push!(operations, symbol)
+        end
+    end
+    return operations
+end
+
+function getOperations(expr::Expr, operations::Array{Symbol})
+    for arg in expr.args
+        if arg isa Symbol
+            if isOperation(arg)
+                push!(operations, arg)
+            end
+        elseif arg isa Expr
+            operations = getOperations(arg, operations)
+        end
+    end
+    return operations
+end
+
+
+#=======================================================================#
+
+# from gizem (Gizem Sungu), src/Types.jl
+# All symbols of an expression, operators included, in order, with repetitions
+# (compare `symbols` below: the set of variables only).
+function getSymbols(expr::Expr)
+    symbols = Array{Symbol,1}(undef,0)
+    for arg in expr.args
+        if arg isa Symbol
+            push!(symbols, arg)
+        elseif arg isa Expr
+            symbols = getSymbols(arg, symbols)
+        end
+    end
+    return symbols
+end
+
+function getSymbols(expr::Expr, symbols::Array{Symbol})
+    for arg in expr.args
+        if arg isa Symbol
+            push!(symbols, arg)
+        elseif arg isa Expr
+            symbols = getSymbols(arg, symbols)
+        end
+    end
+    return symbols
+end
+
+#==========================================================================#
+
+# from gizem (Gizem Sungu), src/Types.jl
+# The leaf sub-expressions (expressions without sub-expressions).
+# consolidation step 1: the 1-argument method now delegates to the 2-argument one, so that a
+# leaf expression yields [expr] (it used to yield an empty list).
+function getExpressions(expr::Expr)
+    return getExpressions(expr, Array{Expr,1}(undef,0))
+end
+
+function getExpressions(expr::Expr, expressions::Array{Expr})
+    noExpr = true
+    for arg in expr.args
+        if arg isa Expr
+            noExpr = false
+            expressions = getExpressions(arg, expressions)
+        end
+    end
+    if noExpr
+        push!(expressions, expr)
+    end
+    return expressions
+end
+
+#==========================================================================#
+
+# from POGA (İsmail Tapan), src/Value.jl
+# updated form of
+# https://discourse.julialang.org/t/get-a-symbol-vector-of-all-variable-names-in-an-expr/39391/3
+# The set of variable symbols of an expression (function names in calls are skipped). An
+# `Expr` with a symbol head and no arguments, e.g. `Expr(:α)`, counts as the symbol `:α`.
+function symbols(ex)
+    list = Symbol[]
+    function walk!(ex)
+        if ex isa Symbol
+            push!(list, ex)
+        elseif ex isa Expr
+            if ex.head == :call
+                for arg in ex.args[2:end]
+                    walk!(arg)
+                end
+            elseif ex.head isa Symbol && isempty(ex.args)
+                push!(list, ex.head)
+            end
+        end
+    end
+    walk!(ex)
+    return Set{Symbol}(list)
+end
+
+# from POGA (İsmail Tapan), src/Value.jl: substitute `pair.first => pair.second` in an expression
+function substitute(e::Symbol, pair::Pair)
+    # consolidation step 1: fixed, a symbol other than pair.first used to give `nothing`
+    return e == pair.first ? pair.second : e
+end
+
+function substitute(e::Number, pair::Pair)
+    return e
+end
+
+function substitute(e::Expr, pair::Pair)
+    MacroTools.postwalk(e) do s
+        if s == pair.first
+            return pair.second
+        elseif s isa Expr && s.head isa Symbol && isempty(s.args) && s.head == pair.first
+            return pair.second
+        else
+            return s
+        end
+    end
+end
+
+# substitute all pairs of a dictionary (or any collection of pairs)
+function substitute(e::Union{Number,Symbol,Expr}, subs)
+    for pair in subs
+        e = substitute(e, pair)
+    end
+    return e
+end
+
+# consolidation step 1: numeric evaluation of an expression whose symbols were all substituted.
+# POGA used `eval` for this; this evaluator only knows arithmetic, so no code is executed.
+const _ARITHMETIC = Dict{Symbol,Function}(:+ => +, :- => -, :* => *, :/ => /, :// => //, :^ => ^)
+
+evaluate(x::Number) = x
+evaluate(x::Symbol) = throw(ArgumentError("cannot evaluate: free symbol $(x)"))
+function evaluate(ex::Expr)
+    if ex.head == :call && haskey(_ARITHMETIC, ex.args[1])
+        return _ARITHMETIC[ex.args[1]](map(evaluate, ex.args[2:end])...)
+    elseif ex.head isa Symbol && isempty(ex.args)
+        throw(ArgumentError("cannot evaluate: free symbol $(ex.head)"))
+    end
+    throw(ArgumentError("cannot evaluate expression $(ex)"))
+end

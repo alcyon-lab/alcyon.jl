@@ -1,6 +1,6 @@
 module LinearAlgebra
 
-    using ..Symbolics
+    using ..Symbolic
     using ..Algebra
 
 

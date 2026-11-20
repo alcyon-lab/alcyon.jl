@@ -31,6 +31,7 @@ end
         include(joinpath(@__DIR__, "..", "packages", "MathData", "test", "runtests.jl"))
     end
     for (name, dir) in [
+            ("Symbolic", "Symbolic"),
             ("Algebra.Polynomials.SLV", "Algebra/Polynomials/SLV"),
             ("Algebra.Polynomials.Milne", "Algebra/Polynomials/Milne"),
             ("Algebra.Polynomials.RootIsolation", "Algebra/Polynomials/RootIsolation"),
@@ -46,5 +47,4 @@ end
             include_isolated(joinpath(PKGS, dir, "test", "runtests.jl"))
         end
     end
-    include(joinpath(@__DIR__, "gizem.jl"))
 end

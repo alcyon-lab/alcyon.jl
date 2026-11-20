@@ -4,7 +4,9 @@
 # own name and its main function is PolyhedralOmega.
 module POGA
 
-include("Value.jl")
+# consolidation step 1: the symbolic scalar Value moved to alcyon.Symbolic (packages/Symbolic)
+using ...Symbolic: Value
+import ...Symbolic
 include("Cone.jl")
 include("ComputeRationalFunction.jl")
 include("CombinationOfCones.jl")

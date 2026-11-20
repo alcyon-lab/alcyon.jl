@@ -4,8 +4,9 @@ greet() = print("alcyon: a computational platform for algebra, combinatorics, ge
 
 # Submodules of alcyon
 
-include("Symbolics.jl")
-using .Symbolics
+include("../packages/Symbolic/Symbolic.jl")   # subpackage packages/Symbolic (alcyon.Symbolic)
+using .Symbolic
+const Symbolics = Symbolic   # old name of alcyon.Symbolic, kept as an alias
 
 include("Algebra.jl")
 using .Algebra

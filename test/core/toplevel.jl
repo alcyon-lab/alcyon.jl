@@ -9,7 +9,7 @@ using alcyon
 
 @testset "alcyon: package and submodules" begin
     @test alcyon isa Module
-    for m in (:Symbolics, :Algebra, :LinearAlgebra, :Geometry, :Polyhedra,
+    for m in (:Symbolic, :Symbolics, :Algebra, :LinearAlgebra, :Geometry, :Polyhedra,
               :Combinatorics, :Optimization, :Citation, :AI)
         @test isdefined(alcyon, m)
         @test getfield(alcyon, m) isa Module
@@ -26,7 +26,7 @@ using alcyon
     @test issubset([:Vertex, :Polyhedron, :Polytope, :Cone, :Ray], names(alcyon.Polyhedra))
     @test :Autoencoder2 in names(alcyon.AI)
     # every exported name of every submodule is actually defined ...
-    for m in (alcyon.Symbolics, alcyon.Algebra, alcyon.Geometry, alcyon.AI)
+    for m in (alcyon.Symbolic, alcyon.Algebra, alcyon.Geometry, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))
     end
     # BUG: Polyhedra exports `Fan`, but the type defined in Fan.jl is `PolyhedralFan`.
