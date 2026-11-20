@@ -8,7 +8,10 @@
 #                     counts (module PRS)
 #   conversions.jl    conversions to and from Nemo, AbstractAlgebra and Polynomials.jl
 #   printing.jl       pretty printing
-#   sparse_interpolation.jl  Ben-Or–Tiwari sparse interpolation, Berlekamp–Massey, Hankel
+#   linear_recurrences.jl  the shortest linear recurrence of a sequence (Berlekamp–Massey,
+#                     minimal polynomial; consolidation step 4, a file of its own since the
+#                     reorganization by concept)
+#   sparse_interpolation.jl  Ben-Or–Tiwari sparse interpolation, Hankel and Berlekamp–Massey
 #                     monomial counts (GFPolyhedraArithmetic; consolidation step 4)
 #   determinants.jl   determinants of polynomial matrices: bareiss_det (fraction free, SLV
 #                     port) and by sparse interpolation (GFPolyhedraArithmetic's MatrixBOT;
@@ -43,7 +46,8 @@ registry). Polynomials in different rings are combined in the ring over the unio
 variables, so `polyvar(:x) + polyvar(:y)` just works.
 
 Sparse interpolation of black boxes: `ben_or_tiwari`, `sparse_interpolation`,
-`berlekamp_massey`, `sparse_determinant` (and GFPolyhedraArithmetic's `number_of_monomials_*`).
+`sparse_determinant` (and GFPolyhedraArithmetic's `number_of_monomials_*`); linear recurrences
+of sequences: `berlekamp_massey`, `minimal_polynomial`.
 
 Bounds on the roots of univariate polynomials: `cauchy_bound`, `cauchy_bound_II`,
 `kioustelidis_bound`, `positive_root_bounds`, `root_bound`.
@@ -78,8 +82,8 @@ export cauchy_bound, cauchy_bound_II, kioustelidis_bound, positive_root_bounds, 
 export PRS
 # sparse interpolation (consolidation step 4); GFPolyhedraArithmetic's own function names
 # (number_of_monomials_*, generating_monomials, ...) are public but not exported
-export interpolation_points, berlekamp_massey, minimal_polynomial, ben_or_tiwari,
-       sparse_interpolation, sparse_determinant
+export interpolation_points, ben_or_tiwari, sparse_interpolation, sparse_determinant
+export berlekamp_massey, minimal_polynomial      # linear recurrences (linear_recurrences.jl)
 
 """
 Supertype of the polynomial types of alcyon ([`UnivariatePolynomial`](@ref),
@@ -100,6 +104,7 @@ include("printing.jl")
 # consolidation step 4: sparse interpolation (Ben-Or–Tiwari, Berlekamp–Massey) and determinants
 # of polynomial matrices by sparse interpolation, from GFPolyhedraArithmetic (Betsani, Zafeirakis
 # Zafeirakopoulos); determinants.jl also holds the fraction-free bareiss_det (SLV port)
+include("linear_recurrences.jl")   # Berlekamp–Massey (reorganization by concept)
 include("sparse_interpolation.jl")
 include("determinants.jl")    # bareiss_det (used by resultant and subresultant at run time) too
 

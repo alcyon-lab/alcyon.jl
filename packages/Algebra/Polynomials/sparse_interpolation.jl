@@ -20,8 +20,9 @@
 #    `using Nemo`, and alcyon.Algebra.Polynomials has its own `coefficients` and
 #    `polynomial_ring`); the functions are otherwise unchanged (reorganization by concept: the
 #    progress output of number_of_monomials_rank is removed). The alcyon API at the end
-#    (`berlekamp_massey`, `ben_or_tiwari`, `sparse_interpolation`, `interpolation_points`)
-#    is new; it is built on these functions.
+#    (`ben_or_tiwari`, `sparse_interpolation`, `interpolation_points`; `berlekamp_massey`,
+#    since the reorganization by concept in linear_recurrences.jl) is new; it is built on these
+#    functions.
 #
 # Functions of GFPolyhedraArithmetic (number of monomials t of a black box in nvars variables;
 # `zero_` consecutive zero discrepancies / determinants end the search):
@@ -975,61 +976,8 @@ interpolation_points(n::Integer) = [BigInt(Primes.nextprime(1, i)) for i in 1:n]
 
 using ...Citation: cite      # the papers implemented here, cited inside the functions
 
-"""
-    berlekamp_massey(s) -> (L, Λ)
-
-The Berlekamp–Massey algorithm over a field (exact: integers are converted to
-`Rational{BigInt}`): the shortest linear recurrence `s[k] + Λ[2] s[k-1] + … + Λ[L+1] s[k-L] = 0`
-(`k > L`) generating the sequence `s`; `Λ = [1, Λ[2], …, Λ[L+1]]` are the coefficients of the
-connection polynomial `1 + Λ_1 z + … + Λ_L z^L`. If `s_k = Σ_{j=1}^t c_j m_j^k` with distinct
-`m_j` and `length(s) ≥ 2t`, then `L = t` and the `m_j` are the roots of
-`z^L + Λ_1 z^{L-1} + … + Λ_L` (`reverse(Λ)`, see [`minimal_polynomial`](@ref)).
-
-The textbook algorithm ([DBLP:journals/tit/Massey69](@cite)); GFPolyhedraArithmetic's
-black-box variants (with early termination) are `number_of_monomials_bm_list` …
-`number_of_monomials_bm_pol4`.
-"""
-function berlekamp_massey(s::AbstractVector)
-    cite("DBLP:journals/tit/Massey69")   # the Berlekamp–Massey algorithm
-    x = [s[i] isa Union{Integer,Rational} ? Rational{BigInt}(s[i]) : s[i] for i in eachindex(s)]
-    isempty(x) && return 0, [1]
-    o = one(x[1])
-    C = [o]; B = [o]
-    L = 0; m = 1; b = o
-    for n in 1:length(x)
-        d = x[n]
-        for i in 1:L
-            d += C[i+1] * x[n-i]
-        end
-        if iszero(d)
-            m += 1
-        elseif 2L <= n - 1
-            T = copy(C)
-            coef = d / b
-            C = vcat(C, fill(zero(o), max(0, length(B) + m - length(C))))
-            for i in eachindex(B)
-                C[i+m] -= coef * B[i]
-            end
-            L = n - L; B = T; b = d; m = 1
-        else
-            coef = d / b
-            C = vcat(C, fill(zero(o), max(0, length(B) + m - length(C))))
-            for i in eachindex(B)
-                C[i+m] -= coef * B[i]
-            end
-            m += 1
-        end
-    end
-    return L, C[1:L+1]
-end
-
-"""
-    minimal_polynomial(s) -> Vector
-
-The coefficients `[1, Λ_1, …, Λ_L]` of the minimal polynomial `z^L + Λ_1 z^{L-1} + … + Λ_L`
-of the linearly recurrent sequence `s` (highest degree first), by [`berlekamp_massey`](@ref).
-"""
-minimal_polynomial(s::AbstractVector) = berlekamp_massey(s)[2]
+# (berlekamp_massey and minimal_polynomial, the shortest linear recurrence of a sequence, are in
+# linear_recurrences.jl since the reorganization by concept)
 
 _nemo_QQ(x::Union{Integer,Rational}) = Nemo.QQ(x)
 _nemo_QQ(x) = x

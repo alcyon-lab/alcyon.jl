@@ -57,7 +57,7 @@ Since consolidation step 4:
 
 | Upstream | Now |
 |---|---|
-| `Code/Functions.jl` | `packages/Algebra/Polynomials/sparse_interpolation.jl` (unchanged functions, Nemo calls qualified; new API `ben_or_tiwari`, `sparse_interpolation`, `berlekamp_massey`) |
+| `Code/Functions.jl` | `packages/Algebra/Polynomials/sparse_interpolation.jl` (unchanged functions, Nemo calls qualified; new API `ben_or_tiwari`, `sparse_interpolation`, and `berlekamp_massey`, since the reorganization by concept in `linear_recurrences.jl`) |
 | `Code/MatrixBOT.jl` | `packages/Algebra/Polynomials/determinants.jl` (formerly `sparse_determinants.jl`; `benortiwari` is in `sparse_interpolation.jl`, MatrixBOT's copies of `number_of_monomials_rank` / `generating_monomials` are replaced by those of `sparse_interpolation.jl` since the reorganization by concept) (bugs fixed: missing AbstractAlgebra import, `nvars` used before its definition, `SymDet` converting a polynomial matrix to QQ, wrong factorization index, unnormalized null vector; new `sparse_determinant`) |
 | `Benchmarks/RatParser.jl` and the signed parser of `Code/becnhmarks/methods/BoT.jl` / `BoTNemo.jl` | `latte.jl` (one parser, producing `RationalGeneratingFunction`) |
 | `deprecated/Blackboxes.jl`: `hypercube`, `hypercube_brion`, `cone_sum`; `deprecated/LatteExamples.jl`: `read_latte_hrep` | `generating_functions.jl`, `latte.jl` (returning generating functions instead of closures) |
