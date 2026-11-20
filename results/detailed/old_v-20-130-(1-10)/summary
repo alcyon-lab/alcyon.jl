@@ -1,0 +1,55 @@
+int-20-130-1 : count: 302.0 deg mean: 11.0 deg max: 20.0 bs mean: 78.0 bs max: 151.0
+int-20-130-2 : count: 312.0 deg mean: 12.0 deg max: 20.0 bs mean: 79.0 bs max: 149.0
+int-20-130-3 : count: 296.0 deg mean: 11.0 deg max: 20.0 bs mean: 76.0 bs max: 151.0
+int-20-130-4 : count: 294.0 deg mean: 12.0 deg max: 20.0 bs mean: 79.0 bs max: 153.0
+int-20-130-5 : count: 310.0 deg mean: 11.0 deg max: 20.0 bs mean: 78.0 bs max: 149.0
+int-20-130-6 : count: 332.0 deg mean: 12.0 deg max: 20.0 bs mean: 77.0 bs max: 155.0
+int-20-130-7 : count: 306.0 deg mean: 11.0 deg max: 20.0 bs mean: 76.0 bs max: 152.0
+int-20-130-8 : count: 308.0 deg mean: 11.0 deg max: 20.0 bs mean: 76.0 bs max: 150.0
+int-20-130-9 : count: 330.0 deg mean: 11.0 deg max: 20.0 bs mean: 77.0 bs max: 149.0
+int-20-130-10 : count: 284.0 deg mean: 12.0 deg max: 20.0 bs mean: 78.0 bs max: 155.0
+
+rat-20-130-1 : count: 52.0 deg mean: 19.0 deg max: 20.0 bs mean: 148.0 bs max: 173.0
+rat-20-130-2 : count: 54.0 deg mean: 17.0 deg max: 20.0 bs mean: 151.0 bs max: 181.0
+rat-20-130-3 : count: 86.0 deg mean: 18.0 deg max: 20.0 bs mean: 163.0 bs max: 211.0
+rat-20-130-4 : count: 70.0 deg mean: 18.0 deg max: 20.0 bs mean: 160.0 bs max: 202.0
+rat-20-130-5 : count: 54.0 deg mean: 20.0 deg max: 20.0 bs mean: 154.0 bs max: 180.0
+rat-20-130-6 : count: 62.0 deg mean: 18.0 deg max: 20.0 bs mean: 144.0 bs max: 180.0
+rat-20-130-7 : count: 60.0 deg mean: 17.0 deg max: 20.0 bs mean: 149.0 bs max: 185.0
+rat-20-130-8 : count: 56.0 deg mean: 18.0 deg max: 20.0 bs mean: 146.0 bs max: 179.0
+rat-20-130-9 : count: 82.0 deg mean: 17.0 deg max: 20.0 bs mean: 154.0 bs max: 188.0
+rat-20-130-10 : count: 42.0 deg mean: 18.0 deg max: 20.0 bs mean: 146.0 bs max: 173.0
+
+irr-20-130-1 : count: 226.0 deg mean: 20.0 deg max: 20.0 bs mean: 178.0 bs max: 262.0
+irr-20-130-2 : count: 240.0 deg mean: 19.0 deg max: 20.0 bs mean: 192.0 bs max: 262.0
+irr-20-130-3 : count: 228.0 deg mean: 19.0 deg max: 20.0 bs mean: 183.0 bs max: 244.0
+irr-20-130-4 : count: 252.0 deg mean: 20.0 deg max: 20.0 bs mean: 179.0 bs max: 264.0
+irr-20-130-5 : count: 250.0 deg mean: 19.0 deg max: 20.0 bs mean: 218.0 bs max: 292.0
+irr-20-130-6 : count: 268.0 deg mean: 19.0 deg max: 20.0 bs mean: 209.0 bs max: 301.0
+irr-20-130-7 : count: 244.0 deg mean: 19.0 deg max: 20.0 bs mean: 183.0 bs max: 290.0
+irr-20-130-8 : count: 206.0 deg mean: 18.0 deg max: 20.0 bs mean: 216.0 bs max: 283.0
+irr-20-130-9 : count: 236.0 deg mean: 20.0 deg max: 20.0 bs mean: 165.0 bs max: 211.0
+irr-20-130-10 : count: 256.0 deg mean: 19.0 deg max: 20.0 bs mean: 231.0 bs max: 327.0
+
+coe-20-130-1 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1766.0 bs max: 2585.0
+coe-20-130-2 : count: 8.0 deg mean: 20.0 deg max: 20.0 bs mean: 1964.0 bs max: 2590.0
+coe-20-130-3 : count: 16.0 deg mean: 20.0 deg max: 20.0 bs mean: 2271.0 bs max: 2597.0
+coe-20-130-4 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1763.0 bs max: 2579.0
+coe-20-130-5 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1743.0 bs max: 2550.0
+coe-20-130-6 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1772.0 bs max: 2594.0
+coe-20-130-7 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1733.0 bs max: 2539.0
+coe-20-130-8 : count: 8.0 deg mean: 20.0 deg max: 20.0 bs mean: 1958.0 bs max: 2587.0
+coe-20-130-9 : count: 10.0 deg mean: 20.0 deg max: 20.0 bs mean: 2085.0 bs max: 2597.0
+coe-20-130-10 : count: 6.0 deg mean: 20.0 deg max: 20.0 bs mean: 1787.0 bs max: 2619.0
+
+mig-20-130-1 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1131.0 bs max: 1302.0
+mig-20-130-2 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1130.0 bs max: 1301.0
+mig-20-130-3 : count: 414.0 deg mean: 20.0 deg max: 20.0 bs mean: 1137.0 bs max: 1309.0
+mig-20-130-4 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1129.0 bs max: 1300.0
+mig-20-130-5 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1131.0 bs max: 1302.0
+mig-20-130-6 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1130.0 bs max: 1302.0
+mig-20-130-7 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1134.0 bs max: 1306.0
+mig-20-130-8 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1130.0 bs max: 1302.0
+mig-20-130-9 : count: 412.0 deg mean: 20.0 deg max: 20.0 bs mean: 1132.0 bs max: 1304.0
+mig-20-130-10 : count: 414.0 deg mean: 20.0 deg max: 20.0 bs mean: 1136.0 bs max: 1308.0
+
