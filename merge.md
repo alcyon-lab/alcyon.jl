@@ -177,8 +177,8 @@ and the package depot inside the repository (`.julia-depot/`, gitignored):
 ```sh
 test/jl.sh test/integrity/runtests.jl                  # the merge itself
 test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # all functional tests
-test/jl.sh --project=test/ml_optimal_method test/ml_optimal_method/runtests.jl
-test/jl.sh --project=test/minkdecomp        test/minkdecomp/runtests.jl
+# XLVII-47's alternative Minkowski/chamber code (needs its own environment; parts need Oscar)
+test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 ```
 
 **Merge integrity** (`test/integrity/runtests.jl`, using only git and Test) checks that:
@@ -213,27 +213,77 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 
 Tested with Julia 1.12.6.
 
-## Reorganization by mathematical concept (in progress)
+## Reorganization by mathematical concept
 
-After `merged-layout`, the code is regrouped by mathematical concept rather than by the
-repository it came from, following a concept map of the whole code base. Decisions:
+After `merged-layout`, the code was regrouped by mathematical concept rather than by the
+repository it came from, following a concept map of the whole code base. The merge-integrity
+test keeps checking file contents against the `merged-layout` tag; git history (`git log
+--follow`, `git blame -C -C`) links each new file to its origin, because every move was
+done as a pure `git mv` commit before the content changed.
 
-- **Cones**: one `PolyhedralCone` type in Geometry, with everything about cones
-  (definition, canonical form, flips, elimination, fundamental parallelepiped,
-  generating function, signed combinations, evaluation). Polyhedral Omega and the other
-  algorithms use it.
-- **Symbolic values**: a new subpackage `packages/Symbolic`, which the cones use for
-  parametric entries.
+### Decisions (the user's)
+
+- **One subpackage layout for all**: `packages/<Concept>/<Concept>.jl` (module file),
+  one `<topic>.jl` per sub-concept, nested `<Subconcept>/` folders with the same pattern,
+  `test/`, `README.md`, and `scripts/`, `benchmarks/`, `data_generators/` for code the
+  module never loads. No `src/` folders and no `Project.toml` inside `packages/`.
+  Subpackages are submodules of `alcyon`, not standalone packages. `src/` holds only
+  `src/alcyon.jl`.
+- **Cones**: one `PolyhedralCone` type with everything about cones.
+- **Symbolic values**: a new `alcyon.Symbolic` subpackage, without redefining operators
+  on Base types.
 - **Polynomials**: Alcyon's own polynomial types, used by all Alcyon code, with Nemo and
   AbstractAlgebra as the backend.
-- **Algebraic numbers and the like**: a new module `packages/Arithmetic` (algebraic
-  numbers, continued fractions, intervals, …).
+- **Algebraic numbers, continued fractions, intervals**: a new `alcyon.Arithmetic`.
+- **Algebraic structures** (`Structures.jl`, `Symbols.jl`): kept as they are, as wrappers
+  for Nemo's structures, with an extension point for own implementations later.
 - **Polytopes and polyhedra**: Alcyon's own types, with Polyhedra.jl and CDDLib as the
   backend.
-- **Algebraic structures** (`Algebra/Structures.jl`, `Symbols.jl`): left as they are, used
-  as wrappers for Nemo's structures, and possibly given their own implementations later
-  with Nemo as the fallback.
+- **Curves**: a nested `alcyon.Geometry.Curves` with `ParametricCurves.jl` (PTOPO =
+  parametric curve topology) and a placeholder `ImplicitCurves.jl` for implicitization.
+- **Visualization**: one `alcyon.Visualization` module for all drawing, with heavy
+  backends (GLMakie) as package extensions.
+- **Citation**: a submodule, with its three bugs fixed.
 
-Each consolidated file names the original authors of the code it contains; see also
-CREDITS.md. Bugs fixed along the way are switched from `@test_broken` to `@test` and
-noted in the commit messages.
+### Steps
+
+Each step is a few commits: pure renames first, then content, then docs. Bugs in the
+original code that the consolidation fixed were switched from `@test_broken` to `@test`
+with a comment naming the step, so the "broken" count drops as the steps go.
+
+| Step | What | Tests after (pass / broken) |
+|---|---|---|
+| `merged-layout` | starting point | 2029 / 131 |
+| Citation fixes (`badc784e`) | regex boundary, every `cite` on a line, per-cite replacement | 2032 / 128 |
+| 1 (`7926673e`–`13f2f70d`) | `alcyon.Symbolic` (POGA's `Value` without type piracy; Piecewise and Gizem Sungu's structures merged); `Geometry/cones.jl` with `PolyhedralCone` and `Ray` (POGA's cone + Alcyon's properties and H-representation; elimination, fundamental parallelepiped, generating function, signed combinations, substitution); Polyhedral Omega as a function of `alcyon.LinearAlgebra` (which also solves the `POGA` module-name problem); POGASymbolic on the shared cones | 2252 / 110 |
+| 2 (`cc923fce`–`a6b0a968`) | `alcyon.Algebra` as Nemo wrappers (Operation/Semigroup/Monoid/Group now constructible); own `UnivariatePolynomial` / `MultivariatePolynomial` types (dense/sparse, Nemo or AbstractAlgebra backend, per-ring variables instead of SLV's global registry); `alcyon.Arithmetic` (RootOf, continued fractions, intervals, number helpers); the two byte-identical RootIsolation copies collapsed; Descartes, Sturm, Vincent, bivariate and Milne as algorithm files on the same polynomial type; `alcyon.LinearAlgebra` out of `src/` (no more shadowing of Base `Matrix`/`Vector`; `LinearSystem` constructible and solved by Polyhedral Omega) | 2304 / 32 |
+| 3 (`18443a20`–`0f7769dc`) | own `Polyhedron`/`Polytope` on a Polyhedra.jl backend (H/V conversion, faces, containment, Minkowski sum); `PolyhedralFan` and a real `normal_fan`; Minkowski decomposition and chamber complex as algorithm files (the `tol` bug that broke every `CalculateSummands` call fixed); XLVII-47's Oscar versions kept in `Geometry/alternatives/`, never loaded; curves split out of PTOPO; `alcyon.Polyhedra` as a compatibility module | 2449 / 15 |
+| 4 (`08cc9f30`–`03fb1d44`) | `mgcd`, `content(p, v)`, `normalize` moved to Polynomials; `alcyon.Geometry.Curves` (`ParametricCurves.jl` = PTOPO, `ImplicitCurves.jl` placeholder); one `RationalGeneratingFunction` type (Laurent exponents, exact evaluation with limits at single-term poles, conversions to POGA's fraction, POGASymbolic's expression and LattE strings) used by cones, Polyhedral Omega and the LattE parser; sparse interpolation (Berlekamp–Massey, Ben-Or–Tiwari, Hankel determinants) in Polynomials; `alcyon.Combinatorics` with Brion-style generating functions and lattice-point counting; GFPolyhedraArithmetic's historical code in `Combinatorics/archive/` | 2783 / 13 |
+| 5 (`3818fb8e`–`a343b427`) | `alcyon.Visualization` (backend-agnostic drawing data + SVG for curves, points, rays, cones, polytopes, fans and Minkowski decompositions; GLMakie as an extension); `alcyon.AI` out of `src/` (Autoencoder and jin Hussein's method-selection network ported to the current Flux API); `alcyon.Optimization` out of `src/`; Citation, MathData, ComputationGraphs (web assets in `assets/`) and SmithNormalForm (now under LinearAlgebra) on the standard layout; root-level leftovers removed or filed under `scripts/`; `test/layout.jl` enforces the layout | 3132 / 13 |
+
+The five Polyhedral Omega prototype cases that do not match POGA's cone list (11, 12, 14,
+18, 21) turned out to be *equivalent* decompositions: their generating functions agree
+(checked by exact evaluation). The cone comparison stays `@test_broken`; the equivalence
+is tested.
+
+### Result
+
+`src/` contains only `alcyon.jl`. `packages/` contains one folder per concept, each on the
+standard layout: AI, Algebra (with Polynomials and Polynomials/RootIsolation), Arithmetic,
+Citation, Combinatorics, ComputationGraphs, Geometry (with Curves, and `alternatives/` for
+code that needs Oscar), LinearAlgebra (with POGASymbolic and SmithNormalForm), MathData,
+Optimization, Symbolic, Visualization. `ext/` holds the GLMakie and Genie extensions.
+
+Old module paths keep working through deprecated alias modules (`alcyon.Polyhedra`,
+`alcyon.Symbolics`, `Geometry.PTOPO`, `Geometry.MinkowskiDecomposition`,
+`Geometry.GFPolyhedraArithmetic`, `LinearAlgebra.POGA`, `Polynomials.SLV`,
+`Polynomials.Milne`, `Polynomials.RootIsolationBranch`); the root README lists them.
+
+From `merged-layout` to the end of step 5 the suite went from 2029 passing / 131 broken
+to 3132 passing / 13 broken, with 0 failures throughout: 118 recorded bugs in the original
+code were fixed during consolidation (each one named in the commit messages and in the
+tests' "fixed in consolidation step N" comments), and the rest of the growth is new tests
+for the consolidated APIs. The remaining 13 broken tests are documented limitations
+(e.g. `isforward` of the zero ray, `primitive` of non-integral rational rays, parts of
+the alternative implementations that need Oscar).
+
