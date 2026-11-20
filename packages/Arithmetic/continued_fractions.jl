@@ -5,7 +5,9 @@
 #    * src/AlgebraicNumbers/AlgebraicNumber.jl of the alcyon-lab RootIsolation branch (this
 #      file, moved with git mv; module AlgebraicNumber): ContinuedFraction, its +, -, *, /
 #      (Gosper's bihomographic algorithm), to_rational, compute, compute_next_convergent and the
-#      continued fraction of the positive root of a polynomial;
+#      continued fraction of the positive root of a polynomial (since the reorganization by
+#      concept the latter is ContinuedFraction of the RootOf of that root, defined in
+#      alcyon.Algebra.Polynomials.RootIsolation, real_solving.jl, because it needs solve_1);
 #    * the newer julia/src/AlgebraicNumbers/AlgebraicNumber.jl of hsabri75/rootisolation (which
 #      did not load): the generator form ContinuedFraction(f::Function), merged here;
 #    * julia/src/Vincent/Vincent.jl: recursiveFraction, getConvergents, getInterval.
@@ -52,10 +54,16 @@ AlgebraicNumber). The terms computed so far are in `convergents` (the partial qu
     ContinuedFraction(n)                  # an integer
     ContinuedFraction(num, den)           # a rational number
     ContinuedFraction([a0, a1, ...])      # given terms (finite)
-    ContinuedFraction(p::UnivariatePolynomial)   # the positive root of p
+    ContinuedFraction(p::UnivariatePolynomial)   # the largest positive root of p (see below)
     ContinuedFraction(f::Function)        # terms produced by successive calls f()
     ContinuedFraction(alpha::RootOf)      # the real algebraic number alpha
     x + y, x - y, x * y, x / y            # lazy arithmetic (Gosper's algorithm)
+
+`ContinuedFraction(p)` for a polynomial `p` (alcyon's or a Polynomials.jl polynomial) is the
+continued fraction of the largest positive real root of `p` (an error if there is none):
+`ContinuedFraction(alpha)` of that root, found by `solve_1` (this method is defined in
+`alcyon.Algebra.Polynomials.RootIsolation`, which is loaded after alcyon.Arithmetic). A rational
+root gives a finite continued fraction.
 """
 mutable struct ContinuedFraction{T}
     convergents::Array{T,1}
@@ -65,7 +73,6 @@ mutable struct ContinuedFraction{T}
     ready::Bool
     ix::Int
     iy::Int
-    p::Union{Nothing,UnivariatePolynomial}
     next::Union{Nothing,Function}     # from the newer hsabri75/rootisolation version
 end
 
@@ -93,7 +100,7 @@ function Base.:(==)(x::ContinuedFraction, y::ContinuedFraction)
       compute_next_convergent(x)
     end
   end
-  if (x.convergents != y.convergents || x.ready != y.ready || x.op != y.op || x.x != y.x || x.y != y.y || x.p != y.p)
+  if (x.convergents != y.convergents || x.ready != y.ready || x.op != y.op || x.x != y.x || x.y != y.y)
     return false
   end
   return true
@@ -116,23 +123,25 @@ end
 
 _zero_op(::Type{T}) where {T} = CFOperation(MArray{Tuple{2,4},T}([T(0) T(0) T(0) T(0); T(0) T(0) T(0) T(0)]))
 
-function ContinuedFraction(polynom::UnivariatePolynomial)
-  return ContinuedFraction{BigInt}(BigInt[], nothing, nothing, nothing, false, 1, 1, polynom, nothing)
-end
-ContinuedFraction(polynom::PolynomialsJL.AbstractPolynomial) = ContinuedFraction(UnivariatePolynomial(polynom))
+# ContinuedFraction(p::UnivariatePolynomial) and ContinuedFraction(p::Polynomials.Polynomial), the
+# continued fraction of the largest positive root of p, are defined in
+# alcyon.Algebra.Polynomials.RootIsolation (real_solving.jl): since the reorganization by concept
+# they are ContinuedFraction(alpha::RootOf) (below) of that root, found by solve_1 (h sabri's own
+# expansion of the polynomial, _compute_next_convergent_polynom with the root bounds _cf_bounds,
+# repeated what ContinuedFraction(::RootOf) does).
 
 function ContinuedFraction(el::T) where {T<:Number}
-  return ContinuedFraction{T}([T(el)], _zero_op(T), nothing, nothing, true, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([T(el)], _zero_op(T), nothing, nothing, true, 1, 1, nothing)
 end
 
 function ContinuedFraction(numerator::T, denominator::T) where {T<:Number}
-  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(numerator) T(0) T(0) T(0); T(denominator) T(0) T(0) T(0)])), nothing, nothing, false, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(numerator) T(0) T(0) T(0); T(denominator) T(0) T(0) T(0)])), nothing, nothing, false, 1, 1, nothing)
 end
 ContinuedFraction(numerator::Number, denominator::Number) = ContinuedFraction(promote(numerator, denominator)...)
 
 function ContinuedFraction(a::Array{T,1}) where {T<:Number}
   # fixed in consolidation step 2: a comma was missing (`Operation(...)nothing`)
-  return ContinuedFraction{T}(a, _zero_op(T), nothing, nothing, true, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}(a, _zero_op(T), nothing, nothing, true, 1, 1, nothing)
 end
 
 """
@@ -143,7 +152,7 @@ when there are no more terms. (From the newer hsabri75/rootisolation version, wh
 not load; fixed in consolidation step 2.)
 """
 function ContinuedFraction(f::Function; T::Type = BigInt)
-  return ContinuedFraction{T}(T[], nothing, nothing, nothing, false, 1, 1, nothing, f)
+  return ContinuedFraction{T}(T[], nothing, nothing, nothing, false, 1, 1, f)
 end
 
 function getCFGenericParameter(a::ContinuedFraction{T1}) where {T1}
@@ -152,22 +161,22 @@ end
 
 function add(a::ContinuedFraction, b::ContinuedFraction)
   T = getCFGenericParameter(a)
-  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(1) T(0); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing)
 end
 
 function subtract(a::ContinuedFraction, b::ContinuedFraction)
   T = getCFGenericParameter(a)
-  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(-1) T(0); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing)
 end
 
 function multiply(a::ContinuedFraction, b::ContinuedFraction)
   T = getCFGenericParameter(a)
-  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(0) T(0) T(1); T(1) T(0) T(0) T(0)])), a, b, false, 1, 1, nothing)
 end
 
 function divide(a::ContinuedFraction, b::ContinuedFraction)
   T = getCFGenericParameter(a)
-  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)])), a, b, false, 1, 1, nothing, nothing)
+  return ContinuedFraction{T}([], CFOperation(MArray{Tuple{2,4},T}([T(0) T(1) T(0) T(0); T(0) T(0) T(1) T(0)])), a, b, false, 1, 1, nothing)
 end
 
 """The maximal number of terms `to_rational` computes (100 in the RootIsolation branch, 20
@@ -216,9 +225,7 @@ end
 
 """    compute_next_convergent(cf) -> Bool -- compute one more term; false if there is none"""
 function compute_next_convergent(cf::ContinuedFraction)
-  if (cf.p !== nothing)
-    _compute_next_convergent_polynom(cf)
-  elseif (cf.next !== nothing)
+  if (cf.next !== nothing)
     return _compute_next_convergent_function(cf)
   else
     _compute_next_convergent(cf)
@@ -236,73 +243,10 @@ function _compute_next_convergent_function(cf::ContinuedFraction)
   return true
 end
 
-# lower / upper bounds of the positive roots (h sabri, PolynomialUtility: PLB, PUB)
-function _cf_bounds(p::UnivariatePolynomial)
-  rev = reversal(p)
-  ub_rev = _kioustelidis(rev)
-  ub_rev == 0 && (ub_rev = _cauchyII(rev))
-  return floor(BigInt, 1 / ub_rev), ceil(BigInt, _kioustelidis(p))
-end
-function _kioustelidis(p::UnivariatePolynomial)
-  cs = coefficients(p / leading_coefficient(p))
-  n = length(cs) - 1
-  maxValue = BigFloat(0)
-  for k = 1:n
-    fnk = cs[(n-k)+1]
-    if (fnk < 0)
-      vv = (abs(BigFloat(fnk)))^(1 / k)
-      (maxValue < vv) && (maxValue = vv)
-    end
-  end
-  return BigFloat(2 * maxValue)
-end
-function _cauchyII(p::UnivariatePolynomial)
-  cs = coefficients(p)
-  n = length(cs) - 1
-  fn = cs[end]
-  maxValue = BigFloat(0)
-  for j = 0:n-1
-    vv = (n * abs(BigFloat(cs[j+1] / fn)))^(1 / (n - j))
-    (maxValue < vv) && (maxValue = vv)
-  end
-  return maxValue
-end
-
-# fixed in consolidation step 2: the sign count was applied to the Polynomials.jl polynomial
-# itself, whose iteration skips the constant term (x^2 - 2 gave [0, 0, 0, ...])
-function _compute_next_convergent_polynom(cf::ContinuedFraction)
-  if (cf.ready == true)
-    return false
-  end
-  low, up = _cf_bounds(cf.p)
-  low = max(low, 0)
-  up = max(up, low + 1)
-
-  while (true)
-    mid = BigInt(ceil((low + up) // 2))
-    trans = taylor_shift(cf.p, mid)
-    count = sign_variations(trans)
-    if (count == 0)
-      up = mid
-    else
-      low = mid
-    end
-    if (up - low <= 1)
-      if (cf.p(low + 1) == 0)
-        low = low + 1
-      end
-      break
-    end
-  end
-  if (cf.p(low) == 0)
-    cf.ready = true
-  end
-  push!(cf.convergents, low)
-  cf.p = reversal(taylor_shift(cf.p, low))
-
-  return true
-end
-
+# (the root bounds _cf_bounds, _kioustelidis, _cauchyII, copies of h sabri's PLB / PUB, and the
+# expansion of a polynomial root _compute_next_convergent_polynom were here until the
+# reorganization by concept: the bounds are in alcyon.Algebra.Polynomials (root_bounds.jl), the
+# expansion is that of ContinuedFraction(::RootOf))
 
 function _compute_next_convergent(cf::ContinuedFraction{T}) where {T}
   # If there are no more convergents to compute, return false
@@ -441,23 +385,10 @@ end
 """
 Returns previous and last convergents (0 and inf)
 """
-function getConvergents(cf::Vector)
-  f0 = cf[1] // 1
-  if (length(cf) == 1)
-    return [1 // 0, f0]
-  end
-  f1 = (cf[2] * cf[1] + 1) // cf[2]
-
-  if (length(cf) == 2)
-    return [f0, f1]
-  end
-  for i = 3:lastindex(cf)
-    fr = recursiveFraction(f0, f1, cf[i])
-    f0 = f1
-    f1 = fr
-  end
-  return [f0, f1]
-end
+# reorganization by concept: the last two entries of `[1//0; convergents(cf)]` (h sabri's loop
+# over recursiveFraction repeated the recurrence of `convergents`); the values are
+# Rational{BigInt}
+getConvergents(cf::Vector) = [1 // 0; convergents(cf)][end-1:end]
 
 """
 Returns the interval corresponfing to CF

@@ -90,6 +90,17 @@ end
     @test convergents(cf)[end] == 41 // 29
     # sqrt(2) is not changed by the expansion (it works on a copy)
     @test is_equal(sq2, rootof(x^2 - 2, (1, 2)))
+    # reorganization by concept: ContinuedFraction(p) of a polynomial is that of its largest
+    # positive root (solve_1, then ContinuedFraction(::RootOf)); a rational root gives a finite
+    # expansion; without a positive root it is an error
+    U = alcyon.Algebra.Polynomials.UnivariatePolynomial
+    @test collect(ContinuedFraction(U([-4, 0, 1]))) == [2]                                  # x^2 - 4
+    @test collect(Iterators.take(ContinuedFraction(U([6, -5, 1]) * U([-2, 0, 1])), 3)) == [3]  # roots sqrt(2), 2, 3
+    @test collect(Iterators.take(ContinuedFraction(U([-3, 0, 1]) * U([-1, 1])), 5)) == [1, 1, 2, 1, 2]   # sqrt(3) > 1
+    @test_throws ArgumentError ContinuedFraction(U([1, 0, 1]))
+    # getConvergents (h sabri's last two convergents) is computed by convergents
+    @test getConvergents([1, 2, 3]) == [3 // 2, 10 // 7] && getConvergents([5]) == [1 // 0, 5 // 1]
+    @test getConvergents([1, 2]) == convergents([1, 2]) && eltype(getConvergents([1, 2, 2])) == Rational{BigInt}
 end
 
 @testset "simplest rational between two rationals" begin

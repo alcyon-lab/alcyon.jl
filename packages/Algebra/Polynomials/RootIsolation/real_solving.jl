@@ -86,3 +86,20 @@ function solve_h_2(h::AbstractVector, SS::Symbol = :s, TT::Symbol = :t)
     end
     return p, Tsol
 end
+
+# ---------------------------------------------------------------------------------------
+# the continued fraction of the largest positive root of a polynomial
+# from packages/Arithmetic/continued_fractions.jl (ContinuedFraction(p::UnivariatePolynomial)
+# and ContinuedFraction(p::Polynomials.AbstractPolynomial); h sabri, RootIsolation,
+# AlgebraicNumber.jl), moved here in the reorganization by concept: h sabri's expansion of the
+# polynomial (integer bisection between root bounds, then x -> 1/(x - a0)) repeated the
+# expansion of a RootOf (ContinuedFraction(::RootOf), alcyon.Arithmetic), so the root is
+# isolated here by solve_1 (RootIsolation is loaded after alcyon.Arithmetic) and expanded there.
+# Documented in the ContinuedFraction docstring (alcyon.Arithmetic).
+import ....Arithmetic: ContinuedFraction
+function ContinuedFraction(p::UnivariatePolynomial)
+    pos = filter(r -> r > 0, solve_1(MPoly(p)))
+    isempty(pos) && throw(ArgumentError("ContinuedFraction: the polynomial $p has no positive real root"))
+    return ContinuedFraction(last(pos))
+end
+ContinuedFraction(p::PolynomialsJL.AbstractPolynomial) = ContinuedFraction(UnivariatePolynomial(p))

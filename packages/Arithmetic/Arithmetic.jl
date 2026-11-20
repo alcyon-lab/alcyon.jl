@@ -30,7 +30,6 @@ using Printf
 using StaticArrays: MArray
 import AbstractAlgebra
 const AA = AbstractAlgebra
-import Polynomials as PolynomialsJL        # the Polynomials.jl package (ContinuedFraction(::Polynomial))
 using ..Algebra.Polynomials
 import ..Algebra.Polynomials
 using ..Algebra.Polynomials: MPoly, UPoly, evaluate
