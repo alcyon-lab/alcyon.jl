@@ -8,9 +8,12 @@ Polyhedra description
 
 ## Cone
 
+`alcyon.Polyhedra.Cone` is a deprecated alias of `alcyon.Geometry.PolyhedralCone` (packages/Geometry/cones.jl).
+
 ```@docs
-alcyon.Polyhedra.isforward(::alcyon.Polyhedra.Cone)
-alcyon.Polyhedra.flip!(::alcyon.Polyhedra.Cone)
+alcyon.Geometry.PolyhedralCone
+alcyon.Geometry.isforward(::alcyon.Geometry.PolyhedralCone)
+alcyon.Geometry.flip!(::alcyon.Geometry.PolyhedralCone)
 alcyon.Polyhedra.addtest(::Integer, ::Integer)
 ```
 
@@ -24,4 +27,4 @@ alcyon.Polyhedra.addtest(::Integer, ::Integer)
 
 ## Ray
 
-## Vertex
+## Vertex

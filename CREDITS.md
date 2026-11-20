@@ -37,7 +37,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `packages/ComputationGraphs/CompGraphEditor/` (subpackage `alcyon.ComputationGraphs.CompGraphEditor`; web server in `ext/AlcyonGenieExt.jl`) |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | `src/ml_optimal_method/` |
-| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` |
+| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`, `alcyon.jl` |
 | `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
 | `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
@@ -84,6 +84,19 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `data/GFPolyhedraArithmetic/`. The papers, slides and LaTeX were not merged (not Julia).
 - Arithmetic of generating functions of polyhedra: Ben-Or–Tiwari / Berlekamp–Massey
   sparse interpolation, monomial counting, benchmarks against LattE.
+
+### Reorganized (consolidation step 1, 2026)
+
+The code above is being reorganized by mathematical concept; the authors are unchanged and
+each consolidated file lists the authors of its code in its header.
+
+- `packages/Symbolic/` (`alcyon.Symbolic`): POGA's `Value` (İsmail Tapan), the `gizem` files
+  (Gizem Sungu) and alcyon's `src/Symbolics/`. See `packages/Symbolic/README.md`.
+- `packages/Geometry/cones.jl` (`alcyon.Geometry.PolyhedralCone`, `Ray`, ...): the cone code of
+  POGA and POGASymbolic (İsmail Tapan) and alcyon's `Cone`/`Ray` (Zafeirakis
+  Zafeirakopoulos). See `packages/Geometry/README.md`.
+- `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
+  POGA's algorithm (İsmail Tapan). See `packages/LinearAlgebra/README.md`.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
