@@ -1,3 +1,7 @@
+# alcyon integration: this subpackage is packages/LinearAlgebra/PolyhedralOmega (POGA, the finished
+# version of the PO prototype). The module keeps its name POGA (alcyon.LinearAlgebra.POGA): it
+# cannot be renamed to PolyhedralOmega, because a Julia module cannot define a function with its
+# own name and its main function is PolyhedralOmega.
 module POGA
 
 include("Value.jl")

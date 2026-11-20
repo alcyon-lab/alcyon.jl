@@ -1,4 +1,4 @@
-using SmithNormalForm
+using ..SmithNormalForm   # alcyon integration: vendored copy, alcyon.LinearAlgebra.SmithNormalForm (packages/SmithNormalForm)
 using IterTools
 
 

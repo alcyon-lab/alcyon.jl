@@ -173,18 +173,24 @@ end
 function Base.:+(ex::Expr, s::Symbol)::Expr
     return :($ex + $s)
 end
-function Base.:+(s::Symbol, n::Number)::Expr
-    return :($s + $n)
-end
+# alcyon integration: this +(::Symbol, ::Number) method is defined again further down (same
+# body); method overwriting is an error during package precompilation, so this first copy is
+# commented out and the later definition, the one that took effect before, is kept.
+# function Base.:+(s::Symbol, n::Number)::Expr
+#     return :($s + $n)
+# end
 function Base.:+(n::Number, ex::Expr)::Expr
     return :($n + $ex)
 end
 function Base.:+(s::Symbol, ex::Expr)::Expr
     return :($s + $ex)
 end
-function Base.:+(n::Number, s::Symbol)::Expr
-    return :($n + $s)
-end
+# alcyon integration: this +(::Number, ::Symbol) method is redefined further down (returning
+# :($s + $n)); method overwriting is an error during package precompilation, so this first copy
+# is commented out and the later definition, the one that took effect before, is kept.
+# function Base.:+(n::Number, s::Symbol)::Expr
+#     return :($n + $s)
+# end
 
 function Base.:-(ex::Expr, n::Number)::Expr
     return :($ex - $n)
