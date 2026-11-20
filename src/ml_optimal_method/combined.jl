@@ -1,0 +1,188 @@
+using Flux
+using Flux: onehot, onehotbatch, logitcrossentropy, reset!, throttle,onecold
+using Statistics: mean
+using Random
+using Unicode
+using Flux.Losses: mse
+using Flux: @epochs
+using Parameters: @with_kw
+import JSON , JSON3
+
+
+struct Args
+    lr::Float64       # learning rate
+    hidden_n::Int         # Number of perceptrons in hidden layer
+    n_inputs::Int   # Total number of my input 
+    throttle::Int        # throttle timeout
+end
+function prepare_data(vecvec , var_vec)
+    dim1 = length(vecvec)
+    dim2 = length(vecvec[1])
+    
+    #var_vec = push!(var_vec, 0)
+    #println(length(var_vec))
+    #convert the vector to an array 
+    var_arr = zeros(Int64,1, 101)#
+    #var_vec = push!(var_vec, 0) #add one ziro if you remove the 0 padding 
+    for i in 1:length(var_vec)
+        var_arr[1,i] = var_vec[i]
+        #println(i)
+    end
+    #println(length(var_arr))
+    my_array = zeros(Int64, 101,101) #im1,ddim2
+    for i in 1:dim1
+        for j in 1:dim2
+            my_array[i,j] = vecvec[i][j]
+        end
+    end
+    #take the transpose of the matrix
+    my_array = my_array'
+    #add the variable array to the end of the matrix
+    my_array = [my_array;var_arr]
+    vec_a = []
+    x = Vector{Float64}();
+    for i in 1:101
+        for j in 1:101
+            push!(vec_a,(my_array[i,j]))
+        end
+        #vec_a = [x::Int64 for x in my_array[i]];
+
+    end
+    #convert data into float vector
+    vec_a = vec(Float64.(vec_a)) 
+
+    #println(typeof(my_array))
+    #println(typeof(vec_a))
+    #=println(length(my_array))
+    println(my_array)
+    println(my_array[2,2])=#
+    vec_a = [vec_a]
+    
+    #println(typeof(vec_a))
+    return vec_a
+end
+
+function read_data()
+    open("jsondata2.json", "r") do f
+        global dict2 , data
+        dicttxt = read(f,String)  # file information to string
+        data=JSON.parse(dicttxt)  # parse and transform data
+    end
+    return  data
+end
+function get_data()
+    data = read_data()
+    global X
+    global X_train = Vector{Vector{Vector{Float64}}}()
+    global Y_train = Vector{Float64}()
+    global X_test = Vector{Vector{Vector{Float64}}}()
+    global Y_test = Vector{Float64}()
+    trainlength  =  trunc(Int,length(data) *(3/4))
+    testlength = length(data) - trainlength
+    for i in 1:trainlength  #length(data)
+        X = prepare_data(data[i]["matrix"] ,data[i]["var"] )
+        push!(X_train,X)
+        push!(Y_train,data[i]["best"])
+    end
+    for i in trainlength:length(data)  #length(data)
+        X = prepare_data(data[i]["matrix"] ,data[i]["var"] )
+        push!(X_test,X)
+        push!(Y_test,data[i]["best"])
+    end
+    return X_train , Y_train,X_test,Y_test
+end
+function dense_model(L)
+   m= Chain([Dense(L[i], L[i+1]) for i in 1:(length(L)-1)]...,softmax)  |> gpu 
+   println(m)
+   return m
+end
+function accuracy(model , XTest , Ytest )
+    Y = [Flux.onehot(y, 1:4) for y in Ytest]
+    
+    vectorOfREsults = Vector{Int32}()
+    Y = round.(Int32,Ytest)
+    for i in 1:length(XTest)
+        out = model(XTest[i][1] )
+        #println(  "out = ",out )
+        test_result = round.(out)
+        a, b = findmax(test_result)
+        
+        push!(vectorOfREsults, b)
+    end
+   
+    test_error = vectorOfREsults-Y
+    found= sum(x->x==0, test_error)
+
+    accuracy = 100*found/length(XTest)
+    
+    return accuracy
+
+end
+function run_experiment(Xs ,Ys , XTest , Ytest)
+    Ys = [Flux.onehot(y, 1:4) for y in Ys]
+    data = zip(Xs,Ys)
+    
+    numberOFLabels = 4
+    InputSize= 101*101
+
+    #models 
+    D33 = dense_model([InputSize,200,200,200,100,numberOFLabels])
+    D9_5 = dense_model([InputSize,9,5,numberOFLabels])
+    models = [D33]
+
+    #optimizers 
+    D01= Descent(0.01)
+    A001= ADAM(0.001)
+    
+    optimizers = [D01,A001]
+   
+    result =[]
+    for model in models
+        for optimizer in optimizers
+             #losss 
+            loss1(x,y) = logitcrossentropy(model(x[1]), y)
+
+            loss2(x,y)  = sum(mse(model(xi), yi) for (xi, yi) in zip(x, y))
+            Losses = [loss1,loss2]
+            
+            for loss in Losses
+                Flux.reset!(model)
+                ps = params(model)
+                
+                evalcb = () -> @show mean(loss.(Xs,Ys))
+                epochs = 3
+                for epoch in 1:epochs 
+                    println(epoch)
+                    for d in data
+
+                        # `d` should produce a collection of arguments
+                        # to the loss function
+                    
+                        # Calculate the gradients of the parameters
+                        # with respect to the loss function
+                        grads = Flux.gradient(ps) do
+                            
+                        loss(d...)
+                        end
+                        # Update the parameters based on the chosen
+                        # optimiser (opt)
+                        Flux.Optimise.update!(optimizer, ps, grads)
+                    
+                    end
+                    acc = accuracy(model ,XTest , Ytest)
+                end
+                push!(result,[model , loss, optimizer , epochs  , acc])
+            end
+        end 
+    end
+     return result
+
+end 
+
+
+
+
+result = run_experiment(get_data()...)
+for r in result 
+    println(r[5])
+end
