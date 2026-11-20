@@ -32,6 +32,9 @@ export Citation
 include("../packages/MathData/src/MathData.jl")   # subpackage packages/MathData
 export MathData
 
+include("../packages/ComputationGraphs/ComputationGraphs.jl")   # subpackages in packages/ComputationGraphs
+export ComputationGraphs
+
 include("AI.jl")
 using .AI
 

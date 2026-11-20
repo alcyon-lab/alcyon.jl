@@ -386,7 +386,7 @@ function graph_to_code(graph::CompGraph, name = "graph_function")
     while isempty(toCompile) == false
         item = pop!(toCompile)
         #print(item)
-        path= "loaded/"*item
+        path= joinpath(@__DIR__, "..", "loaded", item)   # alcyon integration: was CWD-relative "loaded/"*item
         #print(path)
         str = str *"\n\n"* graph_to_code(generate_graph(path),item[1:length(item)-5])
     end
