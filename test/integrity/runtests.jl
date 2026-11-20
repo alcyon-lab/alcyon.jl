@@ -4,7 +4,9 @@
 # present and unchanged, apart from a documented list of intentional changes:
 #
 #  1. every imported upstream tip is an ancestor of HEAD (history and authorship kept);
-#  2. every file an upstream branch/repo contributed is in HEAD with identical
+#  2. every file an upstream branch/repo contributed is in the merged layout
+#     (git tag `merged-layout`, the state right after all merges, before the code was
+#     reorganized by mathematical concept) with identical
 #     content (following the documented moves), or is listed in EXCEPTIONS with
 #     the reason; stale EXCEPTIONS entries also fail;
 #  3. every data file copied into data/ matches the git blob recorded from upstream
@@ -17,6 +19,9 @@
 using Test
 
 const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+# Contents are checked against this tag: after it, code is deliberately refactored
+# (see merge.md, "Reorganization by concept"); git history links the two.
+const MERGED = "merged-layout"
 git(args...) = readchomp(Cmd(`git $(collect(args))`; dir = ROOT))
 gitlines(args...) = filter(!isempty, split(git(args...), '\n'))
 
@@ -178,13 +183,17 @@ const EXCEPTIONS = Dict(
         end
     end
 
-    @testset "contents: every contributed file present and unchanged" begin
+    @testset "the merged-layout tag exists and is an ancestor of HEAD" begin
+        @test success(Cmd(`git merge-base --is-ancestor $MERGED HEAD`; dir = ROOT))
+    end
+
+    @testset "contents: every contributed file present and unchanged (at $MERGED)" begin
         seen = Set{Tuple{String,String}}()
         for (name, tip, base, prefix, moves) in IMPORTS
             @testset "$name" begin
                 for (p, h) in sort(collect(contribution(tip, base)))
                     local_path = prefix * (moves ? relocate(p) : p)
-                    cur = blob("HEAD", local_path)
+                    cur = blob(MERGED, local_path)
                     key = (name, p)
                     if haskey(EXCEPTIONS, key)
                         push!(seen, key)
