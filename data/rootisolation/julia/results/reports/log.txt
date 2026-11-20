@@ -1,0 +1,260 @@
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1][irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 6.185713052749634 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.3166618347167969 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 106.03537082672119 
+int Count: 0
+rat Count: 0
+irr Count: 20150
+complex Count: 23350
+polynom Count: 2500
+degree Count: 43500
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.3865039348602295 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.288336992263794 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.4579410552978516 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.3269541263580322 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][1]	time: 1.2932970523834229 
+int Count: 0
+rat Count: 0
+irr Count: 201
+complex Count: 234
+polynom Count: 25
+degree Count: 435
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][10]	time: 10.425225019454956 
+int Count: 0
+rat Count: 0
+irr Count: 2032
+complex Count: 2318
+polynom Count: 250
+degree Count: 4350
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][10]	time: 10.327073812484741 
+int Count: 0
+rat Count: 0
+irr Count: 2032
+complex Count: 2318
+polynom Count: 250
+degree Count: 4350
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][10]	time: 10.385252952575684 
+int Count: 0
+rat Count: 0
+irr Count: 2032
+complex Count: 2318
+polynom Count: 250
+degree Count: 4350
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][10]	time: 10.434032917022705 
+int Count: 0
+rat Count: 0
+irr Count: 2032
+complex Count: 2318
+polynom Count: 250
+degree Count: 4350
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 108.40125799179077 
+int Count: 0
+rat Count: 0
+irr Count: 20150
+complex Count: 23350
+polynom Count: 2500
+degree Count: 43500
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 105.42120099067688 
+int Count: 0
+rat Count: 0
+irr Count: 20150
+complex Count: 23350
+polynom Count: 2500
+degree Count: 43500
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 106.0463969707489 
+int Count: 0
+rat Count: 0
+irr Count: 20150
+complex Count: 23350
+polynom Count: 2500
+degree Count: 43500
+multiple root Count: 0
+zero root Count: 0
+
+[irr]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 107.1384949684143 
+int Count: 0
+rat Count: 0
+irr Count: 20150
+complex Count: 23350
+polynom Count: 2500
+degree Count: 43500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 39.586342096328735 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[rat]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 83.94646501541138 
+int Count: 0
+rat Count: 32500
+irr Count: 0
+complex Count: 0
+polynom Count: 2100
+degree Count: 32500
+multiple root Count: 0
+zero root Count: 0
+
+[mix]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 182.49651098251343 
+int Count: 7920
+rat Count: 8402
+irr Count: 8990
+complex Count: 15188
+polynom Count: 2400
+degree Count: 40500
+multiple root Count: 0
+zero root Count: 0
+
+[mix]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 172.02829504013062 
+int Count: 7920
+rat Count: 8402
+irr Count: 8990
+complex Count: 15188
+polynom Count: 2400
+degree Count: 40500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 38.98633599281311 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 39.17051100730896 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 38.96317386627197 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 43.664352893829346 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[int]d[10-12-15-20-30]b[50-70-100-150-200]s[][100]	time: 38.628844022750854 
+int Count: 37500
+rat Count: 0
+irr Count: 0
+complex Count: 0
+polynom Count: 2300
+degree Count: 37500
+multiple root Count: 0
+zero root Count: 0
+
+[mix]d[10]b[50-70-100-150-200]s[][100]	time: 1.9574370384216309 
+int Count: 1000
+rat Count: 1000
+irr Count: 1660
+complex Count: 1340
+polynom Count: 500
+degree Count: 5000
+multiple root Count: 0
+zero root Count: 0

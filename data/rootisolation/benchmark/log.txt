@@ -1,0 +1,7 @@
+
+benchmark/DS-t[int]d[20-40-60-80-100]b[100-150-200-250]s[o][30][5-20].json	solving	(20 of 20)	time: 44.24248504638672 full
+benchmark/DS-t[int]d[20]b[50]s[o][30][5-20].json	solving	(0 of 1)	time: 3.8607239723205566 empty
+benchmark/DS-t[int]d[20]b[50-100]s[o][30][5-20].json	solving	(1 of 2)	time: 6.06951904296875 missing
+benchmark/DS-t[irr-coe]d[20-40-60-80-100]b[50-100-150-200-250]s[o][30][5-20].json	solving	(49 of 50)	time: 294.2082359790802 missing
+benchmark/DS-t[mig]d[20-40-60-80-100]b[50-100-150-200-250]s[o][30][5-20].json	solving
+benchmark/DSBig-t[coe]d[5-10-15-20-25]b[1000-2000-3000-4000-5000]s[o][30][5-20].json	solving	(25 of 25)	time: 96.75781798362732 full

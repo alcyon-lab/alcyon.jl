@@ -1,0 +1,16 @@
+mig 20-50 1
+         Oscar   finished 0.7340619564056396
+         Sturm   finished 3.86559796333313
+         Vincent         finished 1.1753909587860107
+mig 40-50 1
+         Oscar   finished 15.242872953414917
+         Sturm   finished 0.22732782363891602
+         Vincent         finished 0.4080009460449219
+mig 60-50 1
+         Oscar   finished 133.45467805862427
+         Sturm   finished 0.8535099029541016
+         Vincent         finished 0.6159870624542236
+mig 80-50 1
+         Oscar   finished 400.76203298568726
+         Sturm   finished 2.4401180744171143
+         Vincent         finished 1.6054050922393799
