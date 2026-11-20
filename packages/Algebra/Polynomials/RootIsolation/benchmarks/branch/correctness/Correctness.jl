@@ -5,12 +5,12 @@ using StringBuilders
 using JSON
 
 
-include("OscarIntervalCheck.jl")
-include("../dataset/DataSet.jl")
-include("../FileUtility.jl")
-include("../../src/Vincent/Vincent.jl")
-include("../../src/Sturm/Sturm.jl")
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+include("../../correctness/OscarIntervalCheck.jl")
+include("../../../data_generators/branch/DataSet.jl")
+include("../../FileUtility.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../../src/Sturm/Sturm.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 vincentSolver = (polynom) -> VincentModule.Vincent(polynom)
 sturmSolver = (polynom) -> SturmModule.Sturm(polynom)
@@ -69,7 +69,7 @@ function checkCorrectness(sourceFile, polyTypes, degrees, bss, indexMin=1, index
 end
 
 
-checkCorrectness("results/ds/ds.json", ["int"], [10, 20], [100], 5, 5)
+checkCorrectness(joinpath(DataSet.DATADIR, "ds", "ds.json"), ["int"], [10, 20], [100], 5, 5)
 
 
 

@@ -13,6 +13,14 @@ using .Algebra
 # public but not exported by alcyon.Algebra (Nemo exports the same names): alcyon.ZZ etc.
 using .Algebra: ZZ, QQ, Group, Ring, Field
 
+# alcyon.Arithmetic (packages/Arithmetic): real algebraic numbers, continued fractions, exact
+# intervals. It needs the polynomials of alcyon.Algebra; the root-isolation algorithms of
+# alcyon.Algebra.Polynomials.RootIsolation return its algebraic numbers, so they are loaded
+# after it (second loading stage of alcyon.Algebra.Polynomials, also the aliases SLV, Milne,
+# RootIsolationBranch).
+include("../packages/Arithmetic/Arithmetic.jl")
+Algebra.Polynomials._load_root_isolation()
+
 # vendored SmithNormalForm.jl (MIT, Art), used by the cones of Geometry; also available as
 # alcyon.LinearAlgebra.SmithNormalForm
 include("../packages/SmithNormalForm/src/SmithNormalForm.jl")

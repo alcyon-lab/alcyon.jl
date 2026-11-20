@@ -1,15 +1,90 @@
-# alcyon.Algebra.Polynomials: the polynomial subpackages of alcyon (packages/Algebra/Polynomials).
-# Included from src/Algebra.jl.
+# alcyon.Algebra.Polynomials (packages/Algebra/Polynomials): the polynomial types of alcyon.
+#   rings.jl          coefficient rings and the per-ring variable sets (cached polynomial rings)
+#   multivariate.jl   MultivariatePolynomial (sparse, backed by Nemo / AbstractAlgebra)
+#   univariate.jl     UnivariatePolynomial (dense, backed by Nemo / AbstractAlgebra)
+#   subresultants.jl  Sylvester matrix, subresultants, Sylvester-Habicht sequence (module PRS)
+#   conversions.jl    conversions to and from Nemo, AbstractAlgebra and Polynomials.jl
+#   printing.jl       pretty printing
+#   RootIsolation/    alcyon.Algebra.Polynomials.RootIsolation (Descartes, Sturm, Vincent,
+#                     bivariate solving, Milne); loaded after alcyon.Arithmetic, see below
+#   compat.jl         the former module paths SLV, Milne, RootIsolationBranch (aliases)
+# Authors: the SLV port (original Maple author not recorded; ported 2026 for alcyon) for the
+# algorithms of multivariate.jl and subresultants.jl; h sabri (RootIsolation) for the
+# polynomial transformations; consolidation step 2 (2026) for the types and the Nemo backend.
+# See README.md.
 #
-# This submodule has the same name as the Polynomials.jl package. That is not a clash:
-# an absolute `using Polynomials` inside the nested modules below (RootIsolation, ...)
-# always goes through the package loader and gets the external package. Only code that
-# refers to the bare name `Polynomials` inside alcyon.Algebra itself sees this submodule.
+# This submodule has the same name as the Polynomials.jl package. That is not a clash: an
+# absolute `import Polynomials` always goes through the package loader and gets the external
+# package (here as `PolynomialsJL`). Only code that refers to the bare name `Polynomials`
+# inside alcyon.Algebra sees this submodule.
+
+"""
+    alcyon.Algebra.Polynomials
+
+The polynomial types of alcyon, used by all alcyon code:
+
+* [`UnivariatePolynomial`](@ref): a dense univariate polynomial in a named variable;
+* [`MultivariatePolynomial`](@ref): a sparse polynomial in named variables.
+
+Both are thin wrappers of a Nemo polynomial (coefficients in `QQ` or `ZZ`) or of an
+AbstractAlgebra polynomial (any other coefficient ring), which does the arithmetic. Variables
+are `Symbol`s. A polynomial lives in a polynomial ring determined by its coefficient ring and
+its variable names; these rings are created on demand and cached (there is no global variable
+registry). Polynomials in different rings are combined in the ring over the union of the
+variables, so `polyvar(:x) + polyvar(:y)` just works.
+
+The root-isolation algorithms are in `alcyon.Algebra.Polynomials.RootIsolation`; real
+algebraic numbers, continued fractions and exact intervals in `alcyon.Arithmetic`.
+"""
 module Polynomials
 
-include("SLV/src/SLV.jl")                                   # alcyon.Algebra.Polynomials.SLV
-include("Milne/src/Milne.jl")                               # alcyon.Algebra.Polynomials.Milne
-include("RootIsolation/src/RootIsolation.jl")               # alcyon.Algebra.Polynomials.RootIsolation
-include("RootIsolationBranch/src/RootIsolationBranch.jl")   # alcyon.Algebra.Polynomials.RootIsolationBranch
+import Nemo
+import AbstractAlgebra
+const AA = AbstractAlgebra
+import Polynomials as PolynomialsJL      # the Polynomials.jl package (conversions only)
+import LinearAlgebra as JuliaLinearAlgebra
+using Printf
+
+const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
+import ..Algebra: backend
+
+export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
+       PolynomialRing, polynomial_ring, polyvar, polyvars, gens
+export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from_coefficients,
+       lcoeff, leading_coefficient, constant_value, isconstant, subs, evaluate, derivative,
+       divide_exact, divides, prem, rem_exact, resultant, discriminant, sylvester_matrix,
+       subresultant, subresultants, content, primitive_part, numer, squarefree_factorization,
+       squarefree_part, is_squarefree, factor, taylor_shift, scale, reversal, reflection,
+       sign_variations, univariate, multivariate, to_nemo, to_abstractalgebra, to_polynomials_jl
+export PRS
+
+"""
+Supertype of the polynomial types of alcyon ([`UnivariatePolynomial`](@ref),
+[`MultivariatePolynomial`](@ref)).
+"""
+abstract type AbstractAlcyonPolynomial end
+
+include("rings.jl")
+include("multivariate.jl")
+include("univariate.jl")
+include("subresultants.jl")
+include("conversions.jl")
+include("printing.jl")
+
+# The root-isolation algorithms (RootIsolation/) return real algebraic numbers of
+# alcyon.Arithmetic, which itself needs the polynomial types above. So they are loaded in a
+# second stage, by src/alcyon.jl after alcyon.Arithmetic, into this module:
+#   alcyon.Algebra.Polynomials.RootIsolation, and the aliases of compat.jl.
+"""
+    _load_root_isolation()
+
+Second loading stage of this module (called once by `src/alcyon.jl`, after
+`alcyon.Arithmetic`): includes `RootIsolation/RootIsolation.jl` and `compat.jl`.
+"""
+function _load_root_isolation()
+    Base.include(@__MODULE__, joinpath(@__DIR__, "RootIsolation", "RootIsolation.jl"))
+    Base.include(@__MODULE__, joinpath(@__DIR__, "compat.jl"))
+    return nothing
+end
 
 end # module Polynomials

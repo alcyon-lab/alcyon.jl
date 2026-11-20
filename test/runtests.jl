@@ -32,10 +32,9 @@ end
     end
     for (name, dir) in [
             ("Symbolic", "Symbolic"),
-            ("Algebra.Polynomials.SLV", "Algebra/Polynomials/SLV"),
-            ("Algebra.Polynomials.Milne", "Algebra/Polynomials/Milne"),
-            ("Algebra.Polynomials.RootIsolation", "Algebra/Polynomials/RootIsolation"),
-            ("Algebra.Polynomials.RootIsolationBranch", "Algebra/Polynomials/RootIsolationBranch"),
+            ("Algebra.Polynomials", "Algebra/Polynomials"),
+            ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
+            ("Arithmetic", "Arithmetic"),
             ("Geometry (cones)", "Geometry"),
             ("Geometry.MinkowskiDecomposition", "Geometry/MinkowskiDecomposition"),
             ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),

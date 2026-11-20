@@ -6,11 +6,11 @@ using BenchmarkTools
 
 
 
-include("../dataset/DataSet.jl")
+include("../../data_generators/DataSet.jl")
 include("../FileUtility.jl")
-include("../../src/Vincent/Vincent.jl")
-include("../../src/Sturm/Sturm.jl")
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../../src/Sturm/Sturm.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 isRational = (oscarRoot) -> occursin(r"of\s*\d+x\s*[-+]", string(oscarRoot))
@@ -213,4 +213,4 @@ end
 #rootReport("results/ds/ds.json", ["int"], [10, 12, 15, 20, 30], [50, 70, 100, 150, 200], 100)
 #rootReport("results/ds/ds.json", ["mix"], [10], [50, 70, 100, 150, 200], 100)
 #summaryDataset("results/ds/ds.json")
-benchmarkReport("results/bm/Deneme-t[irr]d[10-12-15-20-30]b[50]s[v-s-o][100][5-20].json")
+benchmarkReport(joinpath(DataSet.DATADIR, "julia", "results", "bm") * "/Deneme-t[irr]d[10-12-15-20-30]b[50]s[v-s-o][100][5-20].json")

@@ -1,7 +1,7 @@
 using Test
 using Polynomials
 
-include("../benchmark/dataset/PolynomialWithRoots.jl")# ../DataSet/PolynomialWithRoots.jl")
+include("../../data_generators/PolynomialWithRoots.jl")# ../DataSet/PolynomialWithRoots.jl")
 
 #getPolynomialwithARoot
 @test PolynomialWithRoots.getPolynomialwithARoot([3 // 1, 2]) == Polynomial([-3 // 1, 0, 1])

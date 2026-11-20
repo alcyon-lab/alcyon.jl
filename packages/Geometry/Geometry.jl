@@ -39,7 +39,7 @@ module Geometry
     # alcyon integration: subpackages in packages/Geometry (alcyon.Geometry.<X>)
     include("MinkowskiDecomposition/src/MinkowskiDecomposition.jl")
     include("GFPolyhedraArithmetic/src/GFPolyhedraArithmetic.jl")
-    include("PTOPO/src/PTOPO.jl")   # needs alcyon.Algebra.Polynomials.SLV (Algebra is loaded first)
+    include("PTOPO/src/PTOPO.jl")   # needs alcyon.Algebra.Polynomials and alcyon.Arithmetic (loaded first)
 
     println("Using package Geometry.")
 end # module

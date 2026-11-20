@@ -1,7 +1,10 @@
+# h sabri, RootIsolation. Consolidation step 2 (2026): moved from benchmark/dataset/DataSet.jl of the alcyon-lab RootIsolation branch; include paths and data
+# paths updated (the data is in data/alcyon-lab-RootIsolation/results).
 module DataSet
 using JSON
 
-include("../FileUtility.jl")
+include("../../benchmarks/FileUtility.jl")
+const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "alcyon-lab-RootIsolation", "results"))
 
 
 T = BigInt

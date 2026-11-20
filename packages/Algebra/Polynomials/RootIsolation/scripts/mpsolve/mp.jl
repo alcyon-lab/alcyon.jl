@@ -4,9 +4,9 @@ using Base.GMP: Limb
 using Base.MPFR: MPFRRoundingMode, MPFRRoundNearest
 using Oscar
 
-include("../julia/benchmark/dataset/DataSet.jl")
+include("../../data_generators/DataSet.jl")   # consolidation step 2: moved
 
-dsPath = "julia/results/ds/ds.json"
+dsPath = joinpath(DataSet.DATADIR, "julia", "results", "ds", "ds.json")
 dict = DataSet.readJSONData(dsPath)
 
 degree = 10

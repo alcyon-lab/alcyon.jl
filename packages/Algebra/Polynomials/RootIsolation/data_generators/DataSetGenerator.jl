@@ -2,10 +2,11 @@ using JSON
 using Oscar
 using Polynomials
 
-include("../FileUtility.jl")
+include("../benchmarks/FileUtility.jl")
+const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation"))   # consolidation step 2
 include("PolynomialWithRoots.jl")
 include("RootGenerator.jl")
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 
@@ -172,7 +173,7 @@ end
 
 
 function checkDict()
-    dict = JSON.parse(FileUtility.readFromFile("ds50.json"))
+    dict = JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "ds50.json")))
 
     callDictFunction(dict, (deg, bs, arr) -> PolynomialUtility.getBitSizeOfVector(deserializeCoefficientVector(arr[1])) != bs && println("ERROR BS", deg, " ", bs))
     callDictFunction(dict, (deg, bs, arr) -> length(deserializeCoefficientVector(arr[1])) != deg + 1 && println("ERROR DEG", deg, " ", bs))
@@ -377,13 +378,13 @@ end
 
 function fillJSONData()
 
-    dict = JSON.parse(FileUtility.readFromFile("dsBig.json"))
+    dict = JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "dsBig.json")))
     #fillIntData(dict)
     fillCoeData(dict)
     #fillMignotteData(dict)
     #fillIrrationalRootData(dict)
     #fillMixData(dict)
-    FileUtility.writeToFile("dsBig.json", JSON.json(dict))
+    FileUtility.writeToFile(joinpath(DATADIR, "dsBig.json"), JSON.json(dict))
     #pritnDictTree(dict, ["irr"])
     #checkDict()
 end
@@ -392,10 +393,10 @@ end
 
 fillJSONData()
 #v = get(dict["int"], "$degree-$bi", 0)
-#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
+#pritnDictTree(JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "ds50.json"))))
 #fillJSONData()
-#isDictUnique(JSON.parse(FileUtility.readFromFile("ds50.json")))
-#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")), ["irr"])
+#isDictUnique(JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "ds50.json"))))
+#pritnDictTree(JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "ds50.json"))), ["irr"])
 #checkDict()
-#pritnDictTree(JSON.parse(FileUtility.readFromFile("ds50.json")))
+#pritnDictTree(JSON.parse(FileUtility.readFromFile(joinpath(DATADIR, "ds50.json"))))
 

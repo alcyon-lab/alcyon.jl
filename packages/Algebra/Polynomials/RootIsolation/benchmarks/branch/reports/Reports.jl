@@ -6,11 +6,11 @@ using BenchmarkTools
 
 
 
-include("../dataset/DataSet.jl")
-include("../FileUtility.jl")
-include("../../src/Vincent/Vincent.jl")
-include("../../src/Sturm/Sturm.jl")
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+include("../../../data_generators/branch/DataSet.jl")
+include("../../FileUtility.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../../src/Sturm/Sturm.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 isRational = (oscarRoot) -> occursin(r"of\s*\d+x\s*[-+]", string(oscarRoot))

@@ -1,0 +1,206 @@
+# Tests for the polynomial types of alcyon.Algebra.Polynomials (packages/Algebra/Polynomials):
+# UnivariatePolynomial, MultivariatePolynomial, their rings, operations and conversions.
+# Written in consolidation step 2 (2026); the expected values of the SLV-derived operations
+# (prem, resultant, subresultants, StHa) are those of the SLV port's tests.
+#
+# Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
+# (the root-isolation algorithms are tested in RootIsolation/test/)
+
+using Test
+using alcyon
+using alcyon.Algebra.Polynomials
+const P = alcyon.Algebra.Polynomials
+const Nemo = P.Nemo
+const AA = P.AbstractAlgebra
+const PJ = P.PolynomialsJL
+const Al = alcyon.Algebra
+
+@testset "Algebra.Polynomials" begin
+
+@testset "multivariate arithmetic" begin
+    x, y = polyvar(:x), polyvar(:y)
+    @test x isa MultivariatePolynomial && x isa MPoly
+    @test (x + 1)^3 == x^3 + 3x^2 + 3x + 1
+    @test (x + y)^2 == x^2 + 2x * y + y^2
+    @test x + y == y + x && hash(x + y) == hash(y + x)
+    @test x - x == 0 && iszero(x - x) && isone(x^0)
+    @test 2x / 4 == x // 2 == (1 // 2) * x
+    @test degree(x^2 * y + y^3) == 3 && degree(x^2 * y + y^3, :x) == 2 && degree(x, :z) == 0
+    @test degree(zero(x)) == -1 && degree(MPoly(5)) == 0
+    @test vars(x * y + 1) == [:x, :y] && vars(MPoly(3)) == Symbol[]
+    @test coefficients(x^2 * y + 3x + y^2, :x) == [y^2, MPoly(3), y]
+    @test coeff(x^2 * y + 3x * y, :x, 1) == 3y
+    @test lcoeff(x^2 + y * x^2, :x) == y + 1
+    @test lcoeff(3x^2 + 1) == 3
+    @test leading_coefficient(3x^2 * y - y) == 3
+    @test constant_value(MPoly(3 // 2)) == 3 // 2 && isconstant(MPoly(1)) && !isconstant(x)
+    @test from_coefficients([1, 0, 2], :t) == 2polyvar(:t)^2 + 1
+    @test subs(x^2 * y + y, :x => 2) == 5y
+    @test subs(x^2 + y, :x => y + 1) == y^2 + 3y + 1
+    @test evaluate(x^2 + y, :x => 1, :y => 2 // 3) == 5 // 3
+    @test derivative(x^3 * y + y, :x) == 3x^2 * y && derivative(x, :y) == 0
+    @test ldegree(x^3 + x^2 * y, :x) == 2
+end
+
+@testset "exact division, prem, gcd, content" begin
+    x, y = polyvar(:x), polyvar(:y)
+    p = (x + 1)^3
+    @test divide_exact(p, x + 1) == (x + 1)^2
+    @test divides(p, x + 1) && !divides(p, x + 2)
+    @test_throws ErrorException divide_exact(p, x + 2)
+    r, m, q = prem(x^3 + 2x + 1, 2x - 1, :x)
+    @test m * (x^3 + 2x + 1) == q * (2x - 1) + r
+    @test degree(r, :x) < 1
+    r, m, q = prem(x^2 * y + x + y, y * x + 1, :x)
+    @test m * (x^2 * y + x + y) == q * (y * x + 1) + r
+    @test rem_exact(x^3 + y, x - 1, :x) == y + 1
+    g = gcd((x + y) * (x - 1), (x + y) * (x + 2))
+    @test divide_exact(g, x + y) isa MPoly && degree(g) == 1
+    @test lcm(x * y, x^2) == x^2 * y || lcm(x * y, x^2) == -x^2 * y
+    @test content(6x^2 + 4x // 3) == 2 // 3
+    @test primitive_part(6x^2 + 4) == 3x^2 + 2
+    @test numer(x // 2 + y // 3) == 3x + 2y
+end
+
+@testset "resultants, Sylvester matrix, subresultants" begin
+    x, y = polyvar(:x), polyvar(:y)
+    # known values (SLV tests): Res_y(x^2+y^2-1, x-y) = 2x^2 - 1
+    @test resultant(x^2 + y^2 - 1, x - y, :y) == 2x^2 - 1
+    @test resultant(x^2 - 2, x^2 - 3, :x) == 1
+    @test resultant(x^2 - 1, x - 1, :x) == 0
+    @test discriminant(x^2 + y * x + 1, :x) == y^2 - 4
+    a, b = UnivariatePolynomial([-2, 0, 1]), UnivariatePolynomial([-3, 0, 1])
+    @test resultant(a, b) == 1
+    @test discriminant(a) == 8
+    S = sylvester_matrix(a, derivative(a))
+    @test S == [1 0 -2; 2 0 0; 0 2 0]
+    @test P.bareiss_det(sylvester_matrix(x^2 - 2, 2x, :x)) == resultant(x^2 - 2, 2x, :x)
+    # subresultants of x^3 - 2x + 1 = (x - 1)(x^2 + x - 1) and x^2 - 1 = (x - 1)(x + 1):
+    # S_0 = resultant = 0, S_1 is their gcd x - 1 up to a constant
+    f, g = x^3 - 2x + 1, x^2 - 1
+    Ss = subresultants(f, g, :x)
+    @test length(Ss) == 2 && iszero(Ss[1])
+    @test divide_exact(Ss[2], x - 1) isa MPoly && degree(Ss[2], :x) == 1
+    # the first subresultant of coprime polynomials is the resultant
+    @test subresultant(x^2 - 2, x^2 - 3, 0, :x) == resultant(x^2 - 2, x^2 - 3, :x)
+    # S_1 of two quadratics with a common root r: proportional to (x - r)
+    @test divide_exact(subresultant((x - 2) * (x + 5), (x - 2) * (x - 7), 1, :x), x - 2) isa MPoly
+    # univariate versions
+    @test subresultants(UnivariatePolynomial([1, -2, 0, 1]), UnivariatePolynomial([-1, 0, 1]))[2] ==
+          univariate(Ss[2], :x)
+    # Sylvester-Habicht sequence (PRS.StHa) of x^3 - 2x + 1
+    sq = PRS.StHa(f, derivative(f, :x), :x)
+    @test sq[1] == f && sq[2] == 3x^2 - 2
+    @test PRS.Var([1, -2, 0, 3, 4, -1]) == 3
+end
+
+@testset "square-free decomposition and factorization" begin
+    x, y = polyvar(:x), polyvar(:y)
+    u = UnivariatePolynomial([-2, 0, 1])                  # x^2 - 2
+    sf = squarefree_factorization(u^2 * (u - 1) * 3)
+    @test sf == [(u - 1, 1), (u, 2)]
+    @test squarefree_part((u - 1)^3 * u^2) == (u - 1) * u
+    @test is_squarefree(u * (u - 1)) && !is_squarefree(u^2)
+    p = (x - 1)^2 * (x + 2)^3 * (x^2 + 1)
+    sfp = squarefree_factorization(p)
+    @test [k for (_, k) in sfp] == [1, 2, 3]
+    @test prod(f^k for (f, k) in sfp) == p
+    @test squarefree_part(p) == (x - 1) * (x + 2) * (x^2 + 1)
+    @test squarefree_factorization((x - y)^2 * (x + y)) |> length == 2
+    @test Set(f for (f, _) in factor(x^2 - y^2)) == Set([x - y, x + y])
+    @test factor(UnivariatePolynomial([-1, 0, 0, 1])) |> length == 2      # x^3 - 1
+end
+
+@testset "univariate polynomials" begin
+    u = UnivariatePolynomial([-2, 0, 1], :t)
+    @test u isa UPoly && var(u) == :t && degree(u) == 2 && coefficients(u) == [-2, 0, 1]
+    @test coeff(u, 0) == -2 && leading_coefficient(u) == 1
+    @test u(3) == 7 && u(1 // 2) == -7 // 4 && u(1.5) == 0.25
+    @test evaluate(u, :t => 2) == 2
+    @test derivative(u) == UnivariatePolynomial([0, 2], :t)
+    @test divrem(u * (u + 1) + 1, u) == (u + 1, one(u))
+    @test gcd(u * (u + 1), u^2) == u
+    @test divide_exact(u^2, u) == u
+    @test prem(UnivariatePolynomial([1, 2, 0, 1]), UnivariatePolynomial([-1, 2]))[2] == 8
+    # transformations used by root isolation
+    @test taylor_shift(u, 1) == UnivariatePolynomial([-1, 2, 1], :t)          # u(t + 1)
+    @test scale(u, 2) == UnivariatePolynomial([-2, 0, 4], :t)                 # u(2t)
+    @test reversal(UnivariatePolynomial([3, 2, -5, 1])) == UnivariatePolynomial([1, -5, 2, 3])
+    @test reflection(UnivariatePolynomial([1, 2, 3])) == UnivariatePolynomial([1, -2, 3])
+    @test sign_variations([1, 0, -1, -2, 3]) == 2 && sign_variations(u) == 1
+    @test content(UnivariatePolynomial([2, 4 // 3])) == 2 // 3
+    @test primitive_part(UnivariatePolynomial([2, 4 // 3])) == UnivariatePolynomial([3, 2])
+    # mixing with multivariate polynomials and other variables
+    x = polyvar(:x)
+    @test u + x == x + polyvar(:t)^2 - 2
+    @test (u + x) isa MultivariatePolynomial
+    @test multivariate(u) == polyvar(:t)^2 - 2 && univariate(polyvar(:t)^2 - 2) == u
+    @test univariate(u, :s) == UnivariatePolynomial([-2, 0, 1], :s)      # renamed variable
+    @test u * 2 == 2u && u - 1 == UnivariatePolynomial([-3, 0, 1], :t)
+end
+
+@testset "rings: per-ring variable sets, no global state" begin
+    R, (a, b) = polynomial_ring(Al.QQ, [:a, :b])
+    S, (b2, a2) = polynomial_ring(Al.QQ, [:b, :a])       # same names, other order: another ring
+    @test symbols(R) == [:a, :b] && symbols(S) == [:b, :a]
+    @test a == a2 && b == b2                            # equal as polynomials
+    @test a + b2 == a2 + b
+    @test parent(to_nemo(a)) !== parent(to_nemo(a2))
+    # rings are cached: the same coefficient ring and variables give the same ring
+    R2, _ = polynomial_ring(Nemo.QQ, [:a, :b])
+    @test R2 == R
+    # two rings with different variable names coexist; the variables are those of the ring
+    T, (u, v) = polynomial_ring(Al.QQ, [:u, :v])
+    @test symbols(u) == [:u, :v] && symbols(a) == [:a, :b]
+    @test vars(u * a) == [:a, :u]                      # combined in the ring over the union
+    @test symbols(u * a) == [:a, :b, :u, :v]
+    # polyvar does not register anything: x in one ring, x in another, same polynomial
+    @test polyvar(:x) == polyvar(:x) && polyvar(:x) + polyvar(:z) == polyvar(:z) + polyvar(:x)
+    @test !isdefined(P, :_VARS)
+    # coefficient rings: alcyon's ZZ / QQ, Nemo's, Julia's
+    Z, (m,) = polynomial_ring(Al.ZZ, [:m])
+    @test m isa MultivariatePolynomial{Nemo.ZZMPolyRingElem}
+    @test base_ring(m) === Nemo.ZZ && base_ring(a) === Nemo.QQ
+    @test (m + a) isa MPoly                            # ZZ and QQ combine over QQ
+    @test (m // 2) isa MPoly
+    Zu, w = polynomial_ring(Al.ZZ, :w)
+    @test w isa UnivariatePolynomial{Nemo.ZZPolyRingElem} && w(3) == 3
+    @test polynomial_ring(Rational{BigInt}, :w)[1] == polynomial_ring(Nemo.QQ, :w)[1]
+    # a generic AbstractAlgebra coefficient ring (GF(7)) through AbstractAlgebra / Nemo
+    F7 = Nemo.GF(7)
+    G, (s,) = polynomial_ring(F7, [:s])
+    @test (s + 6)^7 == s^7 + 6
+    @test R(3) == 3 && Zu(2) == 2
+    @test gens(T) == [u, v]
+end
+
+@testset "conversions" begin
+    x = polyvar(:x)
+    u = UnivariatePolynomial([1, -2, 3])
+    # Nemo
+    n = to_nemo(u)
+    @test n isa Nemo.QQPolyRingElem && UnivariatePolynomial(n) == u
+    @test to_nemo(x^2 + 1) isa Nemo.QQMPolyRingElem && MultivariatePolynomial(to_nemo(x^2 + 1)) == x^2 + 1
+    # AbstractAlgebra (generic implementation, Rational{BigInt} coefficients)
+    g = to_abstractalgebra(u)
+    @test g isa AA.Generic.Poly{Rational{BigInt}} && UnivariatePolynomial(g) == u
+    mg = to_abstractalgebra(x^2 * polyvar(:y) + 1 // 2)
+    @test mg isa AA.Generic.MPoly{Rational{BigInt}} && MultivariatePolynomial(mg) == x^2 * polyvar(:y) + 1 // 2
+    # Polynomials.jl
+    pj = to_polynomials_jl(u)
+    @test pj isa PJ.Polynomial{Rational{BigInt}} && pj == PJ.Polynomial([1, -2, 3])
+    @test UnivariatePolynomial(PJ.Polynomial([1, -2, 3])) == u
+    @test convert(PJ.Polynomial, u) == pj
+    @test to_polynomials_jl(x^2 - 1) == PJ.Polynomial([-1, 0, 1])
+end
+
+@testset "printing" begin
+    x, y = polyvar(:x), polyvar(:y)
+    @test string(x^2 * y - 3x + 1 // 2) == "x^2*y - 3*x + 1/2"
+    @test string(zero(x)) == "0" && string(-x) == "-x"
+    @test string(UnivariatePolynomial([-2, 0, 1], :t)) == "t^2 - 2"
+    @test string(UnivariatePolynomial([1 // 3, -1])) == "-x + 1/3"
+    @test occursin("PolynomialRing", string(polynomial_ring(Al.QQ, [:a])[1]))
+end
+
+end

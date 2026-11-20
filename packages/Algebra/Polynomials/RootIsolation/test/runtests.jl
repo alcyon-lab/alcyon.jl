@@ -1,26 +1,42 @@
-# Tests for alcyon.Algebra.Polynomials.RootIsolation (packages/Algebra/Polynomials/RootIsolation):
-# real root isolation by h sabri, https://github.com/hsabri75/rootisolation (Julia code).
+# Tests for alcyon.Algebra.Polynomials.RootIsolation (packages/Algebra/Polynomials/RootIsolation).
+# Authors of the tested code: h sabri (RootIsolation: Sturm, Vincent, PolynomialUtility, the
+# dataset generators), the SLV port (original Maple author not recorded), Zafeirakis
+# Zafeirakopoulos (Milne, Maple original).
 #
 # Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 #
-# Adapted from the tests of the older version of this code (RootIsolationBranch/test/runtests.jl):
-# 1. Runs the upstream test files julia/Test/*.jl (julia/Test/runAllTests.jl lists them), each
-#    in its own sandbox module. They include the source and benchmark files directly.
-#    julia/Test/IntervalCheckTest.jl needs Oscar, which is NOT installed (too heavy for the test
-#    machine): its Oscar-free tests are run, the Oscar ones are recorded as @test_broken.
-# 2. Tests Sturm / Vincent real root isolation through alcyon on polynomials with known roots.
-# 3. julia/src/AlgebraicNumbers/AlgebraicNumber.jl cannot be loaded (see below).
-# The benchmark scripts (julia/benchmark/Performance.jl, correctness/, reports/,
-# dataset/DataSetGenerator.jl), graph/ and mpsolve/ need Oscar, MPSolve, Plots, ... and are not run.
+# This file was the test file of the former subpackage alcyon.Algebra.Polynomials.RootIsolation
+# (h sabri's code; moved with git mv). Consolidation step 2 (2026) merged into it the tests of
+# the former RootIsolationBranch (the same code: Sturm, Vincent and PolynomialUtility were
+# byte-identical, the dataset generators of the branch differ and are tested too) and includes
+# the tests of the SLV and Milne ports (slv.jl, milne.jl) and the agreement of the methods
+# (agreement.jl).
+# 1. Runs h sabri's own test scripts test/upstream/*.jl, each in its own sandbox module (they
+#    include the dataset generators directly), against data_generators/ and against the
+#    RootIsolation branch versions in data_generators/branch/. test/upstream/IntervalCheckTest.jl
+#    needs Oscar, which is NOT installed (too heavy for the test machine): its Oscar-free tests
+#    are run, the Oscar ones are recorded as @test_broken.
+# 2. test/polynomial_utility.jl (the former Test/PolynomialUtilityTest.jl; the @test that the
+#    former runner turned into @test_broken by line number now pass, see that file).
+# 3. Sturm / Vincent real root isolation on polynomials with known roots.
+# The benchmark scripts (benchmarks/), the dataset generators' main programs and scripts/
+# (graph/, mpsolve/) need Oscar, MPSolve, Plots, ... and are not run.
 
 using Test
 using Polynomials
 using alcyon
 
-const TESTDIR = normpath(joinpath(@__DIR__, "..", "julia", "Test"))
-const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation"))
+const TESTDIR = normpath(joinpath(@__DIR__, "upstream"))
 
 quietly(f) = redirect_stdout(f, devnull)
+
+# include a test file of this folder in a fresh module (they define the same globals)
+function include_fresh(file)
+    m = Module(Symbol(splitext(file)[1]))
+    Core.eval(m, :(include(p::AbstractString) = Base.include($m, isabspath(p) ? p : joinpath($(@__DIR__), p))))
+    Base.include(m, joinpath(@__DIR__, file))
+    return nothing
+end
 
 # ---------------------------------------------------------------------------------------
 # helpers to check isolating intervals
@@ -33,39 +49,33 @@ function isolates(intervals, roots)
         all(iv -> count(r -> inint(r, iv), roots) == 1, intervals)
 end
 # A fresh module with `using Test` and an `include` that resolves relative paths against
-# `basedir`, like the file being run as a script from Test/.
-function sandbox(name::Symbol, basedir::AbstractString)
+# `basedir` (like the file being run as a script from test/upstream/), after `pathmap`.
+function sandbox(name::Symbol, basedir::AbstractString, pathmap)
     m = Module(name)
-    Core.eval(m, :(include(p::AbstractString) = Base.include($m, isabspath(p) ? p : joinpath($basedir, p))))
+    Core.eval(m, :(include(p::AbstractString) = Base.include($m, $pathmap(isabspath(p) ? p : normpath(joinpath($basedir, p))))))
     Core.eval(m, :(using Test))
     return m
 end
 
-# Run a test script statement by statement in a sandbox.
-#  * statements whose text matches `skip` are not evaluated (returned count)
-#  * `@test` statements starting on a line in `broken_lines` are run as `@test_broken`
-#    (verified failures, see the comments at the call site)
-function run_script(path; skip = nothing, broken_lines = Int[])
-    m = sandbox(Symbol(splitext(basename(path))[1]), dirname(path))
+# Run a test script statement by statement in a sandbox; statements whose text matches `skip`
+# are not evaluated (returns their number). `pathmap` maps the included files (to run the
+# scripts against the RootIsolation-branch versions of the dataset generators).
+function run_script(path; skip = nothing, pathmap = identity)
+    m = sandbox(Symbol(splitext(basename(path))[1]), dirname(path), pathmap)
     ast = Meta.parseall(read(path, String); filename = path)
-    line = 0
     skipped = 0
     for ex in ast.args
-        if ex isa LineNumberNode
-            line = ex.line
-            continue
-        end
+        ex isa LineNumberNode && continue
         if skip !== nothing && occursin(skip, string(ex))
             skipped += 1
             continue
-        end
-        if line in broken_lines && Meta.isexpr(ex, :macrocall) && ex.args[1] === Symbol("@test")
-            ex = Expr(:macrocall, Symbol("@test_broken"), ex.args[2:end]...)
         end
         Core.eval(m, ex)
     end
     return skipped
 end
+const GENERATORS = normpath(joinpath(@__DIR__, "..", "data_generators"))
+to_branch(p) = startswith(p, GENERATORS * "/") ? joinpath(GENERATORS, "branch", relpath(p, GENERATORS)) : p
 ratpoly(roots) = Polynomial(Rational{BigInt}.(coeffs(fromroots(roots))))
 
 const RI = alcyon.Algebra.Polynomials.RootIsolation
@@ -75,40 +85,27 @@ const V = RI.VincentModule
 
 @testset "RootIsolation" begin
 
-    @testset "existing tests: Test/DataSetTest.jl" begin
-        # benchmark/dataset/DataSet.jl reads ds50C.json from the working directory when it is
-        # loaded (a demo println at the end of the file): run it where the data now lives.
-        cd(DATADIR) do
-            quietly(() -> run_script(joinpath(TESTDIR, "DataSetTest.jl")))
-        end
+    @testset "h sabri's tests: test/upstream/$f ($(name))" for f in ("DataSetTest.jl", "PolynomialWithRootsTest.jl",
+                                                                      "RootGeneratorTest.jl"),
+                                                                (name, pm) in (("data_generators", identity),
+                                                                               ("data_generators/branch", to_branch))
+        # data_generators/DataSet.jl reads ds50C.json (now from data/rootisolation) when it is
+        # loaded, and prints it
+        quietly(() -> run_script(joinpath(TESTDIR, f); pathmap = pm))
     end
 
-    @testset "existing tests: Test/$f" for f in ("PolynomialWithRootsTest.jl", "RootGeneratorTest.jl")
-        run_script(joinpath(TESTDIR, f))
-    end
-
-    @testset "existing tests: Test/PolynomialUtilityTest.jl" begin
-        # Verified failures with the current Polynomials.jl (API drift), run as @test_broken:
-        #  line 70      minusPolynomial(zero polynomial): coeffs() of the zero polynomial is now
-        #               empty, so `coefficients[1]` throws a BoundsError.
-        #  lines 86-93  divide(): builds `Polynomial(zeros(Rational, deg))`; a Polynomial with
-        #               the abstract element type `Rational` can no longer be constructed.
-        #  lines 104-128 gcd / squareFreeFactorization / isSquareFree are built on divide().
-        broken = vcat(70, 86:93, 104:109, 112:116, 119:128)
-        run_script(joinpath(TESTDIR, "PolynomialUtilityTest.jl"); broken_lines = broken)
-    end
-
-    @testset "existing tests: Test/IntervalCheckTest.jl (Oscar-free part)" begin
+    @testset "h sabri's tests: test/upstream/IntervalCheckTest.jl (Oscar-free part)" begin
         # Skips `using Oscar` and everything that uses Oscar (getSqrt2 builds sqrt(2) with
         # Oscar's PolynomialRing / QQBar; the checkOscarRoots tests call it).
-        # (it includes benchmark/dataset/DataSet.jl, which reads ds50C.json: run it in DATADIR)
-        skipped = cd(DATADIR) do
-            quietly(() -> run_script(joinpath(TESTDIR, "IntervalCheckTest.jl");
-                                     skip = r"\bOscar\b|getSqrt2|QQBar|PolynomialRing"))
-        end
+        skipped = quietly(() -> run_script(joinpath(TESTDIR, "IntervalCheckTest.jl");
+                                           skip = r"\bOscar\b|getSqrt2|QQBar|PolynomialRing"))
         @test skipped == 11     # `using Oscar`, getSqrt2 and its 9 checkOscarRoots tests
         # Oscar not installed: too heavy for the test machine.
         @test_broken Base.find_package("Oscar") !== nothing
+    end
+
+    @testset "h sabri's tests: test/polynomial_utility.jl" begin
+        include_fresh("polynomial_utility.jl")
     end
 
     @testset "Sturm sequence" begin
@@ -123,6 +120,12 @@ const V = RI.VincentModule
         # sign changes at -inf / +inf differ by the number of real roots
         @test S.signCount(sq, -1 // 0) - S.signCount(sq, 1 // 0) == 3
         @test S.signCount(sq, 0) - S.signCount(sq, 3) == 2         # roots 1, 2 in (0, 3]
+        # consolidation step 2: the same on alcyon's polynomial type
+        u = alcyon.Algebra.Polynomials.UnivariatePolynomial(p)
+        sq = S.getSturmSequence(u)
+        @test sq[2] == alcyon.Algebra.Polynomials.derivative(u)
+        @test S.signCount(sq, -1 // 0) - S.signCount(sq, 1 // 0) == 3
+        @test RI.count_real_roots(u) == 3 && RI.count_real_roots(u, 0, 3) == 2
     end
 
     @testset "Sturm real root isolation" begin
@@ -133,12 +136,14 @@ const V = RI.VincentModule
         @test isolates(S.Sturm(ratpoly([-5, -1, 1, 4, 10, 11])), [-5, -1, 1, 4, 10, 11])
         @test isolates(S.Sturm(Polynomial(Rational{BigInt}[-2, 0, 1])), [-sqrt(2), sqrt(2)])
         @test isempty(S.Sturm(Polynomial(Rational{BigInt}[1, 0, 1])))  # x^2+1: no real roots
-        # BUG: on a non-square-free polynomial, e.g. (x-1)^2 (x-2), Sturm recurses forever in
-        # bisection() and dies with a StackOverflowError (it leaves the process in a corrupted
-        # state, so it is not executed here). Sturm should first make the input square-free.
-        # (PolynomialUtility.isSquareFree, which Sturm would need, is itself broken: see above)
-        @test_broken (try !PU.isSquareFree(Polynomial(Rational{Int}.(coeffs(fromroots([1, 1, 2]))))) catch; false end)
-        @test_skip isolates(S.Sturm(ratpoly([1, 1, 2])), [1, 2])
+        # fixed in consolidation step 2: on a non-square-free polynomial, e.g. (x-1)^2 (x-2),
+        # Sturm recursed forever in bisection() (StackOverflowError); it now uses the
+        # square-free part. (PolynomialUtility.isSquareFree, then broken too, works.)
+        @test (try !PU.isSquareFree(Polynomial(Rational{Int}.(coeffs(fromroots([1, 1, 2]))))) catch; false end)
+        @test isolates(S.Sturm(ratpoly([1, 1, 2])), [1, 2])
+        # fixed in consolidation step 2: a root at 0 that is the only root in (-inf, 0] was
+        # returned as the interval [-inf, 0], with the root on its boundary
+        @test isolates(S.Sturm(ratpoly([0, 1])), [0, 1])
     end
 
     @testset "Vincent (continued fractions / VAS)" begin
@@ -159,10 +164,11 @@ const V = RI.VincentModule
         # intervals come out sorted
         iv = V.Vincent(ratpoly([-5, -1, 1, 4, 10, 11]))
         @test issorted(iv, lt = (x, y) -> x[1] < y[1])
-        # BUG: a root at 0 is lost: Vincent never tests p(0) == 0 (it only checks x = 1 in
-        # findIntervals), so for roots {1/2, 3, -7/3, 0} only 3 intervals are returned.
-        @test_broken isolates(V.Vincent(ratpoly([1//2, 3, -7//3, 0])), [1//2, 3, -7//3, 0])
-        @test length(V.Vincent(ratpoly([1//2, 3, -7//3, 0]))) == 3
+        # fixed in consolidation step 2: a root at 0 was lost (Vincent only tested x = 1 in
+        # findIntervals), so for roots {1/2, 3, -7/3, 0} only 3 intervals were returned.
+        @test isolates(V.Vincent(ratpoly([1//2, 3, -7//3, 0])), [1//2, 3, -7//3, 0])
+        # (formerly pinned: @test length(V.Vincent(ratpoly([1//2, 3, -7//3, 0]))) == 3)
+        @test length(V.Vincent(ratpoly([1//2, 3, -7//3, 0]))) == 4
         @test isolates(V.Vincent(ratpoly([1//2, 3, -7//3])), [1//2, 3, -7//3])
     end
 
@@ -173,13 +179,13 @@ const V = RI.VincentModule
         end
     end
 
-    @testset "AlgebraicNumbers" begin
-        # BUG: julia/src/AlgebraicNumbers/AlgebraicNumber.jl throws while being loaded:
-        # `gr= CF(() -> 1)` (line 115) uses `CF`, which is not defined (and the new
-        # ContinuedFraction(f::Function) method has an unbound type parameter T). It is
-        # therefore not part of alcyon.Algebra.Polynomials.RootIsolation.
-        path = joinpath(@__DIR__, "..", "julia", "src", "AlgebraicNumbers", "AlgebraicNumber.jl")
-        @test_broken (try quietly(() -> Base.include(Module(:ANLoad), path)); true catch; false end)
-        @test !isdefined(RI, :AlgebraicNumber)
+    @testset "SLV port (test/slv.jl)" begin
+        include_fresh("slv.jl")
+    end
+    @testset "Milne port (test/milne.jl)" begin
+        include_fresh("milne.jl")
+    end
+    @testset "Descartes, Sturm and Vincent agree (test/agreement.jl)" begin
+        include_fresh("agreement.jl")
     end
 end

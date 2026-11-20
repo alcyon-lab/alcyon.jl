@@ -4,6 +4,10 @@
 # cusps, multiple (double) points, extreme points, isolated points, intersections
 # with a bounding box, and the graph (segments) describing the topology.
 # Uses the SLV package (real algebraic numbers).
+# Consolidation step 2 (2026): moved onto the polynomial types of alcyon.Algebra.Polynomials, the
+# real algebraic numbers of alcyon.Arithmetic (RootOf) and the solvers of
+# alcyon.Algebra.Polynomials.RootIsolation (formerly all in the SLV port); Box2D moved to
+# alcyon.Arithmetic (re-exported here); the coefficient type QQ is Rational{BigInt} (QQRat).
 
 """
     PTOPO
@@ -16,12 +20,15 @@ other functions.  Only plane curves are supported for the topology.
 module PTOPO
 
 using Printf
-# alcyon integration: use the in-tree SLV (alcyon.Algebra.Polynomials.SLV), not the package SLV
-using ...Algebra.Polynomials.SLV
-using ...Algebra.Polynomials.SLV: MPoly, QQ, RootOf, polyvar, vars, degree, coeff, coefficients, lcoeff, subs, resultant,
-           prem, divide_exact, numer, isconstant, constant_value, solve_1, solve_h_2, compare,
-           is_equal, is_in_list, sign_at_1, compute_rational_in_between, get_midpoint,
-           get_approximation, UPoly, to_dense, from_dense, ugcd, usqfree, udeg, primpart_int
+# alcyon integration: the polynomials, algebraic numbers and solvers of alcyon (formerly the
+# in-tree SLV port, alcyon.Algebra.Polynomials.SLV)
+using ...Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients, lcoeff, subs,
+           resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate, univariate,
+           multivariate, squarefree_factorization, primitive_part, leading_coefficient
+using ...Algebra.Polynomials.RootIsolation: solve_1, solve_h_2
+using ...Arithmetic: RootOf, compare, is_equal, is_in_list, sign_at_1, compute_rational_in_between,
+           get_midpoint, get_approximation, refine!, Box2D, _msort
+const QQ = QQRat
 
 export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_infinity,
        compute_points, get_phi, get_assoc, get_box, topology, draw, draw_svg, isolated_points,
@@ -31,14 +38,7 @@ export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_
 # ---------------------------------------------------------------------------
 # Data
 
-"""Axis-aligned bounding box (Maple submodule Box2D)."""
-struct Box2D
-    left::QQ
-    right::QQ
-    bottom::QQ
-    top::QQ
-end
-Base.:(==)(a::Box2D, b::Box2D) = a.left == b.left && a.right == b.right && a.bottom == b.bottom && a.top == b.top
+# Box2D: the axis-aligned bounding box (Maple submodule Box2D), now alcyon.Arithmetic.Box2D
 
 """
     Curve
@@ -92,7 +92,7 @@ function mgcd(a::MPoly, b::MPoly)
     isempty(vs) && return MPoly(1)
     v = vs[1]
     if length(vs) == 1
-        return _normalize(from_dense(ugcd(to_dense(a, v), to_dense(b, v)), v))
+        return _normalize(multivariate(gcd(univariate(a, v), univariate(b, v))))
     end
     degree(a, v) == 0 && return mgcd(a, _content(b, v))
     degree(b, v) == 0 && return mgcd(b, _content(a, v))
@@ -121,8 +121,8 @@ function _content(p::MPoly, v::Symbol)
 end
 function _normalize(p::MPoly)
     iszero(p) && return p
-    q = primpart_int(p)
-    q.terms[SLV._leadterm(q)] < 0 ? -q : q
+    q = primitive_part(p)
+    leading_coefficient(q) < 0 ? -q : q
 end
 
 # ---------------------------------------------------------------------------
@@ -131,10 +131,10 @@ end
 function _reduce(num::MPoly, den::MPoly, T::Symbol)
     iszero(den) && error("zero denominator")
     iszero(num) && return MPoly(), MPoly(1)
-    g = from_dense(ugcd(to_dense(num, T), to_dense(den, T)), T)
+    g = multivariate(gcd(univariate(num, T), univariate(den, T)))
     num, den = divide_exact(num, g), divide_exact(den, g)
     # integer coefficients, positive leading coefficient of the denominator
-    cs = vcat(collect(values(num.terms)), collect(values(den.terms)))
+    cs = filter(!iszero, vcat(coefficients(univariate(num, T)), coefficients(univariate(den, T))))
     l = reduce(lcm, denominator.(cs))
     gg = reduce(gcd, numerator.(cs .* l))
     num, den = num * (l // gg), den * (l // gg)
@@ -150,7 +150,7 @@ _par(t::RootOf) = get_midpoint(t)
 _par(t) = QQ(t)
 _label(t::RootOf) = t.other
 _label(t) = "o"
-_sortalg(v) = SLV._msort(v, (a, b) -> compare(a, b) == -1)
+_sortalg(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 # ---------------------------------------------------------------------------
 # Initialization
@@ -431,8 +431,9 @@ end
 # ---------------------------------------------------------------------------
 # Isolated points (numerical, as in the Maple code which uses fsolve(..., complex))
 
-function _complex_roots(p::UPoly; prec::Int = 256, maxiter::Int = 2000)
-    n = udeg(p)
+function _complex_roots(u::UPoly; prec::Int = 256, maxiter::Int = 2000)
+    p = coefficients(u)      # dense ascending coefficients (consolidation step 2)
+    n = degree(u)
     n <= 0 && return Complex{BigFloat}[]
     setprecision(BigFloat, prec) do
         a = [Complex{BigFloat}(BigFloat(x)) for x in p] ./ BigFloat(p[end])
@@ -472,7 +473,7 @@ function compute_isolated_points(c::Curve; eps = 1e-10)
     c.IP_lst = Vector{Float64}[]
     (iszero(R) || isconstant(R)) && return c.IP_lst
     setprecision(BigFloat, 256) do
-        for (g, _) in usqfree(to_dense(R, c.T)), tt in _complex_roots(g)
+        for (g, _) in squarefree_factorization(UPoly(univariate(R, c.T))), tt in _complex_roots(g)
             abs(imag(tt)) < 1e-30 && continue                # real parameter
             ev = [_cevalq(c.NP[i], c.T, tt) / _cevalq(c.DP[i], c.T, tt) for i in 1:c.n]
             if all(abs(imag(v)) < eps for v in ev)

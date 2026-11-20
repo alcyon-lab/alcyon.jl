@@ -1,329 +1,332 @@
-# Julia port of SLV (Maple library for real algebraic numbers); original author not recorded in the source files.
-# Source: SLV.mpl / subres.mpl from https://github.com/zafeirakopoulos/milne and https://github.com/zafeirakopoulos/PTOPO. Ported 2026-11-20.
-#
-# poly.jl -- minimal exact multivariate polynomial arithmetic over Q (Rational{BigInt}).
-# This replaces the Maple kernel operations that SLV relies on (expand, subs, degree,
-# coeff, lcoeff, prem, rem, divide, resultant, gcd, content, ...).  It is not part of
-# the original Maple code.
-
-const QQ = Rational{BigInt}
-
-# Global registry of variable names.  Exponent vectors index into this registry
-# (trailing zeros are trimmed so that polynomials created at different times are
-# always compatible).
-const _VARS = Symbol[]
-const _VARIDX = Dict{Symbol,Int}()
-
-function _varindex(s::Symbol)
-    get!(_VARIDX, s) do
-        push!(_VARS, s)
-        length(_VARS)
-    end
-end
+# MultivariatePolynomial: sparse polynomials in named variables. Part of alcyon.Algebra.Polynomials.
+# Authors and origin:
+#  - the SLV port (Julia port of the Maple library SLV; original author not recorded in its
+#    source files; ported 2026 for alcyon), src/poly.jl (this file, moved with git mv): the API
+#    (polyvar, vars, degree(p, v), coeff, coefficients, lcoeff, subs, evaluate, derivative,
+#    divide_exact, prem, rem_exact, numer, content) and the algorithms prem and rem_exact.
+#  - consolidation step 2 (2026): the type is a thin wrapper of a Nemo (QQ, ZZ) or
+#    AbstractAlgebra multivariate polynomial, which does the arithmetic; SLV's own sparse
+#    arithmetic and its global variable registry `_VARS` are gone (see rings.jl).
 
 """
-    MPoly
+    MultivariatePolynomial
 
-Sparse multivariate polynomial with `Rational{BigInt}` coefficients.  Variables are
-Julia `Symbol`s; create them with [`polyvar`](@ref).
+A sparse polynomial in named variables (`Symbol`s), a thin wrapper of a Nemo
+(`QQMPolyRingElem`, `ZZMPolyRingElem`) or AbstractAlgebra multivariate polynomial `p.p`.
+Create variables with [`polyvar`](@ref) or [`polynomial_ring`](@ref). Polynomials in
+different variables (different rings) are combined in the ring over the union of their
+variables; polynomials over `ZZ` and `QQ` are combined over `QQ`. `MPoly` is the type over
+the rationals.
 """
-struct MPoly
-    terms::Dict{Vector{Int},QQ}
+struct MultivariatePolynomial{E<:AA.MPolyRingElem} <: AbstractAlcyonPolynomial
+    p::E
 end
 
-_trim(e::Vector{Int}) = (k = findlast(!iszero, e); k === nothing ? Int[] : e[1:k])
+"""The multivariate polynomials over the rationals (the type of the SLV port)."""
+const MPoly = MultivariatePolynomial{Nemo.QQMPolyRingElem}
 
-function _addterm!(d::Dict{Vector{Int},QQ}, e::Vector{Int}, c)
-    iszero(c) && return d
-    v = get(d, e, zero(QQ)) + c
-    if iszero(v)
-        delete!(d, e)
-    else
-        d[e] = v
+_base_of(::Type{Nemo.QQMPolyRingElem}) = Nemo.QQ
+_base_of(::Type{Nemo.ZZMPolyRingElem}) = Nemo.ZZ
+_base_of(T::Type) = throw(ArgumentError("give the coefficient ring of a constant of type $T"))
+
+# constants live in the ring without variables
+_mconst(K, c) = MultivariatePolynomial(_mring(K, Symbol[])(_toring(K, c)))
+
+MultivariatePolynomial{E}(c::_Scalar) where {E<:AA.MPolyRingElem} = _mconst(_base_of(E), c)
+MultivariatePolynomial{E}(p::MultivariatePolynomial{E}) where {E<:AA.MPolyRingElem} = p
+MultivariatePolynomial{E}() where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(0)   # SLV: MPoly() is zero
+MultivariatePolynomial{E}(p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem} =
+    MultivariatePolynomial{E}(_change_base(MultivariatePolynomial(p), _base_of(E)).p)
+MultivariatePolynomial(c::_Scalar; base = Nemo.QQ) = _mconst(_coefficient_ring(base), c)
+MultivariatePolynomial(p::MultivariatePolynomial) = p
+
+Base.convert(::Type{MultivariatePolynomial{E}}, c::_Scalar) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(c)
+Base.convert(::Type{MultivariatePolynomial{E}}, p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(p)
+Base.convert(::Type{MultivariatePolynomial}, p::AbstractAlcyonPolynomial) = MultivariatePolynomial(p)
+Base.promote_rule(::Type{MultivariatePolynomial{E}}, ::Type{<:Number}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}
+Base.broadcastable(p::AbstractAlcyonPolynomial) = Ref(p)
+
+backend(p::AbstractAlcyonPolynomial) = p.p
+base_ring(p::AbstractAlcyonPolynomial) = AA.base_ring(p.p)
+
+"""The variables of the ring of `p` (they need not occur in `p`); see [`vars`](@ref)."""
+symbols(p::MultivariatePolynomial) = AA.symbols(parent(p.p))
+
+# ---------------------------------------------------------------------------------------
+# rings: lifting to a common ring
+
+# p (a backend element) in the backend ring R: R has all variables in which p has a nonzero
+# exponent, and a coefficient ring containing that of p
+function _lift(p::AA.MPolyRingElem, R)
+    parent(p) === R && return p
+    sv = AA.symbols(parent(p)); rv = AA.symbols(R)
+    idx = [findfirst(==(s), rv) for s in sv]
+    K = AA.base_ring(R)
+    n = length(rv)
+    C = AA.MPolyBuildCtx(R)
+    for (c, e) in zip(AA.coefficients(p), AA.exponent_vectors(p))
+        f = zeros(Int, n)
+        for (j, k) in enumerate(e)
+            k == 0 && continue
+            idx[j] === nothing && throw(ArgumentError("variable $(sv[j]) is not in the ring $R"))
+            f[idx[j]] = k
+        end
+        AA.push_term!(C, K(c), f)
     end
-    d
+    return AA.finish(C)
 end
 
-MPoly() = MPoly(Dict{Vector{Int},QQ}())
-MPoly(c::Number) = iszero(c) ? MPoly() : MPoly(Dict(Int[] => QQ(c)))
-MPoly(p::MPoly) = p
+_ring_of(K, vs) = _mring(K, vs)
 
-"""    polyvar(s::Symbol) -> MPoly
-The polynomial consisting of the single variable `s`."""
-function polyvar(s::Symbol)
-    i = _varindex(s)
-    e = zeros(Int, i); e[i] = 1
-    MPoly(Dict(e => one(QQ)))
+# p, q as elements of one common ring
+function _unify(p::AA.MPolyRingElem, q::AA.MPolyRingElem)
+    Rp, Rq = parent(p), parent(q)
+    Rp === Rq && return p, q
+    K = _common_base(AA.base_ring(Rp), AA.base_ring(Rq))
+    R = _ring_of(K, _union_vars(AA.symbols(Rp), AA.symbols(Rq)))
+    return _lift(p, R), _lift(q, R)
 end
-polyvars(ss::Symbol...) = map(polyvar, ss)
 
-Base.zero(::Type{MPoly}) = MPoly()
-Base.one(::Type{MPoly}) = MPoly(1)
-Base.zero(::MPoly) = MPoly()
-Base.one(::MPoly) = MPoly(1)
-Base.iszero(p::MPoly) = isempty(p.terms)
-Base.copy(p::MPoly) = MPoly(copy(p.terms))
-Base.hash(p::MPoly, h::UInt) = hash(p.terms, h)
-Base.:(==)(a::MPoly, b::MPoly) = a.terms == b.terms
-Base.:(==)(a::MPoly, b::Number) = a == MPoly(b)
-Base.:(==)(a::Number, b::MPoly) = MPoly(a) == b
-Base.convert(::Type{MPoly}, c::Number) = MPoly(c)
-Base.promote_rule(::Type{MPoly}, ::Type{<:Number}) = MPoly
-Base.broadcastable(p::MPoly) = Ref(p)
+# p in the ring with the extra variables vs
+function _with_vars(p::AA.MPolyRingElem, vs::Vector{Symbol})
+    sv = AA.symbols(parent(p))
+    issubset(vs, sv) && return p
+    return _lift(p, _ring_of(AA.base_ring(parent(p)), _union_vars(sv, vs)))
+end
 
-isconstant(p::MPoly) = all(isempty, keys(p.terms))
-isconstant(::Number) = true
-"""Value of a constant polynomial."""
-constant_value(p::MPoly) = (isconstant(p) || error("polynomial is not constant"); get(p.terms, Int[], zero(QQ)))
-constant_value(c::Number) = QQ(c)
+# p with coefficients in K (ZZ -> QQ)
+function _change_base(p::MultivariatePolynomial, K)
+    Kp = AA.base_ring(p.p)
+    Kp === K && return p
+    return MultivariatePolynomial(_lift(p.p, _ring_of(K, AA.symbols(parent(p.p)))))
+end
 
-function Base.:+(a::MPoly, b::MPoly)
-    d = copy(a.terms)
-    for (e, c) in b.terms
-        _addterm!(d, e, c)
+_varindex(p::AA.MPolyRingElem, v::Symbol) = findfirst(==(v), AA.symbols(parent(p)))
+
+# ---------------------------------------------------------------------------------------
+# arithmetic (delegated to the backend)
+
+for op in (:+, :-, :*)
+    @eval function Base.$op(a::MultivariatePolynomial, b::MultivariatePolynomial)
+        x, y = _unify(a.p, b.p)
+        return MultivariatePolynomial($op(x, y))
     end
-    MPoly(d)
+    @eval Base.$op(a::MultivariatePolynomial, c::_Scalar) = $op(a, _scalar_like(a, c))
+    @eval Base.$op(c::_Scalar, a::MultivariatePolynomial) = $op(_scalar_like(a, c), a)
 end
-Base.:-(a::MPoly) = MPoly(Dict(e => -c for (e, c) in a.terms))
-Base.:-(a::MPoly, b::MPoly) = a + (-b)
+Base.:-(a::MultivariatePolynomial) = MultivariatePolynomial(-a.p)
 
-function _addexp(a::Vector{Int}, b::Vector{Int})
-    la, lb = length(a), length(b)
-    la < lb && return _addexp(b, a)
-    r = copy(a)
-    @inbounds for i in 1:lb
-        r[i] += b[i]
-    end
-    r
+# the scalar c as a constant polynomial compatible with a
+function _scalar_like(a::MultivariatePolynomial, c)
+    K = _base_for_scalar(AA.base_ring(a.p), c)
+    return MultivariatePolynomial(_ring_of(K, Symbol[])(_toring(K, c)))
 end
 
-function Base.:*(a::MPoly, b::MPoly)
-    (iszero(a) || iszero(b)) && return MPoly()
-    d = Dict{Vector{Int},QQ}()
-    for (ea, ca) in a.terms, (eb, cb) in b.terms
-        _addterm!(d, _addexp(ea, eb), ca * cb)
-    end
-    MPoly(d)
+function Base.:^(a::MultivariatePolynomial, n::Integer)
+    n < 0 && throw(DomainError(n, "negative power of a polynomial"))
+    return MultivariatePolynomial(a.p^n)
 end
-function _scale(a::MPoly, c)
-    iszero(c) && return MPoly()
-    MPoly(Dict(e => v * c for (e, v) in a.terms))
-end
-Base.:*(a::MPoly, c::Number) = _scale(a, QQ(c))
-Base.:*(c::Number, a::MPoly) = _scale(a, QQ(c))
-Base.:+(a::MPoly, c::Number) = a + MPoly(c)
-Base.:+(c::Number, a::MPoly) = a + MPoly(c)
-Base.:-(a::MPoly, c::Number) = a - MPoly(c)
-Base.:-(c::Number, a::MPoly) = MPoly(c) - a
-Base.:/(a::MPoly, c::Number) = _scale(a, inv(QQ(c)))
-Base.://(a::MPoly, c::Number) = _scale(a, inv(QQ(c)))
 
-function Base.:^(a::MPoly, n::Integer)
-    n < 0 && error("negative power of a polynomial")
-    r = MPoly(1)
-    b = a
-    while n > 0
-        isodd(n) && (r = r * b)
-        n >>= 1
-        n > 0 && (b = b * b)
-    end
-    r
+# division by a scalar (over ZZ the result is over QQ)
+function _scale(a::MultivariatePolynomial, c)
+    K = _base_for_scalar(AA.base_ring(a.p), c)
+    K isa AA.Field || (K = Nemo.QQ)
+    b = _change_base(a, K)
+    return MultivariatePolynomial(b.p * inv(_toring(K, c)))
 end
+Base.:/(a::MultivariatePolynomial, c::_Scalar) = _scale(a, c)
+Base.://(a::MultivariatePolynomial, c::_Scalar) = _scale(a, c)
+
+function Base.:(==)(a::MultivariatePolynomial, b::MultivariatePolynomial)
+    x, y = _unify(a.p, b.p)
+    return x == y
+end
+Base.:(==)(a::MultivariatePolynomial, c::_Scalar) = isconstant(a) && constant_value(a) == c
+Base.:(==)(c::_Scalar, a::MultivariatePolynomial) = a == c
+Base.isequal(a::MultivariatePolynomial, b::MultivariatePolynomial) = a == b
+
+# a hash that only depends on the polynomial (not on its ring)
+function Base.hash(a::MultivariatePolynomial, h::UInt)
+    sv = AA.symbols(parent(a.p))
+    terms = [(sort!([(sv[i], k) for (i, k) in enumerate(e) if k > 0]), _tojulia(c))
+             for (c, e) in zip(AA.coefficients(a.p), AA.exponent_vectors(a.p))]
+    return hash(sort!(terms; by = t -> (string(t[1]), t[2] isa Real ? t[2] : 0)), hash(:MultivariatePolynomial, h))
+end
+
+Base.zero(::Type{MultivariatePolynomial{E}}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(0)
+Base.one(::Type{MultivariatePolynomial{E}}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(1)
+Base.zero(a::MultivariatePolynomial) = MultivariatePolynomial(zero(a.p))
+Base.one(a::MultivariatePolynomial) = MultivariatePolynomial(one(a.p))
+Base.iszero(a::MultivariatePolynomial) = iszero(a.p)
+Base.isone(a::MultivariatePolynomial) = isone(a.p)
+Base.copy(a::MultivariatePolynomial) = MultivariatePolynomial(deepcopy(a.p))
+
+"""    isconstant(p) -- true if no variable occurs in `p`"""
+isconstant(p::MultivariatePolynomial) = AA.is_constant(p.p)
+isconstant(::_Scalar) = true
+"""Value of a constant polynomial (a Julia number for QQ / ZZ coefficients)."""
+constant_value(p::MultivariatePolynomial) =
+    (isconstant(p) || error("polynomial $p is not constant"); _tojulia(AA.constant_coefficient(p.p)))
+constant_value(c::Number) = QQRat(c)
+constant_value(c::Union{Nemo.QQFieldElem,Nemo.ZZRingElem}) = QQRat(c)
 
 """    vars(p) -> Vector{Symbol}
-The variables occurring in `p` (Maple's `indets`), in registry order."""
-function vars(p::MPoly)
-    used = falses(length(_VARS))
-    for e in keys(p.terms), (i, k) in enumerate(e)
+The variables occurring in `p` (Maple's `indets`), in the order of the ring of `p`."""
+function vars(p::MultivariatePolynomial)
+    sv = AA.symbols(parent(p.p))
+    used = falses(length(sv))
+    for e in AA.exponent_vectors(p.p), (i, k) in enumerate(e)
         k > 0 && (used[i] = true)
     end
-    [_VARS[i] for i in eachindex(used) if used[i]]
+    return sv[used]
 end
-vars(::Number) = Symbol[]
-
-_exp(e::Vector{Int}, i::Int) = i <= length(e) ? e[i] : 0
+vars(::_Scalar) = Symbol[]
 
 """    degree(p, v::Symbol)
 Degree of `p` in `v` (-1 for the zero polynomial)."""
-function degree(p::MPoly, v::Symbol)
+function degree(p::MultivariatePolynomial, v::Symbol)
     iszero(p) && return -1
-    i = _varindex(v)
-    maximum(_exp(e, i) for e in keys(p.terms))
+    i = _varindex(p.p, v)
+    return i === nothing ? 0 : AA.degree(p.p, i)
 end
-"""    degree(p)  -- total degree (Maple `degree(p)`)"""
-degree(p::MPoly) = iszero(p) ? -1 : maximum(sum(e; init = 0) for e in keys(p.terms))
-degree(c::Number, args...) = iszero(c) ? -1 : 0
+"""    degree(p)  -- total degree (Maple `degree(p)`), -1 for the zero polynomial"""
+degree(p::MultivariatePolynomial) = iszero(p) ? -1 : AA.total_degree(p.p)
+degree(c::_Scalar, args...) = iszero(c) ? -1 : 0
 
-function ldegree(p::MPoly, v::Symbol)
+"""    ldegree(p, v) -- the lowest degree of `v` in `p`"""
+function ldegree(p::MultivariatePolynomial, v::Symbol)
     iszero(p) && return 0
-    i = _varindex(v)
-    minimum(_exp(e, i) for e in keys(p.terms))
+    i = _varindex(p.p, v)
+    i === nothing && return 0
+    return minimum(e[i] for e in AA.exponent_vectors(p.p))
 end
 
-"""    coeff(p, v, k) -> MPoly
-Coefficient of `v^k` in `p`."""
-function coeff(p::MPoly, v::Symbol, k::Integer)
-    i = _varindex(v)
-    d = Dict{Vector{Int},QQ}()
-    for (e, c) in p.terms
-        if _exp(e, i) == k
-            e2 = copy(e)
-            i <= length(e2) && (e2[i] = 0)
-            d[_trim(e2)] = c
-        end
-    end
-    MPoly(d)
+"""    coeff(p, v, k) -> MultivariatePolynomial
+Coefficient of `v^k` in `p` (a polynomial in the other variables)."""
+function coeff(p::MultivariatePolynomial, v::Symbol, k::Integer)
+    i = _varindex(p.p, v)
+    i === nothing && return k == 0 ? p : zero(p)
+    return MultivariatePolynomial(AA.coeff(p.p, [i], [Int(k)]))
 end
 
-"""    coefficients(p, v) -> Vector{MPoly}  (ascending, index k+1 is coefficient of v^k)"""
-function coefficients(p::MPoly, v::Symbol)
+"""    coefficients(p, v) -> Vector  (ascending: entry k+1 is the coefficient of v^k)"""
+function coefficients(p::MultivariatePolynomial, v::Symbol)
     n = degree(p, v)
-    n < 0 && return MPoly[]
-    i = _varindex(v)
-    cs = [MPoly() for _ in 0:n]
-    for (e, c) in p.terms
-        k = _exp(e, i)
-        e2 = copy(e)
-        i <= length(e2) && (e2[i] = 0)
-        _addterm!(cs[k+1].terms, _trim(e2), c)
+    n < 0 && return typeof(p)[]
+    i = _varindex(p.p, v)
+    i === nothing && return [p]
+    R = parent(p.p)
+    K = AA.base_ring(R)
+    ctx = [AA.MPolyBuildCtx(R) for _ in 0:n]
+    for (c, e) in zip(AA.coefficients(p.p), AA.exponent_vectors(p.p))
+        k = e[i]
+        f = copy(e); f[i] = 0
+        AA.push_term!(ctx[k+1], K(c), f)
     end
-    cs
+    return [MultivariatePolynomial(AA.finish(C)) for C in ctx]
 end
 
-function from_coefficients(cs::AbstractVector, v::Symbol)
-    x = polyvar(v)
-    r = MPoly()
-    xp = MPoly(1)
+"""    from_coefficients(cs, v) -- sum of cs[k+1] * v^k (cs ascending)"""
+function from_coefficients(cs::AbstractVector, v::Symbol; base = Nemo.QQ)
+    x = polyvar(v; base)
+    r = zero(x)
+    xp = one(x)
     for c in cs
-        r = r + MPoly(c) * xp
+        r = r + c * xp
         xp = xp * x
     end
-    r
+    return r
 end
 
-lcoeff(p::MPoly, v::Symbol) = coeff(p, v, degree(p, v))
-lcoeff(c::Number, args...) = QQ(c)
+"""    lcoeff(p, v) -- the leading coefficient of `p` in `v` (a polynomial)"""
+lcoeff(p::MultivariatePolynomial, v::Symbol) = coeff(p, v, degree(p, v))
+lcoeff(c::_Scalar, args...) = QQRat(c)
 
-"""Leading coefficient of a univariate (or constant) polynomial."""
-function lcoeff(p::MPoly)
+"""Leading coefficient (a number) of a univariate (or constant) polynomial."""
+function lcoeff(p::MultivariatePolynomial)
     vs = vars(p)
     isempty(vs) && return constant_value(p)
     length(vs) == 1 || error("lcoeff(p) needs a univariate polynomial")
-    constant_value(lcoeff(p, vs[1]))
+    return constant_value(lcoeff(p, vs[1]))
 end
 
+"""
+    leading_coefficient(p) -- the coefficient of the leading term of `p` in the lexicographic
+order of its ring (Maple's `lcoeff` of a multivariate polynomial); a number.
+"""
+leading_coefficient(p::MultivariatePolynomial) = iszero(p) ? _tojulia(zero(AA.base_ring(p.p))) :
+    _tojulia(AA.leading_coefficient(p.p))
+
 """    subs(p, v => val, ...)
-Substitute numbers or polynomials for variables."""
-function subs(p::MPoly, prs::Pair{Symbol}...)
+Substitute numbers or polynomials for variables (one after the other)."""
+function subs(p::MultivariatePolynomial, prs::Pair{Symbol}...)
     r = p
     for pr in prs
         r = _subs1(r, pr.first, pr.second)
     end
-    r
+    return r
 end
-subs(c::Number, prs::Pair{Symbol}...) = MPoly(c)
+subs(c::_Scalar, prs::Pair{Symbol}...) = MultivariatePolynomial(c)
 
-function _subs1(p::MPoly, v::Symbol, val)
-    i = _varindex(v)
-    any(e -> _exp(e, i) > 0, keys(p.terms)) || return p
+function _subs1(p::MultivariatePolynomial, v::Symbol, val)
+    i = _varindex(p.p, v)
+    (i === nothing || AA.degree(p.p, i) <= 0) && return p
+    if val isa _Scalar
+        K = _base_for_scalar(AA.base_ring(p.p), val)
+        q = _change_base(p, K)
+        return MultivariatePolynomial(AA.evaluate(q.p, [i], [_toring(K, val)]))
+    end
+    # Horner with a polynomial value (SLV)
     cs = coefficients(p, v)
-    # Horner
-    r = MPoly()
-    valp = MPoly(val)
+    r = zero(p)
+    valp = MultivariatePolynomial(val)
     for k in length(cs):-1:1
         r = r * valp + cs[k]
     end
-    r
+    return r
 end
 
-"""Evaluate a polynomial whose variables are all assigned (returns Rational{BigInt})."""
-function evaluate(p::MPoly, prs::Pair{Symbol}...)
-    constant_value(subs(p, prs...))
+"""Evaluate a polynomial whose variables are all assigned (a number)."""
+evaluate(p::MultivariatePolynomial, prs::Pair{Symbol}...) = constant_value(subs(p, prs...))
+
+"""    derivative(p, v) -- the derivative of `p` with respect to `v`"""
+function derivative(p::MultivariatePolynomial, v::Symbol)
+    i = _varindex(p.p, v)
+    i === nothing && return zero(p)
+    return MultivariatePolynomial(AA.derivative(p.p, i))
 end
 
-function derivative(p::MPoly, v::Symbol)
-    i = _varindex(v)
-    d = Dict{Vector{Int},QQ}()
-    for (e, c) in p.terms
-        k = _exp(e, i)
-        k == 0 && continue
-        e2 = copy(e); e2[i] -= 1
-        _addterm!(d, _trim(e2), c * k)
-    end
-    MPoly(d)
-end
-
-# lex comparison of trimmed exponent vectors
-function _lexless(a::Vector{Int}, b::Vector{Int})
-    n = max(length(a), length(b))
-    for i in 1:n
-        x, y = _exp(a, i), _exp(b, i)
-        x != y && return x < y
-    end
-    false
-end
-
-function _leadterm(p::MPoly)
-    best = nothing
-    for e in keys(p.terms)
-        if best === nothing || _lexless(best, e)
-            best = e
-        end
-    end
-    best
-end
-
-function _expdiv(a::Vector{Int}, b::Vector{Int})
-    n = max(length(a), length(b))
-    r = zeros(Int, n)
-    for i in 1:n
-        r[i] = _exp(a, i) - _exp(b, i)
-        r[i] < 0 && return nothing
-    end
-    _trim(r)
-end
-
-"""    divide_exact(a, b) -> MPoly
-Exact division a/b in Q[vars]; errors if b does not divide a (Maple `divide`)."""
-function divide_exact(a::MPoly, b::MPoly)
+"""    divide_exact(a, b) -> a / b
+Exact division in K[vars]; an error if `b` does not divide `a` (Maple `divide`)."""
+function divide_exact(a::MultivariatePolynomial, b::MultivariatePolynomial)
     iszero(b) && throw(DivideError())
-    if isconstant(b)
-        return a / constant_value(b)
-    end
-    q = Dict{Vector{Int},QQ}()
-    r = copy(a.terms)
-    eb = _leadterm(b)
-    cb = b.terms[eb]
-    while !isempty(r)
-        er = _leadterm(MPoly(r))
-        em = _expdiv(er, eb)
-        em === nothing && error("divide_exact: division is not exact")
-        cm = r[er] / cb
-        q[em] = cm
-        for (e, c) in b.terms
-            _addterm!(r, _addexp(e, em), -c * cm)
-        end
-    end
-    MPoly(q)
+    isconstant(b) && return a / AA.constant_coefficient(b.p)
+    x, y = _unify(a.p, b.p)
+    ok, q = AA.divides(x, y)
+    ok || error("divide_exact: division is not exact")
+    return MultivariatePolynomial(q)
 end
-divides(a::MPoly, b::MPoly) = try
-    divide_exact(a, b); true
-catch
-    false
+divide_exact(a::MultivariatePolynomial, c::_Scalar) = a / c
+"""    divides(a, b) -- true if `b` divides `a` exactly"""
+function divides(a::MultivariatePolynomial, b::MultivariatePolynomial)
+    iszero(b) && return iszero(a)
+    x, y = _unify(a.p, b.p)
+    return AA.divides(x, y)[1]
 end
 
 """    prem(a, b, v) -> (r, m, q)
-Maple's pseudo-remainder: m*a = q*b + r with m = lcoeff(b,v)^(deg(a)-deg(b)+1)."""
-function prem(a::MPoly, b::MPoly, v::Symbol)
+Maple's pseudo-remainder: m*a = q*b + r with m = lcoeff(b,v)^(deg(a)-deg(b)+1).
+From the SLV port (src/poly.jl)."""
+function prem(a::MultivariatePolynomial, b::MultivariatePolynomial, v::Symbol)
     da, db = degree(a, v), degree(b, v)
     db < 0 && throw(DivideError())
     if da < db
-        return a, MPoly(1), MPoly()
+        return a, one(a), zero(a)
     end
     lb = lcoeff(b, v)
-    x = polyvar(v)
+    x = MultivariatePolynomial(AA.gens(_ring_of(AA.base_ring(a.p), [v]))[1])
     r = a
-    q = MPoly()
+    q = zero(a)
     for k in da:-1:db
         c = coeff(r, v, k)
         iszero(c) && (r = r * lb; q = q * lb; continue)
@@ -331,156 +334,117 @@ function prem(a::MPoly, b::MPoly, v::Symbol)
         r = r * lb - t * b
         q = q * lb + t
     end
-    r, lb^(da - db + 1), q
+    return r, lb^(da - db + 1), q
 end
 
 """    rem_exact(a, b, v)
 Remainder of `a` by `b` in `v` when all leading-coefficient divisions are exact
-(Maple `rem` for the cases used in StHa)."""
-function rem_exact(a::MPoly, b::MPoly, v::Symbol)
+(Maple `rem` for the cases used in StHa). From the SLV port (src/poly.jl)."""
+function rem_exact(a::MultivariatePolynomial, b::MultivariatePolynomial, v::Symbol)
     db = degree(b, v)
     lb = lcoeff(b, v)
-    x = polyvar(v)
+    x = MultivariatePolynomial(AA.gens(_ring_of(AA.base_ring(a.p), [v]))[1])
     r = a
     while degree(r, v) >= db && !iszero(r)
         k = degree(r, v)
         t = divide_exact(lcoeff(r, v), lb) * x^(k - db)
         r = r - t * b
     end
-    r
-end
-
-# ---------------------------------------------------------------------------
-# Determinants (Bareiss, fraction free) and resultants
-
-function bareiss_det(M::Matrix{MPoly})
-    n = size(M, 1)
-    n == 0 && return MPoly(1)
-    A = copy(M)
-    sgn = 1
-    prev = MPoly(1)
-    for k in 1:n-1
-        if iszero(A[k, k])
-            piv = findfirst(i -> !iszero(A[i, k]), k+1:n)
-            piv === nothing && return MPoly()
-            piv += k
-            A[k, :], A[piv, :] = A[piv, :], A[k, :]
-            sgn = -sgn
-        end
-        for i in k+1:n, j in k+1:n
-            A[i, j] = divide_exact(A[k, k] * A[i, j] - A[i, k] * A[k, j], prev)
-        end
-        prev = A[k, k]
-    end
-    sgn == 1 ? A[n, n] : -A[n, n]
-end
-
-"""    sylvester_matrix(a, b, v)"""
-function sylvester_matrix(a::MPoly, b::MPoly, v::Symbol)
-    m, n = degree(a, v), degree(b, v)
-    ca, cb = coefficients(a, v), coefficients(b, v)
-    N = m + n
-    S = [MPoly() for _ in 1:N, _ in 1:N]
-    for i in 1:n, k in 0:m
-        S[i, i+m-k] = ca[k+1]
-    end
-    for i in 1:m, k in 0:n
-        S[n+i, i+n-k] = cb[k+1]
-    end
-    S
+    return r
 end
 
 """    resultant(a, b, v)
 Sylvester resultant of `a` and `b` with respect to `v` (same convention as Maple)."""
-function resultant(a::MPoly, b::MPoly, v::Symbol)
-    (iszero(a) || iszero(b)) && return MPoly()
+function resultant(a::MultivariatePolynomial, b::MultivariatePolynomial, v::Symbol)
+    (iszero(a) || iszero(b)) && return zero(a)
     m, n = degree(a, v), degree(b, v)
     m == 0 && return a^n
     n == 0 && return b^m
-    bareiss_det(sylvester_matrix(a, b, v))
+    x, y = _unify(a.p, b.p)
+    i = _varindex(x, v)
+    if x isa Union{Nemo.QQMPolyRingElem,Nemo.ZZMPolyRingElem}
+        return MultivariatePolynomial(Nemo.resultant(x, y, i))
+    end
+    return bareiss_det(sylvester_matrix(a, b, v))   # generic coefficient rings
 end
 
-"""    subresultant(P, F, k, v) -> MPoly
-The k-th (determinantal) subresultant polynomial of P and F with respect to v,
-for k < min(deg P, deg F)."""
-function subresultant(P::MPoly, F::MPoly, k::Int, v::Symbol)
-    p, q = degree(P, v), degree(F, v)
-    cp, cf = coefficients(P, v), coefficients(F, v)
-    nrows = p + q - 2k
-    ncols = p + q - k
-    rows = Vector{Vector{MPoly}}()
-    # x^{q-k-1}P ... P, x^{p-k-1}F ... F ; column c corresponds to x^{ncols-c}
-    for sh in q-k-1:-1:0
-        row = [MPoly() for _ in 1:ncols]
-        for i in 0:p
-            row[ncols-(i+sh)] = cp[i+1]
-        end
-        push!(rows, row)
-    end
-    for sh in p-k-1:-1:0
-        row = [MPoly() for _ in 1:ncols]
-        for i in 0:q
-            row[ncols-(i+sh)] = cf[i+1]
-        end
-        push!(rows, row)
-    end
-    M = [rows[r][c] for r in 1:nrows, c in 1:ncols]
-    x = polyvar(v)
-    S = MPoly()
-    for i in 0:k
-        cols = vcat(collect(1:nrows-1), ncols - i)
-        S = S + bareiss_det(M[:, cols]) * x^i
-    end
-    S
+"""    discriminant(p, v) -- the discriminant of `p` with respect to `v`"""
+function discriminant(p::MultivariatePolynomial, v::Symbol)
+    n = degree(p, v)
+    n <= 0 && return one(p)
+    r = resultant(p, derivative(p, v), v)
+    s = iseven(div(n * (n - 1), 2)) ? 1 : -1
+    return divide_exact(r, lcoeff(p, v)) * s
 end
 
-# ---------------------------------------------------------------------------
-# content / primitive part / numer for polynomials
+"""    gcd(a, b) -- greatest common divisor (by the backend), normalized as the backend does"""
+function Base.gcd(a::MultivariatePolynomial, b::MultivariatePolynomial)
+    x, y = _unify(a.p, b.p)
+    return MultivariatePolynomial(AA.gcd(x, y))
+end
+function Base.lcm(a::MultivariatePolynomial, b::MultivariatePolynomial)
+    (iszero(a) || iszero(b)) && return zero(a)
+    return divide_exact(a * b, gcd(a, b))
+end
 
-"""Positive rational content of a polynomial (gcd of numerators / lcm of denominators)."""
-function rcontent(p::MPoly)
-    iszero(p) && return zero(QQ)
+# ---------------------------------------------------------------------------------------
+# content / primitive part / numer (SLV: rcontent, primpart_int, numer)
+
+"""
+    content(p) -- the positive rational content of `p` (gcd of the numerators of its
+coefficients over the lcm of their denominators); for other coefficient rings, the
+backend's content. `p / content(p)` is a primitive integer polynomial.
+"""
+function content(p::MultivariatePolynomial)
+    K = AA.base_ring(p.p)
+    K isa Union{Nemo.QQField,Nemo.ZZRing} || return AA.content(p.p)
+    iszero(p) && return zero(QQRat)
     g = zero(BigInt); l = one(BigInt)
-    for c in values(p.terms)
-        g = gcd(g, numerator(c)); l = lcm(l, denominator(c))
+    for c in AA.coefficients(p.p)
+        q = QQRat(c)
+        g = gcd(g, numerator(q)); l = lcm(l, denominator(q))
     end
-    g // l
+    return g // l
 end
 
-"""    numer(p) -> MPoly with integer coefficients, positive multiple of p (Maple `numer`)."""
-function numer(p::MPoly)
+"""    primitive_part(p) -- p divided by its positive content (a primitive integer polynomial over QQ)"""
+primitive_part(p::MultivariatePolynomial) = iszero(p) ? p : p / content(p)
+
+"""    numer(p) -- a polynomial with integer coefficients, a positive multiple of p (Maple `numer`)"""
+function numer(p::MultivariatePolynomial)
     iszero(p) && return p
     l = one(BigInt)
-    for c in values(p.terms)
-        l = lcm(l, denominator(c))
+    for c in AA.coefficients(p.p)
+        l = lcm(l, denominator(QQRat(c)))
     end
-    p * l
+    return p * l
 end
 
-"""Primitive integer polynomial: p divided by its positive rational content."""
-primpart_int(p::MPoly) = iszero(p) ? p : p / rcontent(p)
+# ---------------------------------------------------------------------------------------
+# square-free decomposition and factorization (by the backend)
 
-# ---------------------------------------------------------------------------
-# printing
+"""
+    squarefree_factorization(p) -> Vector{Tuple{P,Int}}
 
-function Base.show(io::IO, p::MPoly)
-    if iszero(p)
-        print(io, "0"); return
-    end
-    es = sort!(collect(keys(p.terms)); lt = _lexless, rev = true)
-    first = true
-    for e in es
-        c = p.terms[e]
-        mono = join([k == 1 ? string(_VARS[i]) : string(_VARS[i], "^", k) for (i, k) in enumerate(e) if k > 0], "*")
-        neg = c < 0
-        a = abs(c)
-        cs = denominator(a) == 1 ? string(numerator(a)) : string(numerator(a), "/", denominator(a))
-        s = isempty(mono) ? cs : (isone(a) ? mono : cs * "*" * mono)
-        if first
-            print(io, neg ? "-" : "", s)
-        else
-            print(io, neg ? " - " : " + ", s)
-        end
-        first = false
-    end
+The square-free decomposition `p = c * prod f_k^k` (the constant `c` is dropped): the pairs
+`(f_k, k)` with `f_k` square-free, pairwise coprime, normalized by the backend (monic over
+QQ in the univariate case, primitive over ZZ), sorted by `k`.
+"""
+function squarefree_factorization(p::MultivariatePolynomial)
+    isconstant(p) && return Tuple{typeof(p),Int}[]
+    F = Nemo.factor_squarefree(p.p)
+    L = [(MultivariatePolynomial(f), k) for (f, k) in F if !AA.is_constant(f)]
+    return sort!(L; by = last)
+end
+"""    squarefree_part(p) -- the product of the distinct irreducible factors of p"""
+squarefree_part(p::MultivariatePolynomial) =
+    isconstant(p) ? one(p) : prod(f for (f, _) in squarefree_factorization(p))
+"""    is_squarefree(p)"""
+is_squarefree(p::AbstractAlcyonPolynomial) = all(k == 1 for (_, k) in squarefree_factorization(p))
+"""    factor(p) -> Vector{Tuple{P,Int}} -- the irreducible factors with multiplicities (the
+constant factor is dropped); only for QQ and ZZ coefficients (FLINT)."""
+function factor(p::MultivariatePolynomial)
+    isconstant(p) && return Tuple{typeof(p),Int}[]
+    F = Nemo.factor(p.p)
+    return sort!([(MultivariatePolynomial(f), k) for (f, k) in F if !AA.is_constant(f)]; by = last)
 end

@@ -2,12 +2,12 @@ using Test
 using Polynomials
 using Oscar
 
-include("../src/PolynomialUtility/PolynomialUtility.jl")
-include("../benchmark/correctness/OscarIntervalCheck.jl")
-include("../benchmark/dataset/DataSet.jl")
-include("../benchmark/dataset/PolynomialWithRoots.jl")
-include("../src/Vincent/Vincent.jl")
-include("../src/Sturm/Sturm.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../src/PolynomialUtility/PolynomialUtility.jl")
+include("../../benchmarks/correctness/OscarIntervalCheck.jl")
+include("../../data_generators/DataSet.jl")
+include("../../data_generators/PolynomialWithRoots.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../src/Sturm/Sturm.jl")
 
 #compare
 @test OscarInterval.compare(1, 1) == 0

@@ -1,3 +1,5 @@
+# consolidation step 2: the data of these plots is in data/rootisolation/graph/data
+const GRAPHDATA = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "rootisolation", "graph", "data"))
 using BenchmarkTools
 using Plots
 using JSON
@@ -147,5 +149,5 @@ function plot3d(file)
 
 end
 
-plot3d("data/combined-dataBig2.json")
-plot2d("data/combined-dataBig2.json")
+plot3d(joinpath(GRAPHDATA, "combined-dataBig2.json"))
+plot2d(joinpath(GRAPHDATA, "combined-dataBig2.json"))

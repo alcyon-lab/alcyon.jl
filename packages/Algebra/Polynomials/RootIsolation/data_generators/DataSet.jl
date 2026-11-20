@@ -1,7 +1,10 @@
+# h sabri, RootIsolation. Consolidation step 2 (2026): moved from julia/benchmark/dataset/DataSet.jl; include paths and data
+# paths updated (the data is in data/rootisolation).
 module DataSet
 using JSON
 
-include("../FileUtility.jl")
+include("../benchmarks/FileUtility.jl")
+const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation"))
 
 
 T = BigInt
@@ -54,7 +57,7 @@ end
 """
 Reads json file and returns dictionary
 """
-function readJSONData(sourceFile="ds50C.json")
+function readJSONData(sourceFile=joinpath(DATADIR, "ds50C.json"))
     js = FileUtility.readFromFile(sourceFile)
     dict = JSON.parse(js)
     return dict

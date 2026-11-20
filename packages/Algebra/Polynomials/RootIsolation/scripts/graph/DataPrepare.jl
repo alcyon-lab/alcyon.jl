@@ -1,3 +1,5 @@
+# consolidation step 2: the data of these plots is in data/rootisolation/graph/data
+const GRAPHDATA = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "rootisolation", "graph", "data"))
 module DataPrepare
 using BenchmarkTools
 using Plots
@@ -8,7 +10,7 @@ types = ["coe"]
 solversShort = ["o", "g", "m", "s"]
 degs = [5, 10, 15, 20, 25]
 bss = [1000, 2000, 3000, 4000, 5000]
-mainDir = "data/juliadata/"
+mainDir = joinpath(GRAPHDATA, "juliadata/")
 dsolver = Dict("o" => "OSCAR", "g" => "SageMath", "m" => "MPSolve", "s" => "SLV")
 
 function findFile(type, degreeMin, degreeMax, bsMin, bsMax, solver)
@@ -45,15 +47,15 @@ function generateJuliaData()
             end
         end
     end
-    FileUtility.writeToFile("data/julia-dataBig.json", JSON.json(dict))
+    FileUtility.writeToFile(joinpath(GRAPHDATA, "julia-dataBig.json"), JSON.json(dict))
 end
 
 function combineSage()
-    dict = _getDict("data/julia-dataBig.json")
+    dict = _getDict(joinpath(GRAPHDATA, "julia-dataBig.json"))
 
     ts = ["coe"]
     for ti in ts
-        sourceFile = "data/sagedata/DSBigsage-t(coe)d(5-10-15-20-25)b(1000-2000-3000-4000-5000)(30).json"
+        sourceFile = joinpath(GRAPHDATA, "sagedata/DSBigsage-t(coe)d(5-10-15-20-25)b(1000-2000-3000-4000-5000)(30).json")
         js = FileUtility.readFromFile(sourceFile)
         dictSage = JSON.parse(js)
         dd = dictSage[ti]
@@ -72,7 +74,7 @@ function combineSage()
             dict[ti]["g"][degree][bs] = v * convertSectoNanosec
         end
     end
-    FileUtility.writeToFile("data/combined-dataBig.json", JSON.json(dict))
+    FileUtility.writeToFile(joinpath(GRAPHDATA, "combined-dataBig.json"), JSON.json(dict))
 end
 
 function _getDict(fname)
@@ -140,14 +142,14 @@ function combineTxtData(dict, sourceFile, solver)
             end
         end
     end
-    #FileUtility.writeToFile("data/comb5.json", JSON.json(dict))
+    #FileUtility.writeToFile(joinpath(GRAPHDATA, "comb5.json"), JSON.json(dict))
     return dict
 end
 function combineMpsolveSLV()
-    dict = _getDict("data/combined-dataBig.json")
-    dict = combineTxtData(dict, "data/mpsolvedata/f_big_mps.txt", "m")
-    dict = combineTxtData(dict, "data/slvdata/f-slv.txt", "s")
-    FileUtility.writeToFile("data/combined-dataBig2.json", JSON.json(dict))
+    dict = _getDict(joinpath(GRAPHDATA, "combined-dataBig.json"))
+    dict = combineTxtData(dict, joinpath(GRAPHDATA, "mpsolvedata/f_big_mps.txt"), "m")
+    dict = combineTxtData(dict, joinpath(GRAPHDATA, "slvdata/f-slv.txt"), "s")
+    FileUtility.writeToFile(joinpath(GRAPHDATA, "combined-dataBig2.json"), JSON.json(dict))
 end
 
 

@@ -1,7 +1,7 @@
 using Test
 using Polynomials
 
-include("../benchmark/dataset/DataSet.jl")
+include("../../data_generators/DataSet.jl")
 
 # isRational
 @test DataSet.isRational("1") == false

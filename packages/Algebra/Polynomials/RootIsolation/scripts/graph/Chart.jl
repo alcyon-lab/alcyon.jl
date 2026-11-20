@@ -1,3 +1,5 @@
+# consolidation step 2: the data of these plots is in data/rootisolation/graph/data
+const GRAPHDATA = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "rootisolation", "graph", "data"))
 using BenchmarkTools
 using DataFrames
 using JSON
@@ -5,7 +7,7 @@ using PlotlyJS
 
 
 function SturmOnlySequence()
-    res = BenchmarkTools.load("data/chartdata/t[mix]d[12-15-20]b[70-100-150]s[s-s2][100][5-20].json")[1]
+    res = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/t[mix]d[12-15-20]b[70-100-150]s[s-s2][100][5-20].json"))[1]
     t = "mix"
     namerow = String[]
     v1 = []
@@ -30,8 +32,8 @@ function SturmOnlySequence()
 end
 
 function integerCoeff()
-    rrat = BenchmarkTools.load("data/chartdata/ratcoef-t[rat-mix-coe]d[12-15-20]b[70-100-150]s[v-s-o][100][5-20].json")[1]
-    rint = BenchmarkTools.load("data/chartdata/intcoef-t[rat-mix-coe]d[12-15-20]b[70-100-150]s[v-s-o][100][5-20].json")[1]
+    rrat = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/ratcoef-t[rat-mix-coe]d[12-15-20]b[70-100-150]s[v-s-o][100][5-20].json"))[1]
+    rint = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/intcoef-t[rat-mix-coe]d[12-15-20]b[70-100-150]s[v-s-o][100][5-20].json"))[1]
 
     for t = ["rat", "mix", "coe"]
         for s in ["v", "s", "o"]
@@ -60,7 +62,7 @@ function integerCoeff()
 
 end
 function summaryBenchmark()
-    res = BenchmarkTools.load("data/chartdata/RI_t(rat)d(20)bs(130)i(1).json")[1]
+    res = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/RI_t(rat)d(20)bs(130)i(1).json"))[1]
     for ki in keys(res)
         println(ki, res[ki])
         #=for k2i in keys(res[ki])
@@ -69,8 +71,8 @@ function summaryBenchmark()
     end
 end
 function boundsEffect()
-    rcau = BenchmarkTools.load("data/chartdata/Cauc-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json")[1]
-    rkio = BenchmarkTools.load("data/chartdata/Kious-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json")[1]
+    rcau = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/Cauc-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json"))[1]
+    rkio = BenchmarkTools.load(joinpath(GRAPHDATA, "chartdata/Kious-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json"))[1]
 
     for t = ["mix"]
         for s in ["v", "s"]

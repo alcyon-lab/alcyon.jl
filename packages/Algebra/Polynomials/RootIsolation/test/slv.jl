@@ -1,5 +1,9 @@
 # Tests for the Julia port of SLV (Maple library for real algebraic numbers);
 # original author not recorded in the source files.
+# Moved here in consolidation step 2 (2026) from packages/Algebra/Polynomials/SLV/test/runtests.jl
+# (git mv). They test the SLV names through the alias module alcyon.Algebra.Polynomials.SLV; the
+# code is now in alcyon.Algebra.Polynomials (polynomials, PRS), .RootIsolation (solve_1, solve_2,
+# solve_h_2) and alcyon.Arithmetic (RootOf, compare, sign_at_1, sign_at_2, Interval).
 using Test
 # alcyon integration: test the in-tree subpackage through the alcyon module path
 using alcyon

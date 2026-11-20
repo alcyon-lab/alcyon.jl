@@ -4,11 +4,11 @@ using Polynomials
 using Oscar
 using JSON
 
-include("../src/Vincent/Vincent.jl")
-include("../src/Sturm/Sturm.jl")
-include("dataset/DataSet.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../src/Sturm/Sturm.jl")
+include("../data_generators/DataSet.jl")
 include("FileUtility.jl")
-include("../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 R, x = PolynomialRing(ZZ, "x")
@@ -100,7 +100,7 @@ function SturmCompare()
     bss = [70, 100, 150]#[50, 70, 100,150,200]
     solvers = ["s", "s2"]
     toindex = 100
-    dict = DataSet.readJSONData("ds/ds.json")
+    dict = DataSet.readJSONData(joinpath(DataSet.DATADIR, "julia", "results", "ds", "ds.json"))
     prefix = "sturm_compare"
     benchmarkSetGroup(dict, prefix, types, degs, bss, solvers, toindex, samp, sec, x -> x)
 end
@@ -108,7 +108,7 @@ end
 Rational and integer coefficient comparison
 """
 function benchMarkToIntegerCoefficient()
-    dict = DataSet.readJSONData("ds/ds.json")
+    dict = DataSet.readJSONData(joinpath(DataSet.DATADIR, "julia", "results", "ds", "ds.json"))
     samp = 5
     sec = 20
     types = ["rat", "mix", "coe"]
@@ -129,5 +129,5 @@ end
 #benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "Deneme", ["int","irr","mig","coe"], [20,40,60,80,100], [50,100,150,200,250], ["o"], 30, 5, 20, x -> x)
 #benchmarkSetGroup(DataSet.readJSONData("ds50C.json"), "DS", ["mig"], [20, 40, 60, 80, 100], [50, 100, 150, 200, 250], ["o"], 30, 5, 20, x -> x)
 
-benchmarkSetGroup(DataSet.readJSONData("dsBig.json"), "DSBig", ["coe"], [5, 10, 15, 20, 25], [1000, 2000, 3000, 4000, 5000], ["o"], 30, 5, 20, x -> x)
+benchmarkSetGroup(DataSet.readJSONData(joinpath(DataSet.DATADIR, "dsBig.json")), "DSBig", ["coe"], [5, 10, 15, 20, 25], [1000, 2000, 3000, 4000, 5000], ["o"], 30, 5, 20, x -> x)
 

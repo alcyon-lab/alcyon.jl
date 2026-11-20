@@ -2,7 +2,7 @@ module OscarInterval
 using Polynomials
 using StringBuilders
 
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 function compare(oscarRoot, border)

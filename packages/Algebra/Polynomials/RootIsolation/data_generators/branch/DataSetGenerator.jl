@@ -2,10 +2,10 @@ using JSON
 using Oscar
 using Polynomials
 
-include("../FileUtility.jl")
+include("../../benchmarks/FileUtility.jl")
 include("PolynomialWithRoots.jl")
 include("RootGenerator.jl")
-include("../../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")
 
 
 #@enum PolyType int rat irr coe mig

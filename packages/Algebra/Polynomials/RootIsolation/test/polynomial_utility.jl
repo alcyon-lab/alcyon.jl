@@ -1,8 +1,14 @@
-
+# Tests of PolynomialUtility (h sabri, RootIsolation: julia/Test/PolynomialUtilityTest.jl, moved
+# here with git mv; the copy of the alcyon-lab RootIsolation branch was identical).
+# Consolidation step 2 (2026): PolynomialUtility is alcyon.Algebra.Polynomials.RootIsolation.
+# PolynomialUtility, on alcyon's polynomial types (Polynomials.jl input is converted). The tests
+# that the former runner rewrote into @test_broken by line number (lines 70, 86-93, 104-128 of
+# this file: API drift of Polynomials.jl) pass again and are plain @test ("fixed in
+# consolidation step 2", marked below).
 using Polynomials
 using Test
 
-include("../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # was include("../src/PolynomialUtility/PolynomialUtility.jl")
 
 T = Int128
 
@@ -67,6 +73,8 @@ T = Int128
 @test PolynomialUtility.revPolynomial(Polynomials.Polynomial{T}([3, 2, -5, 1])) == Polynomials.Polynomial{T}([1, -5, 2, 3])
 
 # minusPolynomial
+# fixed in consolidation step 2 (next line): coeffs() of the zero polynomial is empty, the
+# original indexed coefficients[1] (BoundsError)
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([0])) == Polynomials.Polynomial{T}([0])
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([1])) == Polynomials.Polynomial{T}([1])
 @test PolynomialUtility.minusPolynomial(Polynomials.Polynomial{T}([-3])) == Polynomials.Polynomial{T}([-3])
@@ -83,6 +91,8 @@ T = Int128
 @test PolynomialUtility.Kioustelidis_Float(Polynomials.Polynomial{T}([-2, 40, -200, 0, 1])) > 28
 
 # divide
+# fixed in consolidation step 2 (this block): divide() built `Polynomial(zeros(Rational, deg))`,
+# which the current Polynomials.jl rejects (abstract element type); it is now alcyon's division
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([1, 2]), Polynomials.Polynomial{T}([1, 2])) == (Polynomial([1 // 1]), Polynomial([0 // 1]))
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([3, 8, 2, -6, -10]), Polynomials.Polynomial{T}([2, 2, 2])) == (Polynomial([4, 2, -5]), Polynomial([-5 // 1, -4 // 1]))
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([-10, 1, -5, 2]), Polynomials.Polynomial{T}([1, -4, 1])) == (Polynomial([3, 2]), Polynomial([-13, 11]))
@@ -92,7 +102,7 @@ T = Int128
 @test PolynomialUtility.divide(Polynomials.Polynomial{T}([1, 2, 3]), Polynomials.Polynomial{}([1, 2, 3])) == (Polynomial([1 // 1]), Polynomial([0 // 1]))
 @test PolynomialUtility.divide(Polynomials.Polynomial{}([1 // 7, 3]), Polynomials.Polynomial{}([1 // 7, 3])) == (Polynomial([1 // 1]), Polynomial([0 // 1]))
 
-include("../benchmark/dataset/PolynomialWithRoots.jl")
+include("../data_generators/PolynomialWithRoots.jl")
 
 # (DataSet.getPolynomialwithRoots)
 p1 = PolynomialWithRoots.getPolynomialwithARoot([13 // 2, 1])
@@ -101,6 +111,8 @@ p3 = PolynomialWithRoots.getPolynomialwithARoot([8 // 5, 1])
 p4 = PolynomialWithRoots.getPolynomialwithARoot([23 // 11, 1])
 
 #PolynomialUtility.gcd   
+# fixed in consolidation step 2 (gcd, squareFreeFactorization, isSquareFree): they were built on
+# the broken divide(); they are now alcyon's gcd and square-free part
 @test PolynomialUtility.toMonic(PolynomialUtility.gcd(p1 * p2 * p3, p3)) == p3
 @test PolynomialUtility.toMonic(PolynomialUtility.gcd(p1 * p2 * p3, p3 * p2)) == p3 * p2
 @test PolynomialUtility.toMonic(PolynomialUtility.gcd(p1 * p2 * p3, p3 * p2 * p1)) == p3 * p2 * p1

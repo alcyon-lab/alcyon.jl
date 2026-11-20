@@ -1,58 +1,40 @@
+# Real root isolation with Vincent's theorem (continued fractions, VAS).
+# Part of alcyon.Algebra.Polynomials.RootIsolation.
+# Authors and origin: h sabri, RootIsolation (hsabri75/rootisolation julia/src/Vincent/Vincent.jl,
+# this file, moved with git mv; the copy of the alcyon-lab RootIsolation branch was
+# byte-identical and is removed): the module VincentModule.
+# Consolidation step 2 (2026): VincentModule works on alcyon's UnivariatePolynomial (and on
+# Polynomials.jl polynomials, converted); the convergent helpers recursiveFraction,
+# getConvergents and getInterval moved to alcyon.Arithmetic (continued_fractions.jl) and are
+# re-exported here; the partial quotients are BigInts (were Int128); `vincent(p)` gives the
+# intervals in the common format of RootIsolation. The upstream file included
+# benchmark/FileUtility.jl, which it did not use. Bugs fixed: a root at 0 was lost (only x = 1
+# was tested), and the input is made square-free first.
+
+"""
+    RootIsolation.VincentModule
+
+Real root isolation by the continued fraction method (Vincent-Akritas-Strzeboński), by
+h sabri: `Vincent(p)` (sorted intervals `[a, b]`, `[r, r]` for an exact root, `1//0` for
+infinity), `findIntervals`, `sortIntervals`, and the convergents `getConvergents`,
+`getInterval`, `recursiveFraction`.
+"""
 module VincentModule
 
-using Polynomials
-using StringBuilders
+import Polynomials as PolynomialsJL
+using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, derivative, evaluate,
+    divide_exact, sign_variations, univariate, var
+using ..PolynomialUtility
+import ..PolynomialUtility
+using .....Arithmetic: recursiveFraction, getConvergents, getInterval
 
-include("../PolynomialUtility/PolynomialUtility.jl")
-include("../../benchmark/FileUtility.jl")
+const PJPoly = PolynomialsJL.AbstractPolynomial
 
 """
-Calculates convergent by using previous two convergents
-"""
-function recursiveFraction(f0::Rational, f1::Rational, a::Number)
-  p = a * numerator(f1) + numerator(f0)
-  q = a * denominator(f1) + denominator(f0)
-  return p // q
-end
-
-""" 
-Returns previous and last convergents (0 and inf)
-"""
-function getConvergents(cf::Vector)
-  f0 = cf[1] // 1
-  if (length(cf) == 1)
-    return [1 // 0, f0]
-  end
-  f1 = (cf[2] * cf[1] + 1) // cf[2]
-
-  if (length(cf) == 2)
-    return [f0, f1]
-  end
-  for i = 3:lastindex(cf)
-    fr = recursiveFraction(f0, f1, cf[i])
-    f0 = f1
-    f1 = fr
-  end
-  return [f0, f1]
-end
-""" 
-Returns the interval corresponfing to CF
-"""
-function getInterval(cf::Vector, sign::Int)
-  f0, f1 = getConvergents(cf)
-  if (sign == 1)
-    return [f0, f1]
-  else
-    return [-f1, -f0]
-  end
-end
-
-""" 
 CF (VAS) algorithm.
   """
-
-function findIntervals(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)
-  count_sign_changes = PolynomialUtility.signCount(coeffs(polynom))
+function findIntervals(polynom::UnivariatePolynomial, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)
+  count_sign_changes = sign_variations(polynom)
   if (count_sign_changes == 0)
     return
   elseif (count_sign_changes == 1)
@@ -60,7 +42,7 @@ function findIntervals(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, inte
     push!(intervals, addedInterval)
     return
   end
-  isOneRoot = (polynom(1) == 0)
+  isOneRoot = (evaluate(polynom, 1) == 0)
   if (isOneRoot)
     cf_root_1 = deepcopy(cf)
     cf_root_1[end] = cf_root_1[end] + 1
@@ -87,7 +69,7 @@ function findIntervals(polynom::Polynomial{<:Number}, cf::Vector{<:Number}, inte
   findIntervals(polynom1inf, cf1inf, intervals, sign)
 end
 
-""" 
+"""
 Sorts isolation intervals
   """
 function sortIntervals(intervals::Vector{Vector{T}}) where {T<:Number}
@@ -101,41 +83,21 @@ function sortIntervals(intervals::Vector{Vector{T}}) where {T<:Number}
   sort!(intervals, lt=(x, y) -> ((x[1] < y[1]) | ((x[1] == y[1]) & (x[2] < y[2]))))
 end
 
-""" 
+"""
 Calculates (+ and -) root isolation intervals of polynomial using CF (VAS) method.
   """
-
-#=
-   function CF(A, M::Function, intervals)
-    println("M: $(M(0)) - $(M(1))")
-    if(A(0) == 0)
-      push!(intervals, [M(0),M(0)])
-      A = PolynomialUtility.divideX(A)
-      CF(A, M , intervals)
-    end
-    V = PolynomialUtility.signCount(A)
-    if (V==0)
-      return
-    end
-    if(V==1)
-      push!(intervals,[M(0), M(1//0)])
-      return
-    end
-    b = PolynomialUtility.PLB(A)
-    println("b: $b")
-    if(b>1)
-      A = PolynomialUtility.transformation(A,b)
-      MM = (x) -> M(x+b)
-      M = MM
-    end
-    CF( PolynomialUtility.transformation(A,1), (x) -> M(x+1), intervals )
-    CF( PolynomialUtility.revTransformation(A,1), (x) -> M(1//(x+1)), intervals )
-  end 
-=#
-
-function Vincent(polynom::Polynomial{T}) where {T<:Number}
-  cf = [Int128(0)]
+function Vincent(polynom::UnivariatePolynomial)
   intervals = Vector{Vector{Number}}()
+  # consolidation step 2: square-free part first (repeated roots are reported once)
+  degree(polynom) > 0 && (polynom = divide_exact(polynom, gcd(polynom, derivative(polynom))))
+  # fixed in consolidation step 2: a root at 0 was lost (findIntervals only tests x = 1)
+  if degree(polynom) > 0 && evaluate(polynom, 0) == 0
+    push!(intervals, [0 // 1, 0 // 1])
+    while degree(polynom) > 0 && evaluate(polynom, 0) == 0
+      polynom = PolynomialUtility.divideX(polynom)
+    end
+  end
+  cf = [BigInt(0)]
   sign = 1
   findIntervals(polynom, cf, intervals, sign)
   for interval in intervals
@@ -147,15 +109,27 @@ function Vincent(polynom::Polynomial{T}) where {T<:Number}
     end
   end
   polynom_minus = PolynomialUtility.minusPolynomial(polynom)
-  cf_minus = [Int128(0)]
+  cf_minus = [BigInt(0)]
   sign = -1
   findIntervals(polynom_minus, cf_minus, intervals, sign)
   sortIntervals(intervals)
   return intervals
 end
+Vincent(polynom::PJPoly) = Vincent(PolynomialUtility._u(polynom))
+Vincent(polynom::AbstractAlcyonPolynomial) = Vincent(univariate(polynom))
 
+end # module VincentModule
 
-end # module
+"""
+    vincent(p) -> Vector{Tuple{Rational{BigInt},Rational{BigInt}}}
 
-
-
+The real roots of the univariate polynomial `p`, isolated by the continued fraction method
+(h sabri's `Vincent`), in the common format of RootIsolation: sorted, disjoint, `(r, r)` for
+an exact rational root, the open interval `(a, b)` otherwise (infinite endpoints replaced by a
+root bound).
+"""
+function vincent(p::AbstractAlcyonPolynomial)
+    u = UPoly(univariate(p))
+    degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
+    return _normalize_intervals(VincentModule.Vincent(u), u)
+end

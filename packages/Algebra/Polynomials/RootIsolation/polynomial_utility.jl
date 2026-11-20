@@ -1,219 +1,146 @@
+# PolynomialUtility: the polynomial helpers of h sabri's real root isolation code.
+# Part of alcyon.Algebra.Polynomials.RootIsolation (module RootIsolation.PolynomialUtility).
+# Authors and origin: h sabri, RootIsolation (hsabri75/rootisolation julia/src/PolynomialUtility/
+# PolynomialUtility.jl, this file, moved with git mv; the copy of the alcyon-lab RootIsolation
+# branch was byte-identical and is removed).
+# Consolidation step 2 (2026): every function works on the polynomials of alcyon
+# (UnivariatePolynomial) and, as before, on Polynomials.jl polynomials (converted to alcyon's and
+# back, the result is a Polynomials.Polynomial{Rational{BigInt}}). The polynomial arithmetic
+# (gcd, divide, square-free part, transformations) is that of alcyon.Algebra.Polynomials; the
+# own gcd / lcm / divide, which shadowed Base.gcd and no longer worked with the current
+# Polynomials.jl, are replaced. The number helpers (gcdNumber, lcm of numbers, bit sizes,
+# toIntegerCoefficients, signCount) moved to alcyon.Arithmetic (numbers.jl) and are re-exported
+# here. signCountOld (it called an undefined signCountVector) is dropped.
+
+"""
+    RootIsolation.PolynomialUtility
+
+The polynomial helpers of h sabri's root isolation code (sign counts, synthetic division,
+Taylor shifts, root bounds of Kioustelidis and Cauchy, ...), on alcyon's
+`UnivariatePolynomial` and on Polynomials.jl polynomials.
+"""
 module PolynomialUtility
-using Polynomials
 
-# TODO
-# A method for square free factorization
-# A method to check whether zero is a root and divideX
+import Polynomials as PolynomialsJL
+using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, QQRat, coefficients, degree,
+    leading_coefficient, derivative, divide_exact, taylor_shift, reversal, reflection,
+    is_squarefree, var, to_polynomials_jl, univariate
+import ...Polynomials
+import .....Arithmetic
+using .....Arithmetic: signCount, gcdNumber, lcmNumber, toIntegerCoefficients,
+    getBitSizeOfCoefficient, getBitSizeOfVector, serializeVector
+
+const PJPoly = PolynomialsJL.AbstractPolynomial
+const AnyPoly = Union{UnivariatePolynomial,PJPoly}
+
+# Polynomials.jl <-> alcyon (the variable is kept)
+_u(p::UnivariatePolynomial) = p
+_u(p::AbstractAlcyonPolynomial) = univariate(p)
+_u(p::PJPoly) = UnivariatePolynomial(collect(PolynomialsJL.coeffs(p)), Symbol(PolynomialsJL.indeterminate(p)))
+_back(u::UnivariatePolynomial, ::UnivariatePolynomial) = u
+_back(u::UnivariatePolynomial, ::AbstractAlcyonPolynomial) = u
+_back(u::UnivariatePolynomial, ::PJPoly) = to_polynomials_jl(u)
+_coeffs(p::UnivariatePolynomial) = coefficients(p)
+_coeffs(p::PJPoly) = PolynomialsJL.coeffs(p)
+
+"""lcm of numbers (alcyon.Arithmetic.lcmNumber; the name of PolynomialUtility)"""
+const lcm = lcmNumber
+
 """
-Counts sign changes over coefficients
-"""
-function signCount(vector)
-  prevSign = sign(vector[1])
-  count = 0
-  for i = 2:lastindex(vector)
-    if (vector[i] != 0)
-      if (prevSign * sign(vector[i]) < 0)
-        count = count + 1
-      end
-      prevSign = sign(vector[i])
-    end
-  end
-  return count
-
-end
-
-
-""" 
-Computes the count of sign changes over the coefficients of polynomial
-"""
-function signCountOld(polynom::Polynomial)
-  return signCountVector(coeffs(polynom))
-end
-""" 
 Gives the leading coefficient of polynomial
 """
-function leading(polynom::Polynomial)
-  return polynom[lastindex(polynom)]
-end
-""" 
+leading(polynom::PJPoly) = polynom[lastindex(polynom)]
+leading(polynom::UnivariatePolynomial) = iszero(polynom) ? zero(QQRat) : leading_coefficient(polynom)
+
+"""
 Divides polynomial to (x-a) and gives the quotient and the remainder
 """
-function syntheticDivision(polynom::Polynomial, a)
-  degree = length(polynom)
-  T2 = Rational{BigInt}
-  coefficientVector = Vector{T2}(undef, degree - 1)
-  coefficientVector[degree-1] = leading(polynom)
-  for i = degree-2:-1:1
-    coefficientVector[i] = coefficientVector[i+1] * a + polynom[i]
-  end
-  remainder = coefficientVector[1] * a + polynom[0]
-  quotient = Polynomial(coefficientVector)
-  return quotient, remainder
+function syntheticDivision(polynom::AnyPoly, a)
+  u = _u(polynom)
+  x = UnivariatePolynomial([0, 1], var(u))
+  q, r = divrem(u, x - a)
+  return _back(q, polynom), QQRat(Polynomials.constant_value(r))
 end
+
 """
-Divides polynomial to divisor and return minus of remiander polynomial
+Divides polynomial to divisor and return minus of remainder polynomial
 """
-function minusRemainder(polynom::Polynomial, divisor::Polynomial)
-  rem = Polynomial(polynom)
-  dif = length(rem) - length(divisor)
-  step = 1
-  while (dif >= 0)
-    rate = leading(rem) // leading(divisor)
-    if (denominator(rate) == 1)
-      rate = numerator(rate)
-    end
-    minp = rate * Polynomial([0, 1])^(dif)
-    rem = rem - minp * divisor
-    dif = length(rem) - length(divisor)
-    step = step + 1
-  end
-  return -rem
-end
+minusRemainder(polynom::AnyPoly, divisor::AnyPoly) = _back(-rem(_u(polynom), _u(divisor)), polynom)
+
 """
 Checks whether polynomial is squarefree
 """
-function isSquareFree(polynom::Polynomial)
-  return toMonic(gcd(polynom, derivative(polynom))) == Polynomial(1 // 1)
-end
+isSquareFree(polynom::AnyPoly) = is_squarefree(_u(polynom))
+
 """
-Makes square free factorization
+Square-free part p / gcd(p, p') (the name is the original one; it is not a factorization)
 """
-function squareFreeFactorization(polynom::Polynomial)
-  commonFactor = gcd(polynom, derivative(polynom))
-  q, r = divide(polynom, commonFactor)
-  return q
+function squareFreeFactorization(polynom::AnyPoly)
+  u = _u(polynom)
+  return _back(divide_exact(u, Base.gcd(u, derivative(u))), polynom)
 end
+
 """
 Converts to monic polynomial
 """
-function toMonic(polynom::Polynomial)
-  factor = (1 // leading(polynom))
-  if (denominator(factor) == 1)
-    factor = numerator(factor)
-  end
-  return polynom * factor
-end
-"""
-Returns gcd of two input polynomials
-"""
-function gcd(polynom1::Polynomial, polynom2::Polynomial)
-  if (length(polynom1) >= length(polynom2))
-    p1 = polynom1
-    p2 = polynom2
-  else
-    p1 = polynom2
-    p2 = polynom1
-  end
-  while (true)
-    quotient, remainder = divide(p1, p2)
-    if (remainder == Polynomial(0 // 1))
-      return p2
-    end
-    p1 = p2
-    p2 = remainder
-  end
-end
+toMonic(polynom::AnyPoly) = (u = _u(polynom); _back(u / leading_coefficient(u), polynom))
 
 """
-Long division
+Returns the (monic) gcd of two input polynomials
 """
-function divide(dividend::Polynomial, divisor::Polynomial)
-  if (length(dividend) < length(divisor))
-    #println("Degree of divisor must be les than dividend")
-    return
-  end
-  quotient = Polynomial([0])
-  deg = length(dividend) - length(divisor) + 1
-  counter = 0
-  while (deg > 0)
-    cf = zeros(Rational, deg)
-    #try
-    cf[deg] = leading(dividend) / leading(divisor)
-    #catch
-    #  println("****************EXCEPTION CAUGTH*****************************")
-    #  return
-    #end
+gcd(polynom1::AnyPoly, polynom2::AnyPoly) = _back(Base.gcd(_u(polynom1), _u(polynom2)), polynom1)
 
-    pTerms = Polynomial(cf)
-    quotient = quotient + pTerms
-    dividend = dividend - divisor * pTerms
-    dividend == Polynomial(0 // 1) && break
-    deg = length(dividend) - length(divisor) + 1
-    counter = counter + 2
-  end
-  remainder = dividend
-  return quotient, remainder
+"""
+Long division: (quotient, remainder), or nothing if the divisor has a larger degree
+"""
+function divide(dividend::AnyPoly, divisor::AnyPoly)
+  u, w = _u(dividend), _u(divisor)
+  degree(u) < degree(w) && return nothing
+  q, r = divrem(u, w)
+  return _back(q, dividend), _back(r, dividend)
 end
 
 """
 Divides polynomial by X assuming constant coefficient is zero
 """
-function divideX(polynom::Polynomial)
-  coefficientVector = deepcopy(coeffs(polynom))
-  popfirst!(coefficientVector)
-  return Polynomial(coefficientVector)
-end
+divideX(polynom::AnyPoly) = (u = _u(polynom); _back(UnivariatePolynomial(coefficients(u)[2:end], var(u)), polynom))
 
-""" 
+"""
 Calculates p(x+a)
-    """
-function transformation(polynom::Polynomial{T}, a) where {T}
-  degree = length(polynom)
-  #T2 = Rational
-  coefficientVector = Vector{T}(undef, degree)
-  quotient = polynom
-  for i = degree:-1:2
-    quotient, rem = syntheticDivision(quotient, a)
-    coefficientVector[degree+1-i] = rem
-  end
-  coefficientVector[degree] = quotient[0]
-  return Polynomial(coefficientVector)
-end
-""" 
+"""
+transformation(polynom::AnyPoly, a) = _back(taylor_shift(_u(polynom), a), polynom)
+"""
 Calculates p(1/x)
 """
-function revPolynomial(polynom::Polynomial)
-  return Polynomial(reverse(coeffs(polynom)))
-end
-""" 
+revPolynomial(polynom::AnyPoly) = _back(reversal(_u(polynom)), polynom)
+"""
 Calculates p(1/(x+a))
 """
-function revTransformation(polynom::Polynomial, a)
-  return transformation(revPolynomial(polynom), a)
-end
-""" 
+revTransformation(polynom::AnyPoly, a) = transformation(revPolynomial(polynom), a)
+"""
 Calculates p(-x)
 """
-function minusPolynomial(polynom::Polynomial)
-  coefficients = coeffs(polynom)
-  T = typeof(coefficients[1])
-  minusPolynomCoeffs = Vector{T}(undef, length(coefficients))
-  for i = 1:lastindex(coefficients)
-    minusPolynomCoeffs[i] = (-1)^(i + 1) * coefficients[i]
-  end
-  return Polynomial(minusPolynomCoeffs)
-end
-""" 
-Calculates lower bound (reciprocal of reverse polynomial upper bound) 
+minusPolynomial(polynom::AnyPoly) = _back(reflection(_u(polynom)), polynom)
+
 """
-@inline function Kioustelidis_Float(poly::Polynomial)
+Calculates lower bound (reciprocal of reverse polynomial upper bound)
+"""
+@inline function Kioustelidis_Float(poly::AnyPoly)
   polynom = PolynomialUtility.toMonic(poly)
   maxValue = BigFloat(0)
-  n = length(polynom) - 1
+  n = length(_coeffs(polynom)) - 1
   for k = 1:n
-    fnk = coeffs(polynom)[(n-k)+1]
+    fnk = _coeffs(polynom)[(n-k)+1]
     if (fnk < 0)
       vv = (abs(BigFloat(fnk)))^(1 / k)
       (maxValue < vv) && (maxValue = vv)
     end
   end
   retval = BigFloat(2 * maxValue)
-  if retval == 0
-  end
   return retval
 end
 
-@inline function PLB(polynom::Polynomial)
+@inline function PLB(polynom::AnyPoly)
   revPoly = revPolynomial(polynom)
   revUpperBound = Kioustelidis_Float(revPoly)
   if (revUpperBound == 0)
@@ -222,19 +149,20 @@ end
   return floor(BigInt, 1 / revUpperBound)
 end
 
-@inline function PUB(polynom::Polynomial)
+@inline function PUB(polynom::AnyPoly)
   return ceil(BigInt, Kioustelidis_Float(polynom))
 end
 
-@inline function cauchyII_Float(polynom::Polynomial)
+@inline function cauchyII_Float(polynom::AnyPoly)
   maxValue = BigFloat(0)
-  n = length(polynom) - 1
-  fn = leading(polynom)
+  cs = _coeffs(polynom)
+  n = length(cs) - 1
+  fn = cs[end]
   if (denominator(fn) == 1)
     fn = numerator(fn)
   end
   for j = 0:n-1
-    fj = coeffs(polynom)[j+1]
+    fj = cs[j+1]
     if (denominator(fj) == 1)
       fj = numerator(fj)
     end
@@ -244,86 +172,17 @@ end
   return BigFloat(maxValue)
 end
 
-function cauchyI_Float(polynom::Polynomial)
+function cauchyI_Float(polynom::AnyPoly)
   maxValue = 0
-  n = length(polynom) - 1
-  fn = coeffs(polynom)[n+1]
+  cs = _coeffs(polynom)
+  n = length(cs) - 1
+  fn = cs[n+1]
   for j = 0:(n-1)
-    fj = coeffs(polynom)[j+1]
+    fj = cs[j+1]
     vv = abs(fj / fn)
     (maxValue < vv) && (maxValue = vv)
-    #end
   end
   return BigFloat(1 + maxValue)
 end
-"""
-Returns max bitsize of coefficients of polynomial
-"""
-function getBitSizeOfVector(cs)
-  maxSize = getBitSizeOfCoefficient(cs[1])
-  for i = 2:lastindex(cs)
-    bsi = getBitSizeOfCoefficient(cs[i])
-    bsi > maxSize && (maxSize = bsi)
-  end
-  return maxSize
-end
-"""
-Returns bitsize of single coefficient
-"""
-function getBitSizeOfCoefficient(num)
-  (num == 0) && return 0
-  r = Rational(num // 1)
-  return floor(Int, log2(abs(numerator(r)))) + floor(Int, log2(abs(denominator(r))))
-end
-"""
-Serializes polynomial
-"""
-function serializeVector(cfs)
-  return join(map(item -> string(item), cfs), ", ")
-end
-"""
-Calculates gcd of two numbers
-"""
-function gcdNumber(num1, num2)
-  while (true)
-    division = div(num1, num2)
-    rem = num1 - num2 * division
-    if (rem <= 0)
-      return num2
-    end
-    num1 = num2
-    num2 = rem
-  end
-end
-"""
-Calculates lcm of two numbers
-"""
-function lcm(num1, num2)
-  return div(num1, gcdNumber(num1, num2)) * num2
-end
-"""
-Calculates lcm of vector of numbers
-"""
-function lcm(vec)
-  if (length(vec) == 0)
-    return 1
-  end
-  lcmi = vec[1]
-  for i = 2:lastindex(vec)
-    lcmi = lcm(lcmi, vec[i])
-  end
-  return lcmi
-end
-"""
-Converts rational coefficients to integer
-"""
-function toIntegerCoefficients(cfs)
-  lcmi = lcm(map(r -> typeof(r) <: Rational ? denominator(r) : 1, cfs))
-  return map(r -> BigInt(r * lcmi), cfs)
-end
 
-end
-
-
-
-
+end # module PolynomialUtility

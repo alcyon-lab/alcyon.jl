@@ -1,22 +1,15 @@
-# Julia port of Milne (Maple) by Zafeirakis Zafeirakopoulos, https://github.com/zafeirakopoulos/milne. Ported 2026-11-20.
+# Real root isolation of bivariate polynomial systems with Milne's volume function.
+# Part of alcyon.Algebra.Polynomials.RootIsolation.
+# Authors and origin: Julia port (2026) of Milne (Maple) by Zafeirakis Zafeirakopoulos,
+# https://github.com/zafeirakopoulos/milne: src/Milne.jl of the port (this file, moved with git
+# mv; it was the module alcyon.Algebra.Polynomials.Milne, now an alias, see compat.jl).
+# Consolidation step 2 (2026): a file of RootIsolation (no module), on the polynomial types of
+# alcyon.Algebra.Polynomials (its PRS module gives the Sylvester-Habicht sequence). The boxes
+# are `[a, b, c, d]` vectors as in the Maple code; `alcyon.Arithmetic.Box2D(box)` converts one.
 #
-# Real root isolation of bivariate polynomial systems using Milne's volume function.
-
-"""
-    Milne
-
-Isolation of the real solutions of a bivariate system `h1 = h2 = 0` with Milne's
-volume function and a subdivision based on sign permanences of a Sylvester-Habicht
-sequence.  Uses the SLV package for exact polynomial arithmetic.
-"""
-module Milne
-
-# alcyon integration: use the in-tree SLV (alcyon.Algebra.Polynomials.SLV), not the package SLV
-using ..SLV
-using ..SLV: MPoly, QQ, polyvar, resultant, degree, ldegree, derivative, subs, coefficients,
-           constant_value, divide_exact, PRS
-
-export solveMilne, computeVF, computeInitialBox, computePRS, subdiv2, per, computeVF_multires, MaxBoundRoots
+# Isolation of the real solutions of a bivariate system `h1 = h2 = 0` with Milne's
+# volume function and a subdivision based on sign permanences of a Sylvester-Habicht
+# sequence.
 
 """
     per(L) -> Int
@@ -47,16 +40,16 @@ coefficients `c_r` of `p`, where `c_1` is the first element of Maple's
 Note that this is *not* a bound on the roots in general (e.g. `x^2 - 100`).
 `bound = :cauchy` uses the Cauchy bound `1 + max |c_r / lcoeff(p)|` instead.
 """
-function MaxBoundRoots(p::MPoly; bound::Symbol = :maple)
-    v = SLV.vars(p)
-    isempty(v) && return QQ(1)
+function MaxBoundRoots(p::AbstractAlcyonPolynomial; bound::Symbol = :maple)
+    v = vars(p)
+    isempty(v) && return QQRat(1)
     cs = [constant_value(c) for c in coefficients(p, v[1]) if !iszero(c)]
     lc = cs[end]
     if bound == :cauchy
-        return 1 + maximum(abs(c / lc) for c in cs[1:end-1]; init = QQ(0))
+        return 1 + maximum(abs(c / lc) for c in cs[1:end-1]; init = QQRat(0))
     end
     bound == :maple || error("bound must be :maple or :cauchy")
-    tmp = QQ(1)
+    tmp = QQRat(1)
     for r in cs
         tmp = max(tmp, abs(lc / r))
     end
@@ -94,7 +87,7 @@ function computeInitialBox(h1, h2; x::Symbol = :x, y::Symbol = :y, bound::Symbol
     b2 = MaxBoundRoots(resultant(MPoly(h1), MPoly(h2), x); bound)
     # (the Maple code writes ceil(abs(b1)+1) for the x-range and ceil(abs(b2))+1
     # for the y-range; both are the same for rational b)
-    return QQ[-ceil(abs(b1)), ceil(abs(b1) + 1), -ceil(abs(b2)), ceil(abs(b2)) + 1]
+    return QQRat[-ceil(abs(b1)), ceil(abs(b1) + 1), -ceil(abs(b2)), ceil(abs(b2)) + 1]
 end
 
 """
@@ -104,7 +97,7 @@ Sylvester-Habicht sequence of `S0, S1` in `u`, evaluated at `u = 0`
 (selector 1).  Selectors 2 (subresultant PRS) and 3 (primitive PRS) call
 procedures that do not exist in the Maple PRS module and are not ported.
 """
-function computePRS(S0::MPoly, S1::MPoly, selector::Integer = 1; u::Symbol = :u)
+function computePRS(S0::AbstractAlcyonPolynomial, S1::AbstractAlcyonPolynomial, selector::Integer = 1; u::Symbol = :u)
     if selector == 1
         return [subs(f, u => 0) for f in PRS.StHa(S0, S1, u)]
     end
@@ -112,16 +105,16 @@ function computePRS(S0::MPoly, S1::MPoly, selector::Integer = 1; u::Symbol = :u)
 end
 
 """
-    subdiv2(M, bbox; t = :t, s = :s, max_loops = 10^6) -> Vector{Vector{QQ}}
+    subdiv2(M, bbox; t = :t, s = :s, max_loops = 10^6) -> Vector{Vector{QQRat}}
 
 Subdivision of `bbox = [a, b, c, d]`: a box is a solution box when
 `E = -(per(M1) + per(M2) - per(M3) - per(M4)) / 2 == 1`, where `Mi` is the
 sequence `M` evaluated at the corners of the box; boxes with `E == 0` are
 discarded, other boxes are split into four.
 """
-function subdiv2(M::Vector{MPoly}, bbox; t::Symbol = :t, s::Symbol = :s, max_loops::Integer = 10^6)
-    sols = Vector{QQ}[]
-    lob = [QQ.(collect(bbox))]
+function subdiv2(M::AbstractVector{<:AbstractAlcyonPolynomial}, bbox; t::Symbol = :t, s::Symbol = :s, max_loops::Integer = 10^6)
+    sols = Vector{QQRat}[]
+    lob = [QQRat.(collect(bbox))]
     loops = 0
     ev(a, b) = [constant_value(subs(f, t => a, s => b)) for f in M]
     while !isempty(lob)
@@ -134,7 +127,7 @@ function subdiv2(M::Vector{MPoly}, bbox; t::Symbol = :t, s::Symbol = :s, max_loo
         M4 = ev(box[1], box[3])
         if iszero(M1[end]) || iszero(M2[end]) || iszero(M3[end]) || iszero(M4[end])
             @warn "FAIL! Last element was 0..."
-            return Vector{QQ}[]
+            return Vector{QQRat}[]
         end
         E = -(per(M1) + per(M2) - per(M3) - per(M4)) // 2
         if E != 0
@@ -178,7 +171,7 @@ end
 
 # auxiliary variable names that do not clash with those of h1, h2
 function _fresh(base::Symbol, h1, h2)
-    used = union(SLV.vars(MPoly(h1)), SLV.vars(MPoly(h2)))
+    used = union(vars(MPoly(h1)), vars(MPoly(h2)))
     v = base
     k = 0
     while v in used
@@ -187,5 +180,3 @@ function _fresh(base::Symbol, h1, h2)
     end
     v
 end
-
-end # module Milne

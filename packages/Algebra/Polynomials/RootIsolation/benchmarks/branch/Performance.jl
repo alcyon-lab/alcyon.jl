@@ -4,11 +4,11 @@ using Polynomials
 using Oscar
 using JSON
 
-include("../src/Vincent/Vincent.jl")
-include("../src/Sturm/Sturm.jl")
-include("dataset/DataSet.jl")
-include("FileUtility.jl")
-include("../src/PolynomialUtility/PolynomialUtility.jl")
+import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../src/Vincent/Vincent.jl")
+import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../src/Sturm/Sturm.jl")
+include("../../data_generators/branch/DataSet.jl")
+include("../FileUtility.jl")
+import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../src/PolynomialUtility/PolynomialUtility.jl")
 
 R, x = PolynomialRing(QQ, "x")
 vincentSolver = (cfs) -> VincentModule.Vincent(Polynomial(cfs))
@@ -97,7 +97,7 @@ function SturmCompare()
     bss = [70, 100, 150]#[50, 70, 100,150,200]
     solvers = ["s", "s2"]
     toindex = 100
-    dict = DataSet.readJSONData("ds/ds.json")
+    dict = DataSet.readJSONData(joinpath(DataSet.DATADIR, "ds", "ds.json"))
     prefix = "sturm_compare"
     benchmarkSetGroup(dict, prefix, types, degs, bss, solvers, toindex, samp, sec, x -> x)
 end
@@ -105,7 +105,7 @@ end
 Rational and integer coefficient comparison
 """
 function benchMarkToIntegerCoefficient()
-    dict = DataSet.readJSONData("ds/ds.json")
+    dict = DataSet.readJSONData(joinpath(DataSet.DATADIR, "ds", "ds.json"))
     samp = 5
     sec = 20
     types = ["rat", "mix", "coe"]
