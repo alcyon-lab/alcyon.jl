@@ -1,11 +1,32 @@
+# alcyon.Algebra (packages/Algebra): algebraic structures and polynomials.
+#   structures.jl   Operation, Semigroup, Monoid, Group, Ring, Field
+#   symbols.jl      the number symbols NN, ZZ, QQ, RR, CC
+#   backends.jl     delegation of the structures to Nemo / AbstractAlgebra (`backend`)
+#   Polynomials/    alcyon.Algebra.Polynomials
+# Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra.jl, moved here with git mv),
+# Sena Erdoğan (docstrings, 2022); consolidation step 2 (2026): the wrappers of backends.jl.
+# See README.md for the credits of the polynomial code.
+
+"""
+    alcyon.Algebra
+
+Algebraic structures (`Operation`, `Semigroup`, `Monoid`, `Group`, `Ring`, `Field`), the number
+symbols `NN, ZZ, QQ, RR, CC` and the polynomials of alcyon (`alcyon.Algebra.Polynomials`). The
+structures are thin wrappers of Nemo / AbstractAlgebra (see [`backend`](@ref)); `ZZ`, `QQ`,
+`Group`, `Ring` and `Field` are public but not exported, because Nemo exports the same names.
+"""
 module Algebra
 
-    include("Algebra/Structures.jl")
-    include("Algebra/Symbols.jl")
+    # Nemo / AbstractAlgebra are imported, not `using`-ed: their names do not leak into alcyon
+    import Nemo
+    import AbstractAlgebra
 
-    # alcyon integration: subpackages in packages/Algebra/Polynomials (alcyon.Algebra.Polynomials)
-    include("../packages/Algebra/Polynomials/Polynomials.jl")
-    
+    include("structures.jl")
+    include("symbols.jl")
+    include("backends.jl")
+
+    # alcyon.Algebra.Polynomials (packages/Algebra/Polynomials)
+    include("Polynomials/Polynomials.jl")
 
     println("Using package Algebra.")
 end

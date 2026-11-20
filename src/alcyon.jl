@@ -8,8 +8,10 @@ include("../packages/Symbolic/Symbolic.jl")   # subpackage packages/Symbolic (al
 using .Symbolic
 const Symbolics = Symbolic   # old name of alcyon.Symbolic, kept as an alias
 
-include("Algebra.jl")
+include("../packages/Algebra/Algebra.jl")   # subpackage packages/Algebra (alcyon.Algebra)
 using .Algebra
+# public but not exported by alcyon.Algebra (Nemo exports the same names): alcyon.ZZ etc.
+using .Algebra: ZZ, QQ, Group, Ring, Field
 
 # vendored SmithNormalForm.jl (MIT, Art), used by the cones of Geometry; also available as
 # alcyon.LinearAlgebra.SmithNormalForm
@@ -19,7 +21,7 @@ include("../packages/SmithNormalForm/src/SmithNormalForm.jl")
 include("../packages/Geometry/Geometry.jl")
 using .Geometry
 
-include("LinearAlgebra.jl")
+include("../packages/LinearAlgebra/LinearAlgebra.jl")   # subpackage packages/LinearAlgebra
 using .LinearAlgebra
 
 include("Polyhedra.jl")

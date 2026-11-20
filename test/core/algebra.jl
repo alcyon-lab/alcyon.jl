@@ -1,4 +1,5 @@
-# Tests for alcyon.Algebra (src/Algebra.jl, src/Algebra/Structures.jl, src/Algebra/Symbols.jl).
+# Tests for alcyon.Algebra (packages/Algebra/Algebra.jl, structures.jl, symbols.jl, backends.jl;
+# formerly src/Algebra.jl, src/Algebra/Structures.jl, src/Algebra/Symbols.jl).
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
@@ -41,26 +42,65 @@ using alcyon
     end
 
     @testset "Operation" begin
-        # BUG: Operation's only constructor takes `properties::Tuple{typeof(OperationProperty)}`
-        # (= Tuple{DataType}) and stores it in an `Array{OperationProperty}` field. Properties
-        # are abstract types (Associative, ...), not instances, so the conversion always fails:
-        # no Operation can ever be built.
-        @test_broken (try Al.Operation(+, (Al.Associative,)) isa Al.Operation catch; false end)
-        @test_throws MethodError Al.Operation(+, (Al.Associative,))
-        # ... and more than one property is not even accepted by the signature
-        @test_throws MethodError Al.Operation(+, (Al.Associative, Al.Commutative))
-        # BUG: `is(operation, property)` is defined *inside* the struct body, so it is a local
-        # function and never becomes a binding of the module; Semigroup/Monoid/Group call it.
-        @test_broken isdefined(Al, :is)
+        # fixed in consolidation step 2: Operation took `properties::Tuple{typeof(OperationProperty)}`
+        # and stored it in an `Array{OperationProperty}` of instances (properties are abstract
+        # types), so no Operation could ever be built. It now stores the property types.
+        @test (try Al.Operation(+, (Al.Associative,)) isa Al.Operation catch; false end)
+        # (formerly pinned: @test_throws MethodError Al.Operation(+, (Al.Associative,)) and with
+        # two properties; both now build an Operation)
+        op = Al.Operation(+, (Al.Associative, Al.Commutative))
+        @test op isa Al.Operation
+        @test op(2, 3) == 5
+        @test Al.Operation(*, Al.Associative).properties == [Al.Associative]
+        # fixed in consolidation step 2: `is` was defined inside the struct body (a local
+        # function, never a binding of the module)
+        @test isdefined(Al, :is)
+        @test Al.is(op, Al.Associative) && Al.is(op, Al.Commutative) && !Al.is(op, Al.HasInverses)
     end
 
-    @testset "Semigroup / Monoid / Group (unreachable)" begin
-        # Their constructors need an Operation (impossible, see above) and call the undefined
-        # `is` with a *type* (Associative / HasInverses) and an undefined `OperationError`.
-        @test_broken isdefined(Al, :OperationError)
+    @testset "Semigroup / Monoid / Group" begin
+        # fixed in consolidation step 2: OperationError was used but not defined
+        @test isdefined(Al, :OperationError)
         @test hasmethod(Al.Semigroup, Tuple{Set,Al.Operation})
         @test hasmethod(Al.Group, Tuple{Set,Al.Operation,Al.NeutralElement})
         @test fieldnames(Al.Group) == (:set, :operation, :neutral)
         @test fieldnames(Al.Semigroup) == (:set, :operation)
+        assoc = Al.Operation(max, (Al.Associative, Al.Commutative))
+        @test Al.Semigroup(Set([1, 2, 3]), assoc) isa Al.Semigroup
+        @test_throws Al.OperationError Al.Semigroup(Set([1, 2]), Al.Operation(-, ()))
+        @test Al.Monoid(Set([0, 1, 2]), assoc, Al.Neutral(0)).neutral.element == 0
+        add = Al.Operation((a, b) -> mod(a + b, 3), (Al.Associative, Al.Commutative, Al.HasInverses))
+        @test Al.Group(Set([0, 1, 2]), add, Al.Neutral(0)) isa Al.Group
+        @test_throws Al.OperationError Al.Group(Set([0, 1, 2]), assoc, Al.Neutral(0))
+    end
+
+    @testset "wrappers of Nemo (backend)" begin
+        Nemo = Al.Nemo
+        @test Al.backend(Al.ZZ) === Nemo.ZZ
+        @test Al.backend(Al.QQ) === Nemo.QQ
+        @test Al.ZZ(3) == Nemo.ZZ(3) && Al.ZZ(3) isa Nemo.ZZRingElem
+        @test Al.QQ(1, 3) == Nemo.QQ(1, 3)
+        @test zero(Al.QQ) == 0 && one(Al.ZZ) == 1
+        R = Al.Ring(Al.ZZ)
+        @test R isa Al.AbstractRing && Al.backend(R) === Nemo.ZZ
+        @test R(5) == 5 && zero(R) == 0
+        @test Al.characteristic(R) == 0
+        @test Nemo.ZZ(2) in R
+        F = Al.Field(Al.QQ)
+        @test F isa Al.AbstractField && F(1, 2) == Nemo.QQ(1, 2)
+        @test Al.Field(Nemo.GF(7)) isa Al.Field && Al.characteristic(Al.Field(Nemo.GF(7))) == 7
+        @test_throws ArgumentError Al.Field(Al.ZZ)
+        @test_throws ArgumentError Al.Field(Nemo.ZZ)
+        @test_throws ArgumentError Al.backend(Al.Ring())
+        @test Al.Ring(Nemo.ZZ) == Al.Ring(Al.ZZ)
+        # no name clash with Nemo: ZZ and QQ are public, not exported, so a module that uses
+        # both alcyon.Algebra and Nemo sees Nemo's ZZ without ambiguity
+        @test !Base.isexported(Al, :ZZ) && Base.ispublic(Al, :ZZ) && Base.ispublic(Al, :QQ)
+        m = Module(:UsesBoth)
+        Core.eval(m, :(using alcyon.Algebra; using alcyon.Algebra.Nemo))
+        @test Core.eval(m, :(ZZ)) === Nemo.ZZ
+        @test Core.eval(m, :(NN)) === Al.NN
+        # Nemo is imported, not `using`-ed: its names do not leak into alcyon.Algebra
+        @test !isdefined(Al, :polynomial_ring) && !isdefined(Al, :fmpz)
     end
 end

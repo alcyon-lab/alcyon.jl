@@ -2,7 +2,7 @@
 # Diophantine system A x ≥ b, by MacMahon lifting, elimination of coordinates (a signed
 # combination of simplicial cones) and enumeration of fundamental parallelepipeds.
 #
-# Part of alcyon.LinearAlgebra (included by src/LinearAlgebra.jl, after alcyon.Geometry).
+# Part of alcyon.LinearAlgebra (included by packages/LinearAlgebra/LinearAlgebra.jl, after alcyon.Geometry).
 # Authors and origin:
 #  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License, see LICENSE.POGA),
 #    src/POGA.jl (PolyhedralOmega; this file is that one, moved with git mv) and
@@ -18,8 +18,8 @@
 #    `alcyon.LinearAlgebra.PolyhedralOmega` exists. `alcyon.LinearAlgebra.POGA` remains as a
 #    deprecated alias module (end of this file).
 #
-# NOTE: inside alcyon.LinearAlgebra the names Matrix, Vector, AbstractMatrix, AbstractVector
-# are the module's own placeholder types, so Base's are written Base.Matrix etc. here.
+# NOTE: until consolidation step 2 the names Matrix, Vector, AbstractMatrix, AbstractVector were
+# the module's own placeholder types inside alcyon.LinearAlgebra, hence the Base.Matrix etc. here.
 
 using ..Geometry: PolyhedralCone, CombinationOfCones, EliminateCoordinates,
     EnumerateFundamentalParallelepiped, ComputeRationalFunction, ComputeRationalFunctionStr,
