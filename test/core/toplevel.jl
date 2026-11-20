@@ -30,9 +30,17 @@ using alcyon
               alcyon.Algebra.Polynomials.RootIsolation, alcyon.Geometry, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))
     end
-    # BUG: Polyhedra exports `Fan`, but the type defined in Fan.jl is `PolyhedralFan`.
-    @test_broken isdefined(alcyon.Polyhedra, :Fan)
+    # Polyhedra exported `Fan`, but the type defined in Fan.jl was `PolyhedralFan`; `Fan` is now
+    # the deprecated name of alcyon.Geometry.PolyhedralFan.
+    @test isdefined(alcyon.Polyhedra, :Fan)   # fixed in consolidation step 3
+    @test alcyon.Polyhedra.Fan === alcyon.Polyhedra.PolyhedralFan === alcyon.Geometry.PolyhedralFan
     @test isdefined(alcyon.Polyhedra, :PolyhedralFan)
+    @test all(n -> isdefined(alcyon.Polyhedra, n), names(alcyon.Polyhedra))
+    # consolidation step 3: the polyhedra types are those of alcyon.Geometry
+    @test alcyon.Polyhedra.Polyhedron === alcyon.Geometry.Polyhedron
+    @test alcyon.Polyhedra.Polytope === alcyon.Geometry.Polytope
+    @test issubset([:Polyhedron, :Polytope, :PolyhedralFan, :normal_fan, :PolyhedralCone, :Curve],
+                   names(alcyon.Geometry))
 
     # names exported by submodules are visible in alcyon (they are `using`-ed)
     @test alcyon.ZZ === alcyon.Algebra.ZZ

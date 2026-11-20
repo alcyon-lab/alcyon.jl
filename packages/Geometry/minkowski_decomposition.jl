@@ -1,9 +1,28 @@
-"""
-    DefaultLib = CDDLib.Library(:exact)
+# Minkowski decomposition of polytopes: all Minkowski summands of an integral polytope
+# P = {x : A x ≤ b}, from the rays of its type cone U(A)_b.
+#
+# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
+#    GPL-3.0: this file is distributed under the GPL-3.0, see
+#    packages/Geometry/MinkowskiDecomposition/LICENSE; report, presentations and documentation
+#    in that folder): src/MinkowskiDecompositionPolyhedra.jl (this file is that one, moved with
+#    git mv) and src/MinkowskiDecomposition.jl (the module file: CalculateSummands and the
+#    VisualizeDecomposition stub, merged below; the module itself is now the deprecated alias
+#    alcyon.Geometry.MinkowskiDecomposition, see Geometry.jl). The helpers of src/Helpers.jl
+#    are in polyhedra_backend.jl, the chamber complex (src/ChamberComplex.jl) in
+#    chamber_complex.jl. `DefaultLib` moved to polyhedra_backend.jl.
+#  - Consolidation step 3 (2026): fixed the UndefKeywordError(:tol) of every CalculateSummands
+#    call (GetEnclosingHyperPlaneIndices); methods for alcyon's Polytope and for Polyhedra.jl
+#    polyhedra; `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`.
+#
+# The algorithm works with Polyhedra.jl polyhedra built with the library `lib` (default
+# DefaultLib = CDDLib.Library(:exact)); the alcyon-level functions at the end of the file
+# convert from and to alcyon's Polytope.
 
-Default backend library for Polyhedra.jl, if no library is specified, this will be used.
-"""
-DefaultLib = CDDLib.Library(:exact)
+export CalculateSummands, VisualizeDecomposition,
+    minkowski_decomposition, indecomposable_summands, isdecomposable
+
+# DefaultLib (from this file): see polyhedra_backend.jl
 
 
 """
@@ -95,7 +114,7 @@ function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=Default
     krCone = Polyhedra.polyhedron(conichull(kr...), lib)
     Polyhedra.intersect!(krCone, hrep(orthantCone))
     removevredundancy!(krCone)
-    krPosConeRays = collect(rays(krCone))
+    krPosConeRays = collect(Polyhedra.rays(krCone))
     rm = size(krPosConeRays, 1)
     krHalfspaces = Array{Polyhedra.HalfSpace}(undef, rm)
     for i = 1:rm
@@ -141,7 +160,14 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
     count = 0
     for i = 1:m
         hyperplane = hyperplanes[i]
-        if Polyhedra.in(face, hyperplane)
+        # consolidation step 3: fixed. `Polyhedra.in(face, hyperplane)` without the `tol`
+        # keyword throws UndefKeywordError(:tol) in Polyhedra.jl 0.9 when the coefficient types
+        # differ (here Rational{BigInt} vertices and Int hyperplanes: Polyhedra's exact
+        # `_isapprox` method needs one type, the generic one needs `tol`); this broke every
+        # CalculateSummands call. The tolerance is now passed (exact comparison for exact types).
+        T = promote_type(eltype(face), eltype(hyperplane.a), typeof(hyperplane.β))
+        tol = T <: AbstractFloat ? Base.rtoldefault(T) : zero(T)   # Polyhedra's own defaults
+        if Polyhedra.in(face, hyperplane; tol = tol)
             count += 1
             I[count] = i
         end
@@ -197,7 +223,7 @@ function BuildSummandsFromUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<
             push!(Bs, convert(Polyhedra.Array{Rational}, b))
         end
     end
-    for ray in rays(UAb)
+    for ray in Polyhedra.rays(UAb)
         poly = BuildPolyhedraPolytope(A, convert(Array{Rational}, ray.a), lib)
         pts = collect(points(poly))
         numerators = Int[]
@@ -323,3 +349,116 @@ Compute the sum of the given polytopes, the result has no redundancy.
 function CalculateSumOfSummands(summands::Array{Polyhedra.Polyhedron}, lib::Polyhedra.Library=DefaultLib)
     return Polyhedra.polyhedron(hrep(sum(summands)), lib)
 end
+
+# =============================================================================================
+# from MinkowskiDecomposition (İsmail Tapan), src/MinkowskiDecomposition.jl (the module file)
+# =============================================================================================
+
+"""
+    CalculateSummands(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
+
+Compute all Minkowski Decompositions of a given, integral d-dimensional polytope ``P = {x ∈ R^d : Ax ≤ b}``
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+
+# Keyword Arguments
+- `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
+
+Also (consolidation step 3): `CalculateSummands(p::Polyhedra.Polyhedron[, lib])` (a full-dimensional
+Polyhedra.jl polytope) and `CalculateSummands(P::Polytope; lib, ignoreScaling)` (alcyon's
+Polytope; the summands are then Polytopes).
+"""
+function CalculateSummands(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
+    uab = BuildUAb(A, b, lib, ignoreScaling=ignoreScaling)
+    summands = BuildSummandsFromUAb(A, b, uab, lib, ignoreScaling=ignoreScaling)
+    return summands
+end
+
+"""
+    VisualizeDecomposition(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
+
+Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d polytopes.
+The result figure is contains the input polytope, summand polytopes and the sum of the summands.
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d`` where ``d <= 4``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+
+# Keyword Arguments
+- `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
+"""
+# alcyon integration: the method (Makie plotting) is defined in ext/AlcyonGLMakieExt.jl and becomes
+# available after `using GLMakie`.
+function VisualizeDecomposition end
+
+# =============================================================================================
+# alcyon's Polytope and Polyhedra.jl polyhedra (consolidation step 3)
+# =============================================================================================
+
+# the integral facet system (A, b) of a full-dimensional polytope: rows primitive integer
+function _integral_facet_system(P::HVPolyhedron)
+    isbounded(P) || throw(ArgumentError("the Minkowski decomposition needs a polytope"))
+    dim(P) == ambient_dimension(P) || throw(ArgumentError(
+        "the Minkowski decomposition needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
+    fs = facets(P)
+    rows = Vector{BigInt}[]
+    rhs = Rational{BigInt}[]
+    for (a, β) in fs
+        aq = _exact.(a)
+        r = _primitive_integer(aq)
+        k = findfirst(!iszero, aq)
+        push!(rows, r)
+        push!(rhs, _exact(β) * r[k] / aq[k])
+    end
+    A = Matrix{Int}(_rows(rows, ambient_dimension(P), BigInt))
+    b = all(isinteger, rhs) ? Vector{Int}(rhs) : Vector{Rational{Int}}(rhs)
+    return A, b
+end
+
+function _integral_facet_system(p::Polyhedra.Polyhedron)
+    return _integral_facet_system(Polytope(p))
+end
+
+CalculateSummands(p::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false) =
+    CalculateSummands(_integral_facet_system(p)..., lib; ignoreScaling=ignoreScaling)
+
+function CalculateSummands(P::Polytope; lib::Polyhedra.Library=library(P), ignoreScaling::Bool=false)
+    summands = CalculateSummands(_integral_facet_system(P)..., lib; ignoreScaling=ignoreScaling)
+    return [Polytope(s) for s in summands]
+end
+
+"""
+    minkowski_decomposition(P::Polytope; lib = library(P)) -> Vector{Polytope}
+
+A Minkowski decomposition of the full-dimensional polytope P: polytopes whose Minkowski sum is
+P (`sum(minkowski_decomposition(P)) == P`). They are the indecomposable summands (the rays of
+the type cone U(A)_b) scaled to fit, together with the translations (points) needed; computed
+by `CalculateSummands` (MinkowskiDecomposition, İsmail Tapan).
+"""
+minkowski_decomposition(P::Polytope; lib::Polyhedra.Library=library(P)) = CalculateSummands(P; lib)
+
+"""
+    indecomposable_summands(P::Polytope; lib = library(P)) -> Vector{Polytope}
+
+The Minkowski indecomposable summands of the full-dimensional polytope P, up to translation and
+dilation: one polytope of positive dimension for each ray of the type cone U(A)_b (the
+indecomposable summands of P are segments and triangles in the plane). Every Minkowski summand
+of P is a sum of dilates of these, e.g. a hexagon with three pairs of parallel edges has the
+three segments and the two triangles as indecomposable summands (it is the sum of the three
+segments, and also of the two triangles).
+"""
+function indecomposable_summands(P::Polytope; lib::Polyhedra.Library=library(P))
+    return [S for S in CalculateSummands(P; lib, ignoreScaling=true) if dim(S) > 0]
+end
+
+"""
+    isdecomposable(P::Polytope; lib = library(P))
+
+Whether the full-dimensional polytope P is a Minkowski sum of polytopes that are not dilates
+and translates of P (whether it has more than one indecomposable summand).
+"""
+isdecomposable(P::Polytope; lib::Polyhedra.Library=library(P)) = length(indecomposable_summands(P; lib)) > 1

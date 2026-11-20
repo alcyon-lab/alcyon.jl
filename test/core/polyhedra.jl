@@ -1,6 +1,8 @@
-# Tests for alcyon.Polyhedra (src/Polyhedra.jl, which includes packages/Geometry/
-# Polyhedron.jl, Polytope.jl, Fan.jl, AbstractPolyhedralComplex.jl, and re-exports Vertex, Ray
-# and the cones of alcyon.Geometry).
+# Tests for alcyon.Polyhedra (formerly src/Polyhedra.jl, which included packages/Geometry/
+# Polyhedron.jl, Polytope.jl, Fan.jl, AbstractPolyhedralComplex.jl, and re-exported Vertex, Ray
+# and the cones of alcyon.Geometry). Consolidation step 3: all these types are in
+# alcyon.Geometry (polyhedra.jl, polytopes.jl, fans.jl); alcyon.Polyhedra is a deprecated alias
+# module (packages/Geometry/compat.jl) and the tests below go through it.
 #
 # Consolidation step 1: alcyon's Ray (Point/Vertex fields) and Cone were merged with POGA's into
 # alcyon.Geometry.Ray (plain vectors) and alcyon.Geometry.PolyhedralCone (packages/Geometry/
@@ -30,12 +32,17 @@ coords(r::P.Ray) = r.direction
             @test T <: P.ConeProperty
         end
         @test isabstracttype(P.AbstractCone)
-        @test P.Polyhedron(nothing, nothing, nothing, nothing, nothing) isa P.Polyhedron
-        @test P.Polytope(nothing, nothing, nothing).vertices === nothing
+        # consolidation step 3: Polyhedron and Polytope are no longer empty skeletons built from
+        # `nothing`s (Polyhedron(nothing, ...), Polytope(nothing, nothing, nothing)); they are
+        # built from an H- or V-representation, and their fields vertices, inequalities, ...
+        # are caches that stay `nothing` until computed (tested in packages/Geometry/test/).
+        @test P.Polyhedron([[0, 0]]) isa P.Polyhedron
+        @test P.Polytope(reshape([1, -1], 2, 1), [1, 0]; check = false).vertices === nothing
+        @test P.Polytope <: P.AbstractPolyhedron && P.Polyhedron{Int} <: P.AbstractPolyhedron
         @test P.PolyhedralFan() isa P.AbstractPolyhedralComplex
-        # BUG: normal_fan(::Polytope) is an empty stub; it returns nothing, which fails the
+        # normal_fan(::Polytope) was an empty stub; it returned nothing, which failed the
         # declared return type ::PolyhedralFan.
-        @test_broken (try P.normal_fan(P.Polytope(nothing, nothing, nothing)) isa P.PolyhedralFan catch; false end)
+        @test (try P.normal_fan(P.Polytope([[0, 0], [1, 0], [0, 1]])) isa P.PolyhedralFan catch; false end)   # fixed in consolidation step 3
     end
 
     @testset "Vertex" begin

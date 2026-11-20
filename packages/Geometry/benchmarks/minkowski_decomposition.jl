@@ -1,4 +1,12 @@
-using MinkowskiDecomposition
+# Benchmarks of the Minkowski decomposition (CalculateSummands), from MinkowskiDecomposition (İsmail Tapan,
+# https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0, see
+# packages/Geometry/MinkowskiDecomposition/LICENSE). Standalone script, not loaded by alcyon.
+# Consolidation step 3: moved from packages/Geometry/MinkowskiDecomposition/ (git mv); the
+# package MinkowskiDecomposition is now part of alcyon.Geometry and reached through the
+# deprecated alias module alcyon.Geometry.MinkowskiDecomposition. Needs, besides alcyon, the
+# packages loaded below (not dependencies of alcyon).
+using alcyon
+using alcyon.Geometry.MinkowskiDecomposition
 using BenchmarkTools
 
 using CDDLib

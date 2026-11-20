@@ -3,6 +3,8 @@
 # Components that need other environments have their own suites:
 #   test/jl.sh --project=test/ml_optimal_method  test/ml_optimal_method/runtests.jl
 #   test/jl.sh --project=test/minkdecomp         test/minkdecomp/runtests.jl
+#     (the alternative Minkowski decomposition / chamber complex of XLVII-47 in
+#      packages/Geometry/alternatives/, tests in packages/Geometry/alternatives/test/)
 # The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl; they are
 # run from here. The newer ones (moved from modules/) each run in a fresh module, so that their
 # top-level definitions do not collide.
@@ -35,10 +37,8 @@ end
             ("Algebra.Polynomials", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
-            ("Geometry (cones)", "Geometry"),
-            ("Geometry.MinkowskiDecomposition", "Geometry/MinkowskiDecomposition"),
+            ("Geometry (cones, polyhedra, fans, Minkowski decomposition, curves, PTOPO)", "Geometry"),
             ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),
-            ("Geometry.PTOPO", "Geometry/PTOPO"),
             ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
             ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
             ("ComputationGraphs.CompGraphEditor", "ComputationGraphs/CompGraphEditor"),

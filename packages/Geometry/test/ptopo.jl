@@ -1,5 +1,8 @@
 # Tests for the Julia port of PTOPO (Maple) by Christina Katsamaki,
 # https://github.com/zafeirakopoulos/PTOPO.
+# Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv); the curve
+# code is in packages/Geometry/curves.jl (alcyon.Geometry), the topology in ptopo.jl
+# (alcyon.Geometry.PTOPO, which re-exports the curve names); tests of that split at the end.
 using Test
 # alcyon integration: test the in-tree subpackage through the alcyon module path
 using alcyon
@@ -134,6 +137,19 @@ end
     c = parametrization([t, t^2, t^3], [1, 1, 1]; verbose = false)
     @test c.n == 3 && is_proper(c)
     @test_throws ErrorException topology(c)
+end
+
+@testset "curves in alcyon.Geometry (consolidation step 3)" begin
+    G = alcyon.Geometry
+    @test PTOPO.Curve === G.Curve && PTOPO.parametrization === G.parametrization
+    @test PTOPO.make_proper === G.make_proper && PTOPO.mgcd === G.mgcd
+    @test PTOPO.is_proper === G.is_proper && PTOPO.example === G.example
+    @test issubset([:Curve, :parametrization, :is_proper, :make_proper], names(G))
+    c = G.parametrization([t^2 - 1, t^3 - t], [1, 1]; verbose = false)
+    @test c isa G.Curve && G.is_proper(c) && G.get_phi(c) == [(t^2 - 1, MPoly(1)), (t^3 - t, MPoly(1))]
+    # a non-proper parametrization (t -> t^2) is made proper on construction
+    d = G.parametrization([t^2, t^4 + 1], [1, 1]; verbose = false)
+    @test G.is_proper(d) && maximum(degree(f, :t) for (f, _) in G.get_phi(d)) == 2
 end
 
 end

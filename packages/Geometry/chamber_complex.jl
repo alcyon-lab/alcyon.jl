@@ -1,3 +1,20 @@
+# The chamber complex of a matrix A: the common refinement of the type cones U(A)_b of the
+# polytopes {x : A x ≤ b}, as cones in the space of right-hand sides b.
+#
+# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
+#    GPL-3.0: this file is distributed under the GPL-3.0, see
+#    packages/Geometry/MinkowskiDecomposition/LICENSE): src/ChamberComplex.jl (this file is that
+#    one, moved with git mv). Uses BuildUAb / BuildPolyhedraPolytope (minkowski_decomposition.jl)
+#    and the cone helpers of src/Helpers.jl (polyhedra_backend.jl).
+#  - Consolidation step 3 (2026): `chamber_complex` for alcyon's Polytope / matrices, returning
+#    alcyon Polyhedra.
+#
+# An alternative implementation of the chamber complex (XLVII-47, alcyon-lab minkDecomp
+# branch; needs Oscar, not loaded) is in packages/Geometry/alternatives/.
+
+export ChamberComplex, chamber_complex
+
 function FindOuterFeasibleBs(A::Polyhedra.Matrix{<:Real}, uab::Polyhedra.Polyhedron)
     newBs = []
     startPoint = SelectPointInsideCone(uab)
@@ -123,3 +140,30 @@ function ChamberComplex(points::Vector{Vector{T}}, lib::Polyhedra.Library=Defaul
     poly = Polyhedra.polyhedron(Polyhedra.convexhull(points...), lib)
     return ChamberComplex(poly, lib)
 end
+
+# =============================================================================================
+# alcyon's types (consolidation step 3)
+# =============================================================================================
+
+"""
+    chamber_complex(P::Polytope; lib = library(P)) -> Vector{Polyhedron}
+    chamber_complex(A::AbstractMatrix, b::AbstractVector; lib = DefaultLib)
+    chamber_complex(A::AbstractMatrix; lib = DefaultLib)
+
+The chambers computed by `ChamberComplex` (MinkowskiDecomposition, İsmail Tapan) for the
+integral facet normals A of P (and its right-hand side b; without b a b is chosen): cones in the
+space R^m of right-hand sides. Starting from the type cone U(A)_b of b (with the rays that only
+produce translations removed, `BuildCleanUAb`), the walk crosses each facet of a computed cone
+and adds the type cone found there unless it lies in a computed one; cones contained in others
+are dropped at the end. Each chamber is returned as an alcyon Polyhedron (a cone with vertex 0).
+(For the unit square this is one 2-dimensional cone in R^4; the walk reproduces the original
+algorithm, whose completeness was not checked independently.)
+"""
+function chamber_complex(P::Polytope; lib::Polyhedra.Library=library(P))
+    A, b = _integral_facet_system(P)
+    return chamber_complex(A, b; lib)
+end
+chamber_complex(A::AbstractMatrix, b::AbstractVector; lib::Polyhedra.Library=DefaultLib) =
+    [Polyhedron(c; lib) for c in ChamberComplex(Matrix(A), Vector(b), lib)]
+chamber_complex(A::AbstractMatrix; lib::Polyhedra.Library=DefaultLib) =
+    [Polyhedron(c; lib) for c in ChamberComplex(Matrix(A), lib)]

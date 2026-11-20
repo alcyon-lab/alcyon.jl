@@ -32,7 +32,9 @@ using .Geometry
 include("../packages/LinearAlgebra/LinearAlgebra.jl")   # subpackage packages/LinearAlgebra
 using .LinearAlgebra
 
-include("Polyhedra.jl")
+# alcyon.Polyhedra: deprecated alias module of the polyhedra of alcyon.Geometry (formerly
+# src/Polyhedra.jl; consolidation step 3)
+include("../packages/Geometry/compat.jl")
 using .Polyhedra
 
 include("Combinatorics.jl")

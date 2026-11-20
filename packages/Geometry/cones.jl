@@ -332,13 +332,29 @@ end
 """
     hrepresentation(cone) -> (A, b, e)
 
-The H-representation `{x : A x ≥ b}` (`e[i] == false`: row i strict) of a full-dimensional
-simplicial cone, computed on first use and cached in the cone.
+The H-representation `{x : A x ≥ b}` (`e[i] == false`: row i strict), computed on first use
+and cached in the cone. Full-dimensional simplicial cones (also half-open ones) are inverted
+exactly; other closed cones are converted with the Polyhedra.jl backend of `Polyhedron`
+(consolidation step 3; the rows are then irredundant, equations appear as two rows).
 """
 function hrepresentation(cone::PolyhedralCone{T}) where {T}
-    if cone.A === nothing
-        issimplicial(cone) && isfulldimensional(cone) || throw(ArgumentError(
-            "the H-representation is only computed for full-dimensional simplicial cones"))
+    if cone.A === nothing && !(issimplicial(cone) && isfulldimensional(cone))
+        # consolidation step 3: other closed cones through the Polyhedra.jl backend
+        any(cone.openness) && throw(ArgumentError(
+            "the H-representation of a half-open cone is only computed for full-dimensional simplicial cones"))
+        P = Polyhedron(cone)
+        A, b, C, d = hrepresentation(P)                 # A x ≤ b, C x = d
+        rows = vcat(_vectors(-A, eltype(P)), _vectors(C, eltype(P)), _vectors(-C, eltype(P)))
+        rhs = vcat(-b, d, -d)
+        Aq = isempty(rows) ? zeros(Rational{BigInt}, 0, ambient_dimension(cone)) :
+             _exact_matrix(_rows(rows, ambient_dimension(cone), eltype(P)))
+        # primitive integer rows, b scaled along
+        scaled = [(r = Aq[i, :]; s = _primitive_integer(r); k = findfirst(!iszero, r);
+                   (s, k === nothing ? _exact(rhs[i]) : _exact(rhs[i]) * s[k] / r[k])) for i in 1:size(Aq, 1)]
+        cone.A = isempty(scaled) ? zeros(T, 0, ambient_dimension(cone)) : Matrix{T}(_rows([x[1] for x in scaled], ambient_dimension(cone), BigInt))
+        cone.b = T[x[2] for x in scaled]
+        cone.e = fill(true, length(scaled))
+    elseif cone.A === nothing
         V = _exact_matrix(vrep_matrix(cone))
         W = inv(V)                                    # λ = W (x - apex)
         rows = [_primitive_integer(W[i, :]) for i in 1:size(W, 1)]
@@ -415,6 +431,9 @@ function _property!(f, cone::PolyhedralCone, P::DataType)
 end
 
 _ray_rank(cone::PolyhedralCone) = isempty(cone.rays) ? 0 : _rank(_exact_matrix(vrep_matrix(cone)))
+
+"""    dim(cone)  the dimension of the cone (the rank of its rays; consolidation step 3)"""
+dim(cone::PolyhedralCone) = _ray_rank(cone)
 
 "whether the rays of the cone are linearly independent"
 issimplicial(cone::PolyhedralCone) = _property!(cone, simplicial) do
@@ -968,3 +987,25 @@ function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
 end
 
 Symbolic.substitute(cone::PolyhedralCone, subs) = substitute_cone(cone, subs)
+
+# =============================================================================================
+# Containment (consolidation step 3); the conversions between cones and polyhedra,
+# Polyhedron(cone) and PolyhedralCone(P::Polyhedron), are in polyhedra.jl
+# =============================================================================================
+
+"""
+    x in cone
+
+Whether the point `x` lies in the cone. Closed cones are tested with the Polyhedra.jl backend
+(`x in Polyhedron(cone)`); half-open cones must be full-dimensional and simplicial (exact
+coordinates λ = V⁻¹ (x - apex): λ_j ≥ 0, and λ_j > 0 for the open rays).
+"""
+function Base.in(x::AbstractVector, cone::PolyhedralCone)
+    length(x) == ambient_dimension(cone) ||
+        throw(DimensionMismatch("point of length $(length(x)) in a cone of R^$(ambient_dimension(cone))"))
+    any(cone.openness) || return x in Polyhedron(cone)
+    issimplicial(cone) && isfulldimensional(cone) || throw(ArgumentError(
+        "containment in a half-open cone is only implemented for full-dimensional simplicial cones"))
+    λ = inv(_exact_matrix(vrep_matrix(cone))) * (_exact.(x) - _exact.(cone.apex))
+    return all(j -> cone.openness[j] ? λ[j] > 0 : λ[j] >= 0, eachindex(λ))
+end

@@ -1,8 +1,16 @@
-# Tests for src/ChamberComplex/ChamberComplex.jl and src/MinkowskiDecomp/*.jl
-# (alcyon-lab branch minkDecomp). Original author: XLVII-47
+# Tests for the alternative Minkowski decomposition / chamber complex of XLVII-47 (alcyon-lab
+# branch minkDecomp): packages/Geometry/alternatives/ChamberComplex.jl and
+# packages/Geometry/alternatives/{MinkowskiDecomposition,MinDecompChamber}.jl (formerly
+# src/ChamberComplex/ and src/MinkowskiDecomp/; this file was test/minkdecomp/runtests.jl,
+# moved in consolidation step 3). Original author: XLVII-47.
 #
-# Run:   test/jl.sh --project=test/minkdecomp test/minkdecomp/runtests.jl
+# Run (own test environment, test/minkdecomp/Project.toml; test/minkdecomp/runtests.jl
+# includes this file):
+#        test/jl.sh --project=test/minkdecomp test/minkdecomp/runtests.jl
 #
+# The files are not loaded by alcyon (ChamberComplex.jl defines methods of Base.issubset on
+# Polyhedra.jl types, i.e. type piracy, and a function `last` shadowing Base.last); they are
+# included into a sandbox module here.
 # ChamberComplex.jl needs Polyhedra, CDDLib, AbstractAlgebra, Combinatorics (this env).
 # MinkowskiDecomp/*.jl needs Oscar, which is NOT installed (too heavy for the test machine),
 # so that part is recorded as @test_broken below.
@@ -12,10 +20,10 @@ using LinearAlgebra
 using Polyhedra
 import CDDLib
 
-const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+const ALTERNATIVES = normpath(joinpath(@__DIR__, ".."))   # packages/Geometry/alternatives
 
 module ChamberSandbox
-    include(joinpath(Main.ROOT, "src", "ChamberComplex", "ChamberComplex.jl"))
+    include(joinpath(Main.ALTERNATIVES, "ChamberComplex.jl"))
 end
 const CC = ChamberSandbox
 
