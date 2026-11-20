@@ -52,9 +52,8 @@ function fillRationalRootData(dict, degree, repeat)
     end
     return count
 end
-function serializeCoefficientVector(cfs)
-    return join(map(item -> string(item), cfs), ", ")
-end
+# serializeCoefficientVector(cfs) was a copy of PolynomialUtility.serializeVector (reorganization by
+# concept: the library function is called instead)
 function deserializeCoefficientVector(cfs)
     return map(i -> parse(BigInt, strip(i)), split(cfs, ","))
 end
@@ -340,11 +339,11 @@ function tryAddToDict(dict, cfs, type)
         v = get(di, ds, 0)
         if v != 0
             if (length(v) < pars["count"])
-                push!(v, serializeCoefficientVector(cfs))
+                push!(v, PolynomialUtility.serializeVector(cfs))
                 return true
             end
         else
-            di[ds] = [serializeCoefficientVector(cfs)]
+            di[ds] = [PolynomialUtility.serializeVector(cfs)]
             return true
         end
         return false
