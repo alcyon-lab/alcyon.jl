@@ -1,3 +1,7 @@
+# The extended euclidean algorithm (`bezout`). Part of the vendored SmithNormalForm.jl by Art (wildart),
+# https://github.com/wildart/SmithNormalForm.jl, MIT License (see SmithNormalForm.jl and
+# LICENSE.md); unchanged, moved from packages/SmithNormalForm/src/ in consolidation step 5.
+
 """
 Calculates Bézout coefficients (see `gcdx`)
 """

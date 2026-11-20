@@ -1,3 +1,14 @@
+# Computation graphs: `CompGraph`, reading the editor's JSON graph files (`generate_graph`,
+# `update_graph`, `add_to_graph`), writing them (`graph_to_file`, `graph_to_json`,
+# `graph_to_edges`, `graph_to_op`, `graph_to_str`), the graph library (`loaded_graphs`) and
+# Python code generation (`graph_to_code`, `operation`, `recursive_traverse`).
+#
+# Part of alcyon.ComputationGraphs (module file packages/ComputationGraphs/ComputationGraphs.jl).
+# Author: Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs, 2023:
+# src/json_to_graph.jl). The file was packages/ComputationGraphs/CompGraphEditor/src/
+# json_to_graph.jl until consolidation step 5 (2026), moved with git mv; the graph library
+# path is assets/loaded/ (was loaded/ next to src/).
+
 import JSON
 import Graphs
 import DataStructures
@@ -386,7 +397,7 @@ function graph_to_code(graph::CompGraph, name = "graph_function")
     while isempty(toCompile) == false
         item = pop!(toCompile)
         #print(item)
-        path= joinpath(@__DIR__, "..", "loaded", item)   # alcyon integration: was CWD-relative "loaded/"*item
+        path= joinpath(@__DIR__, "assets", "loaded", item)   # alcyon integration: was CWD-relative "loaded/"*item; the library is assets/loaded/ since consolidation step 5
         #print(path)
         str = str *"\n\n"* graph_to_code(generate_graph(path),item[1:length(item)-5])
     end

@@ -1,3 +1,7 @@
+# The smith normal form elimination (`snf`, row / column operations). Part of the vendored SmithNormalForm.jl by Art (wildart),
+# https://github.com/wildart/SmithNormalForm.jl, MIT License (see SmithNormalForm.jl and
+# LICENSE.md); unchanged, moved from packages/SmithNormalForm/src/ in consolidation step 5.
+
 # Smith Normal Form
 
 function divisable(y::R, x::R ) where {R}

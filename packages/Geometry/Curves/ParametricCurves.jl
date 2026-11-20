@@ -24,7 +24,8 @@
 #    former curves.jl merged in (so `git log --follow -C` / `git blame -C -C` find both); the
 #    module wrapper of PTOPO is gone, the functions are part of alcyon.Geometry.Curves;
 #    mgcd, content(p, v) and normalize are in alcyon.Algebra.Polynomials; draw and draw_svg
-#    are in drawing.jl (they move to alcyon.Visualization in step 5).
+#    were in drawing.jl, since consolidation step 5 in alcyon.Visualization
+#    (packages/Visualization/curves.jl).
 #    alcyon.Geometry.PTOPO remains as a deprecated alias module (Geometry.jl).
 #
 # The functions are moved unchanged.

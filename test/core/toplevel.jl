@@ -10,7 +10,8 @@ using alcyon
 @testset "alcyon: package and submodules" begin
     @test alcyon isa Module
     for m in (:Symbolic, :Symbolics, :Algebra, :Arithmetic, :LinearAlgebra, :Geometry, :Polyhedra,
-              :Combinatorics, :Optimization, :Citation, :AI)
+              :Combinatorics, :Visualization, :Optimization, :Citation, :MathData,
+              :ComputationGraphs, :AI)
         @test isdefined(alcyon, m)
         @test getfield(alcyon, m) isa Module
     end
@@ -27,9 +28,13 @@ using alcyon
     @test :Autoencoder2 in names(alcyon.AI)
     # every exported name of every submodule is actually defined ...
     for m in (alcyon.Symbolic, alcyon.Algebra, alcyon.Arithmetic, alcyon.Algebra.Polynomials,
-              alcyon.Algebra.Polynomials.RootIsolation, alcyon.Geometry, alcyon.AI)
+              alcyon.Algebra.Polynomials.RootIsolation, alcyon.Geometry, alcyon.Visualization,
+              alcyon.ComputationGraphs, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))
     end
+    # consolidation step 5: the vendored SmithNormalForm.jl lives in packages/LinearAlgebra
+    @test alcyon.LinearAlgebra.SmithNormalForm === alcyon.SmithNormalForm
+    @test isdefined(alcyon.LinearAlgebra.SmithNormalForm, :smith)
     # Polyhedra exported `Fan`, but the type defined in Fan.jl was `PolyhedralFan`; `Fan` is now
     # the deprecated name of alcyon.Geometry.PolyhedralFan.
     @test isdefined(alcyon.Polyhedra, :Fan)   # fixed in consolidation step 3
@@ -58,7 +63,11 @@ using alcyon
     @test alcyon.b == [1, 2, 3]
     @test alcyon.e == [true, true, true]
 
-    # Combinatorics / Optimization are placeholders
+    # Combinatorics / Optimization are placeholders (Optimization: packages/Optimization/test)
     @test isabstracttype(alcyon.Combinatorics.AbstractComplex)
-    @test setdiff(names(alcyon.Optimization; all = true), [:Optimization, :eval, :include]) == []
+    # (consolidation step 5: the module has a docstring, which adds a ##meta# binding)
+    @test filter(n -> !startswith(string(n), "#"),
+                 setdiff(names(alcyon.Optimization; all = true), [:Optimization, :eval, :include])) == []
+    # the source tree: src/ holds only the entry point (consolidation step 5)
+    @test readdir(joinpath(pkgdir(alcyon), "src")) == ["alcyon.jl"]
 end

@@ -1,11 +1,13 @@
 # Package extension of alcyon, loaded when Genie is loaded next to alcyon (`using alcyon, Genie`).
 #
-# Holds the Genie web server of alcyon.ComputationGraphs.CompGraphEditor (Haktan Bilgehan
-# Dilber, alcyon-lab/alcyon.jl branch ComputationGraphs): the body of `startEditor()`, moved
-# here from packages/ComputationGraphs/CompGraphEditor/src/CompGraphEditor.jl so that alcyon
-# itself does not depend on Genie. Paths to the editor's own files (src/editor.html,
-# src/empty.json, loaded/) are now relative to the subpackage folder instead of the working
-# directory; uploaded files and payload.txt are still written to the working directory.
+# Holds the Genie web server of alcyon.ComputationGraphs (Haktan Bilgehan Dilber,
+# alcyon-lab/alcyon.jl branch ComputationGraphs): the body of `startEditor()`, moved here
+# from packages/ComputationGraphs/CompGraphEditor/src/CompGraphEditor.jl (since consolidation
+# step 5 packages/ComputationGraphs/editor.jl holds the stub) so that alcyon itself does not
+# depend on Genie. Paths to the editor's own files (assets/editor.html, assets/empty.json,
+# assets/loaded/; they were src/editor.html, src/empty.json, loaded/ of the subpackage) are
+# relative to the assets folder instead of the working directory; uploaded files and
+# payload.txt are still written to the working directory.
 module AlcyonGenieExt
 
   import JSON
@@ -16,18 +18,18 @@ module AlcyonGenieExt
   using Genie.Router
   using Genie.Renderer, Genie.Renderer.Html, Genie.Renderer.Json, Genie.Requests
 
-  using alcyon.ComputationGraphs.CompGraphEditor: CompGraphEditor, EDITOR_DIR, CompGraph,
+  using alcyon.ComputationGraphs: ComputationGraphs, ASSETS_DIR, CompGraph,
       generate_graph, update_graph, add_to_graph, graph_to_code, graph_to_json, graph_to_file,
       graph_to_edges, graph_to_op, loaded_graphs
 
-  function CompGraphEditor.startEditor()
+  function ComputationGraphs.startEditor()
 
 
 
     global cGraph = CompGraph()
 
 
-    f = open(joinpath(EDITOR_DIR, "src", "editor.html"), "r")   # alcyon integration: was CWD-relative
+    f = open(joinpath(ASSETS_DIR, "editor.html"), "r")   # alcyon integration: was CWD-relative
         editorString=read(f,String)
         close(f)
 
@@ -108,10 +110,10 @@ module AlcyonGenieExt
     end
 
     route("/lib") do
-      dir = readdir(joinpath(EDITOR_DIR, "loaded"))   # alcyon integration: was CWD-relative
+      dir = readdir(joinpath(ASSETS_DIR, "loaded"))   # alcyon integration: was CWD-relative
       toadd=""
       for elem in dir
-        if !isdir(joinpath(EDITOR_DIR, "loaded", elem))   # alcyon integration: was CWD-relative
+        if !isdir(joinpath(ASSETS_DIR, "loaded", elem))   # alcyon integration: was CWD-relative
             toadd=toadd*elem*"<br>"
         end
       end
@@ -120,7 +122,7 @@ module AlcyonGenieExt
       html(lib*toadd)
     end
     route("/lib", method = POST) do
-      cd(joinpath(EDITOR_DIR, "loaded")) do   # alcyon integration: was cd("loaded") ... cd("..")
+      cd(joinpath(ASSETS_DIR, "loaded")) do   # alcyon integration: was cd("loaded") ... cd("..")
       if infilespayload(:yourfile)
         write(filespayload(:yourfile))
       end
@@ -139,7 +141,7 @@ module AlcyonGenieExt
         global isFileUploaded=1
         Threads.unlock(lock)
       else
-        global cGraph = generate_graph(joinpath(EDITOR_DIR, "src", "empty.json"))   # alcyon integration: was CWD-relative
+        global cGraph = generate_graph(joinpath(ASSETS_DIR, "empty.json"))   # alcyon integration: was CWD-relative
         global isFileUploaded=1
         Threads.unlock(lock)
       end
@@ -214,7 +216,7 @@ module AlcyonGenieExt
     end
 
     route("/library.json") do
-      loaded_graphs(joinpath(EDITOR_DIR, "loaded"))   # alcyon integration: was CWD-relative
+      loaded_graphs(joinpath(ASSETS_DIR, "loaded"))   # alcyon integration: was CWD-relative
     
     end
 

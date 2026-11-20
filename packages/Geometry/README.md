@@ -4,22 +4,26 @@ Module file: `Geometry.jl`.
 
 | File / folder | Contents |
 |---|---|
-| `Point.jl`, `Line.jl`, `Vertex.jl` | points, lines, vertices |
-| `AbstractPolyhedron.jl` | the abstract polyhedron type |
+| `points.jl`, `lines.jl`, `vertices.jl` | points, lines, vertices (were `Point.jl`, `Line.jl`, `Vertex.jl` until consolidation step 5) |
+| `abstract_polyhedra.jl` | the abstract polyhedron type (was `AbstractPolyhedron.jl`) |
 | `cones.jl` | polyhedral cones: `Ray`, `PolyhedralCone{T}`, `CombinationOfCones`; `flip`, `flip!`, `isforward`, `primitive`, `vrep_matrix`, `hrepresentation`, `issimplicial`, `ispointed`, `isfulldimensional`, `dim`, `x in cone`, `EliminateLastCoordinate`, `EliminateCoordinates`, `EnumerateFundamentalParallelepiped`, `generating_function` (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), `ComputeRationalFunction`, `ComputeRationalFunctionStr` (compatibility wrappers giving POGA's outputs), `substitute_cone` |
 | `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; helpers on Polyhedra.jl cones (from MinkowskiDecomposition) |
 | `polyhedra.jl` | `Polyhedron{T}`, `Polytope{T}` (`AbstractPolytope`): construction from H/V, lazy conversion, `vertices`, `rays`, `lines`, `inequalities`, `equations`, `hrepresentation`, `vrepresentation`, `dim`, `ambient_dimension`, `isbounded`, `ispointed`, `isempty`, `facets`, `nfacets`, `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, `translate`, dilation `λ * P`, `backend`, `library`; `Polyhedron(cone)`, `PolyhedralCone(P)` |
 | `polytopes.jl` | `faces(P, k)`, `f_vector(P)` |
 | `fans.jl` | `AbstractPolyhedralComplex`, `PolyhedralFan{T}`, `maximal_cones`, `normal_fan(P)` |
-| `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): `CalculateSummands`, `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`, `VisualizeDecomposition` (with `using GLMakie`, extension `ext/AlcyonGLMakieExt.jl`) |
+| `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): `CalculateSummands`, `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`; `VisualizeDecomposition` is deprecated and forwards to `alcyon.Visualization` (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
 | `chamber_complex.jl` | `ChamberComplex` (Polyhedra.jl cones), `chamber_complex` (alcyon Polyhedra) |
-| `Curves/` | nested module `alcyon.Geometry.Curves` (own README and tests): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder), drawing (`drawing.jl`, moves to `alcyon.Visualization` in step 5) |
+| `Curves/` | nested module `alcyon.Geometry.Curves` (own README and tests): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`) |
 | `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `README.md`, `LICENSE` (GPL-3.0), `docs/`, `report/`, `presentations/` |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own README and tests) |
 | `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
-| `scripts/` | `minkowski_decomposition_gui.jl` (GLMakie GUI, standalone) |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
+
+Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski
+decompositions; SVG output, GLMakie figures) is `alcyon.Visualization`
+(`packages/Visualization`, consolidation step 5); İsmail Tapan's GLMakie GUI of the Minkowski
+decomposition is `packages/Visualization/scripts/minkowski_decomposition_gui.jl`.
 
 `alcyon.Geometry.GFPolyhedraArithmetic` is, since consolidation step 4, a deprecated alias module
 of GFPolyhedraArithmetic, whose code moved to `alcyon.Combinatorics` (`packages/Combinatorics`)
@@ -27,7 +31,9 @@ and `alcyon.Algebra.Polynomials` (sparse interpolation); it is bound here by `sr
 
 `alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module that re-exports the old
 API of the MinkowskiDecomposition package (`CalculateSummands`, `ChamberComplex`,
-`VisualizeDecomposition`, `BuildPolyhedraPolytope`, `DefaultLib`, ...).
+`VisualizeDecomposition`, `BuildPolyhedraPolytope`, `DefaultLib`, ...). `alcyon.Geometry.PTOPO`
+is the deprecated alias module of the PTOPO port (now `Curves/`, and `alcyon.Visualization` for
+`draw`, `draw_svg`).
 
 ## Cones
 
@@ -83,9 +89,9 @@ graduation project are in `MinkowskiDecomposition/`.
 `alcyon.Geometry.Curves` (`Curves/`, since consolidation step 4): `Curve` (= `ParametricCurve`)
 is a rational parametric curve `t -> (p_i(t)/q_i(t))_i`, made proper on construction
 (`parametrization`); the PTOPO port (parametric curve topology; Christina Katsamaki) computes
-the topology of plane curves (`topology`, `draw`, ...); `ImplicitCurve` is a placeholder for
-implicit curves. `alcyon.Geometry` re-exports the curve names; `alcyon.Geometry.PTOPO` is a
-deprecated alias module. See `Curves/README.md`.
+the topology of plane curves (`topology`, ...; drawn by `alcyon.Visualization.draw`);
+`ImplicitCurve` is a placeholder for implicit curves. `alcyon.Geometry` re-exports the curve
+names; `alcyon.Geometry.PTOPO` is a deprecated alias module. See `Curves/README.md`.
 
 ## Credits
 
@@ -112,3 +118,6 @@ deprecated alias module. See `Curves/README.md`.
 - Reorganized in consolidation step 3 (2026): the Polyhedron / Polytope / fan content, the
   Polyhedra.jl backend, MinkowskiDecomposition and PTOPO as topic files of alcyon.Geometry
   (each file's header lists the origin of its code).
+- Consolidation step 5 (2026): the drawing (PTOPO's `draw`, `VisualizeDecomposition`, the GUI)
+  moved to `alcyon.Visualization`; `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`
+  renamed to lowercase topic files.

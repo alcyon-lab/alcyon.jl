@@ -380,6 +380,12 @@ end
 """
     VisualizeDecomposition(summands::Array{Polyhedra.Polyhedron}, [lib::Polyhedra.Library=DefaultLib])
 
+Deprecated (consolidation step 5; all visualization is in alcyon.Visualization): use
+`alcyon.Visualization.visualize(alcyon.Visualization.decomposition_drawing(A, b, lib; ignoreScaling))`
+(with `using GLMakie` next to alcyon for the figure). The method forwards there: without a
+plotting backend it returns the drawing data (a `DecompositionDrawing`), with GLMakie loaded
+(package extension AlcyonGLMakieExt) the figure. Original documentation (İsmail Tapan):
+
 Calculate the summands and plot them using Makie.jl. It only works for 2d and 3d polytopes.
 The result figure is contains the input polytope, summand polytopes and the sum of the summands.
 
@@ -391,9 +397,11 @@ The result figure is contains the input polytope, summand polytopes and the sum 
 # Keyword Arguments
 - `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
 """
-# alcyon integration: the method (Makie plotting) is defined in ext/AlcyonGLMakieExt.jl and becomes
-# available after `using GLMakie`.
 function VisualizeDecomposition end
+# alcyon integration: the method was the Makie plotting of ext/AlcyonGLMakieExt.jl (available
+# after `using GLMakie`); since consolidation step 5 it is the deprecated forwarding method
+# defined in packages/Visualization/minkowski_decomposition.jl. (The comment is below the
+# definition: a comment between a docstring and its definition detaches the docstring.)
 
 # =============================================================================================
 # alcyon's Polytope and Polyhedra.jl polyhedra (consolidation step 3)

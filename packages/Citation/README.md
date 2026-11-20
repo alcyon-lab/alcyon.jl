@@ -1,7 +1,9 @@
 # Citation.jl
 
 Author: Abdullah Küsgülü. Originally the `citation-project` branch of
-https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023). A subpackage of Alcyon (submodule `alcyon.Citation`).
+https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023). A subpackage of Alcyon (submodule
+`alcyon.Citation`): module file `Citation.jl` (was `src/Citation.jl` until consolidation step 5),
+tests in `test/runtests.jl`.
 
 Run the tests (offline, DBLP calls are stubbed) from the repository root:
 

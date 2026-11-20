@@ -3,13 +3,16 @@
 # https://github.com/zafeirakopoulos/PTOPO; implicit curves (placeholder).
 # Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv) to
 # packages/Geometry/test/ptopo.jl. Consolidation step 4: moved here (git mv); the curve code is
-# the nested module alcyon.Geometry.Curves (ParametricCurves.jl, ImplicitCurves.jl, drawing.jl),
+# the nested module alcyon.Geometry.Curves (ParametricCurves.jl, ImplicitCurves.jl),
 # alcyon.Geometry.PTOPO is a deprecated alias module; tests of the aliases at the end.
+# Consolidation step 5: the drawing (draw, draw_svg) is in alcyon.Visualization
+# (packages/Visualization/curves.jl, svg.jl; more drawing tests in packages/Visualization/test).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 using Test
 using alcyon
 using alcyon.Geometry.Curves
+using alcyon.Visualization: draw, draw_svg
 using alcyon.Algebra.Polynomials.SLV
 using alcyon.Arithmetic: Box2D   # (get_box returns an alcyon.Arithmetic.Box2D)
 const PTOPO = alcyon.Geometry.PTOPO
@@ -165,11 +168,16 @@ end
     # the deprecated alias module re-exports the old API of PTOPO
     for n in (:Curve, :Box2D, :parametrization, :is_proper, :make_proper,
               :is_there_point_at_infinity, :compute_points, :get_phi, :get_assoc, :get_box,
-              :topology, :draw, :draw_svg, :isolated_points, :point_at_infinity, :poles,
+              :topology, :isolated_points, :point_at_infinity, :poles,
               :extreme_points, :cusps, :double_points, :boundary_points, :point_summary,
               :example, :mgcd)
         @test n in names(PTOPO) && getfield(PTOPO, n) === getfield(C, n)
     end
+    # consolidation step 5: the drawing is alcyon.Visualization's (bound in the alias)
+    for n in (:draw, :draw_svg)
+        @test n in names(PTOPO) && getfield(PTOPO, n) === getfield(alcyon.Visualization, n)
+    end
+    @test !isdefined(C, :draw) && !isdefined(C, :draw_svg)
     @test PTOPO.mgcd === alcyon.Algebra.Polynomials.mgcd
     @test PTOPO.Box2D === alcyon.Arithmetic.Box2D
     # the step-3 names of alcyon.Geometry are still exported

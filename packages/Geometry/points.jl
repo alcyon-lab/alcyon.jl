@@ -1,3 +1,10 @@
+# Points (`Point{T}`): the coordinates and dimension of a point.
+#
+# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Author: Zafeirakis
+# Zafeirakopoulos (alcyon, 2021: src/Geometry/Point.jl; PO restructuring 2023:
+# packages/Geometry/src/Point.jl), docstrings by Sena Erdoğan (2022). The file was
+# packages/Geometry/Point.jl until consolidation step 5 (2026), renamed with git mv.
+
 """
  ```julia
  struct Point{T}

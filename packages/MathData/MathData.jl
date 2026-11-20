@@ -1,3 +1,8 @@
+# alcyon.MathData (packages/MathData): the programming interface from alcyon to math-data
+# (https://github.com/zafeirakopoulos/math-data). Module file. Written for alcyon in 2026
+# (with Claude) against the math-data API and data formats; math-data itself is by Zafeirakis
+# Zafeirakopoulos and contributors (see CREDITS.md). Was packages/MathData/src/MathData.jl
+# until consolidation step 5 (2026), git mv. Tests: test/runtests.jl; data: data/math-data/.
 """
     alcyon.MathData
 

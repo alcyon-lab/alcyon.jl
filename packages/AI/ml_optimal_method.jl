@@ -1,13 +1,28 @@
-using Flux
-using Flux: onehot, onehotbatch, logitcrossentropy, reset!, throttle,onecold
-using Statistics: mean
-using Random
-using Unicode
-using Flux.Losses: mse
-using Flux: @epochs
-using Parameters: @with_kw
-import JSON , JSON3
+# ML optimal method: a dense neural network (Flux) that predicts the best of four methods for
+# a problem instance given as a 101×101 integer matrix and a variable vector.
+#   prepare_data(matrix, var)    one instance as the flat input vector (101*101 Float64)
+#   read_data(path), get_data(path)   the instances from a JSON file (fields "matrix", "var",
+#                                "best"), split 3/4 training, 1/4 test
+#   dense_model(sizes)           a Chain of Dense layers with softmax
+#   accuracy(model, X, y)        the percentage of instances whose best method is predicted
+#   run_experiment(X, y, Xt, yt) trains dense models with several optimizers and losses
+#
+# Part of alcyon.AI (module file packages/AI/AI.jl, which loads Flux and JSON).
+# Author: jin Hussein (alcyon-lab/alcyon.jl branch ML-optimal-method, 2022:
+# src/ml_optimal_method/combined.jl). Moved here with git mv in consolidation step 5 (2026)
+# and made a loadable topic file: the `using` lines (Flux, Statistics, Random, Unicode,
+# Parameters, JSON3; only Flux and JSON are used) and the top-level experiment
+# (`result = run_experiment(get_data()...)`, which read `jsondata2.json` from the working
+# directory at include time) were removed, `read_data` takes the path of the data file, and
+# `mean` is a local helper (Statistics is not a dependency of alcyon). The data file
+# jsondata2.json is not in the repository. The functions themselves are unchanged
+# (`run_experiment` still uses the implicit-parameter training API that Flux 0.15 removed,
+# see the tests).
 
+using Flux: onehot, onehotbatch, logitcrossentropy, reset!, throttle, onecold
+using Flux.Losses: mse
+
+_mean(x) = sum(x) / length(x)      # Statistics.mean (consolidation step 5)
 
 struct Args
     lr::Float64       # learning rate
@@ -62,21 +77,21 @@ function prepare_data(vecvec , var_vec)
     return vec_a
 end
 
-function read_data()
-    open("jsondata2.json", "r") do f
-        global dict2 , data
+# consolidation step 5: the path of the data file is an argument (was the hard-coded
+# "jsondata2.json" in the working directory, read through globals)
+function read_data(path::AbstractString = "jsondata2.json")
+    data = open(path, "r") do f
         dicttxt = read(f,String)  # file information to string
-        data=JSON.parse(dicttxt)  # parse and transform data
+        JSON.parse(dicttxt)  # parse and transform data
     end
     return  data
 end
-function get_data()
-    data = read_data()
-    global X
-    global X_train = Vector{Vector{Vector{Float64}}}()
-    global Y_train = Vector{Float64}()
-    global X_test = Vector{Vector{Vector{Float64}}}()
-    global Y_test = Vector{Float64}()
+function get_data(path::AbstractString = "jsondata2.json")
+    data = read_data(path)
+    X_train = Vector{Vector{Vector{Float64}}}()
+    Y_train = Vector{Float64}()
+    X_test = Vector{Vector{Vector{Float64}}}()
+    Y_test = Vector{Float64}()
     trainlength  =  trunc(Int,length(data) *(3/4))
     testlength = length(data) - trainlength
     for i in 1:trainlength  #length(data)
@@ -149,7 +164,7 @@ function run_experiment(Xs ,Ys , XTest , Ytest)
                 Flux.reset!(model)
                 ps = params(model)
                 
-                evalcb = () -> @show mean(loss.(Xs,Ys))
+                evalcb = () -> @show _mean(loss.(Xs,Ys))
                 epochs = 3
                 for epoch in 1:epochs 
                     println(epoch)
@@ -178,11 +193,3 @@ function run_experiment(Xs ,Ys , XTest , Ytest)
      return result
 
 end 
-
-
-
-
-result = run_experiment(get_data()...)
-for r in result 
-    println(r[5])
-end

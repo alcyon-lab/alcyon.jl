@@ -2,11 +2,17 @@ module alcyon
 
 greet() = print("alcyon: a computational platform for algebra, combinatorics, geometry, number theory and optimization.")
 
-# Submodules of alcyon
+# Submodules of alcyon. Every subpackage is a folder packages/<Concept>/ with its module file
+# <Concept>.jl (consolidation steps 1-5, 2026); the load order below follows the dependencies.
 
 include("../packages/Symbolic/Symbolic.jl")   # subpackage packages/Symbolic (alcyon.Symbolic)
 using .Symbolic
-const Symbolics = Symbolic   # old name of alcyon.Symbolic, kept as an alias
+"""
+    alcyon.Symbolics
+
+Deprecated alias of `alcyon.Symbolic` (the old name of the module, src/Symbolics.jl).
+"""
+const Symbolics = Symbolic
 
 include("../packages/Algebra/Algebra.jl")   # subpackage packages/Algebra (alcyon.Algebra)
 using .Algebra
@@ -21,9 +27,11 @@ using .Algebra: ZZ, QQ, Group, Ring, Field
 include("../packages/Arithmetic/Arithmetic.jl")
 Algebra.Polynomials._load_root_isolation()
 
-# vendored SmithNormalForm.jl (MIT, Art), used by the cones of Geometry; also available as
-# alcyon.LinearAlgebra.SmithNormalForm
-include("../packages/SmithNormalForm/src/SmithNormalForm.jl")
+# vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm (consolidation
+# step 5; it is integer linear algebra). Included here, before Geometry, because the cones of
+# Geometry use it and Geometry is loaded before alcyon.LinearAlgebra (whose Polyhedral Omega
+# uses the cones); its documented path is alcyon.LinearAlgebra.SmithNormalForm (bound there).
+include("../packages/LinearAlgebra/SmithNormalForm/SmithNormalForm.jl")
 
 # Geometry (cones) is loaded before LinearAlgebra, whose Polyhedral Omega algorithm uses it
 include("../packages/Geometry/Geometry.jl")
@@ -45,27 +53,37 @@ include("../packages/Combinatorics/Combinatorics.jl")
 using .Combinatorics
 Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
 
-include("Optimization.jl")
+# alcyon.Visualization (packages/Visualization; consolidation step 5): drawing data, SVG output
+# and the plotting backends (package extensions) for the objects of alcyon.Geometry (curves,
+# polytopes, cones, fans, Minkowski decompositions). Loaded after Geometry, which it draws.
+# The deprecated alias module alcyon.Geometry.PTOPO exported `draw` and `draw_svg` (the
+# drawing of the PTOPO port, now in Visualization); they are bound here.
+include("../packages/Visualization/Visualization.jl")
+using .Visualization
+Core.eval(Geometry.PTOPO, :(const draw = $(Visualization.draw)))
+Core.eval(Geometry.PTOPO, :(const draw_svg = $(Visualization.draw_svg)))
+
+include("../packages/Optimization/Optimization.jl")   # subpackage packages/Optimization
 using .Optimization
 
-include("../packages/Citation/src/Citation.jl")   # subpackage packages/Citation
+include("../packages/Citation/Citation.jl")   # subpackage packages/Citation
 using .Citation
 export Citation
 
-include("../packages/MathData/src/MathData.jl")   # subpackage packages/MathData
+include("../packages/MathData/MathData.jl")   # subpackage packages/MathData
 export MathData
 
-include("../packages/ComputationGraphs/ComputationGraphs.jl")   # subpackages in packages/ComputationGraphs
+include("../packages/ComputationGraphs/ComputationGraphs.jl")   # subpackage packages/ComputationGraphs
 export ComputationGraphs
 
-include("AI.jl")
+include("../packages/AI/AI.jl")   # subpackage packages/AI (alcyon.AI)
 using .AI
 
 #function tet(n)
 #    return n+1
 #end
 #op = Operation(tet,(Algebra.Associative,))
-#v = Vertex([0,1]) 
+#v = Vertex([0,1])
 #cone=Cone([[1,0],[0,1]],[1,1],[true,true])
 
 A = [[1,1,1],[2,1,3],[0,1,2]]
@@ -75,6 +93,3 @@ e = [true,true,true]
 #cone = Cone(A,b)
 #println(cone)
 end # module
-
-
-

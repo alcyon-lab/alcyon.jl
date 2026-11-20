@@ -1,12 +1,14 @@
-# Drawing of the topology graph of a parametric plane curve: draw (data), draw_svg (SVG file).
+# Drawing of the topology graph of a parametric plane curve: `draw` (the graph as a Drawing),
+# `drawing_data(::Curve)`.
 #
-# MOVES TO alcyon.Visualization IN CONSOLIDATION STEP 5 (all visualization goes there); it is a
-# separate file of alcyon.Geometry.Curves until then.
-#
+# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl).
 # Authors and origin: Christina Katsamaki, PTOPO (Maple; `draw`, which returns a Maple plot),
 # https://github.com/zafeirakopoulos/PTOPO; the Julia port (2026-11-20), where `draw` returns
-# data and `draw_svg` writes a simple SVG with the Maple colours. Moved unchanged from
-# packages/Geometry/ptopo.jl (consolidation step 4).
+# data. Moved unchanged from packages/Geometry/ptopo.jl (consolidation step 4) to
+# packages/Geometry/Curves/drawing.jl, and from there to this file in consolidation step 5
+# (git mv); `draw` now returns a `Drawing` (same points and segments) and `draw_svg` is the
+# generic SVG writer of svg.jl (the Maple colours are kept there). The curve itself is
+# alcyon.Geometry.Curves.Curve (packages/Geometry/Curves/ParametricCurves.jl).
 
 _par(t::RootOf) = get_midpoint(t)
 _par(t) = QQ(t)
@@ -16,14 +18,16 @@ _label(t) = "o"
 get_points(L, R, d) = d == 0 ? Any[L, R] : Any[L, compute_rational_in_between(L, R, d)..., R]
 
 """
-    draw(c; NN = 2) -> (points, segments)
+    draw(c::Curve; NN = 2) -> Drawing
 
-The graph of the topology as data (the Maple version returns a plot):
-`points` is a list of `(coords, label)` with label "b"/"o" (boundary or sample
-point, black), "e" (extreme, khaki), "i" (isolated, red asterisk) or a
-combination of "c"/"d" (cusp/double point, red box); `segments` is a list of
-coordinate pairs.  Coordinates are `Float64`, computed exactly at the rational
-parameters or at the midpoints of the isolating intervals.
+The graph of the topology of the plane parametric curve `c` as drawing data (the Maple
+version returns a plot): `points` is a list of `(coords, label)` with label "b"/"o" (boundary
+or sample point, black), "e" (extreme, khaki), "i" (isolated, red asterisk) or a combination
+of "c"/"d" (cusp/double point, red box); `segments` is a list of coordinate pairs. The
+coordinates are `Float64`, computed exactly at the rational parameters or at the midpoints of
+the isolating intervals; `NN` sample points are inserted between consecutive points of
+interest. The viewport is the bounding box of the curve (`c.box`); the topology is computed
+first if it is not yet.
 """
 function draw(c::Curve; NN::Integer = 2)
     isempty(c.Tt) && topology(c)
@@ -54,38 +58,13 @@ function draw(c::Curve; NN::Integer = 2)
         end
     end
     foreach(p -> push!(pts, (p, "i")), c.IP_lst)
-    (points = pts, segments = segs)
+    b = c.box
+    box = b === nothing ? nothing :
+          (Float64[b.left, b.bottom], Float64[b.right, b.top])
+    return Drawing(2; points = pts, segments = segs, box, title = "parametric curve",
+                   style = Dict{Symbol,Any}(:segment_color => "green"), source = c)
 end
 draw(p::AbstractVector, q::AbstractVector; NN::Integer = 3, kw...) = draw(topology(p, q; kw...); NN)
 
-"""
-    draw_svg(c, filename; NN = 2, size = 500)
-
-Optional minimal drawing without plotting dependencies: writes the graph of
-[`draw`](@ref) as an SVG file (Maple colours), in the bounding box.
-"""
-function draw_svg(c::Curve, filename::AbstractString; NN::Integer = 2, size::Integer = 500)
-    g = draw(c; NN)
-    b = c.box
-    l, r, bo, to = Float64(b.left), Float64(b.right), Float64(b.bottom), Float64(b.top)
-    X(x) = (x - l) / (r - l) * size
-    Y(y) = size - (y - bo) / (to - bo) * size
-    col(lbl) = lbl in ("b", "o") ? "black" : lbl == "e" ? "khaki" : lbl == "r" ? "blue" : "red"
-    open(filename, "w") do io
-        println(io, """<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" viewBox="0 0 $size $size">""")
-        println(io, """<rect x="0" y="0" width="$size" height="$size" fill="white" stroke="black"/>""")
-        for (p, q) in g.segments
-            @printf(io, "<line x1=\"%.3f\" y1=\"%.3f\" x2=\"%.3f\" y2=\"%.3f\" stroke=\"green\" stroke-width=\"1.5\"/>\n",
-                    X(p[1]), Y(p[2]), X(q[1]), Y(q[2]))
-        end
-        for (p, lbl) in g.points
-            if lbl in ("b", "o", "e", "r")
-                @printf(io, "<circle cx=\"%.3f\" cy=\"%.3f\" r=\"3\" fill=\"%s\"/>\n", X(p[1]), Y(p[2]), col(lbl))
-            else
-                @printf(io, "<rect x=\"%.3f\" y=\"%.3f\" width=\"7\" height=\"7\" fill=\"red\"/>\n", X(p[1]) - 3.5, Y(p[2]) - 3.5)
-            end
-        end
-        println(io, "</svg>")
-    end
-    filename
-end
+"""    drawing_data(c::Curve; NN = 2)  the topology graph of the curve, see [`draw`](@ref)"""
+drawing_data(c::Curve; NN::Integer = 2) = draw(c; NN)

@@ -9,7 +9,8 @@ normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Cur
 (parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
 ... are re-exported here), and the deprecated aliases `MinkowskiDecomposition`, `PTOPO` and
 `GFPolyhedraArithmetic` (bound by src/alcyon.jl; the code is in alcyon.Combinatorics and
-alcyon.Algebra.Polynomials).
+alcyon.Algebra.Polynomials). Drawing these objects is the job of `alcyon.Visualization`
+(consolidation step 5), loaded after this module.
 """
 module Geometry
 
@@ -49,13 +50,15 @@ module Geometry
     abstract type AbstractLine end
 
 
-    include("Point.jl")
-    include("Line.jl")
+    # consolidation step 5: the files Point.jl, Line.jl, AbstractPolyhedron.jl, Vertex.jl were
+    # renamed to the lowercase topic files below (git mv)
+    include("points.jl")
+    include("lines.jl")
 
     # consolidation step 1: AbstractPolyhedron and Vertex are loaded here (before, by
     # alcyon.Polyhedra), because the cones need them; alcyon.Polyhedra re-exports them.
-    include("AbstractPolyhedron.jl")
-    include("Vertex.jl")
+    include("abstract_polyhedra.jl")
+    include("vertices.jl")
     include("cones.jl")              # PolyhedralCone, Ray, CombinationOfCones, ...
 
     # consolidation step 3
@@ -101,17 +104,20 @@ module Geometry
 
     Deprecated alias module (consolidation step 4): the PTOPO port (parametric curve topology;
     Christina Katsamaki's Maple package, Julia port 2026) is now alcyon.Geometry.Curves
-    (packages/Geometry/Curves/ParametricCurves.jl, drawing.jl). This module re-exports its old
-    API.
+    (packages/Geometry/Curves/ParametricCurves.jl); its drawing (`draw`, `draw_svg`) is in
+    alcyon.Visualization since consolidation step 5 (packages/Visualization/curves.jl; the two
+    names are bound here by src/alcyon.jl, after Visualization is loaded). This module
+    re-exports its old API.
     """
     module PTOPO
         using ..Curves: Curve, parametrization, is_proper, make_proper,
             is_there_point_at_infinity, compute_points, get_phi, get_assoc, get_box, topology,
-            draw, draw_svg, isolated_points, point_at_infinity, poles, extreme_points, cusps,
+            isolated_points, point_at_infinity, poles, extreme_points, cusps,
             double_points, boundary_points, point_summary, example, mgcd, Box2D,
             compute_poles, compute_point_at_infinity, compute_double_points_and_cusps,
             compute_extreme_points, compute_bounding_box, compute_intersections_with_box_2,
             compute_isolated_points, random_reparametrization, initialize!, QQ
+        # draw, draw_svg: bound by src/alcyon.jl (alcyon.Visualization, consolidation step 5)
         export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_infinity,
             compute_points, get_phi, get_assoc, get_box, topology, draw, draw_svg,
             isolated_points, point_at_infinity, poles, extreme_points, cusps, double_points,

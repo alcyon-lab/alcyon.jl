@@ -1,11 +1,14 @@
-# Tests for alcyon.ComputationGraphs.CompGraphEditor (packages/ComputationGraphs/CompGraphEditor):
-# computation graph editor by Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs).
-# Upstream has no tests; these were written for the alcyon integration.
+# Tests for alcyon.ComputationGraphs (packages/ComputationGraphs): computation graphs and their
+# editor, by Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs). Upstream
+# has no tests; these were written for the alcyon integration (as
+# packages/ComputationGraphs/CompGraphEditor/test/runtests.jl, moved here in consolidation
+# step 5, when the subpackage CompGraphEditor became the topic files graphs.jl and editor.jl
+# of alcyon.ComputationGraphs; alcyon.ComputationGraphs.CompGraphEditor is a deprecated alias).
 #
 # Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 #
-# Tests the graph code of src/json_to_graph.jl (JSON graph files -> CompGraph -> JSON / Python
-# code) on the editor's own files loaded/sqroot.json and src/empty.json. Genie (a test
+# Tests the graph code of graphs.jl (JSON graph files -> CompGraph -> JSON / Python code) on
+# the editor's own files assets/loaded/sqroot.json and assets/empty.json. Genie (a test
 # dependency) is loaded, so the package extension AlcyonGenieExt is loaded and defines
 # startEditor(); the web server itself is not started.
 
@@ -13,15 +16,15 @@ using Test
 using alcyon
 using Genie
 
-const C = alcyon.ComputationGraphs.CompGraphEditor
+const C = alcyon.ComputationGraphs
 const Graphs = C.Graphs
 const JSON = C.JSON
 
-@testset "CompGraphEditor" begin
-    @test isdir(C.EDITOR_DIR)
-    sqroot = joinpath(C.EDITOR_DIR, "loaded", "sqroot.json")
-    empty = joinpath(C.EDITOR_DIR, "src", "empty.json")
-    @test isfile(sqroot) && isfile(empty) && isfile(joinpath(C.EDITOR_DIR, "src", "editor.html"))
+@testset "ComputationGraphs" begin
+    @test isdir(C.ASSETS_DIR)
+    sqroot = joinpath(C.ASSETS_DIR, "loaded", "sqroot.json")
+    empty = joinpath(C.ASSETS_DIR, "empty.json")
+    @test isfile(sqroot) && isfile(empty) && isfile(joinpath(C.ASSETS_DIR, "editor.html"))
 
     @testset "generate_graph: loaded/sqroot.json (ret = n ^ (1/2))" begin
         g = C.generate_graph(sqroot)
@@ -58,7 +61,7 @@ const JSON = C.JSON
         end
     end
 
-    @testset "generate_graph: src/empty.json (new graph)" begin
+    @testset "generate_graph: assets/empty.json (new graph)" begin
         e = C.generate_graph(empty)
         @test e.names == ["initial"]
         @test e.type == ["INPUT"]
@@ -67,10 +70,10 @@ const JSON = C.JSON
     end
 
     @testset "graph library and compound nodes" begin
-        @test JSON.parse(C.loaded_graphs(joinpath(C.EDITOR_DIR, "loaded")))["graphs"] ==
+        @test JSON.parse(C.loaded_graphs(joinpath(C.ASSETS_DIR, "loaded")))["graphs"] ==
               [Dict("name" => "sqroot.json"), Dict("name" => "last")]
-        # A compound node calling the library graph loaded/sqroot.json. graph_to_code reads the
-        # library from the subpackage folder, whatever the working directory is.
+        # A compound node calling the library graph assets/loaded/sqroot.json. graph_to_code
+        # reads the library from the assets folder, whatever the working directory is.
         comp = """{"metadata":{"NAME":"c","NODES":"3"},"nodes":[
           {"NODE_TYPE":"INPUT","OPNAME":"null","NAME":"x","ANNOTATION":"ann.","INPUTS":[],"TARGETS":[{"TARGET":"s","NUMBER":"n"}]},
           {"NODE_TYPE":"COMPOUND","OPNAME":"sqroot.json","NAME":"s","ANNOTATION":"ann.","INPUTS":["x"],"TARGETS":[{"TARGET":"y","NUMBER":"-1"}]},
@@ -86,10 +89,18 @@ const JSON = C.JSON
     end
 
     @testset "startEditor: package extension AlcyonGenieExt" begin
-        @test !isdefined(C, :Genie)      # the subpackage itself does not load Genie
+        @test !isdefined(C, :Genie)      # the module itself does not load Genie
         ext = Base.get_extension(alcyon, :AlcyonGenieExt)
         @test ext isa Module
         @test length(methods(C.startEditor)) == 1
         @test parentmodule(first(methods(C.startEditor))) === ext
+    end
+
+    @testset "deprecated alias module CompGraphEditor (consolidation step 5)" begin
+        D = C.CompGraphEditor
+        @test D isa Module && D.startEditor === C.startEditor && D.generate_graph === C.generate_graph
+        @test D.EDITOR_DIR == C.ASSETS_DIR
+        @test all(n -> isdefined(D, n), names(D))
+        @test occursin("Deprecated", string(Base.Docs.doc(Base.Docs.Binding(C, :CompGraphEditor))))
     end
 end

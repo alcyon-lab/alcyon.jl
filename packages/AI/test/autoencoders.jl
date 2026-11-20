@@ -1,8 +1,9 @@
-# Tests for alcyon.AI (src/AI.jl, src/AI/Autoencoders.jl; uses Flux).
-# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
+# Tests for alcyon.AI's Autoencoder2 (packages/AI/AI.jl, autoencoders.jl; uses Flux).
+# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/ai.jl until
+# consolidation step 5 (the code was src/AI.jl, src/AI/Autoencoders.jl).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. test/core/ai.jl
+# or on its own:                   test/jl.sh --project=. packages/AI/test/runtests.jl
 
 using Test
 using alcyon

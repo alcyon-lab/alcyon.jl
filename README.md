@@ -4,21 +4,62 @@ Alcyon - the CAS for Algebra, geometrY, Combinatorics, Optimization, and Number 
 alcyon is a computational system for algebra, combinatorics, geometry, number theory and optimization.
 It is based on JuliaLang.
 
-## Packages
+## Overview
 
-Subpackages live in `packages/` and are submodules of `alcyon` (not standalone packages):
+The subpackages in `packages/` are submodules of `alcyon` (not standalone packages), one per
+mathematical concept:
 
-- `alcyon.Citation`: cite your code inside your code (DBLP). See [packages/Citation/README.md](packages/Citation/README.md).
-- `alcyon.MathData`: interface to math-data (local data and the math-data server API). See [packages/MathData/README.md](packages/MathData/README.md).
-- `alcyon.Algebra`: algebraic structures (thin wrappers of Nemo / AbstractAlgebra), rational generating functions (`RationalGeneratingFunction`: exact sums of `c x^a / Π (1 - x^b)`) and `alcyon.Algebra.Polynomials`, the polynomial types of alcyon (`UnivariatePolynomial`, `MultivariatePolynomial`, backed by Nemo / AbstractAlgebra) with sparse interpolation (Ben-Or–Tiwari, Berlekamp–Massey). See [packages/Algebra](packages/Algebra/README.md), [packages/Algebra/Polynomials](packages/Algebra/Polynomials/README.md).
-- `alcyon.Algebra.Polynomials.RootIsolation`: real root isolation (Descartes, Sturm, Vincent) and bivariate real solving (SLV `solve_2`, Milne), from the Julia ports of the Maple SLV and Milne and h sabri's RootIsolation. See [packages/Algebra/Polynomials/RootIsolation](packages/Algebra/Polynomials/RootIsolation/README.md). `alcyon.Algebra.Polynomials.SLV`, `.Milne` and `.RootIsolationBranch` are deprecated alias modules.
-- `alcyon.Arithmetic`: real algebraic numbers (`RootOf`: comparison, sign evaluation), continued fractions, exact intervals. See [packages/Arithmetic](packages/Arithmetic/README.md).
-- Minkowski decompositions of polytopes and chamber complexes (MinkowskiDecomposition, in `alcyon.Geometry`: `minkowski_decomposition`, `indecomposable_summands`, `CalculateSummands`, `chamber_complex`; `alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module). See [packages/Geometry/README.md](packages/Geometry/README.md) and [packages/Geometry/MinkowskiDecomposition/README.md](packages/Geometry/MinkowskiDecomposition/README.md). `VisualizeDecomposition` needs `using GLMakie` (package extension `AlcyonGLMakieExt`).
-- `alcyon.Combinatorics`: lattice points and generating functions of polyhedra (Brion's theorem, `count_lattice_points`, simplification by black-box sparse interpolation; GFPolyhedraArithmetic of Betsani and Zafeirakis Zafeirakopoulos), LattE `.rat` and H-representation files. See [packages/Combinatorics/README.md](packages/Combinatorics/README.md). `alcyon.Geometry.GFPolyhedraArithmetic` is a deprecated alias module.
-- `alcyon.Geometry.Curves`: parametric curves and parametric curve topology (PTOPO; Julia port of Christina Katsamaki's Maple PTOPO; the `Curve` type is also `alcyon.Geometry.Curve`; `alcyon.Geometry.PTOPO` is a deprecated alias), implicit curves (placeholder). See [packages/Geometry/Curves/README.md](packages/Geometry/Curves/README.md).
-- `alcyon.Symbolic` (alias `alcyon.Symbolics`): symbolic expressions: the symbolic scalar `Value`, expression utilities, piecewise structures. See [packages/Symbolic/README.md](packages/Symbolic/README.md).
-- `alcyon.Geometry`: points, vertices, polyhedral cones (`PolyhedralCone`, `Ray`, `CombinationOfCones`, elimination, fundamental parallelepipeds, generating functions; [packages/Geometry/cones.jl](packages/Geometry/cones.jl)), polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representations with a Polyhedra.jl/CDDLib backend, faces, containment, intersection, Minkowski sums; [packages/Geometry/polyhedra.jl](packages/Geometry/polyhedra.jl)), polyhedral fans and normal fans, rational parametric curves. `alcyon.Polyhedra` is a deprecated alias module. See [packages/Geometry/README.md](packages/Geometry/README.md).
-- `alcyon.LinearAlgebra`: linear systems (`LinearSystem`, `solve`), [packages/LinearAlgebra](packages/LinearAlgebra/README.md); `alcyon.LinearAlgebra.PolyhedralOmega` (function, [packages/LinearAlgebra/polyhedral_omega.jl](packages/LinearAlgebra/polyhedral_omega.jl)) and `alcyon.LinearAlgebra.POGASymbolic`: Polyhedral Omega (AbstractAlgebra and Symbolics variants). See [packages/LinearAlgebra/README.md](packages/LinearAlgebra/README.md), [packages/LinearAlgebra/POGASymbolic/README.md](packages/LinearAlgebra/POGASymbolic/README.md). `alcyon.LinearAlgebra.POGA` is a deprecated alias module. `alcyon.SmithNormalForm` (also `alcyon.LinearAlgebra.SmithNormalForm`) is a vendored copy of SmithNormalForm.jl ([packages/SmithNormalForm](packages/SmithNormalForm/README.md)).
-- `alcyon.ComputationGraphs.CompGraphEditor`: web-based computation graph editor. See [packages/ComputationGraphs/CompGraphEditor/README.md](packages/ComputationGraphs/CompGraphEditor/README.md). `startEditor()` needs `using Genie` (package extension `AlcyonGenieExt`).
+| Module | What it is |
+|---|---|
+| `alcyon.Symbolic` | symbolic scalars (`Value`), expression utilities, piecewise structures |
+| `alcyon.Algebra` | algebraic structures (wrappers of Nemo / AbstractAlgebra), rational generating functions; `Algebra.Polynomials` (alcyon's polynomial types, sparse interpolation) and `Algebra.Polynomials.RootIsolation` (real root isolation, bivariate solving: SLV, Milne, Descartes, Sturm, Vincent) |
+| `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals |
+| `alcyon.Geometry` | points, vertices, polyhedral cones, polyhedra and polytopes (Polyhedra.jl backend), fans, Minkowski decompositions and chamber complexes; `Geometry.Curves` (parametric curves and their topology, PTOPO; implicit curves) |
+| `alcyon.LinearAlgebra` | linear systems, Polyhedral Omega (`PolyhedralOmega`, `POGASymbolic`), the vendored `SmithNormalForm` |
+| `alcyon.Combinatorics` | lattice points and generating functions of polyhedra, LattE formats |
+| `alcyon.Visualization` | all visualization: drawing data of curves, polytopes, cones, fans, Minkowski decompositions; SVG output; interactive figures with `using GLMakie` (package extension) |
+| `alcyon.Optimization` | a skeleton |
+| `alcyon.Citation` | cite your code inside your code (DBLP) |
+| `alcyon.MathData` | interface to math-data (local data and the server API) |
+| `alcyon.ComputationGraphs` | computation graphs and their web editor (`using Genie`, package extension) |
+| `alcyon.AI` | machine learning (Flux): `Autoencoder2`, the ML optimal method experiment |
 
-Module paths follow folders: `packages/<Area>/.../<X>` is the submodule `alcyon.<Area>....<X>` (e.g. `packages/Algebra/Polynomials/RootIsolation` is `alcyon.Algebra.Polynomials.RootIsolation`). A folder holds its module file `<X>.jl`, one file per topic (e.g. `packages/Geometry/cones.jl`), its tests in `test/`, scripts in `scripts/`, benchmarks in `benchmarks/`, dataset generators in `data_generators/` (the data itself is in `data/`) and a `README.md`. Each subpackage has its tests in `packages/.../<X>/test/runtests.jl`, run by `test/jl.sh --project=. -e 'using Pkg; Pkg.test()'`.
+The documentation is built from `doc/` with `makeDocs.jl` (Documenter); until it covers every
+subpackage, each `packages/<X>/README.md` describes its module. Who wrote what: `CREDITS.md`
+(and the header of every file).
+
+## Layout
+
+Module paths follow folders: `packages/<Area>/.../<X>` is the submodule `alcyon.<Area>....<X>`
+(e.g. `packages/Algebra/Polynomials/RootIsolation` is `alcyon.Algebra.Polynomials.RootIsolation`).
+A folder holds its module file `<X>.jl`, one file per topic (lowercase, e.g.
+`packages/Geometry/cones.jl`), nested submodule folders on the same pattern, its tests in
+`test/runtests.jl`, and `scripts/`, `benchmarks/`, `data_generators/` (the data itself is in
+`data/`), `archive/` for code that is never loaded. There are no `src/` folders and no
+`Project.toml` inside `packages/` (except the environment of scripts, benchmarks, archives or
+of a test suite that needs packages alcyon does not depend on); `src/` holds only
+`src/alcyon.jl`, `ext/` the package extensions (`AlcyonGLMakieExt`, `AlcyonGenieExt`).
+`test/layout.jl` checks all this. Every subpackage's `test/runtests.jl` is run by the root
+suite:
+
+```sh
+test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # the root suite (every subpackage)
+test/jl.sh test/integrity/runtests.jl                   # merge integrity (git only)
+test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl   # XLVII-47's alternative (own environment)
+```
+
+## Deprecated aliases
+
+Old module names kept as aliases (each docstring says so); new code should use the current
+names:
+
+| Deprecated | Use instead |
+|---|---|
+| `alcyon.Symbolics` | `alcyon.Symbolic` |
+| `alcyon.Polyhedra` (with `Cone`, `Fan`) | `alcyon.Geometry` (`PolyhedralCone`, `PolyhedralFan`) |
+| `alcyon.Geometry.PTOPO` | `alcyon.Geometry.Curves` (and `alcyon.Visualization` for `draw`, `draw_svg`) |
+| `alcyon.Geometry.MinkowskiDecomposition` (and `VisualizeDecomposition`) | `alcyon.Geometry` (`minkowski_decomposition`, `CalculateSummands`, `chamber_complex`); `alcyon.Visualization` (`decomposition_drawing`, `visualize`) |
+| `alcyon.Geometry.GFPolyhedraArithmetic` | `alcyon.Combinatorics`, `alcyon.Algebra.Polynomials` (sparse interpolation) |
+| `alcyon.LinearAlgebra.POGA` | `alcyon.LinearAlgebra` (`PolyhedralOmega`, `polyhedral_omega`), `alcyon.Geometry` (cones) |
+| `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` | `alcyon.Algebra.Polynomials`, `.RootIsolation`, `alcyon.Arithmetic` |
+| `alcyon.ComputationGraphs.CompGraphEditor` | `alcyon.ComputationGraphs` |

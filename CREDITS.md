@@ -19,7 +19,9 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
   and Polyhedra (`Vertex`, `Ray`, `Cone`, `Fan`, `Polyhedron`, `Polytope`), 2021. (The Algebra
   and LinearAlgebra modules are now in `packages/Algebra/` and `packages/LinearAlgebra/`; the
   Polyhedra types in `packages/Geometry/` (`polyhedra.jl`, `polytopes.jl`, `fans.jl`, and
-  `compat.jl` for the alias module `alcyon.Polyhedra`, formerly `src/Polyhedra.jl`).)
+  `compat.jl` for the alias module `alcyon.Polyhedra`, formerly `src/Polyhedra.jl`); since
+  consolidation step 5 the AI and Optimization modules are `packages/AI/` and
+  `packages/Optimization/`, and `src/` holds only `src/alcyon.jl`.)
 - **Sena Erdoğan**: Documenter.jl documentation (`doc/`, `makeDocs.jl`), docstrings,
   contributor guidelines page (2022–2023). Sena's commit `c74b82c` ("added missing files
   and folders", 2022-02-22) is also where the AI, Algebra, Combinatorics, Linear Algebra,
@@ -37,11 +39,11 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 |---|---|---|---|
 | `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
-| `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `packages/ComputationGraphs/CompGraphEditor/` (subpackage `alcyon.ComputationGraphs.CompGraphEditor`; web server in `ext/AlcyonGenieExt.jl`) |
-| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests in `alternatives/test/`, environment `test/minkdecomp/`); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
-| `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | `src/ml_optimal_method/` |
+| `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `packages/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
+| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests and their environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
+| `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `packages/AI/ml_optimal_method.jl` (a topic file of `alcyon.AI`; tests in `packages/AI/test/`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
 | `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`) |
-| `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`, `alcyon.jl` |
+| `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`; the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
 | `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
 | `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
 | `documenter` | Sena Erdoğan | Already part of `dev` | see above |
@@ -50,11 +52,15 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 
 - **Author:** İsmail Tapan (branch `po-expr`, 2023: `EliminateLastCoordinate` with `Expr`
   support, `README-ismail.md`), on top of the `PO` branch above.
-- **Where:** `packages/Geometry/src/`, `README-ismail.md`. The PO prototype files
-  `packages/LinearAlgebra/PolyhedralOmega.jl` and `packages/LinearAlgebra/types.jl` were removed
-  from the tree (they are kept in the history); see the POGA section below.
-- `packages/SmithNormalForm/` is a vendored copy of **SmithNormalForm.jl** by Art
-  (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT License.
+- **Where:** `packages/Geometry/src/` (now the topic files of `packages/Geometry/`), and
+  `README-ismail.md`, which is `packages/LinearAlgebra/scripts/README-po-expr.md` since
+  consolidation step 5. The PO prototype files `packages/LinearAlgebra/PolyhedralOmega.jl` and
+  `packages/LinearAlgebra/types.jl` were removed from the tree (they are kept in the history);
+  see the POGA section below.
+- `packages/LinearAlgebra/SmithNormalForm/` (`alcyon.LinearAlgebra.SmithNormalForm`; was
+  `packages/SmithNormalForm/` until consolidation step 5) is a vendored copy of
+  **SmithNormalForm.jl** by Art (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT
+  License (its `LICENSE.md` and README are kept there).
 
 ### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/`
 
@@ -162,6 +168,38 @@ each consolidated file lists the authors of its code in its header.
 - `packages/Geometry/Curves/` (`alcyon.Geometry.Curves`): the PTOPO port (parametric curve
   topology, Christina Katsamaki) and the curve code of step 3; see the PTOPO entry below.
 
+### Reorganized (consolidation step 5, 2026)
+
+The last consolidation step: every subpackage on the standard layout
+(`packages/<Concept>/<Concept>.jl`, topic files, nested submodules, `test/`, `README.md`;
+no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl`).
+
+- `packages/Visualization/` (`alcyon.Visualization`): all visualization. The curve drawing of
+  the PTOPO port (**Christina Katsamaki**'s `draw`; `curves.jl`, the SVG writer `svg.jl`), the
+  data preparation of **İsmail Tapan**'s `VisualizeDecomposition` (`minkowski_decomposition.jl`)
+  and his GLMakie figure (`ext/AlcyonGLMakieExt.jl`, now the `:glmakie` backend) and GUI
+  (`scripts/minkowski_decomposition_gui.jl`); new: `Drawing`, the drawing data of points, rays,
+  cones, polytopes, polyhedra and fans, `visualize`, the backend registry.
+- `packages/AI/` (`alcyon.AI`): `src/AI.jl`, `src/AI/Autoencoders.jl` (first in **Sena
+  Erdoğan**'s commit c74b82c; `Autoencoder2` fixed for the current Flux API) as `AI.jl`,
+  `autoencoders.jl`; **jin Hussein**'s `src/ml_optimal_method/combined.jl` as the loadable
+  `ml_optimal_method.jl` (the script part removed, `run_experiment` ported to the explicit Flux
+  API); tests from `test/core/ai.jl` and `test/ml_optimal_method/`.
+- `packages/Optimization/` (`alcyon.Optimization`): `src/Optimization.jl` and
+  `LinearOptimization.jl` (**Zafeirakis Zafeirakopoulos**'s skeleton) as `Optimization.jl`,
+  `linear_optimization.jl`.
+- `packages/Citation/Citation.jl` (**Abdullah Küsgülü**), `packages/MathData/MathData.jl`:
+  flattened out of `src/`.
+- `packages/ComputationGraphs/` (**Haktan Bilgehan Dilber**): the subpackage `CompGraphEditor`
+  became `graphs.jl`, `editor.jl`, `assets/` of `alcyon.ComputationGraphs`.
+- `packages/LinearAlgebra/SmithNormalForm/` (**Art**'s SmithNormalForm.jl, vendored): moved
+  from `packages/SmithNormalForm/`; its tests run with the root suite now.
+- `packages/Geometry/{points,lines,vertices,abstract_polyhedra}.jl` (**Zafeirakis
+  Zafeirakopoulos**): the renamed `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`.
+- Root-level leftovers: the PO-era draft `alcyon.jl` removed (history), `README-ismail.md`
+  (**İsmail Tapan**) → `packages/LinearAlgebra/scripts/README-po-expr.md`, the CI files of
+  POGASymbolic and the Project.toml of SmithNormalForm removed.
+
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
 Ported to Julia for Alcyon in 2026 (with Claude). The algorithms belong to the original
@@ -185,16 +223,18 @@ Maple authors; each README lists the differences from the Maple code.
   https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in
   `packages/Arithmetic/intervals.jl` since consolidation step 2. Since consolidation step 4 the
   code is the nested module `alcyon.Geometry.Curves`: `packages/Geometry/Curves/ParametricCurves.jl`
-  (curves and topology), `drawing.jl` (`draw`, `draw_svg`); tests and README in
-  `packages/Geometry/Curves/`; `mgcd` (written for the port), `content(p, v)` and `normalize` are
-  in `packages/Algebra/Polynomials/multivariate.jl`; `alcyon.Geometry.PTOPO` is a deprecated
-  alias module. Formerly `packages/Geometry/PTOPO/src/PTOPO.jl`, then (step 3)
+  (curves and topology); the drawing (`draw`, `draw_svg`; `drawing.jl` there until step 5) is
+  `packages/Visualization/curves.jl` and `svg.jl` (`alcyon.Visualization`, consolidation step 5);
+  tests and README in `packages/Geometry/Curves/`; `mgcd` (written for the port), `content(p, v)`
+  and `normalize` are in `packages/Algebra/Polynomials/multivariate.jl`; `alcyon.Geometry.PTOPO`
+  is a deprecated alias module. Formerly `packages/Geometry/PTOPO/src/PTOPO.jl`, then (step 3)
   `packages/Geometry/curves.jl` and `packages/Geometry/ptopo.jl`.
 
 ### MathData: `packages/MathData/`
 
 - Written for Alcyon in 2026 (with Claude) as the programming interface from Alcyon to
-  math-data: readers for its data formats and a client for its server API.
+  math-data: readers for its data formats and a client for its server API (`MathData.jl`; was
+  `src/MathData.jl` until consolidation step 5).
 
 ### Data from math-data: `data/math-data/`
 
@@ -214,11 +254,16 @@ Since consolidation step 3 the code is part of `alcyon.Geometry`:
 `packages/Geometry/minkowski_decomposition.jl` (was `src/MinkowskiDecompositionPolyhedra.jl`
 and `src/MinkowskiDecomposition.jl`), `chamber_complex.jl` (`src/ChamberComplex.jl`),
 `polyhedra_backend.jl` (`src/Helpers.jl`), `test/minkowski_decomposition.jl`
-(`test/runtests.jl`), `scripts/minkowski_decomposition_gui.jl` (`gui.jl`),
-`benchmarks/minkowski_decomposition.{jl,out}` (`benchmarks.jl`, `benchmark.out`);
-`alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module. These files remain under
-the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keeps the `LICENSE`, `README.md`,
-`docs/`, `report/` and `presentations/`.
+(`test/runtests.jl`), `benchmarks/minkowski_decomposition.{jl,out}` (`benchmarks.jl`,
+`benchmark.out`); since consolidation step 5 the visualization is in `alcyon.Visualization`:
+`packages/Visualization/minkowski_decomposition.jl` (the data preparation of
+`VisualizeDecomposition`), `ext/AlcyonGLMakieExt.jl` (its GLMakie figure) and
+`packages/Visualization/scripts/minkowski_decomposition_gui.jl` (`gui.jl`; was
+`packages/Geometry/scripts/` in steps 3–4); `alcyon.Geometry.MinkowskiDecomposition` is a
+deprecated alias module and `VisualizeDecomposition` a deprecated forwarding method. These
+files remain under the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keeps the
+`LICENSE`, `README.md`, `docs/` (its `make.jl` is the standalone Documenter config, not
+adapted), `report/` and `presentations/`.
 
 - **Author:** İsmail Tapan
 - **Supervisor:** Dr. Zafeirakis Zafeirakopoulos

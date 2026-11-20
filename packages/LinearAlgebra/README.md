@@ -9,7 +9,9 @@ Module file: `LinearAlgebra.jl` (moved from `src/LinearAlgebra.jl` in consolidat
 | `symbolic_matrix.jl` | `SymbolicMatrix` (a matrix given by cases) |
 | `polyhedral_omega.jl` | Polyhedral Omega: `MacmahonLifting`, `PolyhedralOmega`, `polyhedral_omega` (the generating function as a `RationalGeneratingFunction`; functions of `alcyon.LinearAlgebra`), and the deprecated alias module `alcyon.LinearAlgebra.POGA` |
 | `POGASymbolic/` | `alcyon.LinearAlgebra.POGASymbolic`: Polyhedral Omega with Symbolics.jl output, kept side by side; its `CallableRationalFunction` wraps a `RationalGeneratingFunction` (step 4) |
+| `SmithNormalForm/` | `alcyon.LinearAlgebra.SmithNormalForm`: the vendored SmithNormalForm.jl (Art, MIT License; own README, tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Included by `src/alcyon.jl` before `alcyon.Geometry` (so also reachable as `alcyon.SmithNormalForm`); moved here from `packages/SmithNormalForm/` in consolidation step 5 |
 | `scripts/polyhedral_omega_example.jl` | POGA's example script (written for the standalone POGA package) |
+| `scripts/README-po-expr.md` | İsmail Tapan's run notes for the po-expr prototype (the PO branch's `PolyhedralOmega.jl`, `types.jl`, now in the history); was the root `README-ismail.md` |
 | `test/` | tests (`runtests.jl`, `polyhedral_omega.jl`, `prototype_cases.jl`) |
 | `LICENSE.POGA` | POGA's MIT License |
 
@@ -63,3 +65,5 @@ decompositions (tested at the end of `test/polyhedral_omega.jl`).
 - Reorganized in consolidation step 1 (2026): the cone code moved to alcyon.Geometry, `Value`
   to alcyon.Symbolic; Polyhedral Omega became a file of alcyon.LinearAlgebra
   (previously the module `alcyon.LinearAlgebra.POGA`, folder `PolyhedralOmega/`).
+- **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`, MIT License), vendored.
+- **İsmail Tapan**: `scripts/README-po-expr.md` (po-expr, 2023).

@@ -1,13 +1,14 @@
 # Test entry point of the root package `alcyon`.
 #   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# Components that need other environments have their own suites:
-#   test/jl.sh --project=test/ml_optimal_method  test/ml_optimal_method/runtests.jl
-#   test/jl.sh --project=test/minkdecomp         test/minkdecomp/runtests.jl
+# One component needs another environment (packages it needs are not dependencies of alcyon)
+# and has its own suite, run separately:
+#   test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 #     (the alternative Minkowski decomposition / chamber complex of XLVII-47 in
-#      packages/Geometry/alternatives/, tests in packages/Geometry/alternatives/test/)
-# The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl; they are
-# run from here. The newer ones (moved from modules/) each run in a fresh module, so that their
-# top-level definitions do not collide.
+#      packages/Geometry/alternatives/; its environment is the Project.toml in that test folder)
+# The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl; all of
+# them are run from here, each in a fresh module, so that their top-level definitions do not
+# collide. test/layout.jl checks that every subpackage follows the layout standard and that
+# every test suite is reachable from here (or listed above).
 
 using Test
 using alcyon
@@ -23,9 +24,10 @@ end
 
 @testset "alcyon" begin
     for f in ("toplevel.jl", "symbolics.jl", "algebra.jl", "linearalgebra.jl",
-              "geometry.jl", "polyhedra.jl", "ai.jl")
+              "geometry.jl", "polyhedra.jl")
         include(joinpath(@__DIR__, "core", f))
     end
+    include(joinpath(@__DIR__, "layout.jl"))
     @testset "Citation (packages/Citation)" begin
         include(joinpath(@__DIR__, "..", "packages", "Citation", "test", "runtests.jl"))
     end
@@ -41,8 +43,12 @@ end
             ("Geometry (cones, polyhedra, fans, Minkowski decomposition, Curves (PTOPO))", "Geometry"),
             ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
             ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
+            ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),
             ("Combinatorics (generating functions, LattE, GFPolyhedraArithmetic)", "Combinatorics"),
-            ("ComputationGraphs.CompGraphEditor", "ComputationGraphs/CompGraphEditor"),
+            ("Visualization (drawing data, SVG, curves, polytopes, cones, fans, decompositions)", "Visualization"),
+            ("Optimization (skeleton)", "Optimization"),
+            ("ComputationGraphs (computation graph editor)", "ComputationGraphs"),
+            ("AI (Autoencoder2, ML optimal method)", "AI"),
         ]
         @testset "$name (packages/$dir)" begin
             include_isolated(joinpath(PKGS, dir, "test", "runtests.jl"))

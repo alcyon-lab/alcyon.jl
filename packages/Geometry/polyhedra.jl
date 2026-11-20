@@ -4,7 +4,7 @@
 #  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/
 #    Polyhedron.jl (this file is that one, moved with git mv), the `Polyhedron` skeleton with
 #    the fields vertices, rays, lines, inequalities, equations; and the AbstractPolyhedron
-#    hierarchy (AbstractPolyhedron.jl).
+#    hierarchy (AbstractPolyhedron.jl, since consolidation step 5 abstract_polyhedra.jl).
 #  - Consolidation step 3 (2026): the content. Decision of Zafeirakis Zafeirakopoulos: "own
 #    types, Polyhedra.jl backend": the types store the H/V data, conversions, faces and
 #    Minkowski sums are delegated to Polyhedra.jl + CDDLib (see polyhedra_backend.jl).

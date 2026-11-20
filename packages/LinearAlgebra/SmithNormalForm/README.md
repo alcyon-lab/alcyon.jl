@@ -1,3 +1,15 @@
+# alcyon.LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)
+
+Vendored copy of **SmithNormalForm.jl** by **Art** (wildart),
+https://github.com/wildart/SmithNormalForm.jl, © 2017, MIT License (`LICENSE.md`). It is a
+nested module of `alcyon.LinearAlgebra` (`SmithNormalForm.jl`, `bezout.jl`, `snf.jl`; tests in
+`test/`, the upstream benchmark in `benchmarks/`), used by the cones of `alcyon.Geometry`
+(fundamental parallelepipeds) and by Polyhedral Omega. It came with the PO branch as
+`packages/SmithNormalForm/` and moved here in consolidation step 5 (2026); the upstream
+`Project.toml`, `.travis.yml` and `.gitignore` were dropped (it is not a package here). Use it
+as `alcyon.LinearAlgebra.SmithNormalForm` (`using alcyon; SNF = alcyon.LinearAlgebra.SmithNormalForm;
+SNF.smith(M)`). The upstream README follows.
+
 # Smith Normal Form
 
 [![Build Status](https://travis-ci.org/wildart/SmithNormalForm.jl.svg?branch=master)](https://travis-ci.org/wildart/SmithNormalForm.jl)

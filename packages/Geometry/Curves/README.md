@@ -6,8 +6,11 @@ Curves in alcyon. Module file: `Curves.jl` (module `alcyon.Geometry.Curves`).
 |---|---|
 | `ParametricCurves.jl` | rational parametric curves `t -> (p_i(t)/q_i(t))_i`: `Curve` (= `ParametricCurve`), `parametrization`, `is_there_point_at_infinity`, `is_proper`, `make_proper`, `get_phi`, `get_assoc`, `curve_example` (= `Curves.example`); the topology of plane curves (PTOPO): `compute_points`, `topology`, `poles`, `point_at_infinity`, `cusps`, `double_points`, `extreme_points`, `isolated_points`, `boundary_points`, `point_summary`, `get_box` |
 | `ImplicitCurves.jl` | implicit curves (placeholder): `ImplicitCurve` (defining polynomials and variables); `implicitize` (not implemented yet). To be populated with implicit plane/space curves, implicitization of parametric curves and conversion between the implicit and parametric forms |
-| `drawing.jl` | `draw` (the topology graph as data), `draw_svg` (SVG file); moves to `alcyon.Visualization` in consolidation step 5 |
 | `test/runtests.jl` | the tests (run by `packages/Geometry/test/runtests.jl`) |
+
+The drawing of the topology graph (`draw`, the graph as data; `draw_svg`, an SVG file) was
+`drawing.jl` here until consolidation step 5; it is `alcyon.Visualization` now
+(`packages/Visualization/curves.jl`, `svg.jl`; `using alcyon.Visualization: draw, draw_svg`).
 
 `alcyon.Geometry` re-exports `Curve`, `ParametricCurve`, `parametrization`, `is_proper`,
 `make_proper`, `is_there_point_at_infinity`, `get_phi`, `get_assoc`, `ImplicitCurve` (the names
@@ -27,7 +30,7 @@ History of the files: the port was `packages/Geometry/PTOPO/src/PTOPO.jl` (modul
 curve code, in `alcyon.Geometry`) and `packages/Geometry/ptopo.jl` (the topology);
 consolidation step 4 made the nested module `alcyon.Geometry.Curves`: `ptopo.jl` became
 `ParametricCurves.jl` (git mv) with `curves.jl` merged in, and the drawing went to
-`drawing.jl`. The tests were `packages/Geometry/PTOPO/test/runtests.jl`, then
+`drawing.jl` (since step 5 `packages/Visualization/curves.jl`). The tests were `packages/Geometry/PTOPO/test/runtests.jl`, then
 `packages/Geometry/test/ptopo.jl`, now `test/runtests.jl` here; this README was
 `packages/Geometry/PTOPO/README.md`.
 
@@ -41,13 +44,14 @@ solvers (`alcyon.Algebra.Polynomials.RootIsolation`). The only other dependency 
 
 ```julia
 using alcyon, alcyon.Geometry.Curves, alcyon.Algebra.Polynomials.SLV
+using alcyon.Visualization: draw, draw_svg
 t = polyvar(:t)
 c = parametrization([t^2 - 1, t^3 - t], [1, 1])   # nodal cubic, phi = p ./ q
 topology(c)
 point_summary(c)          # prints isolated points, poles, extreme, boundary, cusps, double points
 c.Dt, c.Ct, c.Et          # parameters (alcyon.Arithmetic.RootOf) of double points, cusps, extreme points
 double_points(c)          # [(parameter, exact coordinates at the interval midpoint), ...]
-g = draw(c)               # (points = [(coords, label)], segments = [(p, q)])
+g = draw(c)               # a Drawing: points = [(coords, label)], segments = [(p, q)]  (alcyon.Visualization)
 draw_svg(c, "node.svg")   # optional minimal SVG drawing
 ```
 
@@ -84,8 +88,9 @@ parametrization made proper, then reparametrization again.
   (`compute_intersections_with_box_2`, `h[1], h[2]`). The 3D features in the
   README (random projection, apparent singularities) are not in `ptopo.mpl`.
   `parametrization`, `is_proper` and `make_proper` work for n = 3.
-- **Plotting:** `draw` returns data, and `draw_svg` writes a simple SVG with the
-  Maple colours. There are no Maple `plots`/`plottools` equivalents.
+- **Plotting:** `draw` returns data (a `Drawing` of `alcyon.Visualization`), and `draw_svg`
+  writes a simple SVG with the Maple colours; `visualize` opens a GLMakie figure when GLMakie
+  is loaded. There are no Maple `plots`/`plottools` equivalents.
 - `compute_topology` is exported in Maple but never defined, so it is not ported.
 - Multivariate gcd (Maple `gcd`) was implemented for the port as `mgcd`, using a
   primitive PRS; since consolidation step 4 `mgcd` (now the backend gcd, normalized) and its
@@ -119,7 +124,8 @@ parametrization made proper, then reparametrization again.
 ## Credits
 
 - **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO: the
-  algorithms and examples of `ParametricCurves.jl` and `drawing.jl`.
+  algorithms and examples of `ParametricCurves.jl` and of the drawing
+  (`packages/Visualization/curves.jl`).
 - Julia port (2026-11-20) for alcyon; moved onto alcyon's polynomial and algebraic-number types
   in consolidation step 2; reorganized in steps 3 and 4 (see above).
 - `ImplicitCurves.jl`: a skeleton of consolidation step 4.

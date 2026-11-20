@@ -1,61 +1,35 @@
-# Tests for src/ml_optimal_method/combined.jl (neural network that predicts the best method,
-# uses Flux + Parameters + JSON/JSON3).
-# Original author: jin Hussein
+# Tests for packages/AI/ml_optimal_method.jl (neural network that predicts the best method,
+# Flux). Original author: jin Hussein (src/ml_optimal_method/combined.jl).
 #
-# Run:   test/jl.sh --project=test/ml_optimal_method test/ml_optimal_method/runtests.jl
+# Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
+# (was test/ml_optimal_method/runtests.jl in its own environment until consolidation step 5)
 #
-# The file is a script: at top level it does `using Flux: @epochs` (removed from Flux in
-# 0.14+) and finally runs `run_experiment(get_data()...)`, which reads `jsondata2.json`, a
-# data file that is not shipped. So:
-#   1. we check whether the file loads as is (it does not -> @test_broken);
-#   2. we evaluate only its function/struct definitions (skipping the `@epochs` import and the
-#      final top-level experiment) in a sandbox module, and test prepare_data, dense_model and
-#      accuracy on tiny synthetic data. No file is read.
+# The file was a script: at top level it did `using Flux: @epochs` (removed from Flux in
+# 0.14+) and finally ran `run_experiment(get_data()...)`, which read `jsondata2.json`, a data
+# file that is not shipped, so the tests evaluated only its definitions in a sandbox. Since
+# consolidation step 5 it is a topic file of alcyon.AI (functions only, the data file is an
+# argument of read_data / get_data), so the tests use alcyon.AI directly: prepare_data,
+# read_data / get_data (on a temporary JSON file), dense_model and accuracy on tiny synthetic
+# data.
 
 using Test
-using Flux
+using alcyon
+const Flux = alcyon.AI.Flux
+const JSON = alcyon.AI.JSON
 
-const COMBINED = normpath(joinpath(@__DIR__, "..", "..", "src", "ml_optimal_method", "combined.jl"))
-
-module MLLoadSandbox end
-module MLSandbox end
+const M = alcyon.AI
 
 quietly(f) = redirect_stdout(f, devnull)
 
-# Evaluate everything but the removed `@epochs` import and the non-definition top-level code.
-function load_definitions!(mod::Module, path::String)
-    ast = Meta.parseall(read(path, String); filename = path)
-    for ex in ast.args
-        ex isa LineNumberNode && continue
-        s = string(ex)
-        occursin("@epochs", s) && continue                       # `using Flux: @epochs`
-        if Meta.isexpr(ex, :(=)) && !Meta.isexpr(ex.args[1], :call)
-            continue                                             # result = run_experiment(get_data()...)
-        end
-        Meta.isexpr(ex, :for) && continue                        # for r in result ... end
-        Core.eval(mod, ex)
-    end
-end
+@testset "ml_optimal_method.jl" begin
 
-@testset "ml_optimal_method/combined.jl" begin
-
-    @testset "file loads as is" begin
-        err = try
-            quietly(() -> Base.include(MLLoadSandbox, COMBINED)); nothing
-        catch e
-            e
-        end
-        # BUG: the script imports `Flux: @epochs`, which Flux removed (Julia 1.12 only warns
-        # "Imported binding Flux.@epochs was undeclared"), and then, at top level, runs the
-        # experiment on the data file `jsondata2.json` (relative to the cwd), which is not
-        # shipped, so loading the file fails.
-        @test_broken err === nothing
-        @test err isa LoadError && err.error isa SystemError && occursin("jsondata2.json", err.error.prefix)
+    @testset "loads as a topic file of alcyon.AI" begin
+        # fixed in consolidation step 5: the file loads (it was a script that imported the
+        # removed `Flux: @epochs` and ran the experiment on jsondata2.json at include time)
         @test !isdefined(Flux, Symbol("@epochs"))
+        @test M.read_data isa Function && hasmethod(M.read_data, Tuple{String})
+        @test hasmethod(M.get_data, Tuple{String})
     end
-
-    load_definitions!(MLSandbox, COMBINED)
-    M = MLSandbox
 
     @testset "definitions" begin
         for f in (:prepare_data, :read_data, :get_data, :dense_model, :accuracy, :run_experiment)
@@ -63,6 +37,21 @@ end
         end
         a = M.Args(0.01, 10, 101 * 101, 5)
         @test a.lr == 0.01 && a.hidden_n == 10 && a.n_inputs == 10201 && a.throttle == 5
+    end
+
+    @testset "read_data / get_data" begin
+        inst(k) = Dict("matrix" => [[k, 0], [0, k]], "var" => [k], "best" => mod1(k, 4))
+        mktempdir() do dir
+            p = joinpath(dir, "jsondata2.json")
+            write(p, JSON.json([inst(k) for k in 1:8]))
+            data = M.read_data(p)
+            @test length(data) == 8 && data[3]["best"] == 3
+            Xtr, Ytr, Xte, Yte = M.get_data(p)
+            @test length(Xtr) == 6 && Ytr == [1.0, 2.0, 3.0, 4.0, 1.0, 2.0]
+            @test length(Xte) == 3 && Yte == [2.0, 3.0, 4.0]      # (the split reuses instance 6)
+            @test Xtr[2] == M.prepare_data([[2, 0], [0, 2]], [2])
+        end
+        @test_throws SystemError M.read_data(joinpath(@__DIR__, "no-such-file.json"))
     end
 
     @testset "prepare_data" begin

@@ -2,7 +2,8 @@
 
 Programming interface from Alcyon to [math-data](https://github.com/zafeirakopoulos/math-data),
 the repository of mathematical data written in the *Mathdata Language*.
-A subpackage of Alcyon: use it as `alcyon.MathData`.
+A subpackage of Alcyon: use it as `alcyon.MathData` (module file `MathData.jl`, tests in
+`test/runtests.jl`).
 
 ```julia
 using alcyon

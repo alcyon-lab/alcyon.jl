@@ -1,3 +1,9 @@
+# alcyon.Citation (packages/Citation): cite your code inside your code (DBLP). Module file.
+# Author: Abdullah Küsgülü (also as akusgulu), the `citation-project` branch of
+# https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023; src/Citation.jl). Subpackage of alcyon
+# since the merge (packages/Citation/src/Citation.jl), on the standard layout
+# (packages/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
+# unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
 """
 A module to help you cite your code `inside` your code. 
 Currently only uses DBLP as the citation source.

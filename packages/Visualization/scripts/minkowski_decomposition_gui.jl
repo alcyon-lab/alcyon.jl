@@ -1,11 +1,17 @@
 # Interactive GUI (GLMakie) of the Minkowski decomposition, from MinkowskiDecomposition (İsmail Tapan,
 # https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0, see
 # packages/Geometry/MinkowskiDecomposition/LICENSE). Standalone script, not loaded by alcyon.
-# Consolidation step 3: moved from packages/Geometry/MinkowskiDecomposition/ (git mv); the
+# Consolidation step 3: moved from packages/Geometry/MinkowskiDecomposition/ (git mv; gui.jl); the
 # package MinkowskiDecomposition is now part of alcyon.Geometry and reached through the
-# deprecated alias module alcyon.Geometry.MinkowskiDecomposition. Needs, besides alcyon, the
-# packages loaded below (not dependencies of alcyon).
+# deprecated alias module alcyon.Geometry.MinkowskiDecomposition. Consolidation step 5: moved
+# to packages/Visualization/scripts/ (git mv) and made to call alcyon.Visualization: the
+# decomposition is computed as a DecompositionDrawing (`decomposition_drawing`) and plotted with
+# the GLMakie backend (`makie_plot!` of the package extension AlcyonGLMakieExt, loaded by
+# `using GLMakie`); the model / view / controller structure, the polytopes, the libraries and the
+# colours are İsmail Tapan's. Needs, besides alcyon, the packages loaded below (not dependencies
+# of alcyon).
 using alcyon
+using alcyon.Visualization
 using alcyon.Geometry.MinkowskiDecomposition
 using GLMakie
 using CDDLib
@@ -126,23 +132,17 @@ mutable struct SummandCalculationSettings
     end
 end
 
+# alcyon.Visualization (consolidation step 5): the result is the decomposition's drawing data
 struct SummandCalculationResult
     loading::Bool
     dim::Integer
-    input::Polyhedra.Polyhedron
-    summands::Array{Polyhedra.Polyhedron}
-    sumOfSummands::Polyhedra.Polyhedron
+    drawing::Union{Nothing,alcyon.Visualization.DecompositionDrawing}
 
-    function SummandCalculationResult(
-        dim::Integer,
-        input::Polyhedra.Polyhedron,
-        summands::Array{Polyhedra.Polyhedron},
-        sumOfSummands::Polyhedra.Polyhedron,
-    )
-        new(false, dim, input, summands, sumOfSummands)
+    function SummandCalculationResult(dim::Integer, drawing::alcyon.Visualization.DecompositionDrawing)
+        new(false, dim, drawing)
     end
     function SummandCalculationResult()
-        new(true)
+        new(true, 0, nothing)
     end
 end
 
@@ -158,14 +158,17 @@ end
 on(button.clicks) do _
     results[] = SummandCalculationResult()
     dim = size(settings[].A, 2)
-    input = MinkowskiDecomposition.BuildPolyhedraPolytope(settings[].A, settings[].b, settings[].lib)
-    summands = CalculateSummands(settings[].A, settings[].b, settings[].lib, ignoreScaling=toggle.active[])
-    results[] = SummandCalculationResult(dim, input, summands, MinkowskiDecomposition.CalculateSumOfSummands(summands, settings[].lib))
+    if dim == 2 || dim == 3
+        # the polytope {x : A x ≤ b}, its summands (ignoreScaling from the toggle) and their sum
+        dd = alcyon.Visualization.decomposition_drawing(settings[].A, settings[].b, settings[].lib,
+                                                        ignoreScaling=toggle.active[])
+        results[] = SummandCalculationResult(dim, dd)
+    else
+        println("not 2d 3d")
+    end
 end
 
 toggle
-
-resultsAxis = Makie.AxisPlot[]
 
 listenersresult = onany(results, color) do result, c
     println("Computing Outputs")
@@ -179,56 +182,14 @@ listenersresult = onany(results, color) do result, c
         println("Error while clearing: $e")
     end
     if result.loading
-        # ax = LScene(resultColumn[0, 0], show_axis=false)
-        # text!(ax, 1, 1, 1, text="Loading", align=(:center, :center))
-        # push!(resultsAxis, ax)
         return
     end
-    if result.dim == 3 || result.dim == 2
-        GLMakie.mesh!(inputAx, Polyhedra.Mesh(result.input), color=c, shading=true)
-        #elseif result.dim == 2
-        #    ax = Axis(resultColumn[0:2, 0:2])
-        #    GLMakie.mesh!(ax, Polyhedra.Mesh(result.input), color=c, shading=true)
-        #    push!(resultsAxis, ax)
-    else
-        println("not 2d 3d")
+    dd = result.drawing
+    alcyon.Visualization.makie_plot!(inputAx, dd.polytope, color=c)
+    for i = 1:min(length(dd.summands), 15)
+        alcyon.Visualization.makie_plot!(summandAxs[i], dd.summands[i], color=c)
     end
-    summandCount = size(result.summands, 1)
-    for i = 1:summandCount
-        summand = result.summands[i]
-        ax = summandAxs[i]
-        vertices = collect(Polyhedra.points(summand))
-        if result.dim == 3 || result.dim == 2
-            if size(vertices, 1) > 2
-                GLMakie.mesh!(ax, Polyhedra.Mesh(summand), color=c, shading=true)
-            elseif size(vertices, 1) == 2
-                GLMakie.lines!(ax, eachrow(hcat(vertices...))..., color=c)
-            elseif size(vertices, 1) == 1
-                GLMakie.scatter!(ax, vertices[1], color=c)
-            end
-            #elseif result.dim == 2
-            #    ax = Axis(resultColumn[figR, figC])
-            #    push!(resultsAxis, ax)
-            #    if size(vertices, 1) > 2
-            #        GLMakie.mesh!(ax, Polyhedra.Mesh(summand), color=c, shading=true)
-            #    elseif size(vertices, 1) == 2
-            #        GLMakie.lines!(ax, eachrow(hcat(vertices...))..., color=c)
-            #    elseif size(vertices, 1) == 1
-            #        GLMakie.scatter!(ax, eachrow(hcat(vertices...))..., color=c)
-            #    end
-        else
-            println("not 2d 3d")
-        end
-    end
-    if result.dim == 3 || result.dim == 2
-        GLMakie.mesh!(sumofSummandAx, Polyhedra.Mesh(result.sumOfSummands), color=c, shading=true)
-        #elseif result.dim == 2
-        #    ax = Axis(resultColumn[0:2, endCol:endCol+2])
-        #    GLMakie.mesh!(ax, Polyhedra.Mesh(result.sumOfSummands), color=c, shading=true)
-        #    push!(resultsAxis, ax)
-    else
-        println("not 2d 3d")
-    end
+    alcyon.Visualization.makie_plot!(sumofSummandAx, dd.sum, color=c)
 end
 
 on(libMenu.selection) do lib
@@ -247,8 +208,6 @@ on(polytopeMenu.selection) do polytope
     notify(settings)
 end
 display(f)
-# display(GLMakie.Screen(), f)
-# gl_screen = display(f)
+# display(GLMakie.Screen(), f)
+# gl_screen = display(f)
 # wait(gl_screen)
-
-

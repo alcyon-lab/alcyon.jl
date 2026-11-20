@@ -1,4 +1,5 @@
-# Tests for alcyon.Geometry (packages/Geometry/Geometry.jl, Point.jl, Line.jl).
+# Tests for alcyon.Geometry (packages/Geometry/Geometry.jl, points.jl, lines.jl; the files were
+# Point.jl, Line.jl until consolidation step 5).
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'

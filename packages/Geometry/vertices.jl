@@ -1,3 +1,10 @@
+# Vertices (`Vertex{T}`): the vertices of polyhedra, with + and - of vectors and vertices.
+#
+# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Author: Zafeirakis
+# Zafeirakopoulos (alcyon, 2021: src/Polyhedra/Vertex.jl; PO restructuring 2023:
+# packages/Geometry/src/Vertex.jl), with edits by İsmail Tapan (po-expr, 2023). The file was
+# packages/Geometry/Vertex.jl until consolidation step 5 (2026), renamed with git mv.
+
 struct Vertex{T}
      coordinates::Array{T}
      dimension::Int32

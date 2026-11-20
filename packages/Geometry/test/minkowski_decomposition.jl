@@ -204,18 +204,24 @@ testSets = [
     end
 end
 
-# alcyon integration: VisualizeDecomposition lives in the package extension AlcyonGLMakieExt
-# (ext/AlcyonGLMakieExt.jl), loaded only with GLMakie. GLMakie is not installed on the test
-# machine (too heavy), so the extension is untested; only check that its file parses and that
-# alcyon does not load GLMakie.
-@testset "VisualizeDecomposition (GLMakie extension, untested)" begin
+# alcyon integration: VisualizeDecomposition's figure (GLMakie) was the package extension
+# AlcyonGLMakieExt (ext/AlcyonGLMakieExt.jl), loaded only with GLMakie, which is not installed
+# on the test machine (too heavy). Consolidation step 5: all visualization is in
+# alcyon.Visualization; VisualizeDecomposition is a deprecated method that forwards to
+# Visualization.visualize(decomposition_drawing(A, b)), which returns the drawing data when
+# no plotting backend is loaded (the extension, tested in packages/Visualization/test, draws it).
+@testset "VisualizeDecomposition (deprecated, forwards to alcyon.Visualization)" begin
     @test !isdefined(MinkowskiDecomposition, :GLMakie)
     @test Base.get_extension(alcyon, :AlcyonGLMakieExt) === nothing
-    @test isempty(methods(VisualizeDecomposition))
-    haserror(ex) = ex isa Expr && (ex.head in (:error, :incomplete) || any(haserror, ex.args))
-    ast = Meta.parseall(read(joinpath(pkgdir(alcyon), "ext", "AlcyonGLMakieExt.jl"), String))
-    @test !haserror(ast)
-    @test any(ex -> Meta.isexpr(ex, :module) && ex.args[2] === :AlcyonGLMakieExt, ast.args)
+    # (the methods were empty: a stub for the extension; now (A, b) and (A, b, lib))
+    @test length(methods(VisualizeDecomposition)) == 2
+    @test all(m -> parentmodule(m) === alcyon.Visualization, methods(VisualizeDecomposition))
+    dd = VisualizeDecomposition([1 0; -1 0; 0 1; 0 -1], [1, 0, 1, 0])   # the unit square
+    @test dd isa alcyon.Visualization.DecompositionDrawing
+    @test length(dd.summands) == 2 && dd.polytope.dim == 2
+    canon(s) = s[1] <= s[2] ? s : (s[2], s[1])
+    @test Set(canon.(dd.sum.segments)) == Set(canon.(dd.polytope.segments))   # the sum is the square
+    @test occursin("Deprecated", string(Base.Docs.doc(Base.Docs.Binding(alcyon.Geometry, :VisualizeDecomposition))))
 end
 
 # ---------------------------------------------------------------------------------------------

@@ -1,3 +1,13 @@
+# SmithNormalForm: the Smith normal form of integer matrices (`snf`, `smith`, `Smith`), with
+# bezout.jl (extended gcd) and snf.jl (the elimination).
+#
+# Vendored copy of SmithNormalForm.jl by Art (wildart), https://github.com/wildart/SmithNormalForm.jl,
+# © 2017, MIT License (LICENSE.md in this folder; README.md is the upstream README). It came
+# into alcyon with the PO branch (packages/SmithNormalForm/src/) and was moved to
+# packages/LinearAlgebra/SmithNormalForm/ (integer linear algebra) in consolidation step 5
+# (2026) with git mv, unchanged apart from this header. Nested module of alcyon.LinearAlgebra
+# (alcyon.LinearAlgebra.SmithNormalForm); included by src/alcyon.jl before alcyon.Geometry,
+# whose cones use it (so it is also alcyon.SmithNormalForm, its load-order binding).
 module SmithNormalForm
 
 # import Base: show, getindex

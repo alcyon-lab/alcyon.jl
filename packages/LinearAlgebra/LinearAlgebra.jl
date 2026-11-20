@@ -4,6 +4,10 @@
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases)
 #   polyhedral_omega.jl  Polyhedral Omega (POGA, İsmail Tapan)
 #   POGASymbolic/        alcyon.LinearAlgebra.POGASymbolic
+#   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
+#                        (Art, MIT); included by src/alcyon.jl before Geometry (step 5)
+#   scripts/             polyhedral_omega_example.jl (POGA), README-po-expr.md (İsmail
+#                        Tapan's run notes for the po-expr prototype)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra.jl and
 # src/LinearAlgebra/*.jl, moved here with git mv in consolidation step 2), Gizem Sungu
 # (SymbolicMatrix), İsmail Tapan (POGA, POGASymbolic). See README.md.
@@ -26,7 +30,9 @@ module LinearAlgebra
     include("symbolic_matrix.jl")
 
     # alcyon integration: subpackages in packages/ (alcyon.LinearAlgebra.<X>)
-    import ..SmithNormalForm   # vendored SmithNormalForm.jl (MIT, Art); loaded in src/alcyon.jl before Geometry
+    # vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm; included by
+    # src/alcyon.jl before Geometry (whose cones use it), bound here as its documented path
+    import ..SmithNormalForm
     # Polyhedral Omega (POGA): uses the cones of alcyon.Geometry, which is loaded before this
     # module. Defines PolyhedralOmega, MacmahonLifting and the deprecated alias module POGA.
     include("polyhedral_omega.jl")

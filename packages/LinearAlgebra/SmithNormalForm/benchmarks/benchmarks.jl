@@ -1,4 +1,10 @@
-using SmithNormalForm
+# Benchmarks of the vendored SmithNormalForm.jl (Art, MIT), upstream benchmark/benchmarks.jl.
+# Standalone script (needs BenchmarkTools, not a dependency of alcyon, and the parameter file
+# bmsetup.json next to it); not loaded by alcyon. Adapted in consolidation step 5 (2026): the
+# module is alcyon.LinearAlgebra.SmithNormalForm.
+using alcyon
+const SmithNormalForm = alcyon.LinearAlgebra.SmithNormalForm
+using .SmithNormalForm: snf
 using BenchmarkTools
 using SparseArrays
 using Random
