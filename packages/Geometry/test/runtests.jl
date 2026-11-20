@@ -7,7 +7,7 @@
 # Curves/test/runtests.jl, run at the end. Points and lines are tested in
 # test/core/geometry.jl, the old alcyon.Polyhedra API (Vertex, Ray, Cone) in
 # test/core/polyhedra.jl; GFPolyhedraArithmetic has its own test folder. The
-# alternative implementation in alternatives/ has its own test environment (see its README).
+# alternative implementation in alternatives/ has its own test environment (see doc/src/geometry.md).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 

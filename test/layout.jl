@@ -5,8 +5,9 @@
 #   test/runtests.jl, and scripts/, benchmarks/, data_generators/, archive/ for code that is
 #   never loaded (the only places where a Project.toml may live, besides the test/ folder of
 #   a suite that needs its own environment, listed in SEPARATE_SUITES).
-# A README.md per subpackage is neither required nor forbidden: the READMEs are the source
-# material of the Documenter documentation (doc/), which replaces them in the docs step.
+# No README.md under packages/ (documentation step, 2026): the former READMEs became the pages
+# of the Documenter documentation (doc/src/<concept>.md); a subpackage is documented by its page,
+# its module docstring and the docstrings of its functions.
 # Also: no src/ folder under packages/ (except LaTeX sources of reports), src/ holds only
 # alcyon.jl, ext/ only *Ext.jl, and every packages/**/test/runtests.jl is reachable from the
 # root test/runtests.jl (following the include chain textually) or listed in SEPARATE_SUITES.
@@ -116,6 +117,16 @@ end
         for s in NON_JULIA_SRC
             @test isdir(joinpath(LAYOUT_ROOT, s)) && !any(endswith(".jl"), readdir(joinpath(LAYOUT_ROOT, s)))
         end
+    end
+
+    @testset "no README.md under packages/ (the documentation is doc/src)" begin
+        readmes = String[]
+        for (root, _, files) in walkdir(LAYOUT_PKGS)
+            for f in files
+                lowercase(f) in ("readme.md", "readme", "readme.txt", "readme.rst") && push!(readmes, rel(joinpath(root, f)))
+            end
+        end
+        @test isempty(readmes) || (@info "README files under packages/ (move their content to doc/src)" readmes; false)
     end
 
     @testset "src/ holds only alcyon.jl, ext/ only *Ext.jl" begin

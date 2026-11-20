@@ -60,7 +60,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - `packages/LinearAlgebra/SmithNormalForm/` (`alcyon.LinearAlgebra.SmithNormalForm`; was
   `packages/SmithNormalForm/` until consolidation step 5) is a vendored copy of
   **SmithNormalForm.jl** by Art (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT
-  License (its `LICENSE.md` and README are kept there).
+  License (its `LICENSE.md` is kept there; its README is in the documentation, `doc/src/linearalgebra.md`).
 
 ### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/`
 
@@ -109,7 +109,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `packages/Combinatorics/benchmarks/`, `Applications/` in `packages/Combinatorics/scripts/`;
   `deprecated/`, `Purgatory/`, `Code/G4.jl`, `Code/becnhmarks/` in
   `packages/Combinatorics/archive/` (not loaded); the tests in
-  `packages/Combinatorics/test/gfpolyhedraarithmetic.jl`. See `packages/Combinatorics/README.md`.
+  `packages/Combinatorics/test/gfpolyhedraarithmetic.jl`. See `doc/src/combinatorics.md`.
 
 ### Reorganized (consolidation step 1, 2026)
 
@@ -117,12 +117,12 @@ The code above is being reorganized by mathematical concept; the authors are unc
 each consolidated file lists the authors of its code in its header.
 
 - `packages/Symbolic/` (`alcyon.Symbolic`): POGA's `Value` (İsmail Tapan), the `gizem` files
-  (Gizem Sungu) and alcyon's `src/Symbolics/`. See `packages/Symbolic/README.md`.
+  (Gizem Sungu) and alcyon's `src/Symbolics/`. See `doc/src/symbolic.md`.
 - `packages/Geometry/cones.jl` (`alcyon.Geometry.PolyhedralCone`, `Ray`, ...): the cone code of
   POGA and POGASymbolic (İsmail Tapan) and alcyon's `Cone`/`Ray` (Zafeirakis
-  Zafeirakopoulos). See `packages/Geometry/README.md`.
+  Zafeirakopoulos). See `doc/src/geometry.md`.
 - `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
-  POGA's algorithm (İsmail Tapan). See `packages/LinearAlgebra/README.md`.
+  POGA's algorithm (İsmail Tapan). See `doc/src/linearalgebra.md`.
 
 ### Reorganized (consolidation step 2, 2026)
 
@@ -132,10 +132,10 @@ each consolidated file lists the authors of its code in its header.
 - `packages/Algebra/Polynomials/` (`alcyon.Algebra.Polynomials`): alcyon's polynomial types,
   backed by Nemo / AbstractAlgebra, with the algorithms of the SLV port; `RootIsolation/`
   (`alcyon.Algebra.Polynomials.RootIsolation`): the root-isolation algorithms of the SLV port,
-  h sabri and Milne. See their READMEs.
+  h sabri and Milne. See `doc/src/polynomials.md` and `doc/src/rootisolation.md`.
 - `packages/Arithmetic/` (`alcyon.Arithmetic`): real algebraic numbers (SLV port), continued
   fractions and number helpers (h sabri), intervals (SLV port) and `Box2D` (PTOPO, Christina
-  Katsamaki). See `packages/Arithmetic/README.md`.
+  Katsamaki). See `doc/src/arithmetic.md`.
 - `packages/LinearAlgebra/`: `src/LinearAlgebra.jl` and `src/LinearAlgebra/*.jl` (Zafeirakis
   Zafeirakopoulos; `SymbolicMatrix` also Gizem Sungu) as `LinearAlgebra.jl`, `matrix.jl`,
   `linear_system.jl`, `symbolic_matrix.jl`.
@@ -148,7 +148,7 @@ each consolidated file lists the authors of its code in its header.
   MinkowskiDecomposition). `packages/Geometry/compat.jl`: `alcyon.Polyhedra` (alias).
 - MinkowskiDecomposition (İsmail Tapan) and PTOPO (Christina Katsamaki): see their sections.
 - XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/`.
-- See `packages/Geometry/README.md`; each file's header lists the origin of its code.
+- See `doc/src/geometry.md`; each file's header lists the origin of its code.
 
 ### Reorganized (consolidation step 4, 2026)
 
@@ -171,7 +171,7 @@ each consolidated file lists the authors of its code in its header.
 ### Reorganized (consolidation step 5, 2026)
 
 The last consolidation step: every subpackage on the standard layout
-(`packages/<Concept>/<Concept>.jl`, topic files, nested submodules, `test/`, `README.md`;
+(`packages/<Concept>/<Concept>.jl`, topic files, nested submodules, `test/`, a `README.md` until the documentation step;
 no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl`).
 
 - `packages/Visualization/` (`alcyon.Visualization`): all visualization. The curve drawing of
@@ -203,7 +203,7 @@ no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
 Ported to Julia for Alcyon in 2026 (with Claude). The algorithms belong to the original
-Maple authors; each README lists the differences from the Maple code.
+Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, `curves.md`; the former READMEs) lists the differences from the Maple code.
 
 - Port of **SLV**, a Maple library for real algebraic numbers and real solving. No author is
   recorded in its source files. Taken from the copies in https://github.com/zafeirakopoulos/milne
@@ -225,10 +225,20 @@ Maple authors; each README lists the differences from the Maple code.
   code is the nested module `alcyon.Geometry.Curves`: `packages/Geometry/Curves/ParametricCurves.jl`
   (curves and topology); the drawing (`draw`, `draw_svg`; `drawing.jl` there until step 5) is
   `packages/Visualization/curves.jl` and `svg.jl` (`alcyon.Visualization`, consolidation step 5);
-  tests and README in `packages/Geometry/Curves/`; `mgcd` (written for the port), `content(p, v)`
+  tests in `packages/Geometry/Curves/` (its README is now `doc/src/curves.md`); `mgcd` (written for the port), `content(p, v)`
   and `normalize` are in `packages/Algebra/Polynomials/multivariate.jl`; `alcyon.Geometry.PTOPO`
   is a deprecated alias module. Formerly `packages/Geometry/PTOPO/src/PTOPO.jl`, then (step 3)
   `packages/Geometry/curves.jl` and `packages/Geometry/ptopo.jl`.
+
+### Documentation: `doc/`, `makeDocs.jl` (2026)
+
+- Written for Alcyon in 2026 (with Claude), on the Documenter site of **Sena Erdoğan**
+  (2022–2023, see above): one page per subpackage in `doc/src/` (the content of the subpackages'
+  former `README.md` files, removed in this step; every credit they held is on the pages),
+  `doc/make.jl` and `doc/citations.jl` (the "Citations by function" page and the bibliography
+  `doc/src/refs.bib`, built from the `cite("DBLP:…")` calls with `alcyon.Citation`), the
+  scanner `packages/Citation/sources.jl`, and docstrings for the exported names that had none.
+  The `credits.md` and `merge.md` pages are generated from `CREDITS.md` and `merge.md`.
 
 ### MathData: `packages/MathData/`
 
@@ -262,8 +272,8 @@ and `src/MinkowskiDecomposition.jl`), `chamber_complex.jl` (`src/ChamberComplex.
 `packages/Geometry/scripts/` in steps 3–4); `alcyon.Geometry.MinkowskiDecomposition` is a
 deprecated alias module and `VisualizeDecomposition` a deprecated forwarding method. These
 files remain under the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keeps the
-`LICENSE`, `README.md`, `docs/` (its `make.jl` is the standalone Documenter config, not
-adapted), `report/` and `presentations/`.
+`LICENSE`, `docs/` (its `make.jl` is the standalone Documenter config, not adapted), `report/` and
+`presentations/`; its README is part of `doc/src/geometry.md`.
 
 - **Author:** İsmail Tapan
 - **Supervisor:** Dr. Zafeirakis Zafeirakopoulos

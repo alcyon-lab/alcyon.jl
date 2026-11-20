@@ -16,7 +16,7 @@
 # algorithms of multivariate.jl and subresultants.jl; h sabri (RootIsolation) for the
 # polynomial transformations; consolidation step 2 (2026) for the types and the Nemo backend;
 # Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic) for the sparse interpolation.
-# See README.md.
+# See doc/src/polynomials.md (the documentation).
 #
 # This submodule has the same name as the Polynomials.jl package. That is not a clash: an
 # absolute `import Polynomials` always goes through the package loader and gets the external

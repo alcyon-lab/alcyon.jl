@@ -13,7 +13,7 @@
 # SLV port (original Maple author not recorded); Zafeirakis Zafeirakopoulos (Milne, Maple
 # original); consolidation step 2 (2026): one module on the polynomial types of
 # alcyon.Algebra.Polynomials, the common interval format and `real_root_intervals`.
-# See README.md.
+# See doc/src/rootisolation.md (the documentation).
 #
 # Loaded by Polynomials._load_root_isolation(), after alcyon.Arithmetic (the solvers return its
 # real algebraic numbers, RootOf).

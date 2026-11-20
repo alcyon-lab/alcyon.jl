@@ -20,7 +20,7 @@
 # (curves, polyhedra, ...) live in one module. Authors of the code gathered here: Christina
 # Katsamaki (curve drawing, via the PTOPO port), İsmail Tapan (VisualizeDecomposition and the
 # GUI of MinkowskiDecomposition, GPL-3.0); the polytope / cone / fan drawing and the SVG writer
-# were written for this module. See README.md.
+# were written for this module. See doc/src/visualization.md (the documentation).
 
 """
     alcyon.Visualization

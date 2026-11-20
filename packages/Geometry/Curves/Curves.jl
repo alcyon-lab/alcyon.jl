@@ -6,7 +6,7 @@
 # in alcyon.Geometry) and packages/Geometry/ptopo.jl (module alcyon.Geometry.PTOPO, now a
 # deprecated alias module defined in Geometry.jl). Consolidation step 5: the drawing of the
 # topology graph (drawing.jl: draw, draw_svg) moved to alcyon.Visualization
-# (packages/Visualization/curves.jl). See README.md for the credits.
+# (packages/Visualization/curves.jl). See doc/src/curves.md (the documentation) for the credits.
 
 """
     alcyon.Geometry.Curves

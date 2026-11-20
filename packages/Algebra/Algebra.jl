@@ -6,7 +6,7 @@
 #   rational_functions.jl  RationalGeneratingFunction (consolidation step 4)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra.jl, moved here with git mv),
 # Sena Erdoğan (docstrings, 2022); consolidation step 2 (2026): the wrappers of backends.jl.
-# See README.md for the credits of the polynomial code.
+# See doc/src/algebra.md and doc/src/polynomials.md (the documentation) for the credits of the polynomial code.
 
 """
     alcyon.Algebra

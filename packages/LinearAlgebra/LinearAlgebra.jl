@@ -10,7 +10,7 @@
 #                        Tapan's run notes for the po-expr prototype)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra.jl and
 # src/LinearAlgebra/*.jl, moved here with git mv in consolidation step 2), Gizem Sungu
-# (SymbolicMatrix), İsmail Tapan (POGA, POGASymbolic). See README.md.
+# (SymbolicMatrix), İsmail Tapan (POGA, POGASymbolic). See doc/src/linearalgebra.md (the documentation).
 
 """
     alcyon.LinearAlgebra

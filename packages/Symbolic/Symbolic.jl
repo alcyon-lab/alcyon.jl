@@ -25,7 +25,7 @@
 Symbolic expressions: the symbolic scalar [`Value`](@ref) (an expression with free and bound
 symbols, used e.g. for parametric cone apices), expression utilities (`symbols`, `substitute`,
 `evaluate`, `getSymbols`, `getIndices`, ...) and piecewise structures (`Constraint`,
-`CaseCondition`, `CaseValue`, `IndexSet`, `Case`). See packages/Symbolic/README.md.
+`CaseCondition`, `CaseValue`, `IndexSet`, `Case`). See doc/src/symbolic.md (the documentation).
 """
 module Symbolic
 

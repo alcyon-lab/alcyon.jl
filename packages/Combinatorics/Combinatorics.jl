@@ -11,7 +11,7 @@
 # and src/Combinatorics/Complex.jl, which first appear in Sena Erdoğan's commit c74b82c, 2022;
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos
 # (GFPolyhedraArithmetic); İsmail Tapan (POGA: the generating functions of cones, in
-# alcyon.Geometry). See README.md.
+# alcyon.Geometry). See doc/src/combinatorics.md (the documentation).
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (only
 # the alternative Minkowski decomposition in packages/Geometry/alternatives/ does, in its own

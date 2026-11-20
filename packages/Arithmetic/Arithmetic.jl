@@ -9,7 +9,7 @@
 # ported 2026 for alcyon): Interval, RootOf, compare, sign_at_1/2, simplest_rational_between;
 # h sabri (RootIsolation): ContinuedFraction (AlgebraicNumber), convergents, number helpers;
 # Christina Katsamaki (PTOPO): Box2D. Gathered here in consolidation step 2 (2026).
-# See README.md.
+# See doc/src/arithmetic.md (the documentation).
 #
 # Arithmetic depends on alcyon.Algebra.Polynomials (the defining polynomials), so it is loaded
 # after alcyon.Algebra; the root-isolation algorithms, which return RootOf numbers, are loaded

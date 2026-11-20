@@ -7,7 +7,7 @@
 # ml_optimal_method.jl is jin Hussein's (alcyon-lab/alcyon.jl branch ML-optimal-method, 2022:
 # src/ml_optimal_method/combined.jl). Consolidation step 5 (2026): src/AI.jl and
 # src/AI/Autoencoders.jl became packages/AI/AI.jl and autoencoders.jl, combined.jl became the
-# loadable ml_optimal_method.jl (git mv, then the top-level script part removed). See README.md.
+# loadable ml_optimal_method.jl (git mv, then the top-level script part removed). See doc/src/ai.md (the documentation).
 
 """
     alcyon.AI
