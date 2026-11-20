@@ -44,10 +44,8 @@ Base.convert(::Type{MultivariatePolynomial{E}}, c::_Scalar) where {E<:AA.MPolyRi
 Base.convert(::Type{MultivariatePolynomial{E}}, p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(p)
 Base.convert(::Type{MultivariatePolynomial}, p::AbstractAlcyonPolynomial) = MultivariatePolynomial(p)
 Base.promote_rule(::Type{MultivariatePolynomial{E}}, ::Type{<:Number}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}
-Base.broadcastable(p::AbstractAlcyonPolynomial) = Ref(p)
-
-backend(p::AbstractAlcyonPolynomial) = p.p
-base_ring(p::AbstractAlcyonPolynomial) = AA.base_ring(p.p)
+# Base.broadcastable(p::AbstractAlcyonPolynomial) is in Polynomials.jl, backend(p) and
+# base_ring(p) of every AbstractAlcyonPolynomial in rings.jl (reorganization by concept)
 
 """The variables of the ring of `p` (they need not occur in `p`); see [`vars`](@ref)."""
 symbols(p::MultivariatePolynomial) = AA.symbols(parent(p.p))

@@ -116,6 +116,10 @@ The coefficient ring (a Nemo / AbstractAlgebra ring, e.g. `Nemo.QQ`) of a polyno
 of a polynomial.
 """
 base_ring(R::PolynomialRing) = AA.base_ring(R.backend)
+# the methods for polynomials (both types; moved from multivariate.jl in the reorganization by
+# concept, so that base_ring(p) is next to its docstring)
+base_ring(p::AbstractAlcyonPolynomial) = AA.base_ring(p.p)
+backend(p::AbstractAlcyonPolynomial) = p.p
 symbols(R::PolynomialRing) = R.backend isa AA.PolyRing ? [AA.var(R.backend)] : AA.symbols(R.backend)
 Base.:(==)(R::PolynomialRing, S::PolynomialRing) = R.backend === S.backend
 Base.hash(R::PolynomialRing, h::UInt) = hash(objectid(R.backend), h)

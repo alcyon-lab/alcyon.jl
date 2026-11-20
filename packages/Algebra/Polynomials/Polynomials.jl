@@ -77,6 +77,9 @@ Supertype of the polynomial types of alcyon ([`UnivariatePolynomial`](@ref),
 [`MultivariatePolynomial`](@ref)).
 """
 abstract type AbstractAlcyonPolynomial end
+# every alcyon polynomial broadcasts as a scalar (moved from multivariate.jl in the
+# reorganization by concept: it is a method of the abstract type, not of one polynomial type)
+Base.broadcastable(p::AbstractAlcyonPolynomial) = Ref(p)
 
 include("rings.jl")
 include("multivariate.jl")
