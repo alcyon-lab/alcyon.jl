@@ -210,15 +210,5 @@ function sturm(p::AbstractAlcyonPolynomial)
     degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
     return _normalize_intervals(SturmModule.Sturm(u), u)
 end
-
-# the legacy interval lists of Sturm / Vincent ([a, b], ±1//0) in the common format
-function _normalize_intervals(ivs, u::UnivariatePolynomial)
-    B = root_bound(u)
-    fin(x) = iszero(denominator(x)) ? (x > 0 ? B : -B) : QQRat(x)
-    r = Tuple{QQRat,QQRat}[]
-    for iv in ivs
-        a, b = fin(min(iv...)), fin(max(iv...))
-        push!(r, (a, b))
-    end
-    return sort!(r)
-end
+# (_normalize_intervals, which brings the interval lists of Sturm and Vincent into the common
+# format, is in RootIsolation.jl since the reorganization by concept)

@@ -76,4 +76,19 @@ function real_root_intervals(p::AbstractAlcyonPolynomial; method::Symbol = :desc
     throw(ArgumentError("unknown method $method; use one of $METHODS"))
 end
 
+# the legacy interval lists of Sturm / Vincent ([a, b], ±1//0) in the common format defined
+# above (sorted; infinite endpoints replaced by the root bound)
+# from packages/Algebra/Polynomials/RootIsolation/sturm.jl (_normalize_intervals; consolidation
+# step 2), moved here in the reorganization by concept: `sturm` and `vincent` both use it
+function _normalize_intervals(ivs, u::UnivariatePolynomial)
+    B = root_bound(u)
+    fin(x) = iszero(denominator(x)) ? (x > 0 ? B : -B) : QQRat(x)
+    r = Tuple{QQRat,QQRat}[]
+    for iv in ivs
+        a, b = fin(min(iv...)), fin(max(iv...))
+        push!(r, (a, b))
+    end
+    return sort!(r)
+end
+
 end # module RootIsolation
