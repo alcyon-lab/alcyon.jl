@@ -85,6 +85,22 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - Arithmetic of generating functions of polyhedra: Ben-Or–Tiwari / Berlekamp–Massey
   sparse interpolation, monomial counting, benchmarks against LattE.
 
+### Julia ports of Maple packages: SLV, Milne, PTOPO
+
+Ported to Julia for Alcyon in 2026 (with Claude). The algorithms belong to the original
+Maple authors; each README lists the differences from the Maple code.
+
+- `packages/Algebra/Polynomials/SLV/` (`alcyon.Algebra.Polynomials.SLV`): port of **SLV**,
+  a Maple library for real algebraic numbers and real solving. No author is recorded in
+  its source files. Taken from the copies in https://github.com/zafeirakopoulos/milne and
+  https://github.com/zafeirakopoulos/PTOPO.
+- `packages/Algebra/Polynomials/Milne/` (`alcyon.Algebra.Polynomials.Milne`): port of
+  **Milne**, real root isolation of bivariate systems via Milne's volume function.
+  Maple original by Zafeirakis Zafeirakopoulos, https://github.com/zafeirakopoulos/milne.
+- `packages/Geometry/PTOPO/` (`alcyon.Geometry.PTOPO`): port of **PTOPO**, the topology
+  of parametric curves. Maple original by Christina Katsamaki,
+  https://github.com/zafeirakopoulos/PTOPO.
+
 ### MathData: `packages/MathData/`
 
 - Written for Alcyon in 2026 (with Claude) as the programming interface from Alcyon to
