@@ -1,3 +1,23 @@
+
+"""
+ ```julia
+ struct Ray{T}
+```
+
+*** A ray has an apex, which a Vertex, and a direction, which is a Point. ***
+            
+- `apex :: Vertex{T}`
+*** The apex is a Vertex parametrized by type T ***
+- `direction :: Point{T}`
+*** The direction is a Point parametrized by type T ***
+
+- `function Ray(direction::Point{T}, apex::Vertex{T}) where {T}`
+***description of function Ray***
+
+- `function Ray(direction::Point{T}) where {T}`
+***description of function Ray***
+"""
+
 struct Ray{T}
     direction :: Point{T}
     apex :: Vertex{T} # If Nothing then assumed to be the origin
@@ -54,6 +74,7 @@ end
 # Make the ray primitive, i.e., gcd of entries is 1.
 function primitive(ray::Ray{T}) where {T}
     g = gcd(ray.direction.coordinates)
+    # Throw exception if convert(T,e/g) should not happen
     return Ray([convert(T,e/g) for e in ray.direction.coordinates],ray.apex)
 end
 

@@ -1,6 +1,6 @@
 module Optimization
 
-    include("Optimization/LinearOptimization.jl")
+    include("../packages/Optimization/LinearOptimization.jl")
 
     println("Using package Optimization.")
 end
