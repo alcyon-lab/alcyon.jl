@@ -34,3 +34,6 @@ documentation
 # from alcyon-lab/citation-project
 /demo_code
 /demo_output
+
+# local Julia depot used for testing (keeps packages inside this folder)
+/.julia-depot/

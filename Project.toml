@@ -1,8 +1,16 @@
 name = "alcyon"
 uuid = "33d4f8ef-daa3-451d-b14c-043671551a0a"
-authors = ["zaf <zafeirakopoulos@gmail.com>"]
 version = "0.1.0"
+authors = ["zaf <zafeirakopoulos@gmail.com>"]
 
 [deps]
+CDDLib = "3391f64e-dcde-5f30-b752-e11513730f60"
+Flux = "587475ba-b771-5e3f-ad9e-33799f191a9c"
 HTTP = "cd3eb016-35fb-5094-929b-558a96fad6f3"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+Polyhedra = "67491407-f73d-577b-9b50-8179a7c68029"
+
+[compat]
+CDDLib = "0.10.5"
+Flux = "0.16.15"
+Polyhedra = "0.9.2"
