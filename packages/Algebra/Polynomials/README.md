@@ -1,35 +1,96 @@
-# SLV.jl
+# alcyon.Algebra.Polynomials
 
-Julia port of **SLV**, a Maple library for real algebraic numbers and exact real
-solving (univariate polynomials and bivariate systems). The original author is
-not recorded in the source files.
+The polynomial types of alcyon, used by all alcyon code. Module file: `Polynomials.jl`.
 
-**Sources** (Maple, read-only copies):
-- `SLV/{SLV,rootof,subres,INTERVALs,IntervalPow}.mpl` from https://github.com/zafeirakopoulos/milne
-- the same files from https://github.com/zafeirakopoulos/PTOPO (the newer copy, 2021–2024)
+| File / folder | Contents |
+|---|---|
+| `rings.jl` | coefficient rings, `PolynomialRing`, `polynomial_ring`, `polyvar`; the ring cache |
+| `multivariate.jl` | `MultivariatePolynomial` (`MPoly` over QQ) and its operations |
+| `univariate.jl` | `UnivariatePolynomial` (`UPoly` over QQ) and its operations |
+| `subresultants.jl` | `sylvester_matrix`, `bareiss_det`, `subresultant(s)`, module `PRS` (`StHa`: Sylvester-Habicht sequence, `Var`) |
+| `conversions.jl` | `to_nemo`, `to_abstractalgebra`, `to_polynomials_jl` and the constructors from Nemo / AbstractAlgebra / Polynomials.jl |
+| `printing.jl` | pretty printing |
+| `RootIsolation/` | `alcyon.Algebra.Polynomials.RootIsolation`: Descartes, Sturm, Vincent, bivariate solving, Milne (own README) |
+| `compat.jl` | deprecated alias modules `SLV`, `Milne`, `RootIsolationBranch` (the former module paths) |
+| `test/` | tests of the types (`runtests.jl`) |
 
-The two copies differ only in `SLV.mpl`. The PTOPO copy adds `solve_h_2` (needed by
-PTOPO), raises an error in `sign_at_2` for constant input, and warns in
-`compute_rational_in_between`. This port is based on the PTOPO copy and so contains
-both versions.
+## Design
 
-Ported on 2026-11-20. The port uses plain Julia with exact arithmetic
-(`Rational{BigInt}`) and has no dependencies outside the standard library.
+Two types, both thin wrappers of a backend polynomial `p.p` that does the arithmetic:
 
-## Usage
+* `UnivariatePolynomial{E}`: dense, one named variable; backend a Nemo `QQPolyRingElem` /
+  `ZZPolyRingElem` (FLINT's dense polynomials) or an AbstractAlgebra `PolyRingElem`.
+* `MultivariatePolynomial{E}`: sparse, named variables; backend a Nemo `QQMPolyRingElem` /
+  `ZZMPolyRingElem` (FLINT, lex order) or an AbstractAlgebra `MPolyRingElem`.
+
+Why two types and not one: root isolation (Descartes, Sturm, Vincent, continued fractions, the
+defining polynomials of real algebraic numbers) works on dense univariate polynomials with
+Taylor shifts, reversals, evaluations at rationals and gcds, where FLINT's dense univariate
+type is much faster than a sparse multivariate one; elimination (resultants, subresultants,
+Sylvester-Habicht sequences, bivariate solving, PTOPO) needs sparse multivariate polynomials.
+The two interoperate: mixed arithmetic gives a `MultivariatePolynomial`, `univariate(p)` and
+`multivariate(u)` convert, and every operation exists for both where it makes sense.
+
+Variables and rings: a polynomial lives in the polynomial ring given by its coefficient ring
+and variable names (`symbols(p)`); `vars(p)` are the variables that occur. Rings are created on
+demand and cached by (coefficient ring, variables), with no module-global variable registry:
+`polyvar(:x) + polyvar(:y)` is computed in the ring `QQ[x, y]`, rings with different (or
+differently ordered) variables coexist, and results do not depend on the order in which rings
+were created. Polynomials of two rings are combined in the larger one if it contains the other,
+otherwise in the ring over the sorted union of the variables; ZZ and QQ combine over QQ.
+Coefficients are returned as Julia numbers (`Rational{BigInt}` / `BigInt`) for QQ / ZZ.
+
+Coefficient rings: alcyon's `QQ`, `ZZ` (or `Ring`/`Field` wrappers), Nemo / AbstractAlgebra
+rings (e.g. `Nemo.GF(7)`), `Rational`, `Integer`.
 
 ```julia
-using SLV
+using alcyon, alcyon.Algebra.Polynomials
 x, y = polyvar(:x), polyvar(:y)
-
-r = solve_1((x^2 - 2) * (3x + 1))      # [-sqrt2, -1/3, sqrt2] as RootOf, sorted
-sign_at_1(x - 3//2, r[3])               # -1
-compare(r[3], solve_1(x^3 - 3)[1])      # -1   (sqrt2 < 3^(1/3))
-s = solve_2([x^2 + y^2 - 1, x - y])     # [[alpha, beta], ...]
-sign_at_2(x*y - 1//2, s[2][1], s[2][2]) # 0
+resultant(x^2 + y^2 - 1, x - y, :y)        # 2*x^2 - 1
+R, (a, b) = polynomial_ring(alcyon.Algebra.ZZ, [:a, :b])
+u = UnivariatePolynomial([-2, 0, 1], :t)   # t^2 - 2
+squarefree_factorization(u^2 * (u - 1))    # [(t^2 - 3, 1), (t^2 - 2, 2)]
+taylor_shift(u, 1)                         # t^2 + 2*t - 1
+to_nemo(u), to_polynomials_jl(u)
 ```
 
-## What was ported
+Operations: `+ - * ^`, `/` and `//` by scalars, `degree`, `ldegree`, `coeff`, `coefficients`,
+`lcoeff`, `leading_coefficient`, `constant_value`, `derivative`, `evaluate` / `u(x)` (exact at
+rationals, also at floats and at `alcyon.Arithmetic.Interval`s), `subs`, `divide_exact`,
+`divides`, `divrem`, `prem`, `rem_exact`, `gcd`, `lcm`, `content`, `primitive_part`, `numer`,
+`squarefree_factorization`, `squarefree_part`, `is_squarefree`, `factor`, `resultant`,
+`discriminant`, `sylvester_matrix`, `subresultant`, `subresultants`, `PRS.StHa`,
+`taylor_shift`, `scale`, `reversal`, `reflection`, `sign_variations`.
+
+## Credits
+
+- **SLV port** (Julia port, 2026, of the Maple library SLV; no author is recorded in its source
+  files; taken from the copies in https://github.com/zafeirakopoulos/milne and
+  https://github.com/zafeirakopoulos/PTOPO): the API and the algorithms of `multivariate.jl`
+  (`prem`, `rem_exact`; formerly `SLV/src/poly.jl`) and `subresultants.jl` (`PRS`, Bareiss
+  determinants, Sylvester matrix, determinantal subresultants; formerly `SLV/src/subres.jl` and
+  `poly.jl`), the dense univariate helpers replaced by `univariate.jl` (`SLV/src/upoly.jl`),
+  printing.
+- **h sabri** (RootIsolation): the polynomial transformations (`transformation`,
+  `revPolynomial`, `minusPolynomial` of `PolynomialUtility.jl`), now `taylor_shift`,
+  `reversal`, `reflection`.
+- Consolidation step 2 (2026): the types, the Nemo / AbstractAlgebra backend, the ring cache,
+  conversions. The SLV port itself (`solve_1`, `solve_2`, `RootOf`, ...) is now split between
+  `RootIsolation/` and `alcyon.Arithmetic`; its notes follow.
+
+## The SLV port (notes of its README)
+
+SLV is a Maple library for real algebraic numbers and exact real solving (univariate
+polynomials and bivariate systems). Sources: `SLV/{SLV,rootof,subres,INTERVALs,IntervalPow}.mpl`
+of https://github.com/zafeirakopoulos/milne and the newer copy of
+https://github.com/zafeirakopoulos/PTOPO (2021-2024; it adds `solve_h_2`, raises an error in
+`sign_at_2` for constant input and warns in `compute_rational_in_between`); the port is based
+on the PTOPO copy and so contains both versions. Ported on 2026-11-20. Where its parts are now:
+polynomials here; `solve_1`, `solve_2`, `solve_h_2` in `RootIsolation/`; `RootOf`, `compare`,
+`sign_at_1`, `sign_at_2`, `Interval` in `alcyon.Arithmetic`. `alcyon.Algebra.Polynomials.SLV`
+re-exports all of them. Its tests are `RootIsolation/test/slv.jl`.
+
+### What was ported
 
 | Maple | Julia |
 |---|---|
@@ -40,12 +101,12 @@ sign_at_2(x*y - 1//2, s[2][1], s[2][2]) # 0
 | `INTERVALs`/`IntervalPow` (`evalr` range arithmetic) | `Interval` with `+ - *` and exact `^`; `ieval` |
 
 Maple kernel functionality that SLV relies on was rewritten in `src/poly.jl` and
-`src/upoly.jl`: sparse multivariate polynomials (`MPoly`), `subs`, `coeff`,
+`src/upoly.jl` (since consolidation step 2: the polynomial types of this module, backed by Nemo): sparse multivariate polynomials (`MPoly`), `subs`, `coeff`,
 `prem`, exact `divide`, resultants (Bareiss determinant of the Sylvester
 matrix), determinantal subresultants, univariate gcd, square-free factorisation,
 and real-root isolation (Descartes' rule of signs with bisection).
 
-## Differences from the Maple code
+### Differences from the Maple code
 
 - **Factorisation.** `solve_1` uses a square-free factorisation plus exact
   extraction of the rational roots, not Maple's `factors` into irreducibles.
@@ -82,11 +143,3 @@ and real-root isolation (Descartes' rule of signs with bisection).
 - The transcendental functions of `INTERVALs.mpl` (sin, exp, ...) are not ported
   (SLV does not use them). Printing goes through `Printf`.
 
-## Tests
-
-`test/runtests.jl` covers polynomial arithmetic, univariate isolation against
-known roots (Wilkinson, Chebyshev T8, hidden non-dyadic rational roots),
-`sign_at_1`, `compare`, `sign_at_2` (including exact zeros), `solve_2` on systems
-with known solutions (including the Milne README system), `solve_h_2`, and
-`StHa`/`Var` (Sturm-Habicht root counting). Run them with
-`test/jl.sh --project=modules/SLV -e 'using Pkg; Pkg.test()'`.

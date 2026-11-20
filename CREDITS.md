@@ -16,7 +16,8 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
 `git blame` on any file.
 
 - **Zafeirakis Zafeirakopoulos**: package definition (2021), Geometry (`Point`, `Line`),
-  and Polyhedra (`Vertex`, `Ray`, `Cone`, `Fan`, `Polyhedron`, `Polytope`), 2021.
+  and Polyhedra (`Vertex`, `Ray`, `Cone`, `Fan`, `Polyhedron`, `Polytope`), 2021. (The Algebra
+  and LinearAlgebra modules are now in `packages/Algebra/` and `packages/LinearAlgebra/`.)
 - **Sena Erdoğan**: Documenter.jl documentation (`doc/`, `makeDocs.jl`), docstrings,
   contributor guidelines page (2022–2023). Sena's commit `c74b82c` ("added missing files
   and folders", 2022-02-22) is also where the AI, Algebra, Combinatorics, Linear Algebra,
@@ -32,7 +33,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 
 | Branch | Author(s) | What it contributed | Where it is now |
 |---|---|---|---|
-| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | `packages/Algebra/Polynomials/RootIsolationBranch/` (`src/{AlgebraicNumbers,PolynomialUtility,Sturm,Vincent}`, `Test/`, `benchmark/`; subpackage `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
+| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `packages/ComputationGraphs/CompGraphEditor/` (subpackage `alcyon.ComputationGraphs.CompGraphEditor`; web server in `ext/AlcyonGenieExt.jl`) |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
@@ -66,7 +67,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - `packages/LinearAlgebra/POGASymbolic/` (`alcyon.LinearAlgebra.POGASymbolic`): `symbolic.jl` branch (a Symbolics.jl variant). The two
   diverge, so they are kept side by side.
 
-### RootIsolation: `packages/Algebra/Polynomials/RootIsolation/` and `data/rootisolation/`
+### RootIsolation: `packages/Algebra/Polynomials/RootIsolation/`, `packages/Arithmetic/` and `data/rootisolation/`
 
 - **Author:** h sabri (git name, hsabri75)
 - **Upstream:** https://github.com/hsabri75/rootisolation. Julia code was merged with its
@@ -74,6 +75,12 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `.txt`) were copied to `data/rootisolation/`.
 - A newer, standalone version of the `RootIsolation` branch above (real root isolation
   thesis work: Vincent, Sturm, algebraic numbers, benchmarks against Oscar and MPSolve).
+- Since consolidation step 2: `julia/src/{Sturm,Vincent,PolynomialUtility}` are
+  `RootIsolation/{sturm,vincent,polynomial_utility}.jl`; `julia/src/AlgebraicNumbers/AlgebraicNumber.jl`
+  (which did not load) is merged into `packages/Arithmetic/continued_fractions.jl`;
+  `julia/benchmark/` is `RootIsolation/benchmarks/` and `data_generators/`; `julia/Test/` is
+  `RootIsolation/test/upstream/` and `test/polynomial_utility.jl`; `graph/`, `mpsolve/` are in
+  `RootIsolation/scripts/`; the number helpers are in `packages/Arithmetic/numbers.jl`.
 
 ### GFPolyhedraArithmetic: `packages/Geometry/GFPolyhedraArithmetic/` and `data/GFPolyhedraArithmetic/`
 
@@ -98,21 +105,44 @@ each consolidated file lists the authors of its code in its header.
 - `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
   POGA's algorithm (İsmail Tapan). See `packages/LinearAlgebra/README.md`.
 
+### Reorganized (consolidation step 2, 2026)
+
+- `packages/Algebra/` (`alcyon.Algebra`): `src/Algebra.jl`, `src/Algebra/Structures.jl`,
+  `src/Algebra/Symbols.jl` (Zafeirakis Zafeirakopoulos; docstrings by Sena Erdoğan) as
+  `Algebra.jl`, `structures.jl`, `symbols.jl`; new `backends.jl` (wrappers of Nemo).
+- `packages/Algebra/Polynomials/` (`alcyon.Algebra.Polynomials`): alcyon's polynomial types,
+  backed by Nemo / AbstractAlgebra, with the algorithms of the SLV port; `RootIsolation/`
+  (`alcyon.Algebra.Polynomials.RootIsolation`): the root-isolation algorithms of the SLV port,
+  h sabri and Milne. See their READMEs.
+- `packages/Arithmetic/` (`alcyon.Arithmetic`): real algebraic numbers (SLV port), continued
+  fractions and number helpers (h sabri), intervals (SLV port) and `Box2D` (PTOPO, Christina
+  Katsamaki). See `packages/Arithmetic/README.md`.
+- `packages/LinearAlgebra/`: `src/LinearAlgebra.jl` and `src/LinearAlgebra/*.jl` (Zafeirakis
+  Zafeirakopoulos; `SymbolicMatrix` also Gizem Sungu) as `LinearAlgebra.jl`, `matrix.jl`,
+  `linear_system.jl`, `symbolic_matrix.jl`.
+
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
 Ported to Julia for Alcyon in 2026 (with Claude). The algorithms belong to the original
 Maple authors; each README lists the differences from the Maple code.
 
-- `packages/Algebra/Polynomials/SLV/` (`alcyon.Algebra.Polynomials.SLV`): port of **SLV**,
-  a Maple library for real algebraic numbers and real solving. No author is recorded in
-  its source files. Taken from the copies in https://github.com/zafeirakopoulos/milne and
-  https://github.com/zafeirakopoulos/PTOPO.
-- `packages/Algebra/Polynomials/Milne/` (`alcyon.Algebra.Polynomials.Milne`): port of
-  **Milne**, real root isolation of bivariate systems via Milne's volume function.
+- Port of **SLV**, a Maple library for real algebraic numbers and real solving. No author is
+  recorded in its source files. Taken from the copies in https://github.com/zafeirakopoulos/milne
+  and https://github.com/zafeirakopoulos/PTOPO. Formerly `packages/Algebra/Polynomials/SLV/`;
+  since consolidation step 2: the polynomial algorithms in `packages/Algebra/Polynomials/`
+  (`multivariate.jl`, `subresultants.jl`), the solvers in
+  `packages/Algebra/Polynomials/RootIsolation/` (`descartes.jl`, `bivariate.jl`), the real
+  algebraic numbers and intervals in `packages/Arithmetic/` (`real_algebraic_numbers.jl`,
+  `intervals.jl`, `continued_fractions.jl`); `alcyon.Algebra.Polynomials.SLV` is an alias module.
+- Port of **Milne**, real root isolation of bivariate systems via Milne's volume function.
   Maple original by Zafeirakis Zafeirakopoulos, https://github.com/zafeirakopoulos/milne.
+  Formerly `packages/Algebra/Polynomials/Milne/`; since consolidation step 2
+  `packages/Algebra/Polynomials/RootIsolation/milne.jl` (alias module
+  `alcyon.Algebra.Polynomials.Milne`).
 - `packages/Geometry/PTOPO/` (`alcyon.Geometry.PTOPO`): port of **PTOPO**, the topology
   of parametric curves. Maple original by Christina Katsamaki,
-  https://github.com/zafeirakopoulos/PTOPO.
+  https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in `packages/Arithmetic/intervals.jl`
+  since consolidation step 2.
 
 ### MathData: `packages/MathData/`
 
