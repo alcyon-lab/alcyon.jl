@@ -23,7 +23,7 @@ module VincentModule
 
 import Polynomials as PolynomialsJL
 using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, derivative, evaluate,
-    divide_exact, sign_variations, univariate, var
+    divide_exact, sign_variations, univariate, var, squarefree_part
 using ..PolynomialUtility
 import ..PolynomialUtility
 using .....Arithmetic: recursiveFraction, getConvergents, getInterval
@@ -93,7 +93,7 @@ function Vincent(polynom::UnivariatePolynomial)
   cite("DBLP:conf/casc/AkritasSV07")   # the continued fractions (VAS) method
   intervals = Vector{Vector{Number}}()
   # consolidation step 2: square-free part first (repeated roots are reported once)
-  degree(polynom) > 0 && (polynom = divide_exact(polynom, gcd(polynom, derivative(polynom))))
+  degree(polynom) > 0 && (polynom = squarefree_part(polynom))   # Polynomials.squarefree_part (was inline)
   # fixed in consolidation step 2: a root at 0 was lost (findIntervals only tests x = 1)
   if degree(polynom) > 0 && evaluate(polynom, 0) == 0
     push!(intervals, [0 // 1, 0 // 1])

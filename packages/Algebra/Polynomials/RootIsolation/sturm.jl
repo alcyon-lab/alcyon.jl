@@ -20,7 +20,7 @@ module SturmModule
 
 import Polynomials as PolynomialsJL
 using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, derivative, evaluate,
-    leading_coefficient, divide_exact, univariate
+    leading_coefficient, divide_exact, univariate, squarefree_part
 using ..PolynomialUtility
 import ..PolynomialUtility
 import .....Arithmetic
@@ -158,11 +158,12 @@ end
 
 # fixed in consolidation step 2: the Sturm sequence of a polynomial with a repeated root ends
 # with their gcd, and the bisection never terminated; use the square-free part p / gcd(p, p')
-_squarefree(u::UnivariatePolynomial) = degree(u) <= 0 ? u : divide_exact(u, gcd(u, derivative(u)))
+# (Polynomials.squarefree_part since the reorganization by concept; it was the local
+# `_squarefree`; a constant is kept as it is)
 
 "return isolating intervals for polynomial"
 function Sturm(polynom::UnivariatePolynomial)
-    sturmSequence = getSturmSequence(_squarefree(polynom))
+    sturmSequence = getSturmSequence(degree(polynom) <= 0 ? polynom : squarefree_part(polynom))
     intervals = findIntervals(sturmSequence)
     return intervals
 end
@@ -186,7 +187,7 @@ Sturm's theorem (`a`, `b` rational, or `±1//0` for infinity)
 function count_real_roots(p::AbstractAlcyonPolynomial, a = -1 // 0, b = 1 // 0)
     u = univariate(p)
     degree(u) <= 0 && return 0
-    seq = sturm_sequence(SturmModule._squarefree(u))
+    seq = sturm_sequence(squarefree_part(u))
     return SturmModule.signCount(seq, a) - SturmModule.signCount(seq, b)
 end
 

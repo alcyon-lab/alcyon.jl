@@ -24,7 +24,7 @@ module PolynomialUtility
 import Polynomials as PolynomialsJL
 using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, QQRat, coefficients, degree,
     leading_coefficient, derivative, divide_exact, taylor_shift, reversal, reflection,
-    is_squarefree, var, to_polynomials_jl, univariate
+    is_squarefree, var, to_polynomials_jl, univariate, squarefree_part
 import ...Polynomials
 import .....Arithmetic
 using .....Arithmetic: signCount, gcdNumber, lcmNumber, toIntegerCoefficients,
@@ -73,12 +73,10 @@ Checks whether polynomial is squarefree
 isSquareFree(polynom::AnyPoly) = is_squarefree(_u(polynom))
 
 """
-Square-free part p / gcd(p, p') (the name is the original one; it is not a factorization)
+Square-free part p / gcd(p, p') (the name is the original one; it is not a factorization):
+h sabri's name of `Polynomials.squarefree_part` (monic result)
 """
-function squareFreeFactorization(polynom::AnyPoly)
-  u = _u(polynom)
-  return _back(divide_exact(u, Base.gcd(u, derivative(u))), polynom)
-end
+squareFreeFactorization(polynom::AnyPoly) = _back(squarefree_part(_u(polynom)), polynom)
 
 """
 Converts to monic polynomial

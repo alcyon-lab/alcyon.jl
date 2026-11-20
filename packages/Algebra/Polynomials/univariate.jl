@@ -313,14 +313,16 @@ numer(u::UnivariatePolynomial) = univariate(numer(multivariate(u)), var(u))
 
 The square-free decomposition `u = lc * prod f_k^k`: pairs `(f_k, k)`, `f_k` square-free and
 pairwise coprime (monic over a field), sorted by `k` (replaces SLV's `usqfree`, Yun's
-algorithm, and RootIsolation's `squareFreeFactorization`).
+algorithm).
 """
 function squarefree_factorization(u::UnivariatePolynomial)
     degree(u) <= 0 && return Tuple{typeof(u),Int}[]
     F = Nemo.factor_squarefree(u.p)
     return sort!([(UnivariatePolynomial(f), k) for (f, k) in F if AA.degree(f) > 0]; by = last)
 end
-"""    squarefree_part(u) -- the product of the distinct irreducible factors (monic over a field)"""
+"""    squarefree_part(u) -- the product of the distinct irreducible factors (monic over a field);
+`one(u)` for a constant. RootIsolation's `squareFreeFactorization` (h sabri; despite its name
+not a factorization) is this function."""
 function squarefree_part(u::UnivariatePolynomial)
     degree(u) <= 0 && return one(u)
     g = gcd(u, derivative(u))
