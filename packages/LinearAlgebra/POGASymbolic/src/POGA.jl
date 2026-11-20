@@ -1,4 +1,6 @@
-module POGA
+# alcyon integration: module renamed from POGA to POGASymbolic (alcyon.LinearAlgebra.POGASymbolic),
+# so that it does not clash with the AbstractAlgebra-based POGA (alcyon.LinearAlgebra.POGA).
+module POGASymbolic
 
 using Symbolics
 
