@@ -11,8 +11,9 @@ sequence.  Uses the SLV package for exact polynomial arithmetic.
 """
 module Milne
 
-using SLV
-using SLV: MPoly, QQ, polyvar, resultant, degree, ldegree, derivative, subs, coefficients,
+# alcyon integration: use the in-tree SLV (alcyon.Algebra.Polynomials.SLV), not the package SLV
+using ..SLV
+using ..SLV: MPoly, QQ, polyvar, resultant, degree, ldegree, derivative, subs, coefficients,
            constant_value, divide_exact, PRS
 
 export solveMilne, computeVF, computeInitialBox, computePRS, subdiv2, per, computeVF_multires, MaxBoundRoots

@@ -1,8 +1,10 @@
 # Tests for the Julia port of Milne (Maple) by Zafeirakis Zafeirakopoulos,
 # https://github.com/zafeirakopoulos/milne.
 using Test
-using Milne
-using SLV
+# alcyon integration: test the in-tree subpackage through the alcyon module path
+using alcyon
+using alcyon.Algebra.Polynomials.Milne
+using alcyon.Algebra.Polynomials.SLV
 
 const x = polyvar(:x)
 const y = polyvar(:y)

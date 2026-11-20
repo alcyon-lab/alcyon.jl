@@ -1,8 +1,10 @@
 # Tests for the Julia port of SLV (Maple library for real algebraic numbers);
 # original author not recorded in the source files.
 using Test
-using SLV
-using SLV: PRS
+# alcyon integration: test the in-tree subpackage through the alcyon module path
+using alcyon
+using alcyon.Algebra.Polynomials.SLV
+using alcyon.Algebra.Polynomials.SLV: PRS
 
 const x = polyvar(:x)
 const y = polyvar(:y)
