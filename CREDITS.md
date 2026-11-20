@@ -25,22 +25,70 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
   is not certain from git alone.
 - Generated `doc/assets/` files come from Documenter.jl (MIT License).
 
-### Unmerged upstream branches (kept as local `alcyon-lab/*` branches)
+### Other alcyon-lab/alcyon.jl branches (merged with full history)
 
-These branches of https://gitlab.com/alcyon-lab/alcyon.jl were imported with their history
-but are not merged into the main code yet:
+All branches of https://gitlab.com/alcyon-lab/alcyon.jl were merged into this branch with
+their history. Their tips are also kept as local `alcyon-lab/*` branches.
 
-| Branch | Author(s) | Content |
-|---|---|---|
-| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent / Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 |
-| `citation-project` | Abdullah Küsgülü | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 |
-| `ComputationGraphs` | Haktan Bilgehan Dilber | Computation graphs, 2023 |
-| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation, 2022 |
-| `ML-optimal-method` | jin Hussein | ML-based optimal method selection, 2022 |
-| `gizem` | gizemsungu (git name) | Types, index sets, expression utilities, 2021 |
-| `PO`, `devtools` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a `PO` module and package-creation tooling, 2023 |
-| `master` | Zafeirakis Zafeirakopoulos | Old release branch (2021) |
-| `documenter` | Sena Erdoğan | Already merged into `dev` |
+| Branch | Author(s) | What it contributed | Where it is now |
+|---|---|---|---|
+| `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | `src/{AlgebraicNumbers,PolynomialUtility,Sturm,Vincent}`, `Test/`, `benchmark/`; results in `data/alcyon-lab-RootIsolation/` |
+| `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `src/Citation.jl` (submodule `alcyon.Citation`) |
+| `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `modules/CompGraphEditor/` |
+| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
+| `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | `src/ml_optimal_method/` |
+| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` |
+| `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`, `alcyon.jl` |
+| `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
+| `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
+| `documenter` | Sena Erdoğan | Already part of `dev` | see above |
+
+### PO with Expr support: from https://github.com/zafeirakopoulos/poga
+
+- **Author:** İsmail Tapan (branch `po-expr`, 2023: `EliminateLastCoordinate` with `Expr`
+  support, `README-ismail.md`), on top of the `PO` branch above.
+- **Where:** `packages/LinearAlgebra/`, `packages/Geometry/src/`, `README-ismail.md`.
+- `packages/SmithNormalForm/` is a vendored copy of **SmithNormalForm.jl** by Art
+  (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT License.
+
+### POGA: `modules/POGA/` and `modules/POGA-symbolic/`
+
+- **Author:** İsmail Tapan
+- **Upstream:** https://github.com/ismltpn/POGA, MIT License
+- `modules/POGA/`: `master` branch (Polyhedral Omega with AbstractAlgebra.jl, up to 2024-03-02).
+- `modules/POGA-symbolic/`: `symbolic.jl` branch (a Symbolics.jl variant). The two
+  diverge, so they are kept side by side.
+
+### RootIsolation: `modules/RootIsolation/` and `data/rootisolation/`
+
+- **Author:** h sabri (git name, hsabri75)
+- **Upstream:** https://github.com/hsabri75/rootisolation. Julia code was merged with its
+  history (filtered to Julia files). The datasets and results (`.pol`, `.dat`, `.json`,
+  `.txt`) were copied to `data/rootisolation/`.
+- A newer, standalone version of the `RootIsolation` branch above (real root isolation
+  thesis work: Vincent, Sturm, algebraic numbers, benchmarks against Oscar and MPSolve).
+
+### GFPolyhedraArithmetic: `modules/GFPolyhedraArithmetic/` and `data/GFPolyhedraArithmetic/`
+
+- **Authors:** Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos, 2026
+- **Upstream:** https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic,
+  branches `main` and `Test`. Julia code was merged with its history (filtered to Julia
+  files). The LattE inputs and `.rat` generating functions were copied to
+  `data/GFPolyhedraArithmetic/`. The papers, slides and LaTeX were not merged (not Julia).
+- Arithmetic of generating functions of polyhedra: Ben-Or–Tiwari / Berlekamp–Massey
+  sparse interpolation, monomial counting, benchmarks against LattE.
+
+### Data from math-data: `data/math-data/`
+
+- **Upstream:** https://github.com/zafeirakopoulos/math-data (branch `new-dev`). The data
+  files were added by Zafeirakis Zafeirakopoulos and Gizem Sungu (gizemsungu).
+- Other contributors to the (non-Julia) web application, as git names: Elif Seyma Armağan,
+  yilmazedis, Yunus Emre Avcı, Yakup Türkan, emekcagriyerman, M. Oğuzhan Ataman,
+  hakantoker13, Adem Kaya, erayozkan7, burcuakar, Eda Bahrioğlu, Can Telek, SiyahaS,
+  Sinan (sinansari), erayatolyedijital, İsmail Tapan.
+- `local/third_party/`: DIMACS graph-colouring benchmark instances (`.col`) and their
+  JSON conversions. Third-party data from the DIMACS challenge.
+- Only the data was merged; the Python/Django application was not (not Julia).
 
 ### MinkowskiDecomposition — `modules/MinkowskiDecomposition/`
 
