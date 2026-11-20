@@ -1,0 +1,20 @@
+name = "POGA"
+uuid = "0993345b-1bdb-49b9-bbbb-09e026ef6521"
+authors = ["İsmail Tapan <ismltpn@gmail.com> and contributors"]
+version = "0.1.0"
+
+[deps]
+AbstractAlgebra = "c3fe647b-3220-5bb0-a1ea-a7954cac585d"
+IterTools = "c8e1da08-722c-5040-9ed9-7db0dc04731e"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+MacroTools = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
+SmithNormalForm = "ba71f38f-f508-439b-ac77-437f86a20aa1"
+
+[compat]
+julia = "1"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]
