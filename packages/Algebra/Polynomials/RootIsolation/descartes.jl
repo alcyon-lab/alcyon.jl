@@ -129,7 +129,7 @@ function solve_1(F)
     length(vs) > 1 && error("Not univariate polynomial")
     isempty(vs) && return RootOf[]
     XX = vs[1]
-    f = _uprim(UPoly(univariate(F, XX)))   # positive leading coefficient, integer coefficients
+    f = normalize(UPoly(univariate(F, XX)))   # positive leading coefficient, integer coefficients
     sol = RootOf[]
     for (g, m) in squarefree_factorization(f)
         rats, ints, gd = isolate_real_roots(g)

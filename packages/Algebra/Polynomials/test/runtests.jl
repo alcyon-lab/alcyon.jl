@@ -70,6 +70,10 @@ end
     @test normalize(-x) == x && normalize(zero(x)) == 0
     @test normalize(-7 * one(x)) == 1
     @test leading_coefficient(normalize(-2x * y + y)) > 0
+    # reorganization by concept: the univariate method (formerly Arithmetic._uprim)
+    @test normalize(UPoly([2, -4], :x)) == UPoly([-1, 2], :x)
+    @test normalize(UPoly([1 // 2, -3 // 4], :x)) == UPoly([-2, 3], :x)
+    @test iszero(normalize(zero(UPoly([1], :x))))
     @test content(2x * y + 4y, :x) == y
     @test content(x * y + x, :x) == y + 1
     @test content(x^2 + y, :x) == 1

@@ -37,12 +37,9 @@ mutable struct RootOf
     sgnL::Int
 end
 
-# primitive integer polynomial with positive leading coefficient (SLV `uprim`)
-function _uprim(p::UnivariatePolynomial)
-    iszero(p) && return p
-    q = primitive_part(p)
-    return leading_coefficient(q) < 0 ? -q : q
-end
+# the primitive integer polynomial with positive leading coefficient (SLV `uprim`, here `_uprim`
+# until the reorganization by concept) is `normalize(u)` of alcyon.Algebra.Polynomials
+# (univariate.jl)
 _usign(p::UnivariatePolynomial, x) = Int(sign(evaluate(p, x)))
 
 """    rootof(poly, interval, multiplicity) -> RootOf
@@ -54,7 +51,7 @@ function rootof(poly::AbstractAlcyonPolynomial, interval, multiplicity::Integer 
     rootof(univariate(poly, vs[1]), vs[1], interval, multiplicity)
 end
 function rootof(p::UnivariatePolynomial, XX::Symbol, interval, multiplicity::Integer = 1)
-    p = _uprim(UPoly(univariate(p, XX)))
+    p = normalize(UPoly(univariate(p, XX)))
     J = QQRat[interval[1], interval[2]]
     if degree(p) == 1
         cs = coefficients(p)

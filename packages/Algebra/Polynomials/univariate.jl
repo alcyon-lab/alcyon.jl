@@ -291,6 +291,21 @@ discriminant(u::UnivariatePolynomial) = _tojulia(AA.discriminant(u.p))
 content(u::UnivariatePolynomial) = content(multivariate(u))
 """    primitive_part(u) -- u / content(u): integer coefficients, gcd 1 (sign kept)"""
 primitive_part(u::UnivariatePolynomial) = iszero(u) ? u : u / content(u)
+"""
+    normalize(u::UnivariatePolynomial)
+
+`u` scaled to integer coefficients with content 1 and a positive leading coefficient
+(`primitive_part`, negated if needed); `normalize(0) == 0`. The univariate method of
+`normalize` (see the multivariate method): two polynomials that differ by a
+nonzero rational factor have the same normalization.
+"""
+# from packages/Arithmetic/real_algebraic_numbers.jl (_uprim, the SLV port's `uprim`; original
+# Maple author not recorded), moved here in the reorganization by concept
+function normalize(u::UnivariatePolynomial)
+    iszero(u) && return u
+    q = primitive_part(u)
+    return leading_coefficient(q) < 0 ? -q : q
+end
 numer(u::UnivariatePolynomial) = univariate(numer(multivariate(u)), var(u))
 
 """

@@ -39,7 +39,7 @@ using ..Polynomials
 using ..Polynomials: MPoly, UPoly, PRS
 using ...Algebra: QQRat
 using ....Arithmetic
-using ....Arithmetic: _uprim, _msort, compare_by_refinement_only
+using ....Arithmetic: _msort, compare_by_refinement_only
 
 export descartes, sturm, vincent, real_root_intervals, isolate_real_roots, descartes_count,
        root_bound, sturm_sequence, count_real_roots

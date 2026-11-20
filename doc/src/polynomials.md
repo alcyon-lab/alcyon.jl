@@ -71,7 +71,8 @@ rationals, also at floats and at `alcyon.Arithmetic.Interval`s), `subs`, `divide
 coefficients, content 1, positive leading coefficient), `content(p, v)` (content with respect
 to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsamaki's Maple
 package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
-consolidation step 4.
+consolidation step 4. The method of `normalize` for `UnivariatePolynomial` is the SLV port's `uprim`
+(formerly `alcyon.Arithmetic._uprim`, moved in the reorganization by concept).
 
 ## Sparse interpolation
 
