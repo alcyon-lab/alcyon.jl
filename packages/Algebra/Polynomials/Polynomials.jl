@@ -5,12 +5,17 @@
 #   subresultants.jl  Sylvester matrix, subresultants, Sylvester-Habicht sequence (module PRS)
 #   conversions.jl    conversions to and from Nemo, AbstractAlgebra and Polynomials.jl
 #   printing.jl       pretty printing
+#   sparse_interpolation.jl  Ben-Or–Tiwari sparse interpolation, Berlekamp–Massey, Hankel
+#                     monomial counts (GFPolyhedraArithmetic; consolidation step 4)
+#   sparse_determinants.jl   determinants of polynomial matrices by sparse interpolation
+#                     (GFPolyhedraArithmetic's MatrixBOT; consolidation step 4)
 #   RootIsolation/    alcyon.Algebra.Polynomials.RootIsolation (Descartes, Sturm, Vincent,
 #                     bivariate solving, Milne); loaded after alcyon.Arithmetic, see below
 #   compat.jl         the former module paths SLV, Milne, RootIsolationBranch (aliases)
 # Authors: the SLV port (original Maple author not recorded; ported 2026 for alcyon) for the
 # algorithms of multivariate.jl and subresultants.jl; h sabri (RootIsolation) for the
-# polynomial transformations; consolidation step 2 (2026) for the types and the Nemo backend.
+# polynomial transformations; consolidation step 2 (2026) for the types and the Nemo backend;
+# Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic) for the sparse interpolation.
 # See README.md.
 #
 # This submodule has the same name as the Polynomials.jl package. That is not a clash: an
@@ -33,12 +38,16 @@ its variable names; these rings are created on demand and cached (there is no gl
 registry). Polynomials in different rings are combined in the ring over the union of the
 variables, so `polyvar(:x) + polyvar(:y)` just works.
 
+Sparse interpolation of black boxes: `ben_or_tiwari`, `sparse_interpolation`,
+`berlekamp_massey`, `sparse_determinant` (and GFPolyhedraArithmetic's `number_of_monomials_*`).
+
 The root-isolation algorithms are in `alcyon.Algebra.Polynomials.RootIsolation`; real
 algebraic numbers, continued fractions and exact intervals in `alcyon.Arithmetic`.
 """
 module Polynomials
 
 import Nemo
+import Primes                          # sparse interpolation (consolidation step 4)
 import AbstractAlgebra
 const AA = AbstractAlgebra
 import Polynomials as PolynomialsJL      # the Polynomials.jl package (conversions only)
@@ -58,6 +67,10 @@ export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from
        squarefree_part, is_squarefree, factor, taylor_shift, scale, reversal, reflection,
        sign_variations, univariate, multivariate, to_nemo, to_abstractalgebra, to_polynomials_jl
 export PRS
+# sparse interpolation (consolidation step 4); GFPolyhedraArithmetic's own function names
+# (number_of_monomials_*, generating_monomials, ...) are public but not exported
+export interpolation_points, berlekamp_massey, minimal_polynomial, ben_or_tiwari,
+       sparse_interpolation, sparse_determinant
 
 """
 Supertype of the polynomial types of alcyon ([`UnivariatePolynomial`](@ref),
@@ -71,6 +84,11 @@ include("univariate.jl")
 include("subresultants.jl")
 include("conversions.jl")
 include("printing.jl")
+# consolidation step 4: sparse interpolation (Ben-Or–Tiwari, Berlekamp–Massey) and determinants
+# of polynomial matrices by sparse interpolation, from GFPolyhedraArithmetic (Betsani, Zafeirakis
+# Zafeirakopoulos)
+include("sparse_interpolation.jl")
+include("sparse_determinants.jl")
 
 # The root-isolation algorithms (RootIsolation/) return real algebraic numbers of
 # alcyon.Arithmetic, which itself needs the polynomial types above. So they are loaded in a

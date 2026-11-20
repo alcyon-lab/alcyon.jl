@@ -17,7 +17,9 @@
 #  2. the cones left (opposite-sign cones with the same apex cancelled pairwise, one to one),
 #     compared with the expected ones as sets of (apex, {(primitive ray, open?)}), the sign
 #     being ignored (the cases do not record it).
-# Mismatches are recorded as @test_broken (not investigated, code not changed).
+# Mismatches are recorded as @test_broken (code not changed). Consolidation step 4: the 5
+# mismatching cases have the same signed generating function as the expected cones (an
+# equivalent decomposition); see the end of polyhedral_omega.jl.
 
 PrototypeCase(A, b, rays, apex, openness) = (; A, b, rays, apex, openness)
 

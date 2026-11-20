@@ -811,141 +811,94 @@ end
 
 # =============================================================================================
 # Rational generating function of a cone
-# The output types are kept as they were (AbstractAlgebra fraction, Symbolics expression or
-# String); a unified rational-function type is a later consolidation step.
+# Consolidation step 4: `generating_function(cone)` returns an
+# alcyon.Algebra.RationalGeneratingFunction (packages/Algebra/rational_functions.jl), the one
+# exact type of alcyon for sums of terms c x^a / Π (1 - x^b). POGA's ComputeRationalFunction
+# and ComputeRationalFunctionStr, and POGASymbolic's ComputeRationalFunction in given
+# variables, are compatibility wrappers producing their old outputs from it.
 # =============================================================================================
+
+_int_vector(v) = Int[Int(convert(Number, x)) for x in v]
+
+"""
+    generating_function(cone, fpp) -> RationalGeneratingFunction{Int}
+
+The generating function `Σ_{p ∈ fpp} x^p / Π_j (1 - x^{rays[j]})` of the lattice points of a
+simplicial cone, given its fundamental parallelepiped `fpp` (`EnumerateFundamentalParallelepiped`),
+negated for a negative cone (`cone.sign == false`). From POGA (İsmail Tapan),
+src/ComputeRationalFunction.jl, as a RationalGeneratingFunction (consolidation step 4).
+"""
+function generating_function(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
+    n = length(cone.apex)
+    c = cone.sign ? 1 : -1
+    den = Vector{Int}[_int_vector(ray.direction) for ray in cone.rays]
+    t = RationalTerm{Int}(parallelepipeds, fill(c, length(parallelepipeds)), den)
+    return RationalGeneratingFunction{Int}([t]; vars = default_variables(n))
+end
 
 """
     ComputeRationalFunction(cone, fpp)
 
 The generating function `Σ_{p ∈ fpp} x^p / Π_j (1 - x^{rays[j]})` (negated for a negative cone)
 as an AbstractAlgebra fraction in `x1, …, xn` over QQ. From POGA (İsmail Tapan),
-src/ComputeRationalFunction.jl.
+src/ComputeRationalFunction.jl. Consolidation step 4: a compatibility wrapper,
+`to_fraction(generating_function(cone, fpp))` (negative exponents, which POGA's version could
+not handle, were fixed in consolidation step 1 and are fractions x^(z+) // x^(z-)).
 """
-function ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
-    VV = [string("x", i) for i in 1:length(cone.apex)]
-    S, X = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, VV)
-    # consolidation step 1: fixed, negative exponents (rays like (1, -1), common after the
-    # elimination) threw a DomainError in the polynomial ring; the monomial x^z is now the
-    # fraction x^(z+) // x^(z-)
-    function RationalFunctionOf(z::Vector{<:Number})
-        pos = one(S)
-        neg = one(S)
-        for i in eachindex(z)
-            e = Int(z[i])
-            if e >= 0
-                pos = pos * (X[i]^e)
-            else
-                neg = neg * (X[i]^(-e))
-            end
-        end
-        return pos // neg
-    end
-
-    num = 0
-    for p in parallelepipeds
-        num += RationalFunctionOf(p)
-    end
-
-    den = 1
-    for ray in cone.rays
-        den *= (1 - RationalFunctionOf(ray.direction))
-    end
-
-    res = (num // den)
-    if (!cone.sign)
-        res = -res
-    end
-    return res
-end
+ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number} =
+    to_fraction(generating_function(cone, parallelepipeds))
 
 """
     ComputeRationalFunction(cone, fpp, X)
 
 The same generating function in the given variables `X` (e.g. Symbolics.jl variables), built
-with `/`. From POGASymbolic (İsmail Tapan), src/ComputeRationalFunction.jl.
+with `/`. From POGASymbolic (İsmail Tapan), src/ComputeRationalFunction.jl. Consolidation
+step 4: a compatibility wrapper, `to_expression(generating_function(cone, fpp), X)`.
 """
-function ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}, X) where {T<:Number}
-    function RationalFunctionOf(z::Vector{<:Number})
-        tmp = 1
-        for i in eachindex(z)
-            tmp = tmp * (X[i]^z[i])
-        end
-        return tmp
-    end
-
-    num = 0
-    for p in parallelepipeds
-        num += RationalFunctionOf(p)
-    end
-
-    den = 1
-    for ray in cone.rays
-        den *= (1 - RationalFunctionOf(ray.direction))
-    end
-
-    res = (num / den)
-    if (!cone.sign)
-        res = -res
-    end
-    return res
-end
+ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}, X) where {T<:Number} =
+    to_expression(generating_function(cone, parallelepipeds), X)
 
 """
     ComputeRationalFunctionStr(cone, fpp)
 
 The generating function as a string. From POGA (İsmail Tapan), src/ComputeRationalFunction.jl
-(identical in POGASymbolic).
+(identical in POGASymbolic). Consolidation step 4: a compatibility wrapper,
+`poga_string(generating_function(cone, fpp))`, the same string.
 """
-function ComputeRationalFunctionStr(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
-    function RationalFunctionOf(z::Vector{<:Number})
-        tmp = ""
-        for i in eachindex(z)
-            if length(tmp) > 0
-                tmp = tmp * " * " * "x$(i)^($(z[i]))"
-            else
-                tmp = "x$(i)^($(z[i]))"
-            end
-        end
-        return "(" * tmp * ")"
-    end
-    num = ""
-    for p in parallelepipeds
-        if (length(num) > 0)
-            num = num * " + " * RationalFunctionOf(p)
-        else
-            num = RationalFunctionOf(p)
-        end
-    end
-    den = ""
-    for ray in cone.rays
-        if (length(den) > 0)
-            den = den * " * " * "(1 - $(RationalFunctionOf(ray.direction)))"
-        else
-            den = "(1 - $(RationalFunctionOf(ray.direction)))"
-        end
-    end
-    res = "(" * num * ")/(" * den * ")"
-    if (!cone.sign)
-        res = "-(" * res * ")"
-    end
-    return res
-end
+ComputeRationalFunctionStr(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number} =
+    poga_string(generating_function(cone, parallelepipeds))
+
+_numeric_cone(cone::PolyhedralCone) =
+    cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
 
 """
-    generating_function(cone[, X]; as_string = false)
+    generating_function(cone) -> RationalGeneratingFunction{Int}
+    generating_function(cone; as_string = true) -> String
+    generating_function(cone, X)
 
-The rational generating function of the lattice points of a simplicial cone
-(`ComputeRationalFunction` of its fundamental parallelepiped). (consolidation step 1)
+The rational generating function of the lattice points of a simplicial cone (of its
+fundamental parallelepiped, `EnumerateFundamentalParallelepiped`). Consolidation step 1
+(an AbstractAlgebra fraction); consolidation step 4: a `RationalGeneratingFunction` (use
+`to_fraction` for the fraction); `as_string` gives POGA's string, `X` builds it in the given
+variables.
 """
 function generating_function(cone::PolyhedralCone; as_string::Bool = false)
-    c = cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
-    fpp = EnumerateFundamentalParallelepiped(c)
-    return as_string ? ComputeRationalFunctionStr(c, fpp) : ComputeRationalFunction(c, fpp)
+    c = _numeric_cone(cone)
+    gf = generating_function(c, EnumerateFundamentalParallelepiped(c))
+    return as_string ? poga_string(gf) : gf
 end
-function generating_function(cone::PolyhedralCone, X)
-    c = cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
-    return ComputeRationalFunction(c, EnumerateFundamentalParallelepiped(c), X)
+generating_function(cone::PolyhedralCone, X) = to_expression(generating_function(cone), X)
+
+"""
+    generating_function(combination::CombinationOfCones) -> RationalGeneratingFunction
+
+The signed sum `Σ count · generating_function(cone)` of the cones of a combination (e.g. the
+output of `EliminateCoordinates`). (consolidation step 4)
+"""
+function generating_function(combination::CombinationOfCones)
+    gfs = [count * generating_function(cone) for (cone, count) in combination.cones]
+    isempty(gfs) && return RationalGeneratingFunction{Int}(0)
+    return sum(gfs)
 end
 
 # =============================================================================================

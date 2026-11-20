@@ -1,28 +1,23 @@
 using BenchmarkTools
 using DataFrames
 
-include(joinpath(@__DIR__, "RatParser.jl"))
-include(joinpath(@__DIR__, "..", "Code", "Functions.jl"))
+# consolidation step 4: this script uses alcyon (the parser is alcyon.Combinatorics, the
+# monomial counts alcyon.Algebra.Polynomials; formerly it included RatParser.jl and
+# Code/Functions.jl). Run it in an environment with alcyon, BenchmarkTools and DataFrames,
+# e.g. from the repository root:  test/jl.sh --project=<env> packages/Combinatorics/benchmarks/<file>
+# (the GFPolyhedraArithmetic script environment packages/Combinatorics/archive/deprecated/Project.toml
+# has BenchmarkTools and DataFrames; add alcyon with Pkg.develop(path = ".")).
+using alcyon
+using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_det2,
+    number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,
+    number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
+    number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
+using alcyon.Combinatorics: parse_rat, load_rat_blackbox, native_simplify_count
+const DATA_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic")
 
-"""
-    native_simplify_count(rf::RatFunction)
-
-Julia/Nemo's built-in simplification: build `rf`'s sum of rational-function
-terms as elements of a `Nemo.rational_function_field`, letting `+` perform
-gcd-based cancellation automatically, then count monomials in the reduced
-numerator. This is the naive baseline the interpolation-based algorithms
-below are designed to outperform.
-"""
-function native_simplify_count(rf::RatFunction)
-    K, xs = rational_function_field(Nemo.QQ, ["x$(i)" for i in 0:rf.nvars-1])
-    total = zero(K)
-    for term in rf.terms
-        numval = sum(prod(xs[j]^e[j] for j in 1:rf.nvars) for e in term.num)
-        denval = prod(1 - prod(xs[j]^e[j] for j in 1:rf.nvars) for e in term.den)
-        total += numval // denval
-    end
-    return length(numerator(total))
-end
+# native_simplify_count(rf) (Julia/Nemo's built-in simplification, the naive baseline) is now
+# alcyon.Combinatorics.native_simplify_count, on a RationalGeneratingFunction (consolidation
+# step 4).
 
 const CUBE_BM_METHODS = [
     "bm_list" => number_of_monomials_bm_list,
@@ -47,9 +42,9 @@ lattice points. Returns a long-format `DataFrame` with columns
 `@benchmark` run per (dim, method) pair. Reusable for any dimension range as
 long as the matching `.rat` files exist in `instances_dir`.
 """
-# alcyon integration: data lives in <repo>/data/GFPolyhedraArithmetic (4 levels up from here)
+# alcyon integration: data lives in <repo>/data/GFPolyhedraArithmetic (DATA_DIR)
 function run_cube_benchmarks(dims; zero_=4,
-    instances_dir=joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes"))
+    instances_dir=joinpath(DATA_DIR, "Benchmarks", "instances", "cubes"))
     rows = NamedTuple[]
     for d in dims
             println("Running cube benchmarks for dimension $d...")

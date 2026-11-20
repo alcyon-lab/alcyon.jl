@@ -1,0 +1,71 @@
+# Tests of packages/Combinatorics/latte.jl (consolidation step 4): the one LattE `.rat` parser,
+# merged from GFPolyhedraArithmetic's RatParser.jl (coefficient 1) and BoT.jl (signed
+# coefficients), producing alcyon.Algebra.RationalGeneratingFunction; LattE H-representations.
+
+using Test
+using alcyon
+const A = alcyon.Algebra
+const C = alcyon.Combinatorics
+const DATA = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic"))
+
+@testset "LattE .rat parser" begin
+    @testset "signed coefficients: knapsackbaby1.equ.rat" begin
+        # x1 + 2 x2 + 3 x3 = 6, x ≥ 0 (knapsackbaby1.equ): 7 solutions; LattE's Barvinok
+        # decomposition writes a term with the coefficient (-1)
+        path = joinpath(DATA, "Code", "becnhmarks", "instances", "knapsackbaby1.equ.rat")
+        f = C.read_latte_rat(path)
+        @test A.nvars(f) == 3
+        @test any(t -> any(<(0), t.coefficients), f.terms)
+        # the two terms with the same denominator are merged: (x2^3 - x3^2)/(...)
+        @test A.nterms(f) == 4
+        @test A.count_lattice_points(f) == 7
+        sols = [[a, b, c] for a in 0:6 for b in 0:3 for c in 0:2 if a + 2b + 3c == 6]
+        @test length(sols) == 7
+        pt = [2 // 3, 3 // 5, 5 // 7]
+        @test A.evaluate(f, pt) == sum(prod(pt .^ s) for s in sols)
+        @test C.laurent_polynomial(f) == A.RationalGeneratingFunction(Dict(s => 1 for s in sols))
+    end
+
+    @testset "parse_latte_rat" begin
+        f = C.parse_latte_rat("(-2)*x[0]^2*x[1]^(-1)/((1-x[0])) + 3/((1-x[1]^(-1))*(1-x[0])) + x[1]")
+        @test A.nvars(f) == 2 && eltype(f) == Int
+        @test A.nterms(f) == 3
+        @test f.terms[1].coefficients == [-2] && f.terms[1].exponents == [[2, -1]]
+        @test f.terms[2].coefficients == [3] && f.terms[2].denominator == [[0, -1], [1, 0]]
+        @test isempty(f.terms[3].denominator)
+        g = C.parse_latte_rat("-x[0]/((1-x[0])) + (1/2)*x[0]^3/((1-x[0]))")
+        @test eltype(g) == Rational{BigInt}
+        @test g.terms[1].coefficients == [-1, 1 // 2]
+        @test iszero(C.parse_latte_rat("0"))
+        @test C.parse_latte_rat("x[0]/((1-x[0])) + (-1)*x[0]/((1-x[0]))") |> iszero
+        @test_throws ErrorException C.parse_latte_rat("x[0]/((2-x[0]))")
+        @test_throws ErrorException C.parse_latte_rat("y[0]")
+    end
+
+    @testset "round trip: write_latte_rat / read_latte_rat" begin
+        for path in (joinpath(DATA, "Benchmarks", "instances", "cubes", "cube_3.ine.rat"),
+                     joinpath(DATA, "Code", "becnhmarks", "instances", "knapsackbaby1.equ.rat"),
+                     joinpath(DATA, "Benchmarks", "example1.rat"))
+            f = C.read_latte_rat(path)
+            io = IOBuffer()
+            C.write_latte_rat(io, f)
+            @test C.read_latte_rat(IOBuffer(String(take!(io)))) == f
+        end
+        f = C.parse_latte_rat("(-3)*x[0]^2/((1-x[0]^(-1))*(1-x[1])) + (1/2)*x[1]")
+        @test C.parse_latte_rat(A.latte_string(f)) == f
+        mktempdir() do dir
+            p = joinpath(dir, "f.rat")
+            C.write_latte_rat(p, f)
+            @test C.read_latte_rat(p) == f
+        end
+    end
+
+    @testset "H-representations" begin
+        n, rows, lin, nonneg = C.read_latte_hrep(joinpath(DATA, "Benchmarks", "instances", "yoshida", "knapsackbaby1.equ"))
+        @test n == 3 && rows[1] == [6, -1, -2, -3] && lin == Set([1])
+        P = C.latte_polytope(joinpath(DATA, "Benchmarks", "instances", "yoshida", "knapsackbaby1.equ"))
+        @test length(C.lattice_points(P)) == 7
+        bb = C.load_rat_blackbox(joinpath(DATA, "Benchmarks", "instances", "cubes", "cube_2.ine.rat"))
+        @test bb.nvars == 2 && bb.honest([2, 3]) == (1 // 2 + 1 + 2) * (1 // 3 + 1 + 3)
+    end
+end

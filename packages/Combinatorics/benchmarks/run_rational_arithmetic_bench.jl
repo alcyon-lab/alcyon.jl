@@ -1,8 +1,16 @@
-import Pkg
-Pkg.activate(@__DIR__)
-
-include(joinpath(@__DIR__, "RatParser.jl"))
-include(joinpath(@__DIR__, "..", "Code", "Functions.jl"))
+# consolidation step 4: this script uses alcyon (the parser is alcyon.Combinatorics, the
+# monomial counts alcyon.Algebra.Polynomials; formerly it included RatParser.jl and
+# Code/Functions.jl). Run it in an environment with alcyon, BenchmarkTools and DataFrames,
+# e.g. from the repository root:  test/jl.sh --project=<env> packages/Combinatorics/benchmarks/<file>
+# (the GFPolyhedraArithmetic script environment packages/Combinatorics/archive/deprecated/Project.toml
+# has BenchmarkTools and DataFrames; add alcyon with Pkg.develop(path = ".")).
+using alcyon
+using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_det2,
+    number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,
+    number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
+    number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
+using alcyon.Combinatorics: parse_rat, load_rat_blackbox, native_simplify_count
+const DATA_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic")
 
 using Primes
 
@@ -25,7 +33,9 @@ using Primes
 # (recorded as such) rather than left to run indefinitely; results are
 # written incrementally so a partial run is still useful.
 
-const INSTANCES_DIR = joinpath(@__DIR__, "instances")
+# consolidation step 4: the instances are in data/GFPolyhedraArithmetic (they were next to the
+# script upstream)
+const INSTANCES_DIR = joinpath(DATA_DIR, "Benchmarks", "instances")
 const OUT_CSV = joinpath(INSTANCES_DIR, "bench_results.csv")
 
 const DET_CUTOFF = 25     # number_of_monomials_det / det2

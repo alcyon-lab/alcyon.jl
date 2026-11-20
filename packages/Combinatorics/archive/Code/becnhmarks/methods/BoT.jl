@@ -379,7 +379,8 @@ end
 
  
 
-rf = parse_rat(joinpath(@__DIR__, "..", "example1.rat"))
+# alcyon (consolidation step 4): the data is in data/GFPolyhedraArithmetic/Code/becnhmarks
+rf = parse_rat(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Code", "becnhmarks", "example1.rat"))
  
 # GC.enable_logging(true)
 # GC.gc()   

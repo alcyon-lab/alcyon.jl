@@ -76,3 +76,31 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
                   first.(cones.cones))
     end
 end
+
+@testset "Polyhedral Omega: RationalGeneratingFunction output (consolidation step 4)" begin
+    A_ = alcyon.Algebra
+    brute(A, b, B) = [x for x in Iterators.product(fill(0:B, size(A, 2))...) if all(A * collect(x) .>= b)]
+    for (A, b, B) in (([1 1; -1 -1], [3, -3], 3),          # x1 + x2 = 3: 4 solutions
+                      ([-1 -1], [-2], 2),                  # x1 + x2 ≤ 2: 6
+                      ([-1 0; 0 -1], [-2, -3], 3),         # the box [0,2] x [0,3]: 12
+                      ([-1 -2], [-4], 4),                  # x1 + 2 x2 ≤ 4: 9
+                      ([-2 -3; 1 -1], [-12, -2], 6),       # 2x1 + 3x2 ≤ 12, x1 - x2 ≥ -2
+                      ([-1 -1 -1], [-2], 2),               # x1 + x2 + x3 ≤ 2: 10
+                      ([1 2 3; -1 -2 -3], [6, -6], 6))     # x1 + 2x2 + 3x3 = 6: 7
+        gf = LA.polyhedral_omega(A, b)
+        @test gf isa A_.RationalGeneratingFunction
+        sols = brute(A, b, B)
+        @test A_.count_lattice_points(gf) == length(sols)
+        # the generating function is Σ_solutions x^x: exact values at a point
+        pt = [2 // 3, 3 // 5, 5 // 7][1:size(A, 2)]
+        @test A_.evaluate(gf, pt) == sum(prod(pt .^ collect(s)) for s in sols)
+        # PolyhedralOmega's fraction is the same function
+        _, _, r = LA.PolyhedralOmega(A, b)
+        @test r == A_.to_fraction(gf)
+    end
+    # with an objective: the generating functions for each value of α
+    rs = LA.polyhedral_omega([1 1; -1 -1], [3, -3], [1, 2], [0, 1])
+    @test length(rs) == 2 && all(r -> r isa A_.RationalGeneratingFunction, rs)
+    @test A_.count_lattice_points(rs[1]) == 4
+    @test A_.to_fraction(rs[2]) == LA.PolyhedralOmega([1 1; -1 -1], [3, -3], [1, 2], [0, 1])[3][2]
+end

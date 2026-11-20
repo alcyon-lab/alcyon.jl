@@ -37,8 +37,13 @@ using .LinearAlgebra
 include("../packages/Geometry/compat.jl")
 using .Polyhedra
 
-include("Combinatorics.jl")
+# alcyon.Combinatorics (packages/Combinatorics; formerly src/Combinatorics.jl): lattice points
+# and generating functions of polyhedra, LattE formats (consolidation step 4). It needs
+# Geometry and LinearAlgebra. GFPolyhedraArithmetic's deprecated alias module is defined there
+# and bound as alcyon.Geometry.GFPolyhedraArithmetic, its former path.
+include("../packages/Combinatorics/Combinatorics.jl")
 using .Combinatorics
+Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
 
 include("Optimization.jl")
 using .Optimization

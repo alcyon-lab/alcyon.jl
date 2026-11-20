@@ -17,16 +17,21 @@
 #    alcyon.LinearAlgebra (not a module named POGA any more), so the function
 #    `alcyon.LinearAlgebra.PolyhedralOmega` exists. `alcyon.LinearAlgebra.POGA` remains as a
 #    deprecated alias module (end of this file).
+#  - Consolidation step 4 (2026): the generating function is computed as an
+#    alcyon.Algebra.RationalGeneratingFunction (the signed sum of the generating functions of
+#    the cones); `polyhedral_omega` returns it, PolyhedralOmega converts it to its old outputs
+#    (an AbstractAlgebra fraction, or POGA's string).
 #
 # NOTE: until consolidation step 2 the names Matrix, Vector, AbstractMatrix, AbstractVector were
 # the module's own placeholder types inside alcyon.LinearAlgebra, hence the Base.Matrix etc. here.
 
 using ..Geometry: PolyhedralCone, CombinationOfCones, EliminateCoordinates,
     EnumerateFundamentalParallelepiped, ComputeRationalFunction, ComputeRationalFunctionStr,
-    substitute_cone
+    substitute_cone, generating_function
 using ..Symbolic: Value
+using ..Algebra: RationalGeneratingFunction, to_fraction, poga_string
 
-export PolyhedralOmega, MacmahonLifting
+export PolyhedralOmega, MacmahonLifting, polyhedral_omega
 
 _identity_matrix(::Type{T}, n::Int) where {T} = T[i == j ? one(T) : zero(T) for i in 1:n, j in 1:n]
 
@@ -90,19 +95,17 @@ function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; rf_as_string::Boo
 
     fpps = Dict()
     r_str = ""
-    r = 0
-
+    # consolidation step 4: the generating function is a RationalGeneratingFunction (in the
+    # ambient space of the cones after the elimination, R^n)
+    gf = RationalGeneratingFunction{Int}(size(A, 2))
 
     for (cone, count) in list_of_cones.cones
         cone = PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
         fpp = EnumerateFundamentalParallelepiped(cone)
         fpps[cone] = fpp
-        # println("Enumerated Parallelepiped")
-        # println(fpp)
-        # println("Rational Function")
+        cone_gf = generating_function(cone, fpp)
         if rf_as_string
-            cone_rf_str = ComputeRationalFunctionStr(cone, fpp)
-            # println(cone_rf_str)
+            cone_rf_str = poga_string(cone_gf)      # = ComputeRationalFunctionStr(cone, fpp)
             if count != 1
                 cone_rf_str = "($(count)*($(cone_rf_str)))"
             end
@@ -112,15 +115,14 @@ function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; rf_as_string::Boo
                 r_str = cone_rf_str
             end
         else
-            cone_rf_s = ComputeRationalFunction(cone, fpp) * count
-            # println(cone_rf_s)
-            r += cone_rf_s
+            gf += count * cone_gf
         end
     end
     if rf_as_string
         return list_of_cones, fpps, r_str
     else
-        return list_of_cones, fpps, r
+        # = Σ count * ComputeRationalFunction(cone, fpp) (POGA)
+        return list_of_cones, fpps, to_fraction(gf)
     end
 
 end
@@ -131,8 +133,11 @@ end
 Polyhedral Omega with the objective `f`: the lifted cone gets a symbolic apex entry `α` that
 is eliminated symbolically once; then for each `α` in `values` the cones are evaluated
 (`substitute_cone`) and their generating function computed. From POGA (İsmail Tapan).
+With `as_generating_function = true` the generating functions are
+`RationalGeneratingFunction`s (consolidation step 4).
 """
-function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number}; rf_as_string::Bool=false) where {T<:Value}
+function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number}; rf_as_string::Bool=false,
+                         as_generating_function::Bool=false) where {T<:Value}
     α = Symbol("α")
     macmahon_cone = MacmahonLifting(A, b, f, symbol=α)
     # println("Macmahon Cone")
@@ -151,22 +156,16 @@ function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}
 
     for val in values
         # println("Substitute $(val) for α")
-        r = 0
+        gf = RationalGeneratingFunction{Int}(size(A, 2) + 1)
         r_str = ""
         inner_fpps = Dict()
         for (cone, count) in list_of_cones.cones
             s_cone = substitute_cone(cone, Dict(α => val))
-            # println("Substituted cone")
-            # println(summary(s_cone))
             fpp = EnumerateFundamentalParallelepiped(s_cone)
             inner_fpps[s_cone] = fpp
-            # println("Enumerated Parallelepiped")
-            # println(fpp)
-
-            # println("Rational Function")
+            cone_gf = generating_function(s_cone, fpp)
             if rf_as_string
-                cone_rf_str = ComputeRationalFunctionStr(s_cone, fpp)
-                # println(cone_rf_str)
+                cone_rf_str = poga_string(cone_gf)      # = ComputeRationalFunctionStr(s_cone, fpp)
                 if count != 1
                     cone_rf_str = "($(count)*($(cone_rf_str)))"
                 end
@@ -176,20 +175,44 @@ function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}
                     r_str = cone_rf_str
                 end
             else
-                cone_rf_s = ComputeRationalFunction(s_cone, fpp) * count
-                # println(cone_rf_s)
-                r += cone_rf_s
+                gf += count * cone_gf
             end
         end
         push!(fpps, inner_fpps)
         if rf_as_string
             push!(ret, r_str)
+        elseif as_generating_function
+            push!(ret, gf)
         else
-            push!(ret, r)
+            push!(ret, to_fraction(gf))
         end
     end
     return list_of_cones, fpps, ret
 end
+
+"""
+    polyhedral_omega(A, b) -> RationalGeneratingFunction
+    polyhedral_omega(A, b, f, values) -> Vector{RationalGeneratingFunction}
+
+Polyhedral Omega for `A x ≥ b, x ≥ 0`: the generating function `Σ_x x1^x_1 ⋯ xn^x_n` of the
+non-negative integer solutions as a `RationalGeneratingFunction` in `x1, …, xn`, the signed sum
+of the generating functions of the cones (the same function as the fraction of
+`PolyhedralOmega`). For a bounded solution set,
+`count_lattice_points(polyhedral_omega(A, b))` is the number of solutions. With an objective
+`f`, one generating function for each value of the symbolic apex entry in `values`.
+(consolidation step 4)
+"""
+function polyhedral_omega(A::Base.Matrix, b::Base.Vector)
+    cones = EliminateCoordinates(MacmahonLifting(Base.Matrix{Value}(A), Base.Vector{Value}(b)), size(b, 1))
+    gf = RationalGeneratingFunction{Int}(size(A, 2))
+    for (cone, count) in cones.cones
+        gf += count * generating_function(cone)
+    end
+    return gf
+end
+polyhedral_omega(A::Base.Matrix, b::Base.Vector, f::Base.Vector, values::Base.Vector{<:Number}) =
+    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f), values;
+                    as_generating_function = true)[3]
 
 # consolidation step 1: numeric input is converted to Values (the elimination needs entries
 # that can become rational)

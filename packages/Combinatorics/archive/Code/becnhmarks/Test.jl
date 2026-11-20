@@ -2,7 +2,8 @@ include(joinpath(@__DIR__, "methods", "BoTNemo.jl"))
 using Primes
 using BenchmarkTools
 
-rf = parse_rat(joinpath(@__DIR__,"instances", "cube_8.ine.rat"))
+# alcyon (consolidation step 4): the instances are in data/GFPolyhedraArithmetic/Code/becnhmarks/instances
+rf = parse_rat(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Code", "becnhmarks", "instances", "cube_8.ine.rat"))
 # box= load_rat_blackbox(joinpath(@__DIR__, "example2.rat"))
 # println(box[2])
 # var_names = ["x$i" for i in 0:box[2]-1]

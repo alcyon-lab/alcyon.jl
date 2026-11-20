@@ -1,5 +1,31 @@
-using Nemo
-using Primes
+# Sparse interpolation of black-box polynomials (Ben-Or–Tiwari): the number of monomials by
+# Hankel determinants / ranks and by Berlekamp–Massey, the monomials and the coefficients.
+#
+# Part of alcyon.Algebra.Polynomials (module file packages/Algebra/Polynomials/Polynomials.jl).
+# Authors and origin:
+#  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
+#    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic),
+#    Code/Functions.jl: everything up to the line "alcyon API" below (this file is that one,
+#    moved with git mv in consolidation step 4). The black box `f(pt)` is evaluated at the
+#    powers (p_1^i, …, p_n^i) of the first primes; the monomial x^a then corresponds to the
+#    root p^a of the minimal polynomial of the sequence of values (Laurent monomials to
+#    rational roots).
+#  - Consolidation step 4 (2026): Nemo/Primes calls qualified (the code was written with
+#    `using Nemo`, and alcyon.Algebra.Polynomials has its own `coefficients` and
+#    `polynomial_ring`); the functions are otherwise unchanged. The alcyon API at the end
+#    (`berlekamp_massey`, `ben_or_tiwari`, `sparse_interpolation`, `interpolation_points`)
+#    is new; it is built on these functions.
+#
+# Functions of GFPolyhedraArithmetic (number of monomials t of a black box in nvars variables;
+# `zero_` consecutive zero discrepancies / determinants end the search):
+#   number_of_monomials_det, _det2      Hankel determinants, binary search (binary_det)
+#   number_of_monomials_rank, _rank2    Hankel ranks
+#   number_of_monomials_bm_list, _list2, _pol, _pol2, _pol3, _pol4
+#                                       Berlekamp–Massey (list / Nemo polynomial versions;
+#                                       "2" and "4": the points are not stored)
+#   generating_monomials(values, Q, A)  the roots of the minimal polynomial -> exponents
+#   generating_coefficients(mis, values) the coefficients (transposed Vandermonde system)
+
 
 ### Functions for binary search
 function binary_det(Mat,min_,max_)
@@ -35,13 +61,13 @@ end
 ###Find k:=exact number of monomials with DETERMINANT
 #Saves points U
 function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j]^i for i in 1:2*t-1,j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U[i,:]) for i in 1:2*t-1]
     # println("Type of values: ",typeof(Values[1]))
     V=[Values[i+j-1] for i in 1:t,j in 1:t]
-    Vtemp=matrix(Nemo.QQ,t,t,V)
+    Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
     counter=0
     t_max=t #max size of matrix, 2*t_max max size of values
     # println("Starting t is: ",t_max)
@@ -57,7 +83,7 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
             # println("The values are: ",Values)
             V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
             V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-            Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+            Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
             t_max=t+zero_
             # println("Need for bigger sized matrix, t_max: ",t_max)
             # println(Vtemp)
@@ -83,7 +109,7 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
         #println("Update rows: ",V)
         V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
-        Vtemp=matrix(Nemo.QQ,t,t,V)
+        Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
         t_max=t
         if Nemo.det(Vtemp)==0
             counter=1
@@ -94,7 +120,7 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
                 Values=vcat(Values,[blackbox(U[i,:]) for i in 2*t_max:2*(t+zero_)-1])
                 V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
                 V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-                Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+                Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
                 t_max=t+zero_
             end
             for i in 2:zero_
@@ -113,7 +139,7 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
     Values=Vector{Any}(undef,2*t-1)
 
@@ -123,7 +149,7 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
     end
     
     V=[Values[i+j-1] for i in 1:t,j in 1:t]
-    Vtemp=matrix(Nemo.QQ,t,t,V)
+    Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
     counter=0
     t_max=t #max size of matrix, 2*t_max max size of values
 
@@ -139,7 +165,7 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
             end
             V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
             V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-            Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+            Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
             t_max=t+zero_
         end
 
@@ -164,7 +190,7 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
         #println("Update rows: ",V)
         V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
-        Vtemp=matrix(Nemo.QQ,t,t,V)
+        Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
         t_max=t
 
         if Nemo.det(Vtemp)==0
@@ -179,7 +205,7 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
                 end
                 V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
                 V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-                Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+                Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
                 t_max=t+zero_
             end
 
@@ -203,12 +229,12 @@ end
 ###Find k:=exact number of monomials with RANK
 #Saves points U
 function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j]^i for i in 1:2*t-1,j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U[i,:]) for i in 1:2*t-1]
     V=[Values[i+j-1] for i in 1:t,j in 1:t]
-    Vtemp=matrix(Nemo.QQ,t,t,V)
+    Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
     counter=0
     t_max=t #max size of matrix, 2*t_max max size of values
     t=Nemo.rank(Vtemp)
@@ -221,7 +247,7 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
             Values=vcat(Values,[blackbox(U[i,:]) for i in 2*t_max:2*(t+zero_)-1])
             V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
             V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-            Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+            Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
             t_max=t+zero_
         end
 
@@ -242,7 +268,7 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
         #println("Update rows: ",V)
         V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
-        Vtemp=matrix(Nemo.QQ,t,t,V)
+        Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
         t_max=t
         t=Nemo.rank(Vtemp)
 
@@ -254,7 +280,7 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
                 Values=vcat(Values,[blackbox(U[i,:]) for i in 2*t_max:2*(t+zero_)-1])
                 V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
                 V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-                Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+                Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
                 t_max=t+zero_
             end
 
@@ -276,7 +302,7 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
 end 
 #Does not save points U
 function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
     Values=Vector{Any}(undef,2*t-1)
 
@@ -285,7 +311,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
         Values[i]=blackbox(U)
     end
     V=[Values[i+j-1] for i in 1:t,j in 1:t]
-    Vtemp=matrix(Nemo.QQ,t,t,V)
+    Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
     counter=0
     t_max=t #max size of matrix, 2*t_max max size of values
     t=Nemo.rank(Vtemp)
@@ -300,7 +326,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
             end
             V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
             V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-            Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+            Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
             t_max=t+zero_
         end
 
@@ -324,7 +350,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
         #println("Update rows: ",V)
         V=hcat(V,[Values[i+j-1] for i in 1:t, j in t_max+1:t])
         #println("Update columns: ",V)
-        Vtemp=matrix(Nemo.QQ,t,t,V)
+        Vtemp=Nemo.matrix(Nemo.QQ,t,t,V)
         t_max=t
         t=Nemo.rank(Vtemp)
 
@@ -338,7 +364,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
                 end
                 V=vcat(V,[Values[i+j-1] for i in t_max+1:t+zero_, j in 1:t_max])
                 V=hcat(V,[Values[i+j-1] for i in 1:t+zero_, j in t_max+1:t+zero_])
-                Vtemp=matrix(Nemo.QQ,t+zero_,t+zero_,V)
+                Vtemp=Nemo.matrix(Nemo.QQ,t+zero_,t+zero_,V)
                 t_max=t+zero_
             end
 
@@ -370,14 +396,14 @@ function generating_monomials(Values,Q,A)
     V=[Values[i+j-1] for i in 1:t,j in 1:t]
     S=[Values[t+i] for i in 1:t]
     V=hcat(V,S)
-    Vtemp=matrix(Nemo.QQ,t,t+1,V)
+    Vtemp=Nemo.matrix(Nemo.QQ,t,t+1,V)
     l=Nemo.nullspace(Vtemp)[2]
-    G,p=polynomial_ring(Nemo.QQ,:p)
+    G,p=Nemo.polynomial_ring(Nemo.QQ,:p)
     L=sum([l[i]*p^(i-1) for i in 1:t+1])
-    mis=roots(L)
+    mis=Nemo.roots(L)
     Exp=[Primes.factor(BigInt(numerator(i))) for i in mis]
     ExpD=[Primes.factor(BigInt(denominator(i))) for i in mis]
-    Exponents=[ (is_empty(Exp[i][A[j]]) ? 0 : Exp[i][A[j]] ) - (is_empty(ExpD[i]) ? 0 : ExpD[i][A[j]] ) for i in 1:t, j in 1:nvars ]
+    Exponents=[ (Nemo.is_empty(Exp[i][A[j]]) ? 0 : Exp[i][A[j]] ) - (Nemo.is_empty(ExpD[i]) ? 0 : ExpD[i][A[j]] ) for i in 1:t, j in 1:nvars ]
     return Exponents, is_poly, mis
 end
 
@@ -385,8 +411,8 @@ function generating_coefficients(mis,Values)
     t=length(mis)
     M=[mis[j]^i for i in 1:t, j in 1:t]
     Helper=hcat(M,-Values[1:t])
-    M=matrix(Nemo.QQ,t,t+1,Helper)
-    ais=nullspace(M)[2]
+    M=Nemo.matrix(Nemo.QQ,t,t+1,Helper)
+    ais=Nemo.nullspace(M)[2]
     return ais[1:t,1]
 end
 
@@ -394,14 +420,14 @@ end
 ###LIST VERSION
 #Saves points U
 function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U)]
     U=permutedims(U)
     #println("The Values are: ",Values)
-    L = QQ.([1])
-    B= QQ.([])
+    L = Nemo.QQ.([1])
+    B= Nemo.QQ.([])
     deg_=0
     D=1
     counter=0
@@ -456,12 +482,12 @@ function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_bm_list2(blackbox,nvars,zero_=1)
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=A
     Values=[blackbox(U)]
     #println("The Values are: ",Values)
-    L = QQ.([1])
-    B= QQ.([])
+    L = Nemo.QQ.([1])
+    B= Nemo.QQ.([])
     deg_=0
     D=1
     counter=0
@@ -517,8 +543,8 @@ end
 ###POLYNOMIAL VERSION
 #Saves points U
 function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
-    R,x = polynomial_ring(Nemo.QQ,"x")
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U)]
@@ -534,7 +560,7 @@ function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
     while zero_>counter
         step+=1
         #println("WE ARE AT STEP ",step)
-        coeff=coefficients(L)
+        coeff=Nemo.coefficients(L)
         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
         #println("The current discrepancy is: ",D_cur)
         if D_cur==0
@@ -576,8 +602,8 @@ function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_bm_pol2(blackbox,nvars,zero_=1)
-    R,x = polynomial_ring(Nemo.QQ,"x")
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U)]
@@ -592,7 +618,7 @@ function number_of_monomials_bm_pol2(blackbox,nvars,zero_=1)
     while zero_>counter
         step+=1
         #println("WE ARE AT STEP ",step)
-        coeff=coefficients(L)
+        coeff=Nemo.coefficients(L)
         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
         #println("The current discrepancy is: ",D_cur)
         if D_cur==0
@@ -636,8 +662,8 @@ end
 ###POLYNOMIAL VERSION MULTIPLY L BY D
 #Saves points U
 # function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
-#     R,x = polynomial_ring(Nemo.QQ,"x")
-#     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+#     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+#     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
 #     U=[A[j] for j in 1:nvars]
 #     #println("The points of interpolation are: ",U)
 #     Values=[blackbox(U)]
@@ -653,7 +679,7 @@ end
 #     while zero_>counter
 #         step+=1
 #         #println("WE ARE AT STEP ",step)
-#         coeff=coefficients(L)
+#         coeff=Nemo.coefficients(L)
 #         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
 #         #println("The current discrepancy is: ",D_cur)
 #         if D_cur==0
@@ -690,14 +716,14 @@ end
 #         #println("The previous minimal polynomial is: ",B)
 #         #println("The updated minimal polynomial is: ",L)
 #     end
-#     L=L/coefficients(L)[0]
+#     L=L/Nemo.coefficients(L)[0]
 #     t=length(L)-1
 #     return t,reverse(L),Values[1:2*t]
 # end
 #Does not save points U
 # function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
-#     R,x = polynomial_ring(Nemo.QQ,"x")
-#     A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+#     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+#     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
 #     U=[A[j] for j in 1:nvars]
 #     #println("The points of interpolation are: ",U)
 #     Values=[blackbox(U)]
@@ -712,7 +738,7 @@ end
 #     while zero_>counter
 #         step+=1
 #         #println("WE ARE AT STEP ",step)
-#         coeff=coefficients(L)
+#         coeff=Nemo.coefficients(L)
 #         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
 #         #println("The current discrepancy is: ",D_cur)
 #         if D_cur==0
@@ -749,15 +775,15 @@ end
 #         #println("The previous minimal polynomial is: ",B)
 #         #println("The updated minimal polynomial is: ",L)
 #     end
-#     L=L/coefficients(L)[0]
+#     L=L/Nemo.coefficients(L)[0]
 #     t=length(L)-1
 #     return t,reverse(L),Values[1:2*t]
 # end
 ###POLYNOMIAL VERSION BREAK UP D_cur//D
 #Saves points U
 function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
-    R,x = polynomial_ring(Nemo.QQ,"x")
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U)]
@@ -773,7 +799,7 @@ function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
     while zero_>counter
         step+=1
         #println("WE ARE AT STEP ",step)
-        coeff=coefficients(L)
+        coeff=Nemo.coefficients(L)
         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
         #println("The current discrepancy is: ",D_cur)
         if D_cur==0
@@ -812,14 +838,14 @@ function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
         #println("The previous minimal polynomial is: ",B)
         #println("The updated minimal polynomial is: ",L)
     end
-    L=L/coefficients(L)[0]
+    L=L/Nemo.coefficients(L)[0]
     t=length(L)-1
     return t,reverse(L),Values[1:2*t]
 end
 #Does not save points U
 function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
-    R,x = polynomial_ring(Nemo.QQ,"x")
-    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
+    A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
     Values=[blackbox(U)]
@@ -834,7 +860,7 @@ function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
     while zero_>counter
         step+=1
         #println("WE ARE AT STEP ",step)
-        coeff=coefficients(L)
+        coeff=Nemo.coefficients(L)
         D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
         #println("The current discrepancy is: ",D_cur)
         if D_cur==0
@@ -873,8 +899,142 @@ function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
         #println("The previous minimal polynomial is: ",B)
         #println("The updated minimal polynomial is: ",L)
     end
-    L=L/coefficients(L)[0]
+    L=L/Nemo.coefficients(L)[0]
     t=length(L)-1
     return t,reverse(L),Values[1:2*t]
 end
 
+
+# =============================================================================================
+# alcyon API (consolidation step 4), built on the functions above
+# =============================================================================================
+
+"""
+    interpolation_points(n) -> Vector{BigInt}
+
+The base point `(p_1, …, p_n)` of the sparse interpolation: the first `n` primes. The black
+box is evaluated at its powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`.
+"""
+interpolation_points(n::Integer) = [BigInt(Primes.nextprime(1, i)) for i in 1:n]
+
+"""
+    berlekamp_massey(s) -> (L, Λ)
+
+The Berlekamp–Massey algorithm over a field (exact: integers are converted to
+`Rational{BigInt}`): the shortest linear recurrence `s[k] + Λ[2] s[k-1] + … + Λ[L+1] s[k-L] = 0`
+(`k > L`) generating the sequence `s`; `Λ = [1, Λ[2], …, Λ[L+1]]` are the coefficients of the
+connection polynomial `1 + Λ_1 z + … + Λ_L z^L`. If `s_k = Σ_{j=1}^t c_j m_j^k` with distinct
+`m_j` and `length(s) ≥ 2t`, then `L = t` and the `m_j` are the roots of
+`z^L + Λ_1 z^{L-1} + … + Λ_L` (`reverse(Λ)`, see [`minimal_polynomial`](@ref)).
+
+The textbook algorithm; GFPolyhedraArithmetic's black-box variants (with early termination)
+are `number_of_monomials_bm_list` … `number_of_monomials_bm_pol4`.
+"""
+function berlekamp_massey(s::AbstractVector)
+    x = [s[i] isa Union{Integer,Rational} ? Rational{BigInt}(s[i]) : s[i] for i in eachindex(s)]
+    isempty(x) && return 0, [1]
+    o = one(x[1])
+    C = [o]; B = [o]
+    L = 0; m = 1; b = o
+    for n in 1:length(x)
+        d = x[n]
+        for i in 1:L
+            d += C[i+1] * x[n-i]
+        end
+        if iszero(d)
+            m += 1
+        elseif 2L <= n - 1
+            T = copy(C)
+            coef = d / b
+            C = vcat(C, fill(zero(o), max(0, length(B) + m - length(C))))
+            for i in eachindex(B)
+                C[i+m] -= coef * B[i]
+            end
+            L = n - L; B = T; b = d; m = 1
+        else
+            coef = d / b
+            C = vcat(C, fill(zero(o), max(0, length(B) + m - length(C))))
+            for i in eachindex(B)
+                C[i+m] -= coef * B[i]
+            end
+            m += 1
+        end
+    end
+    return L, C[1:L+1]
+end
+
+"""
+    minimal_polynomial(s) -> Vector
+
+The coefficients `[1, Λ_1, …, Λ_L]` of the minimal polynomial `z^L + Λ_1 z^{L-1} + … + Λ_L`
+of the linearly recurrent sequence `s` (highest degree first), by [`berlekamp_massey`](@ref).
+"""
+minimal_polynomial(s::AbstractVector) = berlekamp_massey(s)[2]
+
+"""
+    ben_or_tiwari(blackbox, n; zero_ = 4, method = :bm) -> Dict{Vector{Int}, Rational{BigInt}}
+
+Sparse interpolation of a Laurent polynomial in `n` variables given by a black box
+`blackbox(pt)` (exact values; `pt` a vector of `BigInt`s): the exponent vectors of its
+monomials and their coefficients. The number of monomials is found with `zero_` consecutive
+zero discrepancies of Berlekamp–Massey (`method = :bm`, `number_of_monomials_bm_list`) or zero
+Hankel determinants (`method = :det`, `number_of_monomials_det`); then the monomials are the
+roots of the minimal polynomial, factored over the primes of [`interpolation_points`](@ref)
+(`generating_monomials`), and the coefficients solve a transposed Vandermonde system
+(`generating_coefficients`). Ben-Or and Tiwari (1988); the algorithms of GFPolyhedraArithmetic
+(Betsani, Zafeirakis Zafeirakopoulos).
+"""
+_nemo_QQ(x::Union{Integer,Rational}) = Nemo.QQ(x)
+_nemo_QQ(x) = x
+function ben_or_tiwari(blackbox, n::Integer; zero_::Integer = 4, method::Symbol = :bm)
+    blackbox_q = pt -> _nemo_QQ(blackbox(pt))    # exact values in Nemo's QQ
+    t, vals = if method === :bm
+        r = number_of_monomials_bm_list(blackbox_q, n, zero_)
+        r[1], r[3]
+    elseif method === :det
+        r = number_of_monomials_det(blackbox_q, n, 2, zero_)
+        r[1], r[2]
+    else
+        throw(ArgumentError("method must be :bm or :det"))
+    end
+    result = Dict{Vector{Int},Rational{BigInt}}()
+    t == 0 && return result
+    A = interpolation_points(n)
+    exps, _, mis = generating_monomials(vals, _ -> 1, A)
+    coeffs = generating_coefficients(mis, vals)
+    for i in 1:t
+        c = Rational{BigInt}(coeffs[i])
+        iszero(c) || (result[Vector{Int}(exps[i, :])] = c)
+    end
+    return result
+end
+
+"""
+    sparse_interpolation(blackbox, vars::Vector{Symbol}; zero_ = 4, method = :bm) -> MPoly
+    sparse_interpolation(p::MultivariatePolynomial; kw...)
+
+The polynomial (over QQ, in the variables `vars`) computed by [`ben_or_tiwari`](@ref) from the
+black box `blackbox(pt)`, `pt` a vector of values of `vars` (an error if the result has
+negative exponents; use `ben_or_tiwari` for Laurent polynomials). The second form interpolates
+the black box `pt -> p(pt)` (a check of the algorithm).
+"""
+function sparse_interpolation(blackbox, vars::AbstractVector{Symbol}; kw...)
+    terms = ben_or_tiwari(blackbox, length(vars); kw...)
+    any(e -> any(<(0), e), keys(terms)) &&
+        throw(ArgumentError("the black box is a Laurent polynomial (negative exponents); use ben_or_tiwari"))
+    xs = [polyvar(v) for v in vars]
+    r = zero(MPoly)
+    for (e, c) in terms
+        m = one(MPoly)
+        for j in eachindex(e)
+            e[j] > 0 && (m *= xs[j]^e[j])
+        end
+        r += c * m
+    end
+    return r
+end
+function sparse_interpolation(p::MultivariatePolynomial; kw...)
+    vs = vars(p)
+    bb(pt) = evaluate(p, (vs[j] => QQRat(pt[j]) for j in eachindex(vs))...)
+    return sparse_interpolation(bb, vs; kw...)
+end

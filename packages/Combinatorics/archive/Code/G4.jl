@@ -1,4 +1,6 @@
-include("MatrixBOT.jl")
+# alcyon (consolidation step 4): MatrixBOT.jl is alcyon.Algebra.Polynomials (sparse_determinants.jl)
+using alcyon, Nemo
+using alcyon.Algebra.Polynomials: find_det
 
 R,(a,b,c)=polynomial_ring(Nemo.QQ,[:a,:b,:c])
 

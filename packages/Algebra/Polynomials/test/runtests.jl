@@ -225,3 +225,6 @@ end
 end
 
 end
+
+# consolidation step 4: sparse interpolation (GFPolyhedraArithmetic)
+include("sparse_interpolation.jl")

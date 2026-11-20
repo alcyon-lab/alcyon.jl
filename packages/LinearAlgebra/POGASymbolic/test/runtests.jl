@@ -53,3 +53,23 @@ const Symbolics = alcyon.LinearAlgebra.POGASymbolic.Symbolics   # (not in the te
         @test isempty(comb.cones)
     end
 end
+
+@testset "CallableRationalFunction wraps a RationalGeneratingFunction (consolidation step 4)" begin
+    # x1 + x2 = 3: the generating function x1^3 + x1^2 x2 + x1 x2^2 + x2^3
+    _, _, r = POGASymbolic.PolyhedralOmega([1 1; -1 -1], [3, -3])
+    @test r isa CallableRationalFunction
+    gf = alcyon.Algebra.RationalGeneratingFunction(r)
+    @test gf isa alcyon.Algebra.RationalGeneratingFunction
+    @test alcyon.Algebra.count_lattice_points(gf) == 4
+    @test alcyon.Algebra.to_fraction(gf) == alcyon.LinearAlgebra.PolyhedralOmega([1 1; -1 -1], [3, -3])[3]
+    # calling it substitutes values in the Symbolics expression
+    v = Symbolics.value(Symbolics.simplify(r(2, 3)))
+    @test v == 8 + 12 + 18 + 27
+    @test Symbolics.value(Symbolics.simplify(r(1 // 2, 1 // 3))) == alcyon.Algebra.evaluate(gf, [1 // 2, 1 // 3])
+    # at a pole of a single term (x2 = 1) the exact evaluation takes the limit; substituting in
+    # the Symbolics expression does not (it gives 7//8 here)
+    @test alcyon.Algebra.evaluate(gf, [1 // 2, 1]) == 1 // 8 + 1 // 4 + 1 // 2 + 1
+    # built from an expression (the old form): no generating function
+    Symbolics.@variables z
+    @test_throws ArgumentError alcyon.Algebra.RationalGeneratingFunction(CallableRationalFunction(z^2, [z]))
+end

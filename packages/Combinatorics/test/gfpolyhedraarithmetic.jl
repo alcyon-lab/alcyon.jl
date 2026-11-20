@@ -1,23 +1,29 @@
-# Tests for alcyon.Geometry.GFPolyhedraArithmetic (packages/Geometry/GFPolyhedraArithmetic):
-# arithmetic of generating functions of polyhedra, by Betsani and Zafeirakis Zafeirakopoulos,
+# Tests for alcyon.Geometry.GFPolyhedraArithmetic: arithmetic of generating functions of
+# polyhedra, by Betsani and Zafeirakis Zafeirakopoulos,
 # https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic.
 # Upstream has no tests; these were written for the alcyon integration.
+# Consolidation step 4: moved from packages/Geometry/GFPolyhedraArithmetic/test/runtests.jl
+# (git mv); alcyon.Geometry.GFPolyhedraArithmetic is now a deprecated alias module (the code is
+# in alcyon.Combinatorics (latte.jl) and alcyon.Algebra.Polynomials (sparse_interpolation.jl,
+# sparse_determinants.jl)); `parse_rat` returns a RationalGeneratingFunction (`nvars(rf)` for
+# `rf.nvars`); the MatrixBOT bugs are fixed.
 #
 # Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 #
 #  * Berlekamp-Massey and Hankel determinant/rank monomial counting (Code/Functions.jl) and
 #    Ben-Or-Tiwari sparse interpolation on a polynomial with known support and coefficients;
-#  * RatParser (Benchmarks/RatParser.jl) on LattE generating functions of cubes from
+#  * RatParser (Benchmarks/RatParser.jl, now latte.jl) on LattE generating functions of cubes from
 #    data/GFPolyhedraArithmetic: the generating function of [-1,1]^d is prod_j (1/x_j + 1 + x_j),
 #    i.e. it has (k+1)^d = 3^d lattice points (k = 2, the side length);
-#  * Code/MatrixBOT.jl (submodule MatrixBOT): known bugs, @test_broken.
+#  * Code/MatrixBOT.jl (submodule MatrixBOT): its bugs (recorded as @test_broken) are fixed in
+#    consolidation step 4.
 
 using Test
 using alcyon
 
 const G = alcyon.Geometry.GFPolyhedraArithmetic
 const Nemo = G.Nemo
-const CUBES = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic",
+const CUBES = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic",
                                 "Benchmarks", "instances", "cubes"))
 
 # f = 3 x^2 y + 5 y^3 + 7: 3 monomials. The black boxes are evaluated at powers of the
@@ -63,7 +69,8 @@ const ROOTS = Set([12, 27, 1])
     @testset "RatParser: cube_$d.ine.rat" for d in (2, 3)
         path = joinpath(CUBES, "cube_$d.ine.rat")
         rf = G.parse_rat(path)
-        @test rf.nvars == d
+        @test G.nvars(rf) == d                  # was rf.nvars (consolidation step 4)
+        @test rf isa G.RatFunction && rf isa alcyon.Algebra.RationalGeneratingFunction
         # the .ine file is [-1,1]^d: every vertex cone contributes one term
         @test length(rf.terms) == 2^d
         bb = G.load_rat_blackbox(path)
@@ -90,12 +97,19 @@ const ROOTS = Set([12, 27, 1])
         R, (x, y) = Nemo.polynomial_ring(Nemo.QQ, [:x, :y])
         p = 3x^2 * y + 5y^3 + 7
         bb = [(q, vars, vals) -> Nemo.evaluate(q, vals), p]
-        # BUG: benortiwari uses `AbstractAlgebra.ZZ`, but AbstractAlgebra is not imported
-        # (UndefVarError).
-        @test_broken (try redirect_stdout(() -> M.benortiwari(bb, [x, y], 3) == p, devnull) catch; false end)
-        # BUG: find_det -> SymDet builds `matrix(Nemo.QQ, m, m, Mat)` from a matrix of
-        # polynomials, which cannot be converted to QQ; and MatrixBOT.generating_monomials uses
-        # `nvars` before defining it. The determinant of [x 1; 0 y] is x*y.
-        @test_broken (try redirect_stdout(() -> M.find_det([x 1; 0 y], R)[2] == [1], devnull) catch; false end)
+        # benortiwari used `AbstractAlgebra.ZZ`, but AbstractAlgebra was not imported
+        # (UndefVarError); it also read the factorizations at the wrong index.
+        @test (try redirect_stdout(() -> M.benortiwari(bb, [x, y], 3) == p, devnull) catch; false end)   # fixed in consolidation step 4
+        # find_det -> SymDet built `matrix(Nemo.QQ, m, m, Mat)` from a matrix of polynomials,
+        # which cannot be converted to QQ; and MatrixBOT.generating_monomials used `nvars`
+        # before defining it. The determinant of [x 1; 0 y] is x*y.
+        @test (try redirect_stdout(() -> M.find_det([x 1; 0 y], R)[2] == [1], devnull) catch; false end)   # fixed in consolidation step 4
+        (exps, _), _ = M.find_det([x 1; 0 y], R)
+        @test exps == [1 1]
+        # a 3x3 determinant with several monomials
+        D = [x y 0; 1 x y; 0 1 x]
+        @test M.sparse_determinant(D, R) == Nemo.det(Nemo.matrix(R, D)) == x^3 - 2x * y
+        # the old names of the submodule
+        @test M.number_of_monomials_rank([M.SymDet, [x 1; 0 y]], [x, y], 1, 4)[1] == 1
     end
 end

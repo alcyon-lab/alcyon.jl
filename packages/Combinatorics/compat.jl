@@ -1,25 +1,52 @@
-# alcyon.Geometry.GFPolyhedraArithmetic: arithmetic of generating functions of polyhedra
-# (Betsani, Zafeirakis Zafeirakopoulos), from
-# https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic.
-# The upstream code is a set of scripts; this file only gathers the library parts into one
-# alcyon submodule:
-#   * Benchmarks/RatParser.jl : parser/evaluator for LattE `.rat` generating functions
-#                               (RatFunction, parse_rat, evaluate, load_rat_blackbox)
-#   * Code/Functions.jl       : monomial counting by Hankel determinants / ranks and by
-#                               Berlekamp-Massey, sparse interpolation (Ben-Or-Tiwari)
-#   * Code/MatrixBOT.jl       : Ben-Or-Tiwari for determinants of polynomial matrices, in
-#                               the submodule GFPolyhedraArithmetic.MatrixBOT (it redefines
-#                               number_of_monomials_rank / generating_monomials /
-#                               generating_coefficients with other meanings)
-# Benchmarks/, Applications/, deprecated/, Purgatory/ and Code/G4.jl, Code/becnhmarks/ are
-# standalone scripts and are not loaded. Data: data/GFPolyhedraArithmetic/.
+# alcyon.Geometry.GFPolyhedraArithmetic: deprecated alias module (consolidation step 4).
+#
+# GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos,
+# https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic) was loaded as
+# alcyon.Geometry.GFPolyhedraArithmetic (this file was its module file,
+# packages/Geometry/GFPolyhedraArithmetic/src/GFPolyhedraArithmetic.jl, moved with git mv).
+# Its code is now in:
+#   * Benchmarks/RatParser.jl (and the signed parser of Code/becnhmarks/methods/BoT.jl) ->
+#     packages/Combinatorics/latte.jl (one parser, producing alcyon.Algebra's
+#     RationalGeneratingFunction; `evaluate` is alcyon.Algebra.evaluate);
+#   * Code/Functions.jl -> packages/Algebra/Polynomials/sparse_interpolation.jl;
+#   * Code/MatrixBOT.jl -> packages/Algebra/Polynomials/sparse_determinants.jl (its versions of
+#     number_of_monomials_rank / generating_monomials / generating_coefficients are
+#     `_matrix_number_of_monomials_rank` etc. there; this alias module's MatrixBOT maps the old
+#     names);
+#   * deprecated/Blackboxes.jl hypercube_brion, cone_sum -> packages/Combinatorics/generating_functions.jl.
+# Benchmarks -> packages/Combinatorics/benchmarks/, Applications -> scripts/, deprecated/,
+# Purgatory/, Code/G4.jl, Code/becnhmarks/ -> archive/ (not loaded). Data:
+# data/GFPolyhedraArithmetic/. src/alcyon.jl binds this module as
+# alcyon.Geometry.GFPolyhedraArithmetic (Geometry is loaded before Combinatorics).
+"""
+    alcyon.Geometry.GFPolyhedraArithmetic
+
+Deprecated alias module (consolidation step 4) of GFPolyhedraArithmetic (Betsani, Zafeirakis
+Zafeirakopoulos): the LattE parser (now alcyon.Combinatorics), the sparse interpolation and
+MatrixBOT (now alcyon.Algebra.Polynomials). Its names are re-exported here; `parse_rat`
+returns an `alcyon.Algebra.RationalGeneratingFunction` (use `nvars(rf)` for `rf.nvars`).
+"""
 module GFPolyhedraArithmetic
+    import Nemo
+    using ...Algebra: evaluate, nvars, RationalGeneratingFunction
+    using ..Combinatorics: split_depth0, strip_outer_parens, ATOM_RE, COEF_RE, parse_monomial,
+        parse_signed_monomial, parse_rat, load_rat_blackbox, native_simplify_count,
+        hypercube_brion, cone_sum
+    using ...Algebra.Polynomials: binary_det, binary_det_recur, number_of_monomials_det,
+        number_of_monomials_det2, number_of_monomials_rank, number_of_monomials_rank2,
+        generating_monomials, generating_coefficients, number_of_monomials_bm_list,
+        number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
+        number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
+    "RatParser's RatFunction is alcyon.Algebra.RationalGeneratingFunction"
+    const RatFunction = RationalGeneratingFunction
 
-include("../Benchmarks/RatParser.jl")
-include("../Code/Functions.jl")
-
-module MatrixBOT
-include("../Code/MatrixBOT.jl")
+    "the former submodule MatrixBOT (Code/MatrixBOT.jl), now in alcyon.Algebra.Polynomials"
+    module MatrixBOT
+        import Nemo
+        using ....Algebra.Polynomials: SymDet, find_det, alexprocess, benortiwari,
+            generating_coefficients, sparse_determinant
+        import ....Algebra.Polynomials
+        const number_of_monomials_rank = Polynomials._matrix_number_of_monomials_rank
+        generating_monomials(Values, nvars) = Polynomials._matrix_generating_monomials(Values, nvars)
+    end
 end
-
-end # module GFPolyhedraArithmetic

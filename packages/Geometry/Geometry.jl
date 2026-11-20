@@ -7,8 +7,9 @@ cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representation
 Polyhedra.jl backend, faces, containment, intersection, Minkowski sum); polyhedral fans and
 normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
 (parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
-... are re-exported here), `GFPolyhedraArithmetic`, and the deprecated aliases
-`MinkowskiDecomposition` and `PTOPO`.
+... are re-exported here), and the deprecated aliases `MinkowskiDecomposition`, `PTOPO` and
+`GFPolyhedraArithmetic` (bound by src/alcyon.jl; the code is in alcyon.Combinatorics and
+alcyon.Algebra.Polynomials).
 """
 module Geometry
 
@@ -27,6 +28,9 @@ module Geometry
     using ..Symbolic: Value
     # consolidation step 3: `backend` of alcyon.Algebra, extended to polyhedra
     import ..Algebra: backend
+    # consolidation step 4: the generating functions of cones are RationalGeneratingFunctions
+    using ..Algebra: RationalGeneratingFunction, RationalTerm, to_fraction, to_expression,
+        poga_string, default_variables
     # used by minkowski_decomposition.jl, chamber_complex.jl and polyhedra_backend.jl (the code
     # of MinkowskiDecomposition, written with `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)
@@ -89,8 +93,8 @@ module Geometry
         export CalculateSummands, ChamberComplex, VisualizeDecomposition
     end
 
-    # alcyon integration: subpackages in packages/Geometry (alcyon.Geometry.<X>)
-    include("GFPolyhedraArithmetic/src/GFPolyhedraArithmetic.jl")
+    # alcyon.Geometry.GFPolyhedraArithmetic: since consolidation step 4 a deprecated alias module
+    # defined in packages/Combinatorics/compat.jl and bound here by src/alcyon.jl
 
     """
         alcyon.Geometry.PTOPO

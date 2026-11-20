@@ -148,13 +148,23 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
         S, (x1, x2) = ring(2)
         c = PolyhedralCone([[1, 0], [1, 2]], [0, 0])
         expected = (1 + x1 * x2) // ((1 - x1) * (1 - x1 * x2^2))
-        @test G.generating_function(c) == expected
+        # consolidation step 4: generating_function returns a RationalGeneratingFunction
+        gf = G.generating_function(c)
+        @test gf isa alcyon.Algebra.RationalGeneratingFunction
+        @test gf == alcyon.Algebra.RationalGeneratingFunction([alcyon.Algebra.RationalTerm(
+                  [[0, 0], [1, 1]], [1, 1], [[1, 0], [1, 2]])])
+        @test alcyon.Algebra.to_fraction(gf) == expected
         @test G.ComputeRationalFunction(c, G.EnumerateFundamentalParallelepiped(c)) == expected
         neg = PolyhedralCone([[1, 0], [1, 2]], [0, 0], [false, false], false)
-        @test G.generating_function(neg) == -expected
+        @test G.generating_function(neg) == -gf
+        @test alcyon.Algebra.to_fraction(G.generating_function(neg)) == -expected
+        @test G.ComputeRationalFunction(neg, G.EnumerateFundamentalParallelepiped(neg)) == -expected
         str = G.generating_function(c; as_string = true)
         @test str == G.ComputeRationalFunctionStr(c, G.EnumerateFundamentalParallelepiped(c))
         @test occursin("(1 - (x1^(1) * x2^(2)))", str)
+        # POGA's string, exactly (consolidation step 4: produced from the generating function)
+        @test str == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"
+        @test G.ComputeRationalFunctionStr(neg, G.EnumerateFundamentalParallelepiped(neg)) == "-(" * str * ")"
         # with given variables (POGASymbolic's form): here AbstractAlgebra fractions
         @test G.generating_function(c, [x1 // one(S), x2 // one(S)]) == expected
     end

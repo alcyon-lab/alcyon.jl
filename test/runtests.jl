@@ -34,13 +34,14 @@ end
     end
     for (name, dir) in [
             ("Symbolic", "Symbolic"),
-            ("Algebra.Polynomials", "Algebra/Polynomials"),
+            ("Algebra (rational generating functions)", "Algebra"),
+            ("Algebra.Polynomials (with sparse interpolation)", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
             ("Geometry (cones, polyhedra, fans, Minkowski decomposition, Curves (PTOPO))", "Geometry"),
-            ("Geometry.GFPolyhedraArithmetic", "Geometry/GFPolyhedraArithmetic"),
             ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
             ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
+            ("Combinatorics (generating functions, LattE, GFPolyhedraArithmetic)", "Combinatorics"),
             ("ComputationGraphs.CompGraphEditor", "ComputationGraphs/CompGraphEditor"),
         ]
         @testset "$name (packages/$dir)" begin
