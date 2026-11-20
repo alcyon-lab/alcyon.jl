@@ -23,7 +23,9 @@ struct Autoencoder2
     ae::Any
 
     function Autoencoder2(inputSize,outputSize)
-    return new(Flux.RNN(inputSize, outputSize, (x -> x)))
+    # consolidation step 5: Flux >= 0.15 builds a recurrent layer as RNN(in => out, σ); the
+    # call was Flux.RNN(inputSize, outputSize, (x -> x)), a MethodError with current Flux
+    return new(Flux.RNN(inputSize => outputSize, (x -> x)))
     end
 
 end

@@ -11,8 +11,12 @@ using alcyon
 @testset "alcyon.AI" begin
     @test isdefined(alcyon.AI, :Autoencoder2)
     @test fieldnames(alcyon.AI.Autoencoder2) == (:ae,)
-    # BUG: Autoencoder2 calls Flux.RNN(in, out, activation); Flux >= 0.15 changed the API to
-    # RNN(in => out, σ), so construction fails with a MethodError.
-    @test_broken (try alcyon.AI.Autoencoder2(3, 2) isa alcyon.AI.Autoencoder2 catch; false end)
-    @test_throws MethodError alcyon.AI.Autoencoder2(3, 2)
+    # Autoencoder2 called Flux.RNN(in, out, activation); Flux >= 0.15 changed the API to
+    # RNN(in => out, σ), so construction failed with a MethodError (the @test_throws that
+    # pinned this is replaced by the correct behaviour).
+    @test (try alcyon.AI.Autoencoder2(3, 2) isa alcyon.AI.Autoencoder2 catch; false end)   # fixed in consolidation step 5
+    ae = alcyon.AI.Autoencoder2(3, 2)
+    Flux = alcyon.AI.Flux
+    @test ae.ae isa Flux.RNN
+    @test size(ae.ae(rand(Float32, 3, 5))) == (2, 5)       # 3 inputs -> 2 outputs, a sequence of 5
 end

@@ -4,9 +4,9 @@
 # src/ChamberComplex/ and src/MinkowskiDecomp/; this file was test/minkdecomp/runtests.jl,
 # moved in consolidation step 3). Original author: XLVII-47.
 #
-# Run (own test environment, test/minkdecomp/Project.toml; test/minkdecomp/runtests.jl
-# includes this file):
-#        test/jl.sh --project=test/minkdecomp test/minkdecomp/runtests.jl
+# Run (own test environment: the Project.toml in this folder, which was test/minkdecomp/
+# until consolidation step 5; the packages it needs are not dependencies of alcyon):
+#        test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 #
 # The files are not loaded by alcyon (ChamberComplex.jl defines methods of Base.issubset on
 # Polyhedra.jl types, i.e. type piracy, and a function `last` shadowing Base.last); they are

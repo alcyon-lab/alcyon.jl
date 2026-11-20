@@ -15,11 +15,14 @@
 # (`result = run_experiment(get_data()...)`, which read `jsondata2.json` from the working
 # directory at include time) were removed, `read_data` takes the path of the data file, and
 # `mean` is a local helper (Statistics is not a dependency of alcyon). The data file
-# jsondata2.json is not in the repository. The functions themselves are unchanged
-# (`run_experiment` still uses the implicit-parameter training API that Flux 0.15 removed,
-# see the tests).
+# jsondata2.json is not in the repository. The functions are unchanged except
+# `run_experiment`, whose training loop was ported from the implicit-parameter API that Flux
+# 0.15 removed (`params`, `Flux.Optimise.update!`, `Flux.reset!`, `ADAM`) to the explicit one
+# (`Flux.setup`, the gradient with respect to the model, `Flux.update!`, `Adam`); the models,
+# optimizers, losses and epochs are the same. Also fixed there: the accuracy `acc` was local
+# to the epoch loop and undefined where the result was collected.
 
-using Flux: onehot, onehotbatch, logitcrossentropy, reset!, throttle, onecold
+using Flux: onehot, onehotbatch, logitcrossentropy, throttle, onecold
 using Flux.Losses: mse
 
 _mean(x) = sum(x) / length(x)      # Statistics.mean (consolidation step 5)
@@ -147,7 +150,7 @@ function run_experiment(Xs ,Ys , XTest , Ytest)
 
     #optimizers 
     D01= Descent(0.01)
-    A001= ADAM(0.001)
+    A001= Adam(0.001)      # consolidation step 5: was ADAM (renamed Adam in Flux 0.13)
     
     optimizers = [D01,A001]
    
@@ -155,17 +158,21 @@ function run_experiment(Xs ,Ys , XTest , Ytest)
     for model in models
         for optimizer in optimizers
              #losss 
-            loss1(x,y) = logitcrossentropy(model(x[1]), y)
+            # consolidation step 5: the losses take the model as their first argument (the
+            # explicit API differentiates with respect to the model); they were closures over it
+            loss1(m,x,y) = logitcrossentropy(m(x[1]), y)
 
-            loss2(x,y)  = sum(mse(model(xi), yi) for (xi, yi) in zip(x, y))
+            loss2(m,x,y)  = sum(mse(m(xi), yi) for (xi, yi) in zip(x, y))
             Losses = [loss1,loss2]
             
             for loss in Losses
-                Flux.reset!(model)
-                ps = params(model)
+                # consolidation step 5: was Flux.reset!(model) (a no-op now) and ps = params(model)
+                opt_state = Flux.setup(optimizer, model)
                 
-                evalcb = () -> @show _mean(loss.(Xs,Ys))
+                evalcb = () -> @show _mean(loss.(Ref(model),Xs,Ys))
                 epochs = 3
+                acc = NaN    # consolidation step 5: `acc` was first assigned inside the epoch loop
+                             # (local to it), so it was undefined where the result is pushed below
                 for epoch in 1:epochs 
                     println(epoch)
                     for d in data
@@ -175,13 +182,15 @@ function run_experiment(Xs ,Ys , XTest , Ytest)
                     
                         # Calculate the gradients of the parameters
                         # with respect to the loss function
-                        grads = Flux.gradient(ps) do
+                        # (consolidation step 5: was Flux.gradient(ps) do loss(d...) end)
+                        grads = Flux.gradient(model) do m
                             
-                        loss(d...)
+                        loss(m, d...)
                         end
                         # Update the parameters based on the chosen
                         # optimiser (opt)
-                        Flux.Optimise.update!(optimizer, ps, grads)
+                        # (consolidation step 5: was Flux.Optimise.update!(optimizer, ps, grads))
+                        Flux.update!(opt_state, model, grads[1])
                     
                     end
                     acc = accuracy(model ,XTest , Ytest)

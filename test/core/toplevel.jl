@@ -70,4 +70,15 @@ using alcyon
                  setdiff(names(alcyon.Optimization; all = true), [:Optimization, :eval, :include])) == []
     # the source tree: src/ holds only the entry point (consolidation step 5)
     @test readdir(joinpath(pkgdir(alcyon), "src")) == ["alcyon.jl"]
+
+    # every deprecated alias module says so in its docstring (listed in the root README)
+    for (m, name) in [(alcyon, :Symbolics), (alcyon, :Polyhedra), (alcyon.Geometry, :PTOPO),
+                      (alcyon.Geometry, :MinkowskiDecomposition), (alcyon.Geometry, :GFPolyhedraArithmetic),
+                      (alcyon.LinearAlgebra, :POGA), (alcyon.Algebra.Polynomials, :SLV),
+                      (alcyon.Algebra.Polynomials, :Milne), (alcyon.Algebra.Polynomials, :RootIsolationBranch),
+                      (alcyon.ComputationGraphs, :CompGraphEditor)]
+        @test getfield(m, name) isa Module
+        @test occursin("Deprecated", string(Base.Docs.doc(Base.Docs.Binding(m, name))))
+        @test occursin(string(name), read(joinpath(pkgdir(alcyon), "README.md"), String))
+    end
 end

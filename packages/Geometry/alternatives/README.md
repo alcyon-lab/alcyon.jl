@@ -9,7 +9,7 @@ of alcyon-lab (2022; commit "MinkDecomp imp. added - ChamberComplex impl. added"
 | `MinkowskiDecomposition.jl` | Minkowski decomposition via the cone U(A) (`createU`, ...) | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics, Bijections |
 | `MinDecompChamber.jl` | Minkowski decomposition via the chamber complex | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
 | `ChamberComplex.jl` | chamber complex of a matrix A (`ChamberComplex(A)`, `find_Is`, `CheckR`, `powerset_f`, `last`, `issubseth`, `issubsetv`) | Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
-| `test/runtests.jl` | tests of `ChamberComplex.jl` | the environment `test/minkdecomp/` |
+| `test/runtests.jl` | tests of `ChamberComplex.jl` | its own environment, `test/Project.toml` (was `test/minkdecomp/` until consolidation step 5) |
 
 These files are **not loaded by alcyon**:
 - `MinkowskiDecomposition.jl` and `MinDecompChamber.jl` start with `using Oscar` (and use the old
@@ -24,9 +24,9 @@ alcyon's own Minkowski decomposition and chamber complex are those of İsmail Ta
 (MinkowskiDecomposition), in `packages/Geometry/minkowski_decomposition.jl` and
 `packages/Geometry/chamber_complex.jl`.
 
-Tests (sandboxed, in their own environment):
+Tests (sandboxed, in their own environment, the `Project.toml` of `test/`):
 
-    test/jl.sh --project=test/minkdecomp test/minkdecomp/runtests.jl
+    test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 
 History: the files were `src/MinkowskiDecomp/MinkowskiDecomposition.jl`,
 `src/MinkowskiDecomp/MinDecompChamber.jl` and `src/ChamberComplex/ChamberComplex.jl` (moved here

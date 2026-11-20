@@ -100,19 +100,23 @@ quietly(f) = redirect_stdout(f, devnull)
         @test 0.0 <= acc <= 100.0
     end
 
-    @testset "run_experiment (old Flux implicit-params training API)" begin
-        # run_experiment hard-codes a 10201-input network and trains it with
+    @testset "run_experiment (ported to the explicit Flux training API)" begin
+        # run_experiment hard-codes a 10201-input network; it trained it with
         # `params(model)` / `Flux.Optimise.update!(opt, ps, grads)` / `ADAM`, the implicit
-        # parameter API that Flux 0.15+ removed. Tried on 2 synthetic samples.
+        # parameter API that Flux 0.15 removed, and failed. Tried on 2 synthetic samples.
         Xs = [M.prepare_data([[1, 0], [0, 1]], [1, 1]), M.prepare_data([[0, 1], [1, 0]], [1, 1])]
         Ys = [1.0, 2.0]
-        ok = try
-            quietly(() -> M.run_experiment(Xs, Ys, Xs, Ys)); true
+        result = try
+            quietly(() -> M.run_experiment(Xs, Ys, Xs, Ys))
         catch e
-            @info "run_experiment failed" exception = (e, nothing)
-            false
+            @info "run_experiment failed" exception = (e, catch_backtrace())
+            nothing
         end
-        # BUG: training loop uses the removed implicit-parameter Flux API.
-        @test_broken ok
+        @test result !== nothing     # fixed in consolidation step 5 (explicit API: setup, gradient, update!)
+        if result !== nothing
+            @test length(result) == 4                       # 1 model x 2 optimizers x 2 losses
+            @test all(r -> r[1] isa Flux.Chain && r[4] == 3 && 0.0 <= r[5] <= 100.0, result)
+            @test Set(typeof(r[3]).name.name for r in result) == Set([:Descent, :Adam])
+        end
     end
 end

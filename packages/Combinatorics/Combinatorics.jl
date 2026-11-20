@@ -15,7 +15,7 @@
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (only
 # the alternative Minkowski decomposition in packages/Geometry/alternatives/ does, in its own
-# environment test/minkdecomp); an absolute `import Combinatorics` would get the package.
+# environment packages/Geometry/alternatives/test); an absolute `import Combinatorics` would get the package.
 
 """
     alcyon.Combinatorics
