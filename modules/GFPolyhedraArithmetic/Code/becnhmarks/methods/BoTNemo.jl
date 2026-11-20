@@ -50,12 +50,6 @@ end
 const ATOM_RE = r"^x\[(\d+)\](?:\^\(?(-?\d+)\)?)?$"
 const COEF_RE = r"^\(?(-?\d+)\)?$"
 
-"""
-    parse_monomial(s, nvars) -> (coef, exponents)
-
-Parse a `*`-separated numerator summand into its integer coefficient
-(1 if no numeric atom is present) and its exponent vector.
-"""
 function parse_monomial(s::AbstractString, nvars::Int)
     e = zeros(Int, nvars)
     coef = 1
@@ -135,7 +129,18 @@ function Base.show(io::IO, rf::RatFunction)
     print(io, join(sprint.(show, rf.terms), " + "))
 end
 
-function evaluate(rf::RatFunction, pt::AbstractVector)
+function native_simplify_count(rf::RatFunction)
+    K, xs = laurent_polynomial_ring(Nemo.QQ, ["x$(i)" for i in 0:rf.nvars-1])
+    total = zero(K)
+    for term in rf.terms
+        numval = sum(c*prod(xs[j]^e[j] for j in 1:rf.nvars) for (c,e) in term.num)
+        denval = prod(1 - prod(xs[j]^e[j] for j in 1:rf.nvars) for e in term.den)
+        total += numval // denval
+    end
+    return length(numerator(total))
+end
+
+function evaluate_rat(rf::RatFunction, pt::AbstractVector)
     total = zero(pt[1])
     for term in rf.terms
         numval = sum(c * prod(pt[j]^e[j] for j in 1:rf.nvars) for (c, e) in term.num)
@@ -145,39 +150,15 @@ function evaluate(rf::RatFunction, pt::AbstractVector)
     return total
 end
 
-"""
-    load_rat_blackbox(path)
-
-Returns `(; honest, nvars)` where `honest(pt)` evaluates the polytope's
-generating function (as parsed from the `.rat` file at `path`) at `pt`
-(a Vector of Nemo.QQ-convertible values), using exact rational arithmetic.
-"""
 function load_rat_blackbox(path::AbstractString)
     rf = parse_rat(path)
-    honest(pt) = evaluate(rf, Nemo.QQ.(pt))
+    honest(pt) = evaluate_rat(rf, pt)
     return (; honest, nvars=rf.nvars)
 end
 
-
-"""
-    evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer, m::Integer) -> Integer
-
-Evaluate `rf` at the point `x[j] = b[j]^p` modulo `m`, *without* ever
-forming the exact `b[j]^p` (which can have thousands of digits once `p`
-grows). `m` is assumed prime, so by Fermat's little theorem
-`b[j]^(m-1) ≡ 1 (mod m)` whenever `gcd(b[j], m) = 1` -- so a monomial's
-contribution `(b[j]^p)^e[j] = b[j]^(p*e[j])` only needs the exponent
-`p*e[j]` reduced mod `m-1` before a single small `powermod`, regardless of
-how large `p` or `e[j]` are. Throws an `ArgumentError` (naming the unlucky
-prime) if some `b[j]` is not invertible mod `m` and is needed at a
-negative exponent, or if the combined denominator is not invertible mod
-`m`.
-"""
 function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer, m::Integer)
 
     M=GF(m)
-    nums = []
-    dens = []
     P=M(0)
 
     for t in rf.terms
@@ -198,6 +179,8 @@ function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer,
                     monomial*=M(b[j])^(mod(p * e[j], m-1 ))
                 end
                 if monomial==M(1)
+                    println(t)
+                    println("Unable to compute v$p")
                     throw(ArgumentError("evaluate_mod: unlucky prime m=$m, denominator's monomial $monomial is equal to 1 mod $m"))
                 end
                 den_=den_*(M(1)-monomial)
@@ -208,23 +191,6 @@ function evaluate_mod(rf::RatFunction, b::AbstractVector{<:Integer}, p::Integer,
     return P
 end
 
-"""
-    estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, k::Integer)
-
-Analytic estimate of `max_{i=1}^{k} |f(pt_i)|` where `f = rf` and
-`pt_i = primes.^i`, computed directly from `rf`'s exponent data instead of
-evaluating `rf` anywhere. Unique factorization makes the "weight"
-`μ(e) = ∏ⱼ primes[j]^e[j]` of an exponent vector `e` exact and well
-defined, so a numerator monomial `c*x^e` scales like `μ(e)^i`, and each
-denominator factor `(1 - x^b)` scales like `max(1, μ(b))^i` -- it only
-grows with `i` if `μ(b) > 1`, otherwise `x^b -> 0` and the factor just
-converges to `1`. The whole function is then dominated, as `i` grows, by
-the `(term, numerator monomial)` pair with the largest ratio
-`μ(e) / ∏_b max(1, μ(b))`, raised to the `k`-th power. Exact rational
-arithmetic throughout, so unlike a numeric extrapolation from a couple of
-evaluated points, this can't be thrown off by small-`i` sign cancellation
-and doesn't overflow.
-"""
 function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, k::Integer)
     monomial_weight(e::Vector{Int}) = prod(Rational{BigInt}(primes[j])^e[j] for j in 1:rf.nvars)
 
@@ -246,83 +212,112 @@ function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, 
     return abs(best_c) * best_rho^k
 end
 
-function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer)
-        max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
+function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer, candidates::AbstractVector{<:Integer} )
+    max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
+    # println(max_value)
         
-        mods = Int[]
-        dets = []
-        prod_mods = BigInt(1)
-        p = Int(maximum(A))
-        
-        candidate = nextprime(p)
-        # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
+    mods = []
+    dets = []
+    prod_mods = BigInt(1) 
+    
+    # This is a dictionary to store the matrices as they are computed. 
+    VD = Dict{}()
 
-        while prod_mods <= max_value
+    c=1
+    # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
 
-            m = candidate
-            candidate = (p = nextprime(p + 1))
+    while prod_mods <= max_value
 
-            local mValues
-            try
-                mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
-            catch err
-                err isa ArgumentError || rethrow()
-                # println("modulus: ", m, " is unlucky, skipping: ", err.msg)
-                continue
-            end
-
-            # println("Egine swsta to mod? ", mValues==[ mod(v,m) for v in Values])
-            # println("mValues ", mValues)
-            # println("Values mod ", [ mod(v,m) for v in Values])
-            # println("Values ", Values)
-            # println()
-            # And construct the matrix V mod m
-            M = matrix(GF(m), t, t, [mValues[i+j-1] for i in 1:t, j in 1:t])
-            # TODO change qq to ZZ
-            # TODO Get the matrix function and type as arguments instead of hardcoding nemo
-            # TODO do not reconstruct the whole matrix every time
-            push!(dets, Nemo.det(M))
-            push!(mods, m)
-            prod_mods *= m
-            if dets[end] != GF(m)(0)
-                # println("modulus: ", m, " has non zero determinant : ", dets)
-                return false
-            end
-            println("modulus: ", m, " has determinant : ", dets[end])
+        m = candidates[c]
+        c+=1 
+            # Values = [blackbox([ A[j]^i for j in 1:length(A)]) for i in 1:2*t-1]
+        local mValues
+        try
+            mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
+        catch err
+            err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            continue
         end
-        println("hi1")
-        # println("moduli", mods)
-        # println("determinants: ", dets)
-    return all(iszero,dets)
+
+        M = matrix(GF(m),t,t,[ mValues[i+j-1] for i in 1:t, j in 1:t])
+        # print(typeof(M))
+        # println(M)
+        push!(dets, Nemo.det(M))
+        push!(mods, m)
+        VD[m] = mValues
+        prod_mods *= m
+        if dets[end] != GF(m)(0)
+            return [], false
+        end
+
+        # println("modulus: ", m, " has determinant : ", dets[end])
+
+    end
+    # println("moduli", mods)
+    # println("determinants: ", dets)
+    return VD, all(iszero,dets)
+end
+
+function mod_zero_det(VD::Dict{Any, Any},  t::Integer)
+    dets = []        
+                
+    for (m,mValues) in VD
+
+        M = matrix(GF(m),t,t,[ mValues[i+j-1] for i in 1:t, j in 1:t])
+        # TODO Get the matrix function and type as arguments instead of hardcoding nemo
+        # TODO do not reconstruct the whole matrix every time
+        push!(dets, Nemo.det(M))
+
+        if dets[end] != GF(m)(0)
+            return false
+        end
+
+    end
+        
+    return  all(iszero,dets)
 end
 
 ### Functions for binary search
-function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atype="nextprime")
+function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars)
 
-    # We choose the evaluation base point
-    if Atype=="nextprime"
-        A=[BigInt(nextprime(1,i)) for i in 1:nvars]
-    end
-
-    
+ 
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+        
+    high_primes = reverse(Primes.primes(2^60,2^60+2^20))
+    low_primes = Primes.primes(2^30, 2^30+2^20)
+    # low_primes = Primes.primes(2^10, 2^11)
+ 
+    candidates = [ BigInt(i) for i in collect(Iterators.Flatten(collect(zip(high_primes,low_primes))))]
+    # candidates = high_primes
+    # println("The candidates are ", candidates)
+    # This is a dictionary to strore the matrices as they are computed. 
+    mVls = Dict{}()
+        
     # Here we double and construct the matrix to find zero determinant
     t=2 
-    while !mod_zero_det(blackbox, A, t)
+    while true
+        mVls, zero_det = mod_zero_det(blackbox, A, t, candidates)
+        if zero_det
+            break
+        end
         # We doubled everything
         println("t is ", t, " and the determinant is non zero")
         t*=2
         println("t is now", t)
     end
-    println("hi2")
+
     u = t  
     l = t//2
 
     # Now we have matrix large enough to have a zero determinant, we can use that one. 
 
+    println("We start the binary search")
 
     while u-l>1
         m=Int(l+floor(Int,(u-l)/2))
-        if mod_zero_det(blackbox, A, m)
+        println(" m is ", m, "l is ", l, " u is ", u)
+        if mod_zero_det(mVls, m) 
             u=m
         else
             l=m
@@ -330,4 +325,386 @@ function binary_search_for_full_rank_via_dets(blackbox::RatFunction, nvars, Atyp
     end
     println("The rank is ", l)
     return l
+end
+
+###DIFFERENT APPROACH
+
+function number_of_monomials_for_polynomial(box,nvars,t=50)
+    A=[BigInt(2) for i in 1:nvars]
+    p=nextprime(t+3)
+    U=[A[i]^(p-1) for i in 1:nvars]
+    println("hi1")
+    println("prime: ",p)
+    value=evaluate_rat(box,Nemo.QQ.(U))
+    v_mod=Int(lift(Nemo.ZZ,GF(p)(value)))
+    println("number of value: ",p-1)
+    println("value: ",value)
+    println("modular value: ",v_mod)
+    t=2*max(v_mod,t)
+    while true
+        # println("hi2")
+        p=nextprime(t+1)
+        U=[A[i]^(p-1) for i in 1:nvars]
+        value=evaluate_rat(box,Nemo.QQ.(U))
+        temp=Int(lift(Nemo.ZZ,GF(p)(value)))
+        if v_mod==temp
+            t=temp
+            break
+        end
+        v_mod=temp
+        println("number of value: ",p-1)
+        println("value: ",value)
+        println("modular value: ",v_mod)
+        t=2*max(v_mod,t)
+    end
+    return t
+end
+
+function min_pol_hankel(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    V=hcat([Values[i+j-1] for i in 1:k,j in 1:k],[Values[k+i] for i in 1:k])
+    Vtemp=matrix(Nemo.QQ,k,k+1,V)
+    l=Nemo.nullspace(Vtemp)[2]
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    L=sum([l[i]*p^(i-1) for i in 1:k+1])
+    return L
+end
+
+function min_pol_bm_list(box,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    L = QQ.([1])
+    B= QQ.([])
+    deg_=0
+    D=1
+    for step in 1:2*k 
+        println("WE ARE AT STEP ",step)
+        D_cur=Values[step]
+        if step>1 && deg_>0
+            D_cur+=sum(L[end-i]*Values[step-i] for i in 1:deg_)
+        end
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=vcat(B,0)
+            #println("The updated B is: ",B)
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            deg_=step-deg_
+            B_shifted = vcat(B,0)
+            B=L
+            #println("The updated B is: ",B_)
+            L=vcat(fill(0,deg_+1-length(L)),L)-((D_cur//D).*vcat(fill(0,deg_+1-length(B_shifted)),B_shifted))
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            B=vcat(B,0)
+            L=L-((D_cur//D).*vcat(fill(0,deg_+1-length(B)),B))
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+    end
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    l=sum([L[i]*p^(i-1) for i in 1:k+1])
+    return l
+end
+
+function min_pol_bm_pol(box,nvars,k)
+    G,p = polynomial_ring(Nemo.QQ,"p") #in honour of panagiotiani
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    L = G(1)
+    B= G(0)
+    deg_=0
+    D=1
+    #println("enter loop")
+    for step in 1:2*k
+        println("WE ARE AT STEP ",step)
+        coeff=coefficients(L)
+        D_cur=sum(coeff[i]*Values[step-i] for i in 0:deg_)
+        #println("The current discrepancy is: ",D_cur)
+        if D_cur==0
+            #println("The updated L is: ",L)
+            B=p*B
+            #println("The updated B is: ",B)
+            #println("The degree stays the same")
+        elseif D_cur!=0 && 2*deg_<step
+            #println("Case 2deg<r")
+            deg_=step-deg_
+            B_shifted = p*B
+            B=L
+            #println("The updated B is: ",B_)
+            L=L-(D_cur//D)*B_shifted
+            #println("The updated degree is: ",deg_)
+            D=D_cur
+        elseif D_cur!=0 && 2*deg_>=step
+            #println("Case 2deg>=r")
+            B=p*B
+            L=L-(D_cur//D)*B
+            #println("The updated L is: ",L)
+            #println("The updated B is: ",B)
+            #println("The updated degree is: ",deg_)
+        end
+    end
+    return reverse(L)
+end
+
+function min_pol_bm_exteucl(box,nvars,k)
+    G,p = polynomial_ring(Nemo.QQ,"p")
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    U=[1 for i in 1:nvars]
+    Values=Vector{Any}(undef,2*k)
+    for i in 1:2*k
+        U=U.*A
+        Values[i]=evaluate_rat(box,Nemo.QQ.(U))
+    end
+    R_0=p^(2*k)
+    R_1=sum(Values[2*k-i]p^i for i in 0:2*k-1)
+    V_0=G(0)
+    V_1=G(1)
+    while k<=degree(R_1)
+        Q,R=divrem(R_0,R_1)
+        V=V_0-Q*V_1
+        R_0=R_1
+        R_1=R
+        V_0=V_1
+        V_1=V
+        println("step: ",degree(V_1))
+    end
+    return V_1/leading_coefficients(V_1)
+end
+
+###MODULAR MINIMAL POLYNOMIAL
+function chinese_remainder(mod_l,Primes_,max_,k,flag)
+    L=Vector{Any}(undef,k+1)
+    R=Vector{Any}(undef,k+1)
+    # println("hi8")
+    for i in 1:k+1
+        # println("WHAT IS THE KEYYYY: ",i)
+        # println(Primes_)
+        # println(typeof(mod_l))
+        # println(typeof(mod_l[Primes_[1]]))
+        L[i]=crt([mod_l[p][i] for p in Primes_],Primes_,flag)
+    end
+    # println("hi9")
+    if !flag
+        for i in 1:k+1
+            println("reconstruction step: ",i)
+            # R[i]=reconstruct(L[i],Nemo.ZZ(max_))
+            println(reconstruct(Nemo.ZZ(L[i]),Nemo.ZZ.(max_),Nemo.ZZ.(max_)))
+        end
+        println("hi10")
+        return R
+    end
+    return L
+end
+
+function min_pol_mod_hankel(box,nvars,k,flag=true)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    p=nextprime(2*nextprime(k^4)+1)
+    Primes_=[]
+    prime_prod=1
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
+    while prime_prod<max_coeff
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
+    end
+    # println("hi1")
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
+    # println("hi2")
+    for p in Primes_
+        # println("hi3")
+        V=hcat([mod_Values[p][i+j-1] for i in 1:k,j in 1:k],[mod_Values[p][k+i] for i in 1:k])
+        # println("hi4")
+        Vtemp=matrix(Nemo.GF(p),k,k+1,V)
+        # println("hi5")
+        Vtemp=Nemo.nullspace(Vtemp)[2]
+        mod_l[p]=[lift(Nemo.ZZ,Vtemp[i]) for i in 1:k+1]
+        # println("hi6")
+    end
+    # println("primes: ",Primes_)
+    # println("mod_l: ",mod_l)
+    # println("hi7")
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(i-1) for i in 1:k+1])
+end
+
+function min_pol_mod_bm_pol(box,nvars,k,flag=true)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    p=nextprime(2*nextprime(BigInt(k)^4)+1)
+    prime_prod=1
+    Primes_=[]
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
+    while prime_prod<max_coeff
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
+    end
+    # while prime_prod<max_coeff
+    #     push!(Primes_,nextprime(Primes_[end]+1))
+    #     prime_prod*=Primes_[end]
+    # end
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
+    for m in Primes_
+        # println("We are working modulo: ",m)
+        G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
+        L = G(1)
+        B= G(0)
+        deg_=0
+        D=G(1)
+        for step in 1:2*k 
+            # println("WE ARE AT STEP ",step)
+            coeff=coefficients(L)
+            D_cur=sum(coeff[i]*mod_Values[m][step-i] for i in 0:deg_)
+            #println("The current discrepancy is: ",D_cur)
+            if D_cur==G(0)
+                # println("The updated L is: ",L)
+                B=p*B
+                #println("The updated B is: ",B)
+                #println("The degree stays the same")
+            elseif D_cur!=G(0) && 2*deg_<step
+                # println("Case 2deg<r")
+                deg_=step-deg_
+                B_shifted = p*B
+                B=L
+                #println("The updated B is: ",B_)
+                L=L-(D_cur/D)*B_shifted
+                #println("The updated degree is: ",deg_)
+                D=D_cur
+            elseif D_cur!=G(0) && 2*deg_>=step
+                # println("Case 2deg>=r")
+                B=p*B
+                L=L-(D_cur/D)*B
+                #println("The updated L is: ",L)
+                #println("The updated B is: ",B)
+                #println("The updated degree is: ",deg_)
+            end
+        end
+        temp=coefficients(L)
+        # println(L)
+        # println(temp)
+        mod_l[m]=[lift(Nemo.ZZ,temp[i]) for i in 0:k]
+        # println(mod_l)
+        # println("hi1")
+    end
+    # println("hi2")
+    # println(L)
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(k-i+1) for i in 1:k+1])
+end
+
+function min_pol_mod_bm_exteucl(box,nvars,k,flag=true)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    p=nextprime(2*nextprime(BigInt(k)^4)+1)
+    prime_prod=1
+    Primes_=[]
+    max_coeff=(evaluate_rat(box,Nemo.QQ.(A))+2-Nemo.QQ(2)^(k-1))^k
+    mod_Values = Dict{}()
+    while prime_prod<max_coeff
+        try 
+            mod_Values[p]=[evaluate_mod(box,A,i,p) for i in 1:2*k]
+            push!(Primes_,p)
+            prime_prod*=Primes_[end]
+            p=nextprime(p+1)
+        catch err err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            p=nextprime(2*p+1)
+            continue
+        end
+    end
+    Primes_ZZ=Nemo.ZZ.(Primes_)
+    # mod_Values = Dict(p => Vector{Any}(undef,2*k) for p in Primes_)
+    mod_l= Dict(p => Any[] for p in Primes_ZZ)
+    for m in Primes_
+        G,p = polynomial_ring(Nemo.GF(m),"p") #in honour of panagiotiani
+
+        R_0=p^(2*k)
+        R_1=sum(mod_Values[m][2*k-i]p^i for i in 0:2*k-1)
+        V_0=G(0)
+        V_1=G(1)
+        while k<=degree(R_1)
+            Q,R=divrem(R_0,R_1)
+            V=V_0-Q*V_1
+            R_0=R_1
+            R_1=R
+            V_0=V_1
+            V_1=V
+            # println("step: ",degree(V_1))
+        end
+        V_1=V_1/coefficients(V_1)[end]
+        temp=coefficients(V_1)
+        # println("This is temp end: ",temp[end])
+        mod_l[m]=[lift(Nemo.ZZ,temp[i]) for i in 0:k]
+        # println(mod_l)
+        # println("hi1")
+    end
+    # println("hi2")
+    # println(L)
+    l=chinese_remainder(mod_l,Primes_ZZ,max_coeff,k,flag)
+    G,p=polynomial_ring(Nemo.QQ,:p)
+    return sum([l[i]*p^(i-1) for i in 1:k+1])
+end
+
+function exponents_of_pol(L,nvars,k)
+    A=[BigInt(nextprime(1,i)) for i in 1:nvars]
+    var_names = ["x$i" for i in 0:nvars-1]
+    R,x = laurent_polynomial_ring(Nemo.QQ,var_names)
+    mis=roots(L)
+    # println("mis: ",mis)
+    # println("hi3")
+    ExpN=[Primes.factor(Int(numerator(i))) for i in mis]
+    # println("hi4")
+    ExpD=[Primes.factor(Int(denominator(i))) for i in mis]
+    # println("hi5")
+    Exp=[ (is_empty(ExpN[i][A[j]]) ? 0 : ExpN[i][A[j]] ) - (is_empty(ExpD[i]) ? 0 : ExpD[i][A[j]] ) for i in 1:k, j in 1:nvars ]
+    # println("hi6",)
+    return sum(prod(x[j]^Exp[i,j] for j in 1:nvars) for i in 1:k)
+end
+
+function check_bounded(box,nvars,n)
+    for i in 1:n
+        
+    end
 end

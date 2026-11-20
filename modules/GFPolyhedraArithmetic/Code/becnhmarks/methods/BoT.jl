@@ -260,70 +260,69 @@ function estimate_max_value(rf::RatFunction, primes::AbstractVector{<:Integer}, 
     return abs(best_c) * best_rho^k
 end
 
- function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer, candidates::AbstractVector{<:Integer} )
-        max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
+function mod_zero_det(blackbox::RatFunction, A::AbstractVector{<:Integer}, t::Integer, candidates::AbstractVector{<:Integer} )
+    max_value= 2*estimate_max_value(blackbox, A, 2 * t - 1)
         
-        mods = Int64[]
-        dets = Int64[]
-        prod_mods = BigInt(1) 
-        
-        # This is a dictionary to strore the matrices as they are computed. 
-        VD = Dict{Int64,AbstractVector{<:Int64}}()
- 
-        c=1
-        # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
+    mods = Int64[]
+    dets = Int64[]
+    prod_mods = BigInt(1) 
+    
+    # This is a dictionary to strore the matrices as they are computed. 
+    VD = Dict{Int64,AbstractVector{<:Int64}}()
 
-        while prod_mods <= max_value
+    c=1
+    # TODO Think how to choose primes so that we need less. E.g. take one prime close to sqrt(max_value)
 
-            m = candidates[c]
-            c+=1 
-             # Values = [blackbox([ A[j]^i for j in 1:length(A)]) for i in 1:2*t-1]
-            local mValues
-            try
-                mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
-            catch err
-                err isa ArgumentError || rethrow()
-                println("modulus: ", m, " is unlucky, skipping: ", err.msg)
-                continue
-            end
- 
-            M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
-            print(typeof(M))
-            println(M)
-            push!(dets, mod(LinearAlgebra.det(M), m))
-            push!(mods, m)
-            VD[m] = mValues
-            prod_mods *= m
-            if dets[end] != 0
-                return [], false
-            end
+    while prod_mods <= max_value
 
-            # println("modulus: ", m, " has determinant : ", dets[end])
-
+        m = candidates[c]
+        c+=1 
+            # Values = [blackbox([ A[j]^i for j in 1:length(A)]) for i in 1:2*t-1]
+        local mValues
+        try
+            mValues = [evaluate_mod(blackbox, A, i, m) for i in 1:2*t-1]
+        catch err
+            err isa ArgumentError || rethrow()
+            println("modulus: ", m, " is unlucky, skipping: ", err.msg)
+            continue
         end
-        # println("moduli", mods)
-        # println("determinants: ", dets)
-    return VD, maximum(dets)==0
+
+        M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
+        print(typeof(M))
+        println(M)
+        push!(dets, mod(LinearAlgebra.det(M), m))
+        push!(mods, m)
+        VD[m] = mValues
+        prod_mods *= m
+        if dets[end] != 0
+            return [], false
+        end
+
+        # println("modulus: ", m, " has determinant : ", dets[end])
+
+    end
+    # println("moduli", mods)
+    # println("determinants: ", dets)
+    return VD, all(iszero,dets)==0
 end
 
 
- function mod_zero_det(VD::Dict{Int, AbstractVector{<:Integer}},  t::Integer)
-        
-        dets = []        
+function mod_zero_det(VD::Dict{Int, AbstractVector{<:Integer}},  t::Integer)
+    dets = []        
                 
-        for (m,mValues) in VD
+    for (m,mValues) in VD
 
-            M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
-            # TODO change qq to ZZ
-            # TODO Get the matrix function and type as arguments instead of hardcoding nemo
-            # TODO do not reconstruct the whole matrix every time
-            push!(dets, mod(det(M), m))
+        M = [ mValues[i+j-1] for i in 1:t, j in 1:t]
+        # TODO change qq to ZZ
+        # TODO Get the matrix function and type as arguments instead of hardcoding nemo
+        # TODO do not reconstruct the whole matrix every time
+        push!(dets, mod(det(M), m))
 
-            if dets[end] != 0
-                return false
-            end
-
+        if dets[end] != 0
+            return false
         end
+
+    end
         
     return  maximum(dets)==0
 end
