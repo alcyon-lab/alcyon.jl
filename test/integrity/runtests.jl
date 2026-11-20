@@ -71,6 +71,7 @@ const MOVES = [
     "src/empty.json"                       => "modules/CompGraphEditor/src/empty.json",
     "src/json_to_graph.jl"                 => "modules/CompGraphEditor/src/json_to_graph.jl",
     "results/"                             => "data/alcyon-lab-RootIsolation/results/",
+    "src/Citation.jl"                      => "packages/Citation/src/Citation.jl",  # Citation subpackage
 ]
 relocate(p) = (for (a, b) in MOVES; startswith(p, a) && return b * p[length(a)+1:end]; end; p)
 

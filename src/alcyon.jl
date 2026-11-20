@@ -25,7 +25,7 @@ using .Combinatorics
 include("Optimization.jl")
 using .Optimization
 
-include("Citation.jl")
+include("../packages/Citation/src/Citation.jl")   # subpackage packages/Citation
 using .Citation
 export Citation
 
