@@ -6,6 +6,12 @@
 # packages/Geometry/src/AbstractPolyhedron.jl). The file was
 # packages/Geometry/AbstractPolyhedron.jl until consolidation step 5 (2026), renamed with git mv.
 
+"""
+    AbstractPolyhedron
+
+The root of the polyhedra hierarchy of alcyon: [`AbstractCone`](@ref) (`PolyhedralCone`),
+`AbstractPolytope`, [`Polyhedron`](@ref), [`Polytope`](@ref).
+"""
 abstract type AbstractPolyhedron end
 # An abstract polyherdon has the following properties
 # vertices :: Union{Array{Vertex},Nothing}

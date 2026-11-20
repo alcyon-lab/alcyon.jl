@@ -6,9 +6,12 @@
 
 export AbstractAlcyonMatrix, AbstractAlcyonVector, AbstractSparseMatrix, AlcyonMatrix, AlcyonVector
 
+"""    AbstractAlcyonMatrix -- supertype of alcyon's own matrix types (a placeholder; was `AbstractMatrix`)"""
 abstract type AbstractAlcyonMatrix end
+"""    AbstractAlcyonVector -- supertype of alcyon's own vector types (a placeholder; was `AbstractVector`)"""
 abstract type AbstractAlcyonVector end
 
+"""    AbstractSparseMatrix -- supertype of alcyon's sparse matrices (a placeholder)"""
 abstract type AbstractSparseMatrix end
 
 """Placeholder for an alcyon matrix type with entries of type `elementType` (no fields yet)."""

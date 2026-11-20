@@ -67,19 +67,31 @@ end
 """    rootof(r::Rational) -- the rational number `r` as a RootOf (of x - r)"""
 rootof(r::Union{Integer,Rational}, XX::Symbol = :x) = rootof(UPoly([-QQRat(r), 1], XX), XX, (r, r))
 
+"""    get_poly(a::RootOf) -- the defining (square-free, integer) polynomial of `a`, as a `MultivariatePolynomial` in its variable"""
 get_poly(a::RootOf) = multivariate(univariate(a.poly, a.XX))
+"""    get_multiplicity(a::RootOf) -- the multiplicity of `a` as a root of the polynomial it was isolated from"""
 get_multiplicity(a::RootOf) = a.mult
+"""    get_degree(a::RootOf) -- the degree of the defining polynomial"""
 get_degree(a::RootOf) = degree(a.poly)
+"""    get_interval(a::RootOf) -- a copy `[left, right]` of the isolating interval (`left == right` for a rational)"""
 get_interval(a::RootOf) = copy(a.J)
+"""    get_left(a::RootOf), get_right(a::RootOf) -- the endpoints of the isolating interval"""
 get_left(a::RootOf) = a.J[1]
+"""    get_right(a::RootOf) -- the right endpoint of the isolating interval"""
 get_right(a::RootOf) = a.J[2]
+"""    get_midpoint(a::RootOf) -- the midpoint of the isolating interval (exact rational)"""
 get_midpoint(a::RootOf) = (a.J[1] + a.J[2]) / 2
+"""    get_approximation(a::RootOf) -- the midpoint of the isolating interval as a `Float64`"""
 get_approximation(a::RootOf) = Float64(get_midpoint(a))
+"""    get_sgn_left(a::RootOf) -- the sign of the defining polynomial at the left endpoint (0 for a rational)"""
 get_sgn_left(a::RootOf) = a.sgnL
+"""    get_sgn_right(a::RootOf) -- the sign of the defining polynomial at the right endpoint"""
 get_sgn_right(a::RootOf) = -a.sgnL
 """Sign of the derivative of the defining polynomial at the root ( = -sign at left endpoint)."""
 get_sgn_deriv(a::RootOf) = -a.sgnL
+"""    set_var!(a::RootOf, v::Symbol) -- rename the variable of the defining polynomial (in place)"""
 set_var!(a::RootOf, v::Symbol) = (a.XX = v; a)
+"""    is_rational(a) -- whether the algebraic number is rational (its isolating interval is a point); `true` for integers and rationals"""
 is_rational(a::RootOf) = a.J[1] == a.J[2]
 
 """Bisect the isolating interval once.  (Difference from Maple: if the midpoint is
@@ -97,6 +109,7 @@ function refine_once!(a::RootOf)
     end
     a
 end
+"""    refine!(a::RootOf, nb = 1) -- bisect the isolating interval `nb` times (in place), see `refine_once!`"""
 function refine!(a::RootOf, nb::Integer = 1)
     for _ in 1:nb
         refine_once!(a)
@@ -113,6 +126,7 @@ display(a::RootOf) = display(stdout, a)
 Base.show(io::IO, a::RootOf) = print(io, "RootOf(", get_poly(a), ", [", a.J[1], ", ", a.J[2], "] ≈ ",
                                        round(get_approximation(a); sigdigits = 10), ")")
 
+"""    copy_rootof(a::RootOf) -- an independent copy (`RootOf` is mutable: refinement changes the interval); also `copy(a)`"""
 copy_rootof(a::RootOf) = RootOf(a.XX, copy(a.poly), copy(a.J), copy(a.sJ), a.mult, a.other, a.sgnL)
 Base.copy(a::RootOf) = copy_rootof(a)
 
@@ -204,8 +218,11 @@ function compare(alpha::AlgNum, beta::AlgNum)
     end
 end
 
+"""    is_leq(alpha, beta), is_equal(alpha, beta), is_geq(alpha, beta) -- exact comparisons of algebraic numbers (and rationals) through [`compare`](@ref)"""
 is_leq(alpha, beta) = compare(alpha, beta) <= 0
+"""    is_equal(alpha, beta) -- exact equality of two algebraic numbers, `compare(alpha, beta) == 0`"""
 is_equal(alpha, beta) = compare(alpha, beta) == 0
+"""    is_geq(alpha, beta) -- `compare(alpha, beta) >= 0`"""
 is_geq(alpha, beta) = compare(alpha, beta) >= 0
 # consolidation step 2: the order of the reals (`<`, sort); `==` stays identity (RootOf is mutable)
 Base.isless(a::RootOf, b::RootOf) = compare(a, b) < 0
@@ -277,7 +294,7 @@ function sign_at_1(f_in, alpha::AlgNum)
     vs = vars(f_in)
     length(vs) == 1 || error("sign_at_1: $f_in is not univariate")
     f = UPoly(univariate(f_in, vs[1]))
-    c = content(f_in)          # positive content (see README)
+    c = content(f_in)          # positive content (see "The SLV port" in doc/src/polynomials.md)
     sign_at_1_internal(f / c, alpha)
 end
 
@@ -326,7 +343,7 @@ function sign_at_2(f_in, alpha::AlgNum, beta::AlgNum, XX::Symbol = :x, YY::Symbo
         (is_rational(alpha) || is_rational(beta)) && return sign_at_2(f, alpha, beta, XX, YY)
     end
     # Exact zero test (replaces the subresultant / Cauchy-index evaluation of
-    # the Maple code, see README), then refine until the sign is certified.
+    # the Maple code, see "The SLV port" in doc/src/polynomials.md), then refine until the sign is certified.
     _is_zero_at_2(f, alpha, beta, XX, YY) && return 0
     while true
         r = _isign2(f, alpha, beta, XX, YY)
@@ -418,7 +435,9 @@ end
 # ---------------------------------------------------------------------------
 # Printing (from the SLV port, src/SLV.jl)
 
+"""    print_list_algnum_1(L; io = stdout) -- print a list of algebraic numbers (one `display` line each: polynomial, interval, approximation, multiplicity)"""
 print_list_algnum_1(L; io::IO = stdout) = (foreach(a -> display(io, a), L); nothing)
+"""    print_list_algnum_2(L; io = stdout) -- print a list of pairs of algebraic numbers (the solutions of a bivariate system)"""
 function print_list_algnum_2(L; io::IO = stdout)
     for p in L
         display(io, p[1]); display(io, p[2]); println(io)
@@ -426,5 +445,7 @@ function print_list_algnum_2(L; io::IO = stdout)
 end
 _approx(a::RootOf) = get_approximation(a)
 _approx(a) = Float64(a)
+"""    fdisplay_1(L; io = stdout) -- print the floating-point approximations of a list of algebraic numbers"""
 fdisplay_1(L; io::IO = stdout) = foreach(s -> @printf(io, "[ %+5.10f ] \n", _approx(s)), L)
+"""    fdisplay_2(L; io = stdout) -- print the floating-point approximations of a list of pairs (points of the plane)"""
 fdisplay_2(L; io::IO = stdout) = foreach(s -> @printf(io, "[ %+5.10f, %+5.10f ] \n", _approx(s[1]), _approx(s[2])), L)

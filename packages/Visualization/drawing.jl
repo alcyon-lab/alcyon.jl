@@ -138,6 +138,7 @@ registers `:glmakie`). `backends()` lists the registered names.
 """
 register_backend!(name::Symbol, plot) = (BACKENDS[name] = plot; name)
 const BACKENDS = Dict{Symbol,Any}()
+"""    backends() -> Vector{Symbol}   the registered plotting backends (e.g. `[:glmakie]` after `using GLMakie`)"""
 backends() = sort!(collect(keys(BACKENDS)))
 
 """

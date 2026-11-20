@@ -22,18 +22,37 @@
 #    fields); it is merged into that one (src/LinearAlgebra/SymbolicMatrix.jl).
 
 # from alcyon src/Symbolics/Piecewise.jl and gizem src/Structures.jl (identical)
+"""
+    Constraint(expr::Expr)
+
+A constraint of a piecewise definition: an expression (e.g. `:(i <= j)`) and the symbols it
+contains (`createConstraint`).
+"""
 mutable struct Constraint
     expr::Expr
     symbols::Array{Base.Symbol}
   end
 
   # from alcyon src/Symbolics/Piecewise.jl; merged with gizem src/Structures.jl `Condition`
+  """
+      CaseCondition(system::Vector{Constraint}, symbols)
+      CaseCondition(system::Vector{Expr}, symbols)
+
+  The condition of a case: a system of `Constraint`s and their symbols (`createCondition`).
+  `Symbolic.Condition` is an alias (Gizem Sungu's name).
+  """
   mutable struct CaseCondition
     system::Array{Constraint}
     symbols::Array{Base.Symbol}
   end
 
   # from alcyon src/Symbolics/Piecewise.jl and gizem src/Structures.jl `Value` (identical)
+  """
+      CaseValue(expr::Expr, free_variables, bound_constants)
+
+  The value of a case: an expression with its free variables (the indices) and bound
+  constants (`createValue`). Converts to and from the symbolic scalar [`Value`](@ref).
+  """
   mutable struct CaseValue
     expr::Expr
     free_variables::Array{Base.Symbol}
@@ -41,12 +60,23 @@ mutable struct Constraint
   end
 
   # from alcyon src/Symbolics/Piecewise.jl and gizem src/Structures.jl (identical)
+  """
+      IndexSet(conditions::Vector{CaseCondition}, dimension)
+
+  An index set: the conditions that its indices satisfy and the number of indices
+  (`dimension`, typically 2 for `i, j`); built with `createIndexSet`.
+  """
   mutable struct IndexSet
     conditions::Array{CaseCondition}
     dimension::Int16 # how many indices, typically 2 --> i,j
   end
 
   # from alcyon src/Symbolics/Piecewise.jl and gizem src/Structures.jl (identical)
+  """
+      Case(value::CaseValue, indices::IndexSet)
+
+  One case of a piecewise definition: a value on an index set.
+  """
   mutable struct Case
     value::CaseValue
     indices::IndexSet

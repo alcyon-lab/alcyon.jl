@@ -268,6 +268,7 @@ equations(P::HVPolyhedron) = _hrep!(P).equations
 Both irredundant.
 """
 hrepresentation(P::HVPolyhedron) = (inequalities(P)..., equations(P)...)
+"""    vrepresentation(P) -> (vertices, rays, lines)   the irredundant V-representation of P"""
 vrepresentation(P::HVPolyhedron) = (vertices(P), rays(P), lines(P))
 
 Base.convert(::Type{Polyhedra.Polyhedron}, P::HVPolyhedron) = backend(P)

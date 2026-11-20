@@ -20,6 +20,16 @@
 export Value
 
 # from POGA (İsmail Tapan), src/Value.jl
+"""
+    Value(x)
+
+A symbolic scalar: a number, a `Symbol` or an `Expr` (`val`) with its free symbols (`free`) and
+bound symbols (`bound`). Arithmetic (`+ - * / //`, powers) and numeric comparison are defined
+between `Value`s and with numbers, without extending Base on `Expr`/`Symbol`;
+`substitute(v, s => x)` and `evaluate(v)` give a `Value` resp. a number, `issymbolic(v)` tells
+whether it still holds symbols. Used e.g. for the symbolic apex of a `PolyhedralCone`
+(İsmail Tapan, POGA).
+"""
 mutable struct Value
     val::Union{Number,Expr,Symbol}
     free::Set{Base.Symbol}

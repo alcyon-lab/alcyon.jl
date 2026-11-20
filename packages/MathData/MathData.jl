@@ -146,8 +146,11 @@ struct Graph
     vertex_weights::Union{Nothing,Vector{Int}}
 end
 
+"""    nv(g::Graph) -- the number of vertices"""
 nv(g::Graph) = g.nv
+"""    ne(g::Graph) -- the number of edges"""
 ne(g::Graph) = length(g.edges)
+"""    isdirected(g::Graph) -- whether the graph is directed"""
 isdirected(g::Graph) = g.directed
 
 Base.show(io::IO, g::Graph) =

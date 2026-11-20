@@ -11,6 +11,13 @@
 export AbstractPolyhedralComplex, PolyhedralFan, normal_fan, maximal_cones
 
 # from alcyon packages/Geometry/AbstractPolyhedralComplex.jl (Zafeirakis Zafeirakopoulos)
+"""
+    AbstractPolyhedralComplex
+
+Supertype of polyhedral complexes (collections of polyhedra closed under taking faces and
+intersecting in common faces); [`PolyhedralFan`](@ref) is its subtype for cones.
+`alcyon.Combinatorics.PolyhedralComplex` is the same type.
+"""
 abstract type AbstractPolyhedralComplex end
 
 """

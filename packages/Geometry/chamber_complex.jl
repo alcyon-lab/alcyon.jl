@@ -70,6 +70,21 @@ function ChamberComplex(A::Matrix{<:Real}, uab::Polyhedra.Polyhedron, computedCo
     end
 end
 
+"""
+    ChamberComplex(A, b[, lib]) -> Vector{Polyhedra.Polyhedron}
+    ChamberComplex(A[, lib])
+    ChamberComplex(poly::Polyhedra.Polyhedron[, lib])
+    ChamberComplex(points::Vector{Vector{T}}[, lib])
+
+The chambers of the chamber complex of the matrix `A` (the common refinement of the type
+cones `U(A)_b` of the polytopes `{x : A x ≤ b}`), as Polyhedra.jl cones in the space of
+right-hand sides `b`, by İsmail Tapan (MinkowskiDecomposition): starting from the type cone of
+`b` (without `b`, one is chosen), the walk crosses each facet of a computed cone and adds the
+type cone found there unless it lies inside a computed one; cones contained in others are
+dropped at the end. A polytope (Polyhedra.jl, or the convex hull of `points`) gives its facet
+system `(A, b)`. [`chamber_complex`](@ref) is the same on alcyon's `Polytope`, returning
+alcyon `Polyhedron`s.
+"""
 function ChamberComplex(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
     @info "Computing for\nA: $A\nb: $b"
     uab = BuildCleanUAb(A, b, lib)

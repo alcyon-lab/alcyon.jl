@@ -107,6 +107,13 @@ struct PolynomialRing{B}
     backend::B            # Nemo / AbstractAlgebra polynomial ring
 end
 backend(R::PolynomialRing) = R.backend
+"""
+    base_ring(R::PolynomialRing)
+    base_ring(p::AbstractAlcyonPolynomial)
+
+The coefficient ring (a Nemo / AbstractAlgebra ring, e.g. `Nemo.QQ`) of a polynomial ring or
+of a polynomial.
+"""
 base_ring(R::PolynomialRing) = AA.base_ring(R.backend)
 symbols(R::PolynomialRing) = R.backend isa AA.PolyRing ? [AA.var(R.backend)] : AA.symbols(R.backend)
 Base.:(==)(R::PolynomialRing, S::PolynomialRing) = R.backend === S.backend
@@ -131,6 +138,12 @@ function polynomial_ring(K, v::Symbol)
 end
 polynomial_ring(K, v::AbstractString) = polynomial_ring(K, Symbol(v))
 
+"""
+    gens(R::PolynomialRing) -> Vector
+
+The variables of the ring `R` as polynomials (one `UnivariatePolynomial` for a univariate
+ring, `MultivariatePolynomial`s otherwise).
+"""
 gens(R::PolynomialRing) = R.backend isa AA.PolyRing ? [UnivariatePolynomial(AA.gen(R.backend))] :
                                                      [MultivariatePolynomial(g) for g in AA.gens(R.backend)]
 
@@ -152,4 +165,9 @@ rationals). Polynomials in different variables can be combined freely.
 """
 polyvar(s::Symbol; base = Nemo.QQ) = MultivariatePolynomial(AA.gens(_mring(_coefficient_ring(base), [s]))[1])
 polyvar(s::AbstractString; kw...) = polyvar(Symbol(s); kw...)
+"""
+    polyvars(:x, :y, ...; base = QQ) -> (x, y, ...)
+
+Several variables at once, each by [`polyvar`](@ref): `x, y = polyvars(:x, :y)`.
+"""
 polyvars(ss::Symbol...; kw...) = map(s -> polyvar(s; kw...), ss)

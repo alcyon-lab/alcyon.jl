@@ -174,6 +174,13 @@ end
 
 formatmtx(M) =  size(M,1) == 0 ? "[]" : repr(collect(M); context=IOContext(stdout, :compact => true))
 
+"""
+    snf(M::AbstractMatrix; inverse = true) -> (U, V, D, Uinv, Vinv)
+
+The Smith normal form elimination: unimodular `U`, `V` and the diagonal matrix `D` with
+`U * D * V == M` (`Uinv`, `Vinv` are the inverses when `inverse`, empty otherwise). Used by
+[`smith`](@ref). (Docstring added for the alcyon documentation.)
+"""
 function snf(M::AbstractMatrix{R}; inverse=true) where {R}
     rows, cols = size(M)
     U, V, D, Uinv, Vinv = init(M, inverse=inverse)

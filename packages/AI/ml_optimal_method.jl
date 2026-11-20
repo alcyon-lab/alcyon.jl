@@ -33,6 +33,12 @@ struct Args
     n_inputs::Int   # Total number of my input 
     throttle::Int        # throttle timeout
 end
+"""
+    prepare_data(matrix, var) -> Vector{Float32}
+
+One instance of the ML optimal method experiment as a flat input vector: the matrix (rows of
+`matrix`) and the variable vector `var` written into a 101×101 grid, flattened (jin Hussein).
+"""
 function prepare_data(vecvec , var_vec)
     dim1 = length(vecvec)
     dim2 = length(vecvec[1])
@@ -82,6 +88,13 @@ end
 
 # consolidation step 5: the path of the data file is an argument (was the hard-coded
 # "jsondata2.json" in the working directory, read through globals)
+"""
+    read_data(path = "jsondata2.json") -> (X, y, Xtest, ytest)
+
+Read the instances of a JSON data file (fields `matrix`, `var`, `best`: the best method of each
+instance) and split them into 3/4 training and 1/4 test data, as flat inputs (`prepare_data`)
+and one-hot targets. The data file is not in the repository.
+"""
 function read_data(path::AbstractString = "jsondata2.json")
     data = open(path, "r") do f
         dicttxt = read(f,String)  # file information to string
@@ -89,6 +102,11 @@ function read_data(path::AbstractString = "jsondata2.json")
     end
     return  data
 end
+"""
+    get_data(path = "jsondata2.json") -> (X, y, Xtest, ytest)
+
+The data of [`read_data`](@ref) as the matrices Flux trains on (columns are instances).
+"""
 function get_data(path::AbstractString = "jsondata2.json")
     data = read_data(path)
     X_train = Vector{Vector{Vector{Float64}}}()
@@ -109,11 +127,23 @@ function get_data(path::AbstractString = "jsondata2.json")
     end
     return X_train , Y_train,X_test,Y_test
 end
+"""
+    dense_model(sizes) -> Flux.Chain
+
+A chain of `Dense` layers with the given layer sizes (input first, output last) and a softmax
+output.
+"""
 function dense_model(L)
    m= Chain([Dense(L[i], L[i+1]) for i in 1:(length(L)-1)]...,softmax)  |> gpu 
    println(m)
    return m
 end
+"""
+    accuracy(model, Xtest, ytest) -> Float64
+
+The fraction of test instances whose predicted class (`argmax` of the model output) is the
+one-hot target.
+"""
 function accuracy(model , XTest , Ytest )
     Y = [Flux.onehot(y, 1:4) for y in Ytest]
     
@@ -136,6 +166,13 @@ function accuracy(model , XTest , Ytest )
     return accuracy
 
 end
+"""
+    run_experiment(X, y, Xtest, ytest) -> results
+
+jin Hussein's experiment: every dense model of `dense_model` sizes × every optimizer × every
+loss function is trained for 3 epochs on `(X, y)` and its `accuracy` on the test data recorded
+(ported to the explicit Flux API in consolidation step 5).
+"""
 function run_experiment(Xs ,Ys , XTest , Ytest)
     Ys = [Flux.onehot(y, 1:4) for y in Ys]
     data = zip(Xs,Ys)

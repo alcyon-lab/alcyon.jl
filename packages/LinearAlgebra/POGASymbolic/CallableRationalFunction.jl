@@ -7,6 +7,15 @@
 # `nothing` when the wrapper was built from an expression).
 using Symbolics
 
+"""
+    CallableRationalFunction(gf::RationalGeneratingFunction, variables)
+    CallableRationalFunction(expr::Num, variables)
+
+A Symbolics.jl rational function `expr` in `variables` that can be called with values,
+`p(x1, x2, ...)` (İsmail Tapan, POGASymbolic). Built from an exact
+`alcyon.Algebra.RationalGeneratingFunction` it keeps it (`gf`; `RationalGeneratingFunction(p)`
+returns it).
+"""
 struct CallableRationalFunction
     expr::Num
     variables::Vector

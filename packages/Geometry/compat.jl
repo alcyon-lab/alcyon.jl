@@ -26,9 +26,11 @@ module Polyhedra
 
     # deprecated name of Geometry.PolyhedralCone (alcyon's Cone, packages/Geometry/src/Cone.jl,
     # was merged into it in consolidation step 1)
+    "Deprecated name of `alcyon.Geometry.PolyhedralCone` (alcyon's original `Cone`, merged into it in consolidation step 1)."
     const Cone = PolyhedralCone
     # consolidation step 3: fixed. The module exported `Fan`, but the type in Fan.jl was named
     # PolyhedralFan, so `Fan` was undefined; it is now the deprecated name of PolyhedralFan.
+    "Deprecated name of `alcyon.Geometry.PolyhedralFan` (the name `Fan` was exported but undefined until consolidation step 3)."
     const Fan = PolyhedralFan
 
     println("Using package Polyhedra.")

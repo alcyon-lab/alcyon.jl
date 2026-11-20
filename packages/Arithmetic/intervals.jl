@@ -21,8 +21,9 @@ Interval(x) = Interval(x, x)
 Base.:(==)(a::Interval, b::Interval) = a.lo == b.lo && a.hi == b.hi
 Base.show(io::IO, a::Interval) = print(io, "[", a.lo, ", ", a.hi, "]")
 Base.in(x::Real, a::Interval) = a.lo <= x <= a.hi
-"""    width(I), midpoint(I)"""
+"""    width(I) -- the length `hi - lo` of an `Interval`"""
 width(a::Interval) = a.hi - a.lo
+"""    midpoint(I) -- the midpoint `(lo + hi) / 2` of an `Interval` (exact rational)"""
 midpoint(a::Interval) = (a.lo + a.hi) / 2
 
 Base.:+(a::Interval, b::Interval) = Interval(a.lo + b.lo, a.hi + b.hi)
@@ -110,6 +111,7 @@ end
 Box2D(v::AbstractVector) = (length(v) == 4 || throw(ArgumentError("a box needs 4 coordinates")); Box2D(v...))
 Box2D(I::Interval, J::Interval) = Box2D(I.lo, I.hi, J.lo, J.hi)
 Base.:(==)(a::Box2D, b::Box2D) = a.left == b.left && a.right == b.right && a.bottom == b.bottom && a.top == b.top
+"""    intervals(B::Box2D) -> (I, J) -- the two `Interval`s `[left, right]` and `[bottom, top]` of a box"""
 intervals(B::Box2D) = (Interval(B.left, B.right), Interval(B.bottom, B.top))
 Base.in(p, B::Box2D) = B.left <= p[1] <= B.right && B.bottom <= p[2] <= B.top
 """    coordinates(B) -- [left, right, bottom, top] (Milne's box format)"""

@@ -17,6 +17,15 @@ using DataStructures
 using Graphs
 using JSON
 
+"""
+    CompGraph(graphName, names, type, operation, annotation, precedence, argument, g)
+    CompGraph()                                                     # empty
+
+A computation graph (Haktan Bilgehan Dilber): the nodes `names` with their `type` (INPUT,
+normal, OUTPUT, COMPOUND), `operation` and `annotation`, the argument order of the edges
+(`precedence`, `argument`) and the directed graph `g` (Graphs.jl). Read from the editor's JSON
+files with [`generate_graph`](@ref), written with [`graph_to_file`](@ref).
+"""
 struct CompGraph
     graphName::String
     names::Vector{String}
@@ -31,6 +40,7 @@ end
 CompGraph() = CompGraph("", [], [], [], [], [], [], [])
 
 
+"""    graph_to_json(cgraph) -> String   the nodes (name, annotation, operation, type) of a graph as the editor's JSON list"""
 function graph_to_json(cgraph)
     n = 0
     S = "{\"graph\":["
@@ -42,6 +52,7 @@ function graph_to_json(cgraph)
     return S
 end
 
+"""    loaded_graphs(dir) -> String   the files of the graph library folder `dir` (e.g. `ASSETS_DIR/loaded`) as a JSON list of names"""
 function loaded_graphs(dir)
 
     dir = readdir(dir)
@@ -69,6 +80,7 @@ function graph_to_str(cgraph)
 end
 
 
+"""    graph_to_op(cgraph) -> String   the operations of the nodes as a JSON list (for the editor)"""
 function graph_to_op(cgraph)
     n = 0
     S = "["
@@ -81,6 +93,7 @@ function graph_to_op(cgraph)
 end
 
 
+"""    graph_to_edges(cgraph) -> String   the edges `source, target, argument number` of a graph as a JSON list (for the editor)"""
 function graph_to_edges(cgraph)
     n = 0
     S = "["
@@ -188,6 +201,13 @@ function update_graph(graphmodel, graph::CompGraph)
 end
 
 
+"""
+    generate_graph(filename) -> CompGraph
+
+Read a computation graph from one of the editor's JSON files (`metadata` with `NAME` and
+`NODES`; `nodes` with `NODE_TYPE`, `OPNAME`, `NAME`, `ANNOTATION`, `INPUTS`, `TARGETS`);
+compound nodes are expanded from the graph library.
+"""
 function generate_graph(filename)
     f = open(filename, "r")
     S = read(f, String)
@@ -316,6 +336,12 @@ function add_to_graph(filename, graph::CompGraph)
 end
 
 
+"""
+    graph_to_code(graph::CompGraph, name = "graph_function") -> String
+
+Python code for the graph: a function `name` whose arguments are the INPUT nodes, whose body
+evaluates the operations in dependency order and which returns the OUTPUT nodes.
+"""
 function graph_to_code(graph::CompGraph, name = "graph_function")
     visited = []
     str = "def "*name*"("
@@ -485,6 +511,12 @@ function recursive_traverse(graph::CompGraph, node, lines, visited, toCompile)
 end
 
 
+"""
+    graph_to_file(graph::CompGraph) -> Dict
+
+The graph in the editor's JSON format (a `Dict` with `metadata` and `nodes`, each node with its
+`INPUTS` and `TARGETS`), ready for `JSON.print`; the inverse of [`generate_graph`](@ref).
+"""
 function graph_to_file(graph::CompGraph)
     array = []
     graphDict = Dict()

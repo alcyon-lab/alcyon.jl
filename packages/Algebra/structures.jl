@@ -65,13 +65,12 @@ abstract type Commutative <: OperationProperty end
 """
 abstract type HasInverses <: OperationProperty end
 
-"""
- ```julia
- abstract type NeutralElement
-```
-***description of NeutralElement***
-"""
 # Define properties of elements
+"""
+    NeutralElement
+
+Supertype of neutral elements: the identity of a `Monoid` or `Group`, see [`Neutral`](@ref).
+"""
 abstract type NeutralElement end
 
 """
@@ -161,6 +160,12 @@ Base.showerror(io::IO, e::OperationError) = print(io, "OperationError: the opera
 #########               Group like  Structures                        #########
 ###############################################################################
 #abstract type Monoid{S,O} where {S::Set, O::Operation} end 
+"""
+    AbstractSemigroup
+
+Supertype of the group-like structures: a set with an associative operation. Subtypes:
+[`Semigroup`](@ref), [`AbstractMonoid`](@ref) (and the number symbol `NN`).
+"""
 abstract type AbstractSemigroup end
 """
  ```julia
@@ -190,7 +195,19 @@ struct Semigroup <: AbstractSemigroup
     end
 end
 
+"""
+    AbstractMonoid <: AbstractSemigroup
+
+Supertype of monoids (semigroups with a neutral element); subtypes [`Monoid`](@ref),
+[`AbstractGroup`](@ref).
+"""
 abstract type AbstractMonoid <: AbstractSemigroup end
+"""
+    Monoid(set, operation, neutral)
+
+A monoid: a `set`, an associative `Operation` (checked, `OperationError` otherwise) and its
+neutral element (a [`NeutralElement`](@ref), e.g. `Neutral(0)`).
+"""
 struct Monoid <: AbstractMonoid
     set::Set
     operation::Operation
@@ -205,7 +222,18 @@ struct Monoid <: AbstractMonoid
     end
 end
 
+"""
+    AbstractGroup <: AbstractMonoid
+
+Supertype of groups; subtypes [`Group`](@ref) and the number symbol `ZZ`.
+"""
 abstract type AbstractGroup <: AbstractMonoid end
+"""
+    Group(set, operation, neutral)
+
+A group: a `set`, an associative `Operation` with inverses (both checked, `OperationError`
+otherwise) and its neutral element.
+"""
 struct Group <: AbstractGroup
     set::Set
     operation::Operation
@@ -230,7 +258,20 @@ end
 #########               Ring like  Structures                         #########
 ###############################################################################
 
+"""
+    AbstractRing
+
+Supertype of rings: [`Ring`](@ref) (a wrapper of a Nemo / AbstractAlgebra ring), the fields
+([`AbstractField`](@ref)) and the number symbols `ZZ`, `QQ`, `RR`, `CC`. An own ring
+implementation subtypes it and defines the generic functions (`zero`, `one`,
+`characteristic`, ...); what it does not define falls back to `backend`.
+"""
 abstract type AbstractRing end
+"""
+    AbstractField <: AbstractRing
+
+Supertype of fields: [`Field`](@ref) and the number symbols `QQ`, `RR`, `CC`.
+"""
 abstract type AbstractField <: AbstractRing end
 
 """
@@ -268,5 +309,11 @@ Field() = Field{Nothing}(nothing)
 #########                       General Tools                         #########
 ###############################################################################
 
+"""
+    AlgebraicStructure
+
+The union of the abstract structure types: `AbstractSemigroup`, `AbstractMonoid`,
+`AbstractGroup`, `AbstractRing`, `AbstractField`.
+"""
 const AlgebraicStructure = Union{AbstractSemigroup,AbstractMonoid,AbstractGroup,AbstractRing,AbstractField}
 

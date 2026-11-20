@@ -13,8 +13,37 @@
 export NN, RR, CC
 public ZZ, QQ
 
+"""
+    NN
+
+The natural numbers, as a type tag (the additive semigroup `ℕ`): e.g. `LinearSystem{ZZ,NN}`
+is a system with integer coefficients whose solutions are in `ℕ`.
+"""
 abstract type NN <: AbstractSemigroup end
+"""
+    ZZ
+
+The integers: a type tag (e.g. `LinearSystem{ZZ,NN}`) and a thin wrapper of `Nemo.ZZ`
+(`ZZ(3)`, `zero(ZZ)`, `backend(ZZ) === Nemo.ZZ`, `Ring(ZZ)`). Public, not exported (Nemo
+exports its own `ZZ`): write `Algebra.ZZ` or `using alcyon.Algebra: ZZ`.
+"""
 abstract type ZZ <: AbstractGroup  end
+"""
+    QQ
+
+The rational numbers: a type tag and a thin wrapper of `Nemo.QQ` (`QQ(1//2)`, `one(QQ)`,
+`backend(QQ) === Nemo.QQ`, `Field(QQ)`). Public, not exported, like [`ZZ`](@ref).
+"""
 abstract type QQ <: AbstractField end
+"""
+    RR
+
+The real numbers, as a type tag (a field symbol; the backend is `Nemo.RealField()`).
+"""
 abstract type RR <: AbstractField end
+"""
+    CC
+
+The complex numbers, as a type tag (a field symbol; the backend is `Nemo.ComplexField()`).
+"""
 abstract type CC <: AbstractField end
