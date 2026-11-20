@@ -25,6 +25,10 @@ using .Combinatorics
 include("Optimization.jl")
 using .Optimization
 
+include("Citation.jl")
+using .Citation
+export Citation
+
 include("AI.jl")
 using .AI
 
