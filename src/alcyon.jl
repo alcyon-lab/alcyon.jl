@@ -29,6 +29,9 @@ include("../packages/Citation/src/Citation.jl")   # subpackage packages/Citation
 using .Citation
 export Citation
 
+include("../packages/MathData/src/MathData.jl")   # subpackage packages/MathData
+export MathData
+
 include("AI.jl")
 using .AI
 

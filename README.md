@@ -9,3 +9,4 @@ It is based on JuliaLang.
 Subpackages live in `packages/` and are submodules of `alcyon` (not standalone packages):
 
 - `alcyon.Citation`: cite your code inside your code (DBLP). See [packages/Citation/README.md](packages/Citation/README.md).
+- `alcyon.MathData`: interface to math-data (local data and the math-data server API). See [packages/MathData/README.md](packages/MathData/README.md).

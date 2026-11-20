@@ -33,7 +33,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | Branch | Author(s) | What it contributed | Where it is now |
 |---|---|---|---|
 | `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | `src/{AlgebraicNumbers,PolynomialUtility,Sturm,Vincent}`, `Test/`, `benchmark/`; results in `data/alcyon-lab-RootIsolation/` |
-| `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `src/Citation.jl` (submodule `alcyon.Citation`) |
+| `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | `modules/CompGraphEditor/` |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | `src/ml_optimal_method/` |
@@ -77,6 +77,11 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `data/GFPolyhedraArithmetic/`. The papers, slides and LaTeX were not merged (not Julia).
 - Arithmetic of generating functions of polyhedra: Ben-Or–Tiwari / Berlekamp–Massey
   sparse interpolation, monomial counting, benchmarks against LattE.
+
+### MathData: `packages/MathData/`
+
+- Written for Alcyon in 2026 (with Claude) as the programming interface from Alcyon to
+  math-data: readers for its data formats and a client for its server API.
 
 ### Data from math-data: `data/math-data/`
 
