@@ -11,10 +11,10 @@ polynomial types of [`alcyon.Algebra.Polynomials`](polynomials.md). It is loaded
 
 | File / folder | Contents |
 |---|---|
-| `descartes.jl` | Descartes' rule of signs with bisection: [`descartes`](@ref), [`isolate_real_roots`](@ref), [`descartes_count`](@ref) ([`root_bound`](@ref), the initial interval, is in `alcyon.Algebra.Polynomials`, `root_bounds.jl`, and re-exported here); [`solve_1`](@ref) (real roots as `RootOf`) — SLV port |
+| `descartes.jl` | Descartes' rule of signs with bisection: [`descartes`](@ref), [`isolate_real_roots`](@ref), [`descartes_count`](@ref) ([`root_bound`](@ref), the initial interval, is in `alcyon.Algebra.Polynomials`, `root_bounds.jl`, and re-exported here) — SLV port |
 | `sturm.jl` | Sturm sequences: [`sturm`](@ref), [`sturm_sequence`](@ref), [`count_real_roots`](@ref); module [`SturmModule`](@ref) (`getSturmSequence`, `signCount`, `Sturm`) — h sabri |
 | `vincent.jl` | continued fractions (VAS): [`vincent`](@ref); module [`VincentModule`](@ref) (`Vincent`, `findIntervals`, `sortIntervals`) — h sabri |
-| `bivariate.jl` | [`solve_2`](@ref), [`solve_h_2`](@ref) — SLV port |
+| `real_solving.jl` | real solving into real algebraic numbers (`RootOf`): [`solve_1`](@ref) (the real roots of a univariate polynomial), [`solve_2`](@ref), [`solve_h_2`](@ref) (bivariate systems by resultant projection) — SLV port (formerly `bivariate.jl`, with `solve_1` in `descartes.jl`) |
 | `milne.jl` | [`solveMilne`](@ref) and its steps (Milne's volume function) — Milne port (its sign-permanence count `per` is `PRS.per` of `alcyon.Algebra.Polynomials`, re-exported here) |
 | `benchmarks/` | h sabri's benchmarks against Oscar / MPSolve (`Performance.jl`, `correctness/`, `reports/`); `benchmarks/branch/` the versions of the alcyon-lab RootIsolation branch. Not loaded; they need Oscar, BenchmarkTools, ... |
 | `data_generators/` | h sabri's dataset generators (`DataSetGenerator.jl`, `RootGenerator.jl`, `PolynomialWithRoots.jl`, `FloatGenerator.jl`, the reader `DataSet.jl`); `branch/` the branch versions. The data is in `data/rootisolation/` (`data/alcyon-lab-RootIsolation/results/` for the branch) |

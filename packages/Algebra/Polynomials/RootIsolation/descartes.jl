@@ -1,4 +1,4 @@
-# Real root isolation by Descartes' rule of signs with bisection; univariate real solving.
+# Real root isolation by Descartes' rule of signs with bisection.
 # Part of alcyon.Algebra.Polynomials.RootIsolation.
 # Authors and origin: the SLV port (Julia port of the Maple library SLV; original author not
 # recorded in its source files; ported 2026 for alcyon):
@@ -7,7 +7,8 @@
 #    are not part of the original Maple code). Its dense helpers (ueval, ugcd, usqfree, ushift,
 #    uscale, signvar, ...) became operations of UnivariatePolynomial (univariate.jl) and
 #    simplest_rational_between moved to alcyon.Arithmetic (continued_fractions.jl).
-#  - src/SLV.jl: solve_1 (SLV:-solve_1), moved here.
+#  - src/SLV.jl: solve_1 (SLV:-solve_1) was here from consolidation step 2 until the
+#    reorganization by concept; it is in real_solving.jl.
 # Consolidation step 2 (2026): works on UnivariatePolynomial; `descartes` gives the isolating
 # intervals in the common format of this module.
 
@@ -106,30 +107,4 @@ function descartes(p::AbstractAlcyonPolynomial)
     degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
     rats, ints, _ = isolate_real_roots(squarefree_part(u))
     return sort!(vcat([(r, r) for r in rats], ints))
-end
-
-"""
-    solve_1(F) -> Vector{RootOf}
-
-Real roots of the univariate polynomial `F` (with multiplicities stored in the
-`mult` field), sorted increasingly.  (SLV:-solve_1; the isolation is `isolate_real_roots`.)
-"""
-function solve_1(F)
-    F = MPoly(F)
-    vs = vars(F)
-    length(vs) > 1 && error("Not univariate polynomial")
-    isempty(vs) && return RootOf[]
-    XX = vs[1]
-    f = normalize(UPoly(univariate(F, XX)))   # positive leading coefficient, integer coefficients
-    sol = RootOf[]
-    for (g, m) in squarefree_factorization(f)
-        rats, ints, gd = isolate_real_roots(g)
-        for r in rats
-            push!(sol, rootof(UPoly([-r, 1], XX), XX, (r, r), m))
-        end
-        for I in ints
-            push!(sol, rootof(gd, XX, I, m))
-        end
-    end
-    return _msort(sol, compare_by_refinement_only)
 end

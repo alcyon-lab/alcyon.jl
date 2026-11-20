@@ -1,11 +1,44 @@
-# Real solving of bivariate polynomial systems. Part of alcyon.Algebra.Polynomials.RootIsolation.
+# Real solving into real algebraic numbers (RootOf): the real roots of univariate polynomials
+# and the real solutions of bivariate systems by resultant projection (SLV port).
+# Part of alcyon.Algebra.Polynomials.RootIsolation.
 # Authors and origin: the SLV port (Julia port of the Maple library SLV; original author not
 # recorded in its source files): src/SLV.jl (this file, moved with git mv; Maple SLV.mpl of
 # https://github.com/zafeirakopoulos/milne and https://github.com/zafeirakopoulos/PTOPO, the
-# newer PTOPO copy, 2021-2024, being the base): solve_2 and solve_h_2.
+# newer PTOPO copy, 2021-2024, being the base): solve_1, solve_2 and solve_h_2.
 # Consolidation step 2 (2026): the rest of SLV.jl moved to alcyon.Arithmetic
 # (real_algebraic_numbers.jl: compare, sign_at_1, sign_at_2, ...) and solve_1 to descartes.jl;
 # the polynomials are those of alcyon.Algebra.Polynomials.
+# Reorganization by concept: the file was bivariate.jl (renamed with git mv); solve_1, the
+# univariate real-solving front end (square-free factorization, isolation, RootOf), moved back
+# here from descartes.jl, ahead of solve_2 and solve_h_2, which call it.
+
+# from packages/Algebra/Polynomials/RootIsolation/descartes.jl (solve_1; the SLV port)
+"""
+    solve_1(F) -> Vector{RootOf}
+
+Real roots of the univariate polynomial `F` (with multiplicities stored in the
+`mult` field), sorted increasingly.  (SLV:-solve_1; the isolation is `isolate_real_roots`.)
+"""
+function solve_1(F)
+    F = MPoly(F)
+    vs = vars(F)
+    length(vs) > 1 && error("Not univariate polynomial")
+    isempty(vs) && return RootOf[]
+    XX = vs[1]
+    f = normalize(UPoly(univariate(F, XX)))   # positive leading coefficient, integer coefficients
+    sol = RootOf[]
+    for (g, m) in squarefree_factorization(f)
+        rats, ints, gd = isolate_real_roots(g)
+        for r in rats
+            push!(sol, rootof(UPoly([-r, 1], XX), XX, (r, r), m))
+        end
+        for I in ints
+            push!(sol, rootof(gd, XX, I, m))
+        end
+    end
+    return _msort(sol, compare_by_refinement_only)
+end
+
 
 """
     solve_2(F, XX = :x, YY = :y) -> Vector{Vector{RootOf}}

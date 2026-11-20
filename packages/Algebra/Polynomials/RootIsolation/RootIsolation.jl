@@ -1,9 +1,9 @@
 # alcyon.Algebra.Polynomials.RootIsolation (packages/Algebra/Polynomials/RootIsolation): real root
 # isolation of univariate polynomials and real solving of bivariate systems.
-#   descartes.jl           Descartes' rule of signs with bisection; solve_1 (SLV port)
+#   descartes.jl           Descartes' rule of signs with bisection (SLV port)
 #   sturm.jl               Sturm sequences (h sabri; module SturmModule)
 #   vincent.jl             continued fractions / VAS (h sabri; module VincentModule)
-#   bivariate.jl           solve_2, solve_h_2 (SLV port)
+#   real_solving.jl        real solving into RootOf: solve_1, solve_2, solve_h_2 (SLV port)
 #   milne.jl               Milne's volume function (Milne port, Zafeirakis Zafeirakopoulos)
 #   benchmarks/, data_generators/, scripts/   h sabri's benchmarks, dataset generators, plots
 #                          and MPSolve scripts (not loaded)
@@ -53,7 +53,7 @@ export solveMilne, computeVF, computeInitialBox, computePRS, subdiv2, per, compu
 export SturmModule, VincentModule, PolynomialUtility
 
 include("descartes.jl")
-include("bivariate.jl")
+include("real_solving.jl")
 include("milne.jl")
 include("sturm.jl")
 include("vincent.jl")

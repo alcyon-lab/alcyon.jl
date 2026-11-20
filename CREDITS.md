@@ -215,7 +215,8 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   and https://github.com/zafeirakopoulos/PTOPO. Formerly `packages/Algebra/Polynomials/SLV/`;
   since consolidation step 2: the polynomial algorithms in `packages/Algebra/Polynomials/`
   (`multivariate.jl`, `subresultants.jl`), the solvers in
-  `packages/Algebra/Polynomials/RootIsolation/` (`descartes.jl`, `bivariate.jl`), the real
+  `packages/Algebra/Polynomials/RootIsolation/` (`descartes.jl`, `real_solving.jl`, formerly
+  `bivariate.jl`; `root_bound` in `packages/Algebra/Polynomials/root_bounds.jl`), the real
   algebraic numbers and intervals in `packages/Arithmetic/` (`real_algebraic_numbers.jl`,
   `intervals.jl`, `continued_fractions.jl`); `alcyon.Algebra.Polynomials.SLV` is an alias module.
 - Port of **Milne**, real root isolation of bivariate systems via Milne's volume function.
