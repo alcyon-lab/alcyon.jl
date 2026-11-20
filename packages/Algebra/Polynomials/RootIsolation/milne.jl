@@ -8,27 +8,11 @@
 # are `[a, b, c, d]` vectors as in the Maple code; `alcyon.Arithmetic.Box2D(box)` converts one.
 #
 # Isolation of the real solutions of a bivariate system `h1 = h2 = 0` with Milne's
-# volume function and a subdivision based on sign permanences of a Sylvester-Habicht
+# volume function and a subdivision based on sign permanences (PRS.per) of a Sylvester-Habicht
 # sequence.
 
-"""
-    per(L) -> Int
-
-Number of sign permanences in the list of numbers `L` (pairs of consecutive
-entries with the same sign, the second one non-zero), exactly as in the Maple code.
-"""
-function per(L)
-    isempty(L) && return 0
-    v = 0
-    tmp = L[1]
-    for i in 2:length(L)
-        if L[i] != 0 && tmp * L[i] >= 0
-            v += 1
-        end
-        tmp = L[i]
-    end
-    v
-end
+# per(L), the number of sign permanences of a list, is PRS.per (subresultants.jl; moved there,
+# beside PRS.Var, in the reorganization by concept); RootIsolation imports and exports it.
 
 """
     MaxBoundRoots(p; bound = :maple) -> Rational
@@ -132,7 +116,7 @@ function subdiv2(M::AbstractVector{<:AbstractAlcyonPolynomial}, bbox; t::Symbol 
             @warn "FAIL! Last element was 0..."
             return Vector{QQRat}[]
         end
-        E = -(per(M1) + per(M2) - per(M3) - per(M4)) // 2
+        E = -(PRS.per(M1) + PRS.per(M2) - PRS.per(M3) - PRS.per(M4)) // 2
         if E != 0
             if E == 1
                 push!(sols, copy(box))

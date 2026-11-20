@@ -37,6 +37,7 @@ using Printf
 import Polynomials as PolynomialsJL
 using ..Polynomials
 using ..Polynomials: MPoly, UPoly, PRS
+using ..Polynomials.PRS: per        # exported here (it was defined in milne.jl)
 using ...Algebra: QQRat
 using ....Arithmetic
 using ....Arithmetic: _msort, compare_by_refinement_only

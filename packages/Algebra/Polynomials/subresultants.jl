@@ -3,7 +3,9 @@
 # Authors and origin: the SLV port (Julia port of the Maple library SLV; original author not
 # recorded in its source files; ported 2026 for alcyon):
 #  - src/subres.jl (this file, moved with git mv): the PRS submodule (Maple subres.mpl:
-#    PRS:-Var, PRS:-StHa, PRS:-display);
+#    PRS:-Var, PRS:-StHa, PRS:-display); PRS.per (sign permanences) is from the Milne port
+#    (Zafeirakis Zafeirakopoulos), moved here from RootIsolation/milne.jl in the
+#    reorganization by concept;
 #  - src/poly.jl: bareiss_det, sylvester_matrix, subresultant (moved here in consolidation
 #    step 2, 2026, which made them work on the polynomial types of alcyon and added
 #    `subresultants` and the univariate methods).
@@ -111,18 +113,19 @@ subresultants(P::UnivariatePolynomial, F::UnivariatePolynomial) =
 
 # ---------------------------------------------------------------------------
 # The PRS module of the SLV port (src/subres.jl): sign variations and the
-# Sylvester-Habicht (Sturm-Habicht) sequence.
+# Sylvester-Habicht (Sturm-Habicht) sequence; sign permanences (`per`, from the Milne port).
 
 """
     PRS
 
-Sign variations (`PRS.Var`) and the Sylvester-Habicht sequence (`PRS.StHa`), port of the
-Maple module `PRS` (subres.mpl) of SLV.
+Sign variations (`PRS.Var`) and permanences (`PRS.per`, from the Milne port) of a sequence,
+and the Sylvester-Habicht sequence (`PRS.StHa`), port of the Maple module `PRS` (subres.mpl)
+of SLV.
 """
 module PRS
 
 using ..Polynomials: MultivariatePolynomial, AbstractAlcyonPolynomial, multivariate, degree, lcoeff,
-    prem, rem_exact, divide_exact, isconstant, constant_value, leading_coefficient
+    prem, rem_exact, divide_exact, isconstant, constant_value, leading_coefficient, sign_variations
 
 _lc_sgn(f::Number) = Int(sign(f))
 function _lc_sgn(f::AbstractAlcyonPolynomial)
@@ -137,26 +140,32 @@ end
 
 Number of sign variations in the list `L` (numbers or polynomials; for
 polynomials the sign of the leading coefficient is used).  Zeros are skipped.
+The count is `sign_variations` of the signs (reorganization by concept: one sign-variation
+loop, in univariate.jl; the port's own loop was the same).
 """
-function Var(L)
+Var(L) = sign_variations(map(_lc_sgn, L))
+
+# from packages/Algebra/Polynomials/RootIsolation/milne.jl (per; the Milne port, Maple original
+# by Zafeirakis Zafeirakopoulos), moved here beside Var in the reorganization by concept
+"""
+    per(L) -> Int
+
+Number of sign permanences in the list of numbers `L` (pairs of consecutive
+entries with the same sign, the second one non-zero), exactly as in the Maple code of
+Milne: a zero followed by a non-zero entry counts as a permanence (`0 * x >= 0`), unlike
+[`PRS.Var`](@ref), which skips zeros.
+"""
+function per(L)
     isempty(L) && return 0
-    s = _lc_sgn(L[1])
-    SIGN = s > 0 ? 1 : (s == 0 ? 0 : -1)
-    variations = 0
+    v = 0
+    tmp = L[1]
     for i in 2:length(L)
-        t = _lc_sgn(L[i])
-        if SIGN == 0 && t > 0
-            SIGN = 1
-        elseif SIGN == 0 && t < 0
-            SIGN = -1
+        if L[i] != 0 && tmp * L[i] >= 0
+            v += 1
         end
-        if t > 0 && SIGN < 0
-            variations += 1; SIGN = 1
-        elseif t < 0 && SIGN > 0
-            variations += 1; SIGN = -1
-        end
+        tmp = L[i]
     end
-    variations
+    v
 end
 
 _sgnpow(e::Integer) = iseven(e) ? 1 : -1
