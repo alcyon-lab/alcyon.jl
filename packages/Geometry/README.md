@@ -6,7 +6,7 @@ Module file: `Geometry.jl`.
 |---|---|
 | `Point.jl`, `Line.jl`, `Vertex.jl` | points, lines, vertices |
 | `AbstractPolyhedron.jl` | the abstract polyhedron type |
-| `cones.jl` | polyhedral cones: `Ray`, `PolyhedralCone{T}`, `CombinationOfCones`; `flip`, `flip!`, `isforward`, `primitive`, `vrep_matrix`, `hrepresentation`, `issimplicial`, `ispointed`, `isfulldimensional`, `dim`, `x in cone`, `EliminateLastCoordinate`, `EliminateCoordinates`, `EnumerateFundamentalParallelepiped`, `ComputeRationalFunction`, `ComputeRationalFunctionStr`, `generating_function`, `substitute_cone` |
+| `cones.jl` | polyhedral cones: `Ray`, `PolyhedralCone{T}`, `CombinationOfCones`; `flip`, `flip!`, `isforward`, `primitive`, `vrep_matrix`, `hrepresentation`, `issimplicial`, `ispointed`, `isfulldimensional`, `dim`, `x in cone`, `EliminateLastCoordinate`, `EliminateCoordinates`, `EnumerateFundamentalParallelepiped`, `generating_function` (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), `ComputeRationalFunction`, `ComputeRationalFunctionStr` (compatibility wrappers giving POGA's outputs), `substitute_cone` |
 | `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; helpers on Polyhedra.jl cones (from MinkowskiDecomposition) |
 | `polyhedra.jl` | `Polyhedron{T}`, `Polytope{T}` (`AbstractPolytope`): construction from H/V, lazy conversion, `vertices`, `rays`, `lines`, `inequalities`, `equations`, `hrepresentation`, `vrepresentation`, `dim`, `ambient_dimension`, `isbounded`, `ispointed`, `isempty`, `facets`, `nfacets`, `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, `translate`, dilation `λ * P`, `backend`, `library`; `Polyhedron(cone)`, `PolyhedralCone(P)` |
 | `polytopes.jl` | `faces(P, k)`, `f_vector(P)` |
@@ -15,12 +15,15 @@ Module file: `Geometry.jl`.
 | `chamber_complex.jl` | `ChamberComplex` (Polyhedra.jl cones), `chamber_complex` (alcyon Polyhedra) |
 | `Curves/` | nested module `alcyon.Geometry.Curves` (own README and tests): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder), drawing (`drawing.jl`, moves to `alcyon.Visualization` in step 5) |
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`) |
-| `GFPolyhedraArithmetic/` | subpackage `alcyon.Geometry.GFPolyhedraArithmetic` (own README and tests) |
 | `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `README.md`, `LICENSE` (GPL-3.0), `docs/`, `report/`, `presentations/` |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own README and tests) |
 | `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
 | `scripts/` | `minkowski_decomposition_gui.jl` (GLMakie GUI, standalone) |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
+
+`alcyon.Geometry.GFPolyhedraArithmetic` is, since consolidation step 4, a deprecated alias module
+of GFPolyhedraArithmetic, whose code moved to `alcyon.Combinatorics` (`packages/Combinatorics`)
+and `alcyon.Algebra.Polynomials` (sparse interpolation); it is bound here by `src/alcyon.jl`.
 
 `alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module that re-exports the old
 API of the MinkowskiDecomposition package (`CalculateSummands`, `ChamberComplex`,

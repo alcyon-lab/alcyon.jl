@@ -10,9 +10,11 @@ The polynomial types of alcyon, used by all alcyon code. Module file: `Polynomia
 | `subresultants.jl` | `sylvester_matrix`, `bareiss_det`, `subresultant(s)`, module `PRS` (`StHa`: Sylvester-Habicht sequence, `Var`) |
 | `conversions.jl` | `to_nemo`, `to_abstractalgebra`, `to_polynomials_jl` and the constructors from Nemo / AbstractAlgebra / Polynomials.jl |
 | `printing.jl` | pretty printing |
+| `sparse_interpolation.jl` | sparse interpolation of black boxes (consolidation step 4, from GFPolyhedraArithmetic): `ben_or_tiwari`, `sparse_interpolation`, `berlekamp_massey`, `minimal_polynomial`, `interpolation_points`; GFPolyhedraArithmetic's `number_of_monomials_det`/`_det2`/`_rank`/`_rank2` (Hankel determinants and ranks), `number_of_monomials_bm_list`/`_list2`/`_pol`…`_pol4` (Berlekamp–Massey), `generating_monomials`, `generating_coefficients`, `binary_det` (public, not exported) |
+| `sparse_determinants.jl` | determinants of polynomial matrices by sparse interpolation (GFPolyhedraArithmetic's MatrixBOT): `sparse_determinant`, `find_det`, `SymDet`, `benortiwari`, `alexprocess` |
 | `RootIsolation/` | `alcyon.Algebra.Polynomials.RootIsolation`: Descartes, Sturm, Vincent, bivariate solving, Milne (own README) |
 | `compat.jl` | deprecated alias modules `SLV`, `Milne`, `RootIsolationBranch` (the former module paths) |
-| `test/` | tests of the types (`runtests.jl`) |
+| `test/` | tests of the types (`runtests.jl`) and of the sparse interpolation (`sparse_interpolation.jl`) |
 
 ## Design
 
@@ -66,6 +68,18 @@ to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsa
 package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
 consolidation step 4.
 
+## Sparse interpolation
+
+`ben_or_tiwari(blackbox, n)` recovers a sparse (Laurent) polynomial in `n` variables from exact
+values `blackbox(pt)` at the powers `(p_1^i, …, p_n^i)` of the first primes: the number of
+monomials by Berlekamp–Massey (or Hankel determinants), the monomials as the roots of the
+minimal polynomial (prime factorizations give the exponents; rational roots give negative
+exponents), the coefficients from a transposed Vandermonde system.
+`sparse_interpolation(blackbox, vars)` returns an `MPoly`. alcyon.Combinatorics uses it to
+simplify generating functions of polytopes (`count_monomials`, `laurent_polynomial`). The
+functions of GFPolyhedraArithmetic are unchanged apart from qualified Nemo calls; MatrixBOT's
+bugs were fixed (see the header of `sparse_determinants.jl`).
+
 ## Credits
 
 - **SLV port** (Julia port, 2026, of the Maple library SLV; no author is recorded in its source
@@ -75,6 +89,10 @@ consolidation step 4.
   determinants, Sylvester matrix, determinantal subresultants; formerly `SLV/src/subres.jl` and
   `poly.jl`), the dense univariate helpers replaced by `univariate.jl` (`SLV/src/upoly.jl`),
   printing.
+- **Betsani** (git name; the email suggests Eugenia Betsani) and **Zafeirakis Zafeirakopoulos**:
+  GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic),
+  `Code/Functions.jl` and `Code/MatrixBOT.jl`, now `sparse_interpolation.jl` and
+  `sparse_determinants.jl` (moved with `git mv` in consolidation step 4).
 - **h sabri** (RootIsolation): the polynomial transformations (`transformation`,
   `revPolynomial`, `minusPolynomial` of `PolynomialUtility.jl`), now `taylor_shift`,
   `reversal`, `reflection`.

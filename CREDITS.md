@@ -84,7 +84,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `RootIsolation/test/upstream/` and `test/polynomial_utility.jl`; `graph/`, `mpsolve/` are in
   `RootIsolation/scripts/`; the number helpers are in `packages/Arithmetic/numbers.jl`.
 
-### GFPolyhedraArithmetic: `packages/Geometry/GFPolyhedraArithmetic/` and `data/GFPolyhedraArithmetic/`
+### GFPolyhedraArithmetic: `packages/Combinatorics/`, `packages/Algebra/Polynomials/` and `data/GFPolyhedraArithmetic/`
 
 - **Authors:** Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos, 2026
 - **Upstream:** https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic,
@@ -93,6 +93,17 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `data/GFPolyhedraArithmetic/`. The papers, slides and LaTeX were not merged (not Julia).
 - Arithmetic of generating functions of polyhedra: Ben-Or–Tiwari / Berlekamp–Massey
   sparse interpolation, monomial counting, benchmarks against LattE.
+- Formerly `packages/Geometry/GFPolyhedraArithmetic/` (`alcyon.Geometry.GFPolyhedraArithmetic`,
+  now a deprecated alias module). Since consolidation step 4: `Code/Functions.jl` and
+  `Code/MatrixBOT.jl` are `packages/Algebra/Polynomials/sparse_interpolation.jl` and
+  `sparse_determinants.jl`; `Benchmarks/RatParser.jl` (merged with the signed parser of
+  `Code/becnhmarks/methods/BoT.jl`) is `packages/Combinatorics/latte.jl`; the black boxes of
+  `deprecated/Blackboxes.jl` (`hypercube_brion`, `cone_sum`) and `native_simplify_count` are in
+  `packages/Combinatorics/generating_functions.jl`; the benchmarks in
+  `packages/Combinatorics/benchmarks/`, `Applications/` in `packages/Combinatorics/scripts/`;
+  `deprecated/`, `Purgatory/`, `Code/G4.jl`, `Code/becnhmarks/` in
+  `packages/Combinatorics/archive/` (not loaded); the tests in
+  `packages/Combinatorics/test/gfpolyhedraarithmetic.jl`. See `packages/Combinatorics/README.md`.
 
 ### Reorganized (consolidation step 1, 2026)
 
@@ -132,6 +143,24 @@ each consolidated file lists the authors of its code in its header.
 - MinkowskiDecomposition (İsmail Tapan) and PTOPO (Christina Katsamaki): see their sections.
 - XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/`.
 - See `packages/Geometry/README.md`; each file's header lists the origin of its code.
+
+### Reorganized (consolidation step 4, 2026)
+
+- `packages/Algebra/rational_functions.jl` (`alcyon.Algebra.RationalGeneratingFunction`): one
+  exact type for sums of `c x^a / Π (1 - x^b)`, unifying POGA's and POGASymbolic's rational
+  functions (İsmail Tapan; `ComputeRationalFunction`, `ComputeRationalFunctionStr`,
+  `CallableRationalFunction` remain as compatibility wrappers) and GFPolyhedraArithmetic's
+  `.rat` representation (Betsani, Zafeirakis Zafeirakopoulos).
+- `packages/Algebra/Polynomials/sparse_interpolation.jl`, `sparse_determinants.jl`: sparse
+  interpolation of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+- `packages/Combinatorics/` (`alcyon.Combinatorics`): `src/Combinatorics.jl` and
+  `src/Combinatorics/Complex.jl` (the alcyon skeleton, first in Sena Erdoğan's commit c74b82c;
+  Zafeirakis Zafeirakopoulos) as `Combinatorics.jl` and `complexes.jl`; the generating-function
+  arithmetic of polyhedra and the LattE formats of GFPolyhedraArithmetic (see its section).
+- `packages/Algebra/Polynomials/multivariate.jl`: `mgcd`, `content(p, v)`, `normalize`, from
+  the PTOPO port (Christina Katsamaki's PTOPO; `mgcd` written for the port).
+- `packages/Geometry/Curves/` (`alcyon.Geometry.Curves`): the PTOPO port (parametric curve
+  topology, Christina Katsamaki) and the curve code of step 3; see the PTOPO entry below.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
