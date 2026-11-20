@@ -1,0 +1,281 @@
+rel,status,seconds,bytes,terms,note
+24_cell,ok,0.182,10855,96,
+cuww1,timeout,120,0,0,
+example1,ok,0.03,108,3,
+example2,ok,0.014,55,2,
+example3,ok,0.015,55,2,
+garcia,failed,0.013,0,0,[-6 1 1 1 0 0 0] | [2 -1 0 0 0 0 0] | [2 0 -1 0 0 0 0] |  | The number of lattice points is 1.
+lehmann,failed,0.009,0,0,"Ax = b, given as (b|-A): | ======================== | [1 -1] |  | The number of lattice points is 1."
+magic4x4,failed,0.12,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    10    11        41     29     10 | (Iter, Row, #Total, #Curr, #Feas)=    11     8        64     40     25 | (Iter, Row, #Total, #Curr, #Feas)=    12     6        95     56     56 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+magic5x5,failed,2.351,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    18    14       419    331     87 | (Iter, Row, #Total, #Curr, #Feas)=    19    20       905    688    371 | (Iter, Row, #Total, #Curr, #Feas)=    20    12      1882   1348   1348 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+magic6x6,timeout,120,0,0,
+birkhoff/birkhoff-10.latte,timeout,120,0,0,
+birkhoff/birkhoff-11.latte,timeout,120,0,0,
+birkhoff/birkhoff-12.latte,timeout,120,0,0,
+birkhoff/birkhoff-4.latte,ok,0.349,152849,384,
+birkhoff/birkhoff-6.latte,timeout,120,0,0,
+birkhoff/birkhoff-8.latte,timeout,120,0,0,
+birkhoff/birkhoff-9.latte,timeout,120,0,0,
+cuww1,timeout,20,0,0,
+magic6x6,timeout,20,0,0,
+birkhoff/birkhoff-10.latte,timeout,20,0,0,
+birkhoff/birkhoff-11.latte,timeout,20,0,0,
+birkhoff/birkhoff-12.latte,timeout,20,0,0,
+birkhoff/birkhoff-6.latte,timeout,20,0,0,
+birkhoff/birkhoff-8.latte,timeout,20,0,0,
+birkhoff/birkhoff-9.latte,timeout,20,0,0,
+ccp/ccp_5.ine,timeout,20,0,0,
+ccp/ccp_6.ine,timeout,20,0,0,
+ccp/ccp_7.ine,timeout,20,0,0,
+crossCyclic/cc_8_10.ine,failed,0.251,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 70 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+crossCyclic/cc_8_11.ine,failed,0.497,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 88 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+crossCyclic/cc_8_5.ine,ok,0.022,6154,25,
+crossCyclic/cc_8_6.ine,ok,0.479,1067993,324,
+crossCyclic/cc_8_7.ine,failed,0.04,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 28 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+crossCyclic/cc_8_8.ine,failed,0.057,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 40 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+crossCyclic/cc_8_9.ine,failed,0.159,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 54 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+cubes/cube-4-3.5.latte,ok,0.016,845,16,
+cubes/cube_10.ine,ok,0.233,199677,1024,
+cubes/cube_11.ine,ok,0.68,442365,2048,
+cubes/cube_12.ine,ok,2.09,970749,4096,
+cubes/cube_13.ine,ok,9.368,2113533,8192,
+cubes/cube_14.ine,timeout,20,0,0,
+cubes/cube_2.ine,ok,0.01,169,4,
+cubes/cube_3.ine,ok,0.01,493,8,
+cubes/cube_4.ine,ok,0.011,1293,16,
+cubes/cube_5.ine,ok,0.013,3197,32,
+cubes/cube_6.ine,ok,0.02,7613,64,
+cubes/cube_7.ine,ok,0.029,17661,128,
+cubes/cube_8.ine,ok,0.061,40189,256,
+cubes/cube_9.ine,ok,0.13,90109,512,
+deloera/6e.latte,failed,18.312,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    22    23        70     63     36 | (Iter, Row, #Total, #Curr, #Feas)=    23    20       219    189     92 | (Iter, Row, #Total, #Curr, #Feas)=    24     1       625    498    498 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+deloera/7h.latte,timeout,20,0,0,
+deloera/C11.latte,ok,4.242,22019,11,
+deloera/C12.latte,ok,5.578,29159,12,
+haus/e1-after-intersection.ine,failed,0.289,0,0,"Dualizing all cones...All cones are now dualized. | Time for dualizing general cones: 0 sec | Computing multivariate generating function | Triangulating cone... done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+haus/e2-after-intersection.ine,failed,0.383,0,0,"Dualizing all cones...All cones are now dualized. | Time for dualizing general cones: 0 sec | Computing multivariate generating function | Triangulating cone... done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+haus/e3-after-intersection.ine,failed,0.252,0,0,"Computing multivariate generating function | Triangulating cone... size = 8 x 9 | Number Type = rational | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+haus/e4-after-intersection.ine,failed,0.008,0,0,"Available from http://www.math.ucdavis.edu/~latte/ |  | Invocation: latte-count --multivariate-generating-function --no-decomposition --cdd /tmp/tmp6a1nj2gu/e4-after-intersection.ine  | Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | Parse error in CDD-style input file /tmp/tmp6a1nj2gu/e4-after-intersection.ine"
+haus/e4.ine,failed,0.004,0,0,"Invocation: latte-count --multivariate-generating-function --no-decomposition --cdd /tmp/tmpkwm_jwyh/e4.ine  | Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 40 x 20 | Number Type = integer | Parse error in CDD-style input file /tmp/tmpkwm_jwyh/e4.ine"
+haus/e5-after-intersection.ine,failed,0.005,0,0,"Available from http://www.math.ucdavis.edu/~latte/ |  | Invocation: latte-count --multivariate-generating-function --no-decomposition --cdd /tmp/tmp86slxed9/e5-after-intersection.ine  | Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | Parse error in CDD-style input file /tmp/tmp86slxed9/e5-after-intersection.ine"
+hickerson/hickerson-10,ok,0.073,395190,6,
+hickerson/hickerson-11,timeout,20,0,0,
+hickerson/hickerson-12,ok,0.073,481660,7,
+hickerson/hickerson-13,timeout,20,0,0,
+hickerson/hickerson-14,timeout,20,0,0,
+hickerson/hickerson-15,timeout,20,0,0,
+hickerson/hickerson-16,timeout,20,0,0,
+hickerson/hickerson-17,timeout,20,0,0,
+hickerson/hickerson-18,timeout,20,0,0,
+hickerson/hickerson-19,timeout,20,0,0,
+hickerson/hickerson-20,timeout,20,0,0,
+hickerson/hickerson-24,timeout,20,0,0,
+hickerson/hickerson-28,timeout,20,0,0,
+hickerson/hickerson-32,timeout,20,0,0,
+hickerson/hickerson-36,timeout,20,0,0,
+hickerson/hickerson-7,ok,0.017,27183,4,
+hickerson/hickerson-8,ok,0.02,14774,5,
+hickerson/hickerson-9,ok,0.019,11758,5,
+kahle/K4.latte,failed,1.3,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    57     7       181     16     16 | done. | Reading .ext file... |  | readCddExtFile:: Given polyhedron is unbounded!!!(2)"
+kahle/join.latte,timeout,20,0,0,
+kahle/other.latte,failed,8.148,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    85    26       624     32     32 | done. | Reading .ext file... |  | readCddExtFile:: Given polyhedron is unbounded!!!(2)"
+matroid/Billera1.lat,ok,0.239,25045,182,
+matroid/Billera2.lat,ok,0.202,20681,151,
+matroid/Speyer1.lat,ok,0.498,104313,612,
+matroid/Speyer2.lat,failed,0.053,0,0,"(Iter, Row, #Total, #Curr, #Feas)=     8     2        17     15     10 | (Iter, Row, #Total, #Curr, #Feas)=     9     9        27     22     17 | (Iter, Row, #Total, #Curr, #Feas)=    10     6        39     29     29 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+matroid/haws.oxleybasis.txt.l1.lat,ok,0.046,861,12,
+matroid/haws.oxleybasis.txt.l10.lat,ok,0.252,27729,198,
+matroid/haws.oxleybasis.txt.l11.lat,ok,0.258,39286,271,
+matroid/haws.oxleybasis.txt.l12.lat,ok,0.233,25747,185,
+matroid/haws.oxleybasis.txt.l13.lat,ok,0.226,34453,244,
+matroid/haws.oxleybasis.txt.l14.lat,ok,0.218,23779,173,
+matroid/haws.oxleybasis.txt.l15.lat,ok,0.219,32210,227,
+matroid/haws.oxleybasis.txt.l16.lat,failed,0.287,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    10     3        38     28     15 | (Iter, Row, #Total, #Curr, #Feas)=    11    10        67     44     38 | (Iter, Row, #Total, #Curr, #Feas)=    12     8        84     55     55 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+matroid/haws.oxleybasis.txt.l17.lat,ok,0.709,108949,658,
+matroid/haws.oxleybasis.txt.l18.lat,ok,0.652,105043,631,
+matroid/haws.oxleybasis.txt.l19.lat,ok,0.665,93311,583,
+matroid/haws.oxleybasis.txt.l2.lat,ok,0.061,2090,23,
+matroid/haws.oxleybasis.txt.l20.ext.lat,failed,0.308,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    60     1       144     28     28 | done. | Reading .ext file... |  | readCddExtFile:: Given polyhedron is unbounded!!!(2)"
+matroid/haws.oxleybasis.txt.l20.lat,ok,0.615,96811,593,
+matroid/haws.oxleybasis.txt.l21.lat,ok,0.528,108221,640,
+matroid/haws.oxleybasis.txt.l22.lat,ok,0.464,68385,426,
+matroid/haws.oxleybasis.txt.l23.lat,ok,0.621,114805,677,
+matroid/haws.oxleybasis.txt.l24.lat,ok,0.503,74041,458,
+matroid/haws.oxleybasis.txt.l25.lat,ok,0.548,75849,474,
+matroid/haws.oxleybasis.txt.l26.lat,ok,0.495,91131,557,
+matroid/haws.oxleybasis.txt.l27.lat,ok,0.562,86839,539,
+matroid/haws.oxleybasis.txt.l28.lat,ok,0.483,104030,612,
+matroid/haws.oxleybasis.txt.l29.lat,ok,0.472,93941,568,
+matroid/haws.oxleybasis.txt.l3.lat,ok,0.06,2589,27,
+matroid/haws.oxleybasis.txt.l30.lat,ok,1.431,315836,1653,
+matroid/haws.oxleybasis.txt.l31.lat,ok,1.539,420848,2179,
+matroid/haws.oxleybasis.txt.l32.lat,ok,0.836,92697,525,
+matroid/haws.oxleybasis.txt.l33.lat,ok,0.696,78393,453,
+matroid/haws.oxleybasis.txt.l34.lat,ok,0.686,73989,426,
+matroid/haws.oxleybasis.txt.l35.lat,ok,0.668,74611,427,
+matroid/haws.oxleybasis.txt.l36.lat,ok,0.755,88077,495,
+matroid/haws.oxleybasis.txt.l4.lat,ok,0.112,9837,84,
+matroid/haws.oxleybasis.txt.l5.lat,ok,0.111,9207,78,
+matroid/haws.oxleybasis.txt.l6.lat,ok,0.114,8397,72,
+matroid/haws.oxleybasis.txt.l7.lat,ok,0.113,7587,66,
+matroid/haws.oxleybasis.txt.l8.lat,ok,0.114,6897,60,
+matroid/haws.oxleybasis.txt.l9.lat,ok,0.118,8277,72,
+mcallister/HivePolytopeImpossible,timeout,20,0,0,
+mcallister/HivePolytopeMinutes1,failed,3.393,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 4 5 6 7 8 10 11  | (Iter, Row, #Total, #Curr, #Feas)=    11     9        25     20     20 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+mcallister/HivePolytopeMinutes2,failed,5.962,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 4 5 6 8 9 10 11 12  | (Iter, Row, #Total, #Curr, #Feas)=    12     7        17     15     15 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+mcallister/HivePolytopeMinutes3,failed,4.032,0,0,"(Initially added rows ) = 1 2 3 4 5 6 7 8 9 11 13  | (Iter, Row, #Total, #Curr, #Feas)=    12    10        36     31     18 | (Iter, Row, #Total, #Curr, #Feas)=    13    12        62     44     44 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+mcallister/HivePolytopeMinutes4,failed,0.016,0,0, | Invocation: latte-count --multivariate-generating-function --no-decomposition /tmp/tmp1_qugfvx/HivePolytopeMinutes4  | Checking whether the input polytope is empty or not...size = 83 x 29 | Number Type = rational | Empty polytope or unbounded polytope!
+mcallister/HivePolytopeMinutes5,failed,6.93,0,0,"(Initially added rows ) = 1 2 3 4 5 6 7 9 10 11 13 14 15 16 17  | (Iter, Row, #Total, #Curr, #Feas)=    16    12        21     19     14 | (Iter, Row, #Total, #Curr, #Feas)=    17     8        61     54     54 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+mcallister/HivePolytopeSeconds,failed,0.68,0,0,"Number Type = rational | (Initially added rows ) = 1 3 4 5 6 7 8  | (Iter, Row, #Total, #Curr, #Feas)=     8     2        15     13     13 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+metric/Fm_4.ine,ok,0.022,35541,7,
+metric/Fm_5.ine,timeout,20,0,0,
+metric/Fm_6.ine,failed,0.686,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 59 x 16 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+rh/rh_10_20.ine,failed,2.071,0,0,All cones are now dualized. | Time for dualizing general cones: 0.03 sec | Computing multivariate generating function | Triangulating cone... done. | Implementation restriction hit:  Smith normal form has entries larger than INT_MAX
+rh/rh_10_25.ine,timeout,20,0,0,
+rh/rh_10_30.ine,timeout,20,0,0,
+rh/rh_8_20.ine,failed,0.489,0,0,All cones are now dualized. | Time for dualizing general cones: 0.01 sec | Computing multivariate generating function | Triangulating cone... done. | Implementation restriction hit:  Smith normal form has entries larger than INT_MAX
+rh/rh_8_25.ine,failed,1.652,0,0,All cones are now dualized. | Time for dualizing general cones: 0.03 sec | Computing multivariate generating function | Triangulating cone... done. | Implementation restriction hit:  Smith normal form has entries larger than INT_MAX
+rh/rh_8_30.ine,failed,6.681,0,0,All cones are now dualized. | Time for dualizing general cones: 0.07 sec | Computing multivariate generating function | Triangulating cone... done. | Implementation restriction hit:  Smith normal form has entries larger than INT_MAX
+rv/rv_10_12.ine,failed,2.79,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 35 x 11 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+rv/rv_10_13.ine,timeout,20,0,0,
+rv/rv_10_14.ine,timeout,20,0,0,
+rv/rv_8_10.ine,failed,0.587,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 24 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+rv/rv_8_11.ine,failed,6.93,0,0,"Warning: Not performing check for empty polytope, because it is unimplemented for the CDD-style input format.  | size = 54 x 9 | Number Type = rational | Removing redundant inequalities and finding hidden equalities using cddlib...done.  | latte-count: latte_gmp.cpp:76: NTL::ZZ convert_mpq_to_ZZ(__mpq_struct*): Assertion `elt.get_den() == 1' failed."
+rv/rv_8_12.ine,timeout,20,0,0,
+rv/rv_8_13.ine,timeout,20,0,0,
+rv/rv_8_14.ine,timeout,20,0,0,
+rv/rv_8_20.ine,timeout,20,0,0,
+rv/rv_8_30.ine,timeout,20,0,0,
+van-herick/k-flow-3,timeout,20,0,0,
+van-herick/k-flow-4,timeout,20,0,0,
+van-herick/k-flow-5,timeout,20,0,0,
+van-herick/k-flow-6,timeout,20,0,0,
+yoshida/24_cell_latte,ok,0.173,10855,96,
+yoshida/3x3x3_semi_1.equ,failed,1.623,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 4 5 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     6        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_10.equ,failed,1.41,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_11.equ,failed,1.975,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_12.equ,failed,1.492,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_13.equ,failed,1.732,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_14.equ,failed,0.987,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_15.equ,failed,0.971,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_16.equ,failed,1.012,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_17.equ,failed,0.977,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_18.equ,failed,1.024,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_2.equ,failed,0.964,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_3.equ,failed,0.963,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_4.equ,failed,1.007,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_5.equ,failed,1.023,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_6.equ,failed,0.963,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_7.equ,failed,0.968,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_8.equ,failed,0.96,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x3_semi_9.equ,failed,0.96,0,0,"Number Type = rational | (Initially added rows ) = 1 2 3 5 6 7 8 9 10  | (Iter, Row, #Total, #Curr, #Feas)=    10     4        15     12     12 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/3x3x4_1.equ,failed,19.73,0,0,"(Iter, Row, #Total, #Curr, #Feas)=    16    16        94     72     67 | (Iter, Row, #Total, #Curr, #Feas)=    17    17       154    131    105 | (Iter, Row, #Total, #Curr, #Feas)=    18    14       254    205    205 | done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/4flow_1.equ,ok,0.017,1026,8,
+yoshida/4flow_2.equ,ok,0.016,1026,8,
+yoshida/4flow_3.equ,ok,0.017,1024,8,
+yoshida/4x4Table1,ok,0.114,67993,248,
+yoshida/4x4Table10,ok,0.18,107969,384,
+yoshida/4x4Table11,ok,0.342,152849,384,
+yoshida/4x4Table2,ok,0.129,95747,384,
+yoshida/4x4Table3,ok,0.118,88929,384,
+yoshida/4x4Table4,ok,0.114,104546,360,
+yoshida/4x4Table5,ok,0.123,100205,384,
+yoshida/4x4Table6,ok,0.137,104282,384,
+yoshida/4x4Table7,ok,0.146,97849,384,
+yoshida/4x4Table8,ok,0.119,83686,320,
+yoshida/4x4Table9,ok,0.118,102481,384,
+yoshida/4x5_1,ok,0.427,309759,976,
+yoshida/4x5_2,ok,0.392,278569,912,
+yoshida/4x5_3,ok,0.39,278569,912,
+yoshida/5flow_1.equ,ok,0.033,9475,40,
+yoshida/5flow_2.equ,ok,0.032,9463,40,
+yoshida/5flow_3.equ,ok,0.031,9441,40,
+yoshida/HD1,ok,0.014,27183,4,
+yoshida/HD10,timeout,20,0,0,
+yoshida/HD11,timeout,20,0,0,
+yoshida/HD12,timeout,20,0,0,
+yoshida/HD13,timeout,20,0,0,
+yoshida/HD14,timeout,20,0,0,
+yoshida/HD15,timeout,20,0,0,
+yoshida/HD16,timeout,20,0,0,
+yoshida/HD17,timeout,20,0,0,
+yoshida/HD18,timeout,20,0,0,
+yoshida/HD2,ok,0.017,14774,5,
+yoshida/HD3,ok,0.018,11758,5,
+yoshida/HD4,ok,0.046,395190,6,
+yoshida/HD5,timeout,20,0,0,
+yoshida/HD6,ok,0.067,481660,7,
+yoshida/HD7,timeout,20,0,0,
+yoshida/HD8,timeout,20,0,0,
+yoshida/HD9,timeout,20,0,0,
+yoshida/aardallenstra.equ,failed,0.028,0,0,"Time for dualizing general cones: 0 sec | Computing multivariate generating function | Triangulating cone... done. | Triangulating cone... done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/cube,ok,0.017,457,8,
+yoshida/cube2,ok,0.016,375,8,
+yoshida/cuww1_1.equ,timeout,20,0,0,
+yoshida/cuww2_1.equ,timeout,20,0,0,
+yoshida/cuww3_1.equ,timeout,20,0,0,
+yoshida/cuww4_1.equ,timeout,20,0,0,
+yoshida/cuww5_1.equ,timeout,20,0,0,
+yoshida/dean1,ok,0.014,2081,4,
+yoshida/dean2,timeout,20,0,0,
+yoshida/dean3,timeout,20,0,0,
+yoshida/digraph4_1.equ,ok,0.019,881,8,
+yoshida/digraph4_10.equ,ok,0.016,987,8,
+yoshida/digraph4_2.equ,ok,0.018,661,6,
+yoshida/digraph4_3.equ,ok,0.018,662,6,
+yoshida/digraph4_4.equ,ok,0.018,706,6,
+yoshida/digraph4_5.equ,ok,0.017,958,8,
+yoshida/digraph4_6.equ,ok,0.017,958,8,
+yoshida/digraph4_7.equ,ok,0.017,714,6,
+yoshida/digraph4_8.equ,ok,0.017,979,8,
+yoshida/digraph4_9.equ,ok,0.018,732,6,
+yoshida/digraph5_1.equ,ok,0.031,6807,32,
+yoshida/digraph5_10.equ,ok,0.028,7291,32,
+yoshida/digraph5_2.equ,ok,0.03,7831,36,
+yoshida/digraph5_3.equ,ok,0.034,7871,36,
+yoshida/digraph5_4.equ,ok,0.027,5429,24,
+yoshida/digraph5_5.equ,ok,0.035,9175,40,
+yoshida/digraph5_6.equ,ok,0.033,7299,32,
+yoshida/digraph5_7.equ,ok,0.03,5441,24,
+yoshida/digraph5_8.equ,ok,0.031,7273,32,
+yoshida/digraph5_9.equ,ok,0.03,5417,24,
+yoshida/hyp_simp_4_1.equ,ok,0.015,265,4,
+yoshida/hyp_simp_4_2.equ,ok,0.047,861,12,
+yoshida/hyp_simp_4_3.equ,ok,0.016,305,4,
+yoshida/hyp_simp_5_1.equ,ok,0.018,427,5,
+yoshida/hyp_simp_5_2.equ,ok,0.068,1908,21,
+yoshida/hyp_simp_5_3.equ,ok,0.07,2205,23,
+yoshida/hyp_simp_5_4.equ,ok,0.017,502,5,
+yoshida/hyp_simp_6_1.equ,ok,0.012,627,6,
+yoshida/hyp_simp_6_2.equ,ok,0.099,3957,36,
+yoshida/hyp_simp_6_3.equ,ok,0.121,6897,60,
+yoshida/hyp_simp_6_4.equ,ok,0.098,4557,38,
+yoshida/hyp_simp_6_5.equ,ok,0.019,747,6,
+yoshida/hyp_simp_7_1.equ,ok,0.021,865,7,
+yoshida/hyp_simp_7_2.equ,ok,0.14,7350,57,
+yoshida/hyp_simp_7_3.equ,ok,0.241,15675,117,
+yoshida/hyp_simp_7_4.equ,ok,0.237,16121,116,
+yoshida/hyp_simp_7_5.equ,ok,0.119,6045,42,
+yoshida/hyp_simp_7_6.equ,ok,0.026,1040,7,
+yoshida/knapsack1.equ,failed,0.024,0,0,"Time for dualizing general cones: 0 sec | Computing multivariate generating function | Triangulating cone... done. | Triangulating cone... done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/knapsack2.equ,ok,0.025,1837,10,
+yoshida/knapsackbaby1.equ,failed,0.015,0,0,"Time for dualizing general cones: 0 sec | Computing multivariate generating function | Triangulating cone... done. | Triangulating cone... done. | latte-count: ProjectUp.cpp:126: listCone* ProjectUp2(listCone*, int&, int&, NTL::mat_ZZ, NTL::vec_ZZ): Assertion `current_cone->latticePoints->rest == NULL' failed."
+yoshida/knapsackbaby2.equ,ok,0.015,64,2,
+yoshida/mountExample1,ok,0.102,35815,222,
+yoshida/mountExample2,ok,2.572,622210,1848,
+yoshida/mountExample3,ok,13.825,3227590,6896,
+yoshida/mountExample4,ok,17.248,3503981,7299,
+yoshida/mountExample5,timeout,20,0,0,
+yoshida/prob10_1.equ,timeout,20,0,0,
+yoshida/prob1_1.equ,timeout,20,0,0,
+yoshida/prob2_1.equ,timeout,20,0,0,
+yoshida/prob3_1.equ,timeout,20,0,0,
+yoshida/prob4_1.equ,timeout,20,0,0,
+yoshida/prob5_1.equ,timeout,20,0,0,
+yoshida/prob6_1.equ,timeout,20,0,0,
+yoshida/prob7_1.equ,timeout,20,0,0,
+yoshida/test4x4_1,ok,0.127,102897,384,
+yoshida/test4x4_2,ok,0.128,110383,384,
+yoshida/test4x4_3,ok,0.119,100757,384,
+yoshida/tru_cube_latte,ok,0.022,1491,24,
+yoshida/tru_simplex_latte,ok,0.018,951,12,

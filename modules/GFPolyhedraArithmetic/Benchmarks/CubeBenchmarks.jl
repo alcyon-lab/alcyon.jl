@@ -48,7 +48,7 @@ lattice points. Returns a long-format `DataFrame` with columns
 long as the matching `.rat` files exist in `instances_dir`.
 """
 function run_cube_benchmarks(dims; zero_=4,
-    instances_dir=joinpath(@__DIR__, "instances", "cubes"))
+    instances_dir=joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes"))
     rows = NamedTuple[]
     for d in dims
             println("Running cube benchmarks for dimension $d...")

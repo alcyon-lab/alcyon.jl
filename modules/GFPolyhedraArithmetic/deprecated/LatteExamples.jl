@@ -84,7 +84,7 @@ function latte_hpolytope(path::AbstractString, bbox::Vector{Tuple{Int,Int}}; nam
     return (; honest, nvars, exponents=pts, coeffs=ones(Int, length(pts)), name)
 end
 
-const LATTE_EXAMPLES_DIR = joinpath(@__DIR__, "latte_examples")
+const LATTE_EXAMPLES_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "deprecated", "latte_examples")
 
 # name, file (relative to latte_examples/), whether it needs `latte-count
 # --cdd`, and its bounding box (found offline via LP / by inspection, see
