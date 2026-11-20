@@ -21,7 +21,8 @@ module Curves
 
 using Printf
 import ...Algebra.Polynomials as Polynomials
-using ...Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients,
+using ...Algebra: QQRat
+using ...Algebra.Polynomials: MPoly, UPoly, polyvar, vars, degree, coeff, coefficients,
     lcoeff, subs, resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate,
     univariate, multivariate, squarefree_factorization, primitive_part, leading_coefficient, mgcd
 using ...Algebra.Polynomials.RootIsolation: solve_1, solve_h_2

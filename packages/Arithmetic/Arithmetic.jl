@@ -33,9 +33,10 @@ const AA = AbstractAlgebra
 import Polynomials as PolynomialsJL        # the Polynomials.jl package (ContinuedFraction(::Polynomial))
 using ..Algebra.Polynomials
 import ..Algebra.Polynomials
-using ..Algebra.Polynomials: MPoly, UPoly, QQRat, evaluate
+using ..Algebra.Polynomials: MPoly, UPoly, evaluate
+using ..Algebra: QQRat                      # the exact rationals (packages/Algebra/symbols.jl)
 
-export QQRat
+export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates
 export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector,
        serializeVector, signCount

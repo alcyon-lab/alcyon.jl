@@ -20,7 +20,8 @@ re-exported from `alcyon.Algebra.Polynomials` (polynomials, `PRS`),
 """
 module SLV
 
-using ..Polynomials: QQRat, MPoly, UPoly, polyvar, polyvars, vars, degree, ldegree, coeff, coefficients,
+using ...Algebra: QQRat
+using ..Polynomials: MPoly, UPoly, polyvar, polyvars, vars, degree, ldegree, coeff, coefficients,
     from_coefficients, lcoeff, subs, evaluate, derivative, resultant, prem, rem_exact, divide_exact,
     divides, numer, isconstant, constant_value, sylvester_matrix, subresultant, PRS, content,
     primitive_part, univariate, multivariate

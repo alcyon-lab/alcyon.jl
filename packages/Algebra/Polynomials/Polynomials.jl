@@ -56,7 +56,7 @@ import LinearAlgebra: normalize          # extended for polynomials (multivariat
 using Printf
 
 const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
-import ..Algebra: backend
+import ..Algebra: backend, QQRat     # QQRat: packages/Algebra/symbols.jl
 
 export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
        PolynomialRing, polynomial_ring, polyvar, polyvars, gens

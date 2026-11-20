@@ -9,8 +9,13 @@
 # both alcyon.Algebra and Nemo has no ambiguous names, alcyon's `ZZ` and `QQ` are public but not
 # exported (NN, RR, CC do not clash and are exported): write `Algebra.ZZ`, or
 # `using alcyon.Algebra: ZZ, QQ` when Nemo is not used in the same scope.
+#
+# QQRat (= Rational{BigInt}, the Julia type of the exact rationals, i.e. of the values of QQ)
+# was defined in packages/Algebra/Polynomials/rings.jl (consolidation step 2) and is defined
+# here, beside QQ, since the reorganization by concept (it is a number type, not a polynomial
+# concept). It does not clash with Nemo and is exported.
 
-export NN, RR, CC
+export NN, RR, CC, QQRat
 public ZZ, QQ
 
 """
@@ -35,6 +40,15 @@ The rational numbers: a type tag and a thin wrapper of `Nemo.QQ` (`QQ(1//2)`, `o
 `backend(QQ) === Nemo.QQ`, `Field(QQ)`). Public, not exported, like [`ZZ`](@ref).
 """
 abstract type QQ <: AbstractField end
+"""
+    QQRat
+
+`Rational{BigInt}`, the Julia type of the exact rational numbers: the concrete values of
+[`QQ`](@ref) (whose backend is `Nemo.QQ`; `backend(QQRat) === Nemo.QQ`). The coefficients of
+alcyon's polynomials over QQ, the endpoints of isolating intervals and the rationals of
+alcyon.Arithmetic are `QQRat`s.
+"""
+const QQRat = Rational{BigInt}
 """
     RR
 

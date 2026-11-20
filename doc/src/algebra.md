@@ -12,7 +12,7 @@ the polynomial types.
 | File / folder | Contents |
 |---|---|
 | `structures.jl` | [`Operation`](@ref) (with properties `Associative`, `Commutative`, `HasInverses`; `is(op, P)`), `OperationError`, [`Semigroup`](@ref), [`Monoid`](@ref), [`Group`](@ref), [`Neutral`](@ref), [`Ring`](@ref), [`Field`](@ref) and their abstract types |
-| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`) |
+| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
 | `backends.jl` | delegation to Nemo / AbstractAlgebra: `backend`, `Ring(R)`, `Field(F)`, `ZZ(3)`, `zero(QQ)`, `characteristic`, `elem_type` |
 | `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below) |
 | `Polynomials/` | [`alcyon.Algebra.Polynomials`](polynomials.md): the polynomial types of alcyon, sparse interpolation, and [`RootIsolation`](rootisolation.md) |

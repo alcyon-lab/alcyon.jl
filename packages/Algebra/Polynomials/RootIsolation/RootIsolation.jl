@@ -36,7 +36,8 @@ module RootIsolation
 using Printf
 import Polynomials as PolynomialsJL
 using ..Polynomials
-using ..Polynomials: QQRat, MPoly, UPoly, PRS
+using ..Polynomials: MPoly, UPoly, PRS
+using ...Algebra: QQRat
 using ....Arithmetic
 using ....Arithmetic: _uprim, _msort, compare_by_refinement_only
 
