@@ -1,0 +1,216 @@
+# Geometry
+
+```@meta
+CurrentModule = alcyon.Geometry
+```
+
+`alcyon.Geometry` (`packages/Geometry/`) holds the polyhedral geometry of alcyon: points,
+vertices, polyhedral cones, polyhedra and polytopes (on a Polyhedra.jl backend), fans, Minkowski
+decompositions and chamber complexes. Curves are the nested module
+[`alcyon.Geometry.Curves`](curves.md).
+
+| File / folder | Contents |
+|---|---|
+| `points.jl`, `lines.jl`, `vertices.jl` | [`Point`](@ref), [`Line`](@ref), [`Vertex`](@ref) (were `Point.jl`, `Line.jl`, `Vertex.jl` until consolidation step 5) |
+| `abstract_polyhedra.jl` | [`AbstractPolyhedron`](@ref), the root of the polyhedra hierarchy (was `AbstractPolyhedron.jl`) |
+| `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`ComputeRationalFunction`](@ref), [`ComputeRationalFunctionStr`](@ref) (compatibility wrappers giving POGA's outputs), [`substitute_cone`](@ref) |
+| `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; helpers on Polyhedra.jl cones (from MinkowskiDecomposition) |
+| `polyhedra.jl` | [`Polyhedron`](@ref), [`Polytope`](@ref) (`AbstractPolytope`): construction from H/V, lazy conversion, [`vertices`](@ref), [`rays`](@ref), [`lines`](@ref), [`inequalities`](@ref), [`equations`](@ref), `hrepresentation`, [`vrepresentation`](@ref), `dim`, [`ambient_dimension`](@ref), [`isbounded`](@ref), `ispointed`, `isempty`, [`facets`](@ref), [`nfacets`](@ref), `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, [`translate`](@ref), dilation `λ * P`, [`backend`](@ref), [`library`](@ref); `Polyhedron(cone)`, `PolyhedralCone(P)` |
+| `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)` |
+| `fans.jl` | [`AbstractPolyhedralComplex`](@ref), [`PolyhedralFan`](@ref), [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
+| `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
+| `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |
+| `Curves/` | nested module [`alcyon.Geometry.Curves`](curves.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
+| `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
+| `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `LICENSE` (GPL-3.0), `docs/` (the standalone Documenter config, not adapted), `report/`, `presentations/` |
+| `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own tests), see below |
+| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
+| `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
+
+Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski
+decompositions; SVG output, GLMakie figures) is [`alcyon.Visualization`](visualization.md)
+(`packages/Visualization`, consolidation step 5); İsmail Tapan's GLMakie GUI of the Minkowski
+decomposition is `packages/Visualization/scripts/minkowski_decomposition_gui.jl`.
+
+`alcyon.Geometry.GFPolyhedraArithmetic` is, since consolidation step 4, a deprecated alias module
+of GFPolyhedraArithmetic, whose code moved to [`alcyon.Combinatorics`](combinatorics.md) and
+[`alcyon.Algebra.Polynomials`](polynomials.md) (sparse interpolation); it is bound here by
+`src/alcyon.jl`. `alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module that
+re-exports the old API of the MinkowskiDecomposition package (`CalculateSummands`,
+`ChamberComplex`, `VisualizeDecomposition`, `BuildPolyhedraPolytope`, `DefaultLib`, ...).
+`alcyon.Geometry.PTOPO` is the deprecated alias module of the PTOPO port (now `Curves/`, and
+`alcyon.Visualization` for `draw`, `draw_svg`).
+
+## Cones
+
+A `PolyhedralCone{T}` is `{apex + Σ λ_j rays[j] : λ_j ≥ 0, λ_j > 0 if openness[j]}` with a
+sign; its rays are kept primitive and sorted (canonical form), so `==` and `hash` compare
+cones by content. The entries may be numbers, `alcyon.Symbolic.Value` (a symbolic apex, as in
+the MacMahon lifting with an objective) or Symbolics.jl `Num`. The H-representation
+`{x : A x ≥ b}` (`e[i] == false`: strict) is optional and computed on demand: exactly for
+full-dimensional simplicial cones, with the Polyhedra.jl backend for the other closed cones.
+`alcyon.Polyhedra.Cone` is a deprecated alias of `PolyhedralCone`. The elimination of
+coordinates and the enumeration of fundamental parallelepipeds are the steps of Polyhedral
+Omega [DBLP:journals/corr/BreuerZ15](@cite) (see [Linear algebra](linearalgebra.md)).
+
+```julia
+using alcyon; G = alcyon.Geometry
+C = G.PolyhedralCone([[1, 0], [1, 2]], [0, 0])
+G.issimplicial(C), G.dim(C), [1, 1] in C
+G.EnumerateFundamentalParallelepiped(C)       # the 2 lattice points of the parallelepiped
+G.generating_function(C)                      # a RationalGeneratingFunction
+```
+
+## Polyhedra and polytopes
+
+Design ("own types, Polyhedra.jl backend"): `Polyhedron{T}` and `Polytope{T}` store the
+H-representation `{x : A x ≤ b, C x = d}` and/or the V-representation
+`conv(vertices) + cone(rays) + span(lines)` as plain matrices and vectors, with `T =
+Rational{BigInt}` for integer / rational data and `Float64` for floating-point data. The
+missing representation is computed on first use by a Polyhedra.jl polyhedron of the library
+`lib` and cached; computed representations are irredundant (implicit equations detected).
+The library is selectable per object: `CDDLib.Library(:exact)` (`DefaultLib`) by default,
+e.g. `CDDLib.Library(:float)` or `LRSLib.Library()` instead.
+
+```julia
+using alcyon; G = alcyon.Geometry
+sq = G.Polytope([1 0; -1 0; 0 1; 0 -1], [1, 0, 1, 0])       # H; or G.Polytope([[0,0],[1,0],[0,1],[1,1]])
+G.vertices(sq), G.inequalities(sq), G.f_vector(sq)          # 4 vertices, (A, b), [4, 4]
+hexagon = sq + G.Polytope([[0, 0], [1, 1]])                  # Minkowski sum
+[1//2, 1//2] in sq, issubset(sq, hexagon), sq ∩ (sq + [1//2, 1//2])
+U = G.Polyhedron([[1, 0, 0]]; rays = [[1, 0, 0]], lines = [[0, 1, 0]])
+G.hrepresentation(U)                                         # (A, b, C, d): x ≥ 1, z = 0
+G.normal_fan(sq)                                             # 4 two-dimensional cones
+G.indecomposable_summands(hexagon)                           # 3 segments and 2 triangles
+G.Polytope(p::Polyhedra.Polyhedron); G.backend(sq)           # to / from Polyhedra.jl
+```
+
+`PolyhedralCone` fits in: `Polyhedron(cone)` is the closed cone as a polyhedron,
+`PolyhedralCone(P)` a polyhedron with one vertex as a cone, and both use the same backend.
+
+## Minkowski decomposition and chamber complex
+
+`CalculateSummands(A, b[, lib])` (İsmail Tapan) computes the Minkowski summands of the integral
+full-dimensional polytope `{x : A x ≤ b}` from the rays of its type cone `U(A)_b`; it takes
+matrices or a Polyhedra.jl polytope and returns Polyhedra.jl polytopes, or alcyon's `Polytope`
+(`CalculateSummands(P::Polytope)`). `minkowski_decomposition(P)` returns polytopes whose sum is
+P, `indecomposable_summands(P)` the indecomposable summands up to translation and dilation
+(square: 2 segments; hexagon: 3 segments and 2 triangles; triangle: itself),
+`isdecomposable(P)`. `ChamberComplex` / `chamber_complex` walk the chambers of the type cones
+in the space of right-hand sides b.
+
+This is the graduation project (Bitirme Projesi) of **İsmail Tapan**, supervised by Zafeirakis
+Zafeirakopoulos, Gebze Technical University, 2022–2023 (upstream
+https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0; [trailer video](https://www.youtube.com/watch?v=gtQhD3dtPXg)).
+Its report, presentations and the Documenter pages of the standalone package are kept in
+`packages/Geometry/MinkowskiDecomposition/` (the report's LaTeX uses the Gebze Technical
+University thesis template, © 2021 U. I. I. Derbashi, MIT License; the presentations the GTU
+beamer style of https://github.com/zafeirakopoulos/gtu-presentation, GPL-3.0). The report cites
+the EuroCG 2016 paper "On the space of Minkowski summands of a convex polytope" (Emiris,
+Karasoulou, Tzanaki, Zafeirakopoulos), which DBLP does not index, so it does not appear in the
+[References](references.md).
+
+```julia
+using alcyon
+using alcyon.Geometry.MinkowskiDecomposition      # old API, Polyhedra.jl polyhedra
+summands = CalculateSummands([1 0; -1 0; 0 1; 0 -1], [1, 0, 1, 0])   # optional lib, ignoreScaling
+
+G = alcyon.Geometry                                # on alcyon's Polytope
+hexagon = G.Polytope([[0, 0], [1, 0], [2, 1], [2, 2], [1, 2], [0, 1]])
+G.indecomposable_summands(hexagon)                 # 3 segments and 2 triangles
+sum(G.minkowski_decomposition(hexagon)) == hexagon
+G.isdecomposable(G.Polytope([[0, 0], [1, 0], [0, 1]]))   # false
+G.chamber_complex(hexagon)
+```
+
+`CalculateSummands` returns the summands given by the rays of `U(A)_b`, scaled (least squares,
+`CalculateLambdas`) so that they sum to P together with point summands (translations);
+`ignoreScaling = true` returns the unscaled ray summands.
+
+Fixed in alcyon: every `CalculateSummands` call failed with `UndefKeywordError(:tol)` with
+Polyhedra.jl 0.9 (`GetEnclosingHyperPlaneIndices` called `Polyhedra.in(face, hyperplane)`
+without `tol`, which Polyhedra.jl needs when the coefficient types differ: Rational vertices,
+Int hyperplanes). Fixed in consolidation step 3 (the tolerance is passed).
+
+Where the code of the standalone package is now:
+
+| Was | Now |
+|---|---|
+| `src/MinkowskiDecompositionPolyhedra.jl`, `src/MinkowskiDecomposition.jl` | `packages/Geometry/minkowski_decomposition.jl` |
+| `src/ChamberComplex.jl` | `packages/Geometry/chamber_complex.jl` |
+| `src/Helpers.jl` | `packages/Geometry/polyhedra_backend.jl` (with the Polyhedra.jl backend of alcyon's polyhedra) |
+| `test/runtests.jl` | `packages/Geometry/test/minkowski_decomposition.jl` |
+| `gui.jl` | `packages/Visualization/scripts/minkowski_decomposition_gui.jl` |
+| `benchmarks.jl`, `benchmark.out` | `packages/Geometry/benchmarks/minkowski_decomposition.{jl,out}` |
+| `VisualizeDecomposition` method (GLMakie) | `ext/AlcyonGLMakieExt.jl` (loaded with `using GLMakie`) |
+| `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` |
+
+### Alternative implementation (XLVII-47)
+
+`packages/Geometry/alternatives/` holds an earlier, independent implementation of the Minkowski
+decomposition of polytopes and of the chamber complex, by **XLVII-47** (git name; email
+mucahitucer), from the `minkDecomp` branch of alcyon-lab (2022; commit "MinkDecomp imp. added -
+ChamberComplex impl. added").
+
+| File | Contents | Needs |
+|---|---|---|
+| `MinkowskiDecomposition.jl` | Minkowski decomposition via the cone U(A) (`createU`, ...) | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics, Bijections |
+| `MinDecompChamber.jl` | Minkowski decomposition via the chamber complex | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
+| `ChamberComplex.jl` | chamber complex of a matrix A (`ChamberComplex(A)`, `find_Is`, `CheckR`, `powerset_f`, `last`, `issubseth`, `issubsetv`) | Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
+| `test/runtests.jl` | tests of `ChamberComplex.jl` | its own environment, `test/Project.toml` (was `test/minkdecomp/` until consolidation step 5) |
+
+These files are **not loaded by alcyon**: `MinkowskiDecomposition.jl` and `MinDecompChamber.jl`
+start with `using Oscar` (and use the old Oscar / AbstractAlgebra API: `PolynomialRing`,
+`MatrixSpace`, `right_kernel`, `P.FACETS`, `cube(i).pm_polytope`); Oscar is not a dependency of
+alcyon. `ChamberComplex.jl` defines `Base.issubset` methods on Polyhedra.jl types (type piracy)
+and a function `last` that shadows `Base.last`; it also uses `AbstractAlgebra.MatrixSpace` and
+`right_kernel` (removed from current AbstractAlgebra) and calls `printf`, so `ChamberComplex(A)`
+fails (recorded as `@test_broken` in the tests). Its tests run sandboxed, in their own
+environment:
+
+```sh
+test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
+```
+
+History: the files were `src/MinkowskiDecomp/MinkowskiDecomposition.jl`,
+`src/MinkowskiDecomp/MinDecompChamber.jl` and `src/ChamberComplex/ChamberComplex.jl` (moved
+unchanged in consolidation step 3, 2026; `git log --follow` shows their history).
+
+## Credits
+
+- **İsmail Tapan**: `Ray`, the canonical cone, combinations of cones, elimination, fundamental
+  parallelepipeds, rational generating functions, substitution, from POGA
+  (https://github.com/ismltpn/POGA, MIT License) and its `symbolic.jl` branch (POGASymbolic).
+  POGA is the finished version of the Polyhedral Omega prototype of Zafeirakis
+  Zafeirakopoulos (2023).
+- **İsmail Tapan**: MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
+  GPL-3.0; graduation project at Gebze Technical University supervised by Zafeirakis
+  Zafeirakopoulos, 2022–2023): `minkowski_decomposition.jl`, `chamber_complex.jl`, the helpers
+  in `polyhedra_backend.jl`, the GUI, benchmarks and tests. These files are under the GPL-3.0
+  (`MinkowskiDecomposition/LICENSE`).
+- **Zafeirakis Zafeirakopoulos**: `Point`, `Line`, `Vertex`, alcyon's original `Cone` and
+  `Ray` (H-representation, cone properties, `flip!`), the `Polyhedron`, `Polytope`,
+  `PolyhedralFan` skeletons and `normal_fan` stub, `alcyon.Polyhedra`, 2021; docstrings by Sena
+  Erdoğan.
+- **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO, ported to
+  Julia in 2026: `Curves/` (parametric curve topology).
+- **XLVII-47** (email mucahitucer): the alternative implementation in `alternatives/`.
+- Reorganized in consolidation step 1 (2026): `cones.jl` merges the cone code of POGA,
+  POGASymbolic and alcyon (see its header and the "from ..." comments).
+- Reorganized in consolidation step 3 (2026): the Polyhedron / Polytope / fan content, the
+  Polyhedra.jl backend, MinkowskiDecomposition and PTOPO as topic files of alcyon.Geometry
+  (each file's header lists the origin of its code).
+- Consolidation step 5 (2026): the drawing (PTOPO's `draw`, `VisualizeDecomposition`, the GUI)
+  moved to `alcyon.Visualization`; `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`
+  renamed to lowercase topic files.
+
+## API
+
+```@docs
+Main.alcyon.Geometry
+```
+
+```@autodocs
+Modules = [Main.alcyon.Geometry]
+Filter = t -> !(t isa Module)
+```

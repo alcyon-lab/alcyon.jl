@@ -1,0 +1,121 @@
+# Citation
+
+```@meta
+CurrentModule = alcyon.Citation
+```
+
+`alcyon.Citation` (`packages/Citation/`) is a module to help you cite your code *inside* your
+code, by **Abdullah Küsgülü** (originally the `citation-project` branch of
+https://gitlab.com/alcyon-lab/alcyon.jl, 2021–2023). Currently it only uses DBLP as the
+citation source. It is loaded first by `src/alcyon.jl`, so that every subpackage can
+`using ..Citation: cite` and cite the papers it implements inside its functions; the
+documentation collects those citations on the [Citations by function](citations.md) page and in
+the [References](references.md).
+
+| File | Contents |
+|---|---|
+| `Citation.jl` | [`cite`](@ref), [`@enable_citations`](@ref) / [`@disable_citations`](@ref), [`resolve_queries`](@ref), [`export_citations`](@ref), [`cite_from_file`](@ref), [`replace_queries`](@ref); the DBLP lookups |
+| `sources.jl` | citations in Julia source files, by function: [`citations_in_file`](@ref), [`citations_in_directory`](@ref), [`SourceCitation`](@ref), [`citation_keys`](@ref), [`dblp_key`](@ref) (2026, for the documentation) |
+| `test/runtests.jl` | tests, offline (the DBLP calls are stubbed): `test/jl.sh --project=. packages/Citation/test/runtests.jl` |
+
+## Usage
+
+Citing a program written in Julia:
+
+```julia
+function f()
+    cite("zafeirakis polyhedral")
+    # Implementation
+end
+
+function g()
+    # Implementation
+
+    # Some part taken from a publication
+    cite("DBLP:journals/cacm/Kernighan73")
+
+    # Implementation ctd.
+end
+
+julia> using alcyon
+julia> using alcyon.Citation
+julia> @enable_citations
+julia> f()
+julia> g()
+julia> resolve_queries()
+# Export with
+julia> open("citations.bib", "w") do out export_citations(out) end
+# or
+julia> export_citations(stdout) # pipe somewhere
+```
+
+`cite` is a no-op until `@enable_citations` is run, so the calls cost nothing in normal use. A
+query (`"zafeirakis polyhedral"`) is resolved to a DBLP key by `resolve_queries` (interactively
+when DBLP returns several hits); a key (`"DBLP:journals/cacm/Kernighan73"`) is used as is.
+`replace_queries(file)` rewrites the queries of a file into keys.
+
+Citing a program written in any language by parsing the source code:
+
+```c
+/*file.c*/
+void f(){
+    /* cite("zafeirakis polyhedral") */
+    # Implementation
+}
+
+void g(){
+    # Implementation
+
+    # Some part taken from a publication
+    /* cite("DBLP:journals/cacm/Kernighan73") */
+
+    # Implementation ctd.
+}
+```
+
+```julia
+julia> using alcyon
+julia> using alcyon.Citation
+julia> @enable_citations
+julia> cite_from_file("file.c")
+julia> resolve_queries()
+# Export with
+julia> open("citations.bib", "w") do out export_citations(out) end
+# or
+julia> export_citations(stdout) # pipe somewhere
+```
+
+## Citations in the documentation
+
+The documentation build (`doc/make.jl`, `doc/citations.jl`) does not run the code: it parses
+every Julia file of `packages/` with [`citations_in_directory`](@ref) and associates each
+`cite("…")` call with its enclosing function and module (long and short function forms,
+functors, qualified names, nested modules). The DBLP keys found are kept in `doc/src/refs.bib`
+(committed; a missing key is fetched once, from DBLP's `.bib` export through
+`dblp_bib_record` or, when dblp.org does not serve programs, from DBLP's SPARQL endpoint), and
+DocumenterCitations renders them. Inside a docstring, `[DBLP:…](@cite)` refers to the same
+entries.
+
+```julia
+using alcyon.Citation
+cs = citations_in_directory("packages")      # every cite("…") call, with file, line, function, modules
+citation_keys(cs)                            # the distinct keys
+```
+
+## Credits
+
+- **Abdullah Küsgülü** (also as akusgulu): the module (parser, DBLP lookup, bib file
+  generation, CLI), 2021–2023. Three bugs were fixed at the merge (commit `badc784e`: the regex
+  boundary, every `cite` on a line, per-cite replacement).
+- `sources.jl` (the scanner for the documentation): 2026.
+
+## API
+
+```@docs
+Main.alcyon.Citation
+```
+
+```@autodocs
+Modules = [Main.alcyon.Citation]
+Filter = t -> !(t isa Module)
+```
