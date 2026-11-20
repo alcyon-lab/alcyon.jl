@@ -1,8 +1,10 @@
 # Tests for the Julia port of PTOPO (Maple) by Christina Katsamaki,
 # https://github.com/zafeirakopoulos/PTOPO.
 using Test
-using PTOPO
-using SLV
+# alcyon integration: test the in-tree subpackage through the alcyon module path
+using alcyon
+using alcyon.Geometry.PTOPO
+using alcyon.Algebra.Polynomials.SLV
 
 const t = polyvar(:t)
 

@@ -12,8 +12,9 @@ include(joinpath(@__DIR__, "..", "Code", "Functions.jl"))
 # own time budget is exceeded -- since time is monotonic in dimension for a
 # fixed method, that one crossing point is all we need to know where to stop.
 
-const INSTANCES_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes")
-const OUT_CSV = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cube_bench_results.csv")
+# alcyon integration: data lives in <repo>/data/GFPolyhedraArithmetic (4 levels up from here)
+const INSTANCES_DIR = joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes")
+const OUT_CSV = joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cube_bench_results.csv")
 const TIME_BUDGET = 60.0  # seconds; stop a method once a call exceeds this
 
 const METHODS = [

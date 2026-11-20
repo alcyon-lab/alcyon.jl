@@ -47,8 +47,9 @@ lattice points. Returns a long-format `DataFrame` with columns
 `@benchmark` run per (dim, method) pair. Reusable for any dimension range as
 long as the matching `.rat` files exist in `instances_dir`.
 """
+# alcyon integration: data lives in <repo>/data/GFPolyhedraArithmetic (4 levels up from here)
 function run_cube_benchmarks(dims; zero_=4,
-    instances_dir=joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes"))
+    instances_dir=joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "Benchmarks", "instances", "cubes"))
     rows = NamedTuple[]
     for d in dims
             println("Running cube benchmarks for dimension $d...")

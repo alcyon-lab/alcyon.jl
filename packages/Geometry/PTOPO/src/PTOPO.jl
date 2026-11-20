@@ -16,8 +16,9 @@ other functions.  Only plane curves are supported for the topology.
 module PTOPO
 
 using Printf
-using SLV
-using SLV: MPoly, QQ, RootOf, polyvar, vars, degree, coeff, coefficients, lcoeff, subs, resultant,
+# alcyon integration: use the in-tree SLV (alcyon.Algebra.Polynomials.SLV), not the package SLV
+using ...Algebra.Polynomials.SLV
+using ...Algebra.Polynomials.SLV: MPoly, QQ, RootOf, polyvar, vars, degree, coeff, coefficients, lcoeff, subs, resultant,
            prem, divide_exact, numer, isconstant, constant_value, solve_1, solve_h_2, compare,
            is_equal, is_in_list, sign_at_1, compute_rational_in_between, get_midpoint,
            get_approximation, UPoly, to_dense, from_dense, ugcd, usqfree, udeg, primpart_int

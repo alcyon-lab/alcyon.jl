@@ -84,7 +84,8 @@ function latte_hpolytope(path::AbstractString, bbox::Vector{Tuple{Int,Int}}; nam
     return (; honest, nvars, exponents=pts, coeffs=ones(Int, length(pts)), name)
 end
 
-const LATTE_EXAMPLES_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic", "deprecated", "latte_examples")
+# alcyon integration: data lives in <repo>/data/GFPolyhedraArithmetic (4 levels up from here)
+const LATTE_EXAMPLES_DIR = joinpath(@__DIR__, "..", "..", "..", "..", "data", "GFPolyhedraArithmetic", "deprecated", "latte_examples")
 
 # name, file (relative to latte_examples/), whether it needs `latte-count
 # --cdd`, and its bounding box (found offline via LP / by inspection, see
