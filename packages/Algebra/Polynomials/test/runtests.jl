@@ -62,6 +62,27 @@ end
     @test numer(x // 2 + y // 3) == 3x + 2y
 end
 
+# consolidation step 4: from the PTOPO port (formerly in packages/Geometry/curves.jl)
+@testset "normalize, content(p, v), mgcd" begin
+    x, y, z = polyvar(:x), polyvar(:y), polyvar(:z)
+    @test normalize(-6x^2 // 5 + 4y // 5) == 3x^2 - 2y
+    @test normalize(3x^2 - 2y) == 3x^2 - 2y
+    @test normalize(-x) == x && normalize(zero(x)) == 0
+    @test normalize(-7 * one(x)) == 1
+    @test leading_coefficient(normalize(-2x * y + y)) > 0
+    @test content(2x * y + 4y, :x) == y
+    @test content(x * y + x, :x) == y + 1
+    @test content(x^2 + y, :x) == 1
+    @test content(zero(x), :x) == 0
+    @test mgcd((x + y) * (x - y), (x + y)^2) == x + y
+    @test mgcd(-2 * (x + y) * z, 4 * (x + y) * (z + 1)) == x + y
+    @test mgcd(6x * y, zero(x)) == x * y
+    @test mgcd(x + 1, y + 1) == 1
+    @test mgcd(x^2 - 1, (x - 1)^2) == x - 1
+    # the same results as the original recursive primitive-PRS mgcd of the PTOPO port
+    @test mgcd((x * y + z)^2 * (x - z), (x * y + z) * (y - 1)) == x * y + z
+end
+
 @testset "resultants, Sylvester matrix, subresultants" begin
     x, y = polyvar(:x), polyvar(:y)
     # known values (SLV tests): Res_y(x^2+y^2-1, x-y) = 2x^2 - 1

@@ -70,8 +70,9 @@ parametrization made proper, then reparametrization again.
 - **Plotting:** `draw` returns data, and `draw_svg` writes a simple SVG with the
   Maple colours. There are no Maple `plots`/`plottools` equivalents.
 - `compute_topology` is exported in Maple but never defined, so it is not ported.
-- Multivariate gcd (Maple `gcd`) is implemented here as `mgcd`, using a
-  primitive PRS.
+- Multivariate gcd (Maple `gcd`) was implemented for the port as `mgcd`, using a
+  primitive PRS; since consolidation step 4 `mgcd` (now the backend gcd, normalized) and its
+  helpers `content(p, v)`, `normalize` are in `alcyon.Algebra.Polynomials`.
 - `ListTools:-Categorize` with the non-transitive "share a parameter" relation
   is implemented as connected components.
 - Bounding box: if there are no poles, extreme points or singular points, the

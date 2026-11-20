@@ -60,7 +60,11 @@ rationals, also at floats and at `alcyon.Arithmetic.Interval`s), `subs`, `divide
 `divides`, `divrem`, `prem`, `rem_exact`, `gcd`, `lcm`, `content`, `primitive_part`, `numer`,
 `squarefree_factorization`, `squarefree_part`, `is_squarefree`, `factor`, `resultant`,
 `discriminant`, `sylvester_matrix`, `subresultant`, `subresultants`, `PRS.StHa`,
-`taylor_shift`, `scale`, `reversal`, `reflection`, `sign_variations`.
+`taylor_shift`, `scale`, `reversal`, `reflection`, `sign_variations`; `normalize` (integer
+coefficients, content 1, positive leading coefficient), `content(p, v)` (content with respect
+to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsamaki's Maple
+package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
+consolidation step 4.
 
 ## Credits
 

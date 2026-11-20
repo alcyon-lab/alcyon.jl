@@ -9,7 +9,8 @@
 #    code is here, the topology algorithm in ptopo.jl (module alcyon.Geometry.PTOPO, which
 #    re-exports these names). The functions below are moved unchanged, apart from QQ ->
 #    QQRat (alcyon.Algebra.Polynomials' Rational{BigInt}; PTOPO's alias QQ is local to it).
-#    mgcd (multivariate gcd) is not in the Maple code, which used Maple's gcd.
+#    mgcd (multivariate gcd) is not in the Maple code, which used Maple's gcd; since
+#    consolidation step 4 it is in alcyon.Algebra.Polynomials (with content(p, v), normalize).
 #
 # A Curve also stores the data that PTOPO computes about the curve (poles, singular points,
 # extreme points, topology); see ptopo.jl.
@@ -61,51 +62,10 @@ end
 _log(c::Curve, args...) = c.verbose && print(args...)
 
 # ---------------------------------------------------------------------------
-# Multivariate gcd (needed for properness).  Not part of the Maple code, where
-# Maple's built-in gcd is used.
-
-"""    mgcd(a, b) -> MPoly
-Greatest common divisor in Q[vars] (primitive PRS, recursive on the variables),
-normalised to integer coefficients with content 1."""
-function mgcd(a::MPoly, b::MPoly)
-    iszero(a) && return _normalize(b)
-    iszero(b) && return _normalize(a)
-    vs = union(vars(a), vars(b))
-    isempty(vs) && return MPoly(1)
-    v = vs[1]
-    if length(vs) == 1
-        return _normalize(multivariate(gcd(univariate(a, v), univariate(b, v))))
-    end
-    degree(a, v) == 0 && return mgcd(a, _content(b, v))
-    degree(b, v) == 0 && return mgcd(b, _content(a, v))
-    ca, cb = _content(a, v), _content(b, v)
-    pa, pb = divide_exact(a, ca), divide_exact(b, cb)
-    degree(pa, v) < degree(pb, v) && ((pa, pb) = (pb, pa))
-    while true
-        r = prem(pa, pb, v)[1]
-        if iszero(r)
-            break
-        elseif degree(r, v) == 0
-            pb = MPoly(1); break
-        end
-        pa, pb = pb, divide_exact(r, _content(r, v))
-    end
-    g = degree(pb, v) > 0 ? divide_exact(pb, _content(pb, v)) : MPoly(1)
-    _normalize(mgcd(ca, cb) * g)
-end
-function _content(p::MPoly, v::Symbol)
-    g = MPoly()
-    for c in coefficients(p, v)
-        g = mgcd(g, c)
-        isconstant(g) && !iszero(g) && return MPoly(1)
-    end
-    g
-end
-function _normalize(p::MPoly)
-    iszero(p) && return p
-    q = primitive_part(p)
-    leading_coefficient(q) < 0 ? -q : q
-end
+# Multivariate gcd (needed for properness): `mgcd`, and the helpers `_content(p, v)` and
+# `_normalize(p)`, were written here for the PTOPO port; since consolidation step 4 they are
+# alcyon.Algebra.Polynomials.mgcd, content(p, v) and normalize (packages/Algebra/Polynomials/
+# multivariate.jl). `mgcd` is re-exported by alcyon.Geometry.PTOPO.
 
 # ---------------------------------------------------------------------------
 # Rational functions in one variable

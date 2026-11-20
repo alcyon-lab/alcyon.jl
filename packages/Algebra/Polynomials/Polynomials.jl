@@ -43,6 +43,7 @@ import AbstractAlgebra
 const AA = AbstractAlgebra
 import Polynomials as PolynomialsJL      # the Polynomials.jl package (conversions only)
 import LinearAlgebra as JuliaLinearAlgebra
+import LinearAlgebra: normalize          # extended for polynomials (multivariate.jl), step 4
 using Printf
 
 const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
@@ -53,7 +54,7 @@ export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, M
 export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from_coefficients,
        lcoeff, leading_coefficient, constant_value, isconstant, subs, evaluate, derivative,
        divide_exact, divides, prem, rem_exact, resultant, discriminant, sylvester_matrix,
-       subresultant, subresultants, content, primitive_part, numer, squarefree_factorization,
+       subresultant, subresultants, content, primitive_part, numer, normalize, mgcd, squarefree_factorization,
        squarefree_part, is_squarefree, factor, taylor_shift, scale, reversal, reflection,
        sign_variations, univariate, multivariate, to_nemo, to_abstractalgebra, to_polynomials_jl
 export PRS

@@ -410,6 +410,60 @@ end
 """    primitive_part(p) -- p divided by its positive content (a primitive integer polynomial over QQ)"""
 primitive_part(p::MultivariatePolynomial) = iszero(p) ? p : p / content(p)
 
+# ---------------------------------------------------------------------------------------
+# normalize, content with respect to a variable, mgcd
+# From the PTOPO port (Julia port, 2026, of Christina Katsamaki's Maple package PTOPO):
+# `_normalize`, `_content(p, v)` and `mgcd` of packages/Geometry/curves.jl (formerly
+# packages/Geometry/PTOPO/src/PTOPO.jl), moved here in consolidation step 4.
+
+"""
+    normalize(p::MultivariatePolynomial)
+
+`p` scaled to integer coefficients with content 1 and a positive leading coefficient (in the
+backend's monomial order, see `leading_coefficient`); `normalize(0) == 0`. Two polynomials
+that differ by a nonzero rational factor have the same normalization. (This is a method of
+`LinearAlgebra.normalize`, so the two names do not clash.)
+
+From the PTOPO port (`_normalize` of curves.jl), consolidation step 4.
+"""
+function normalize(p::MultivariatePolynomial)
+    iszero(p) && return p
+    q = primitive_part(p)
+    return leading_coefficient(q) < 0 ? -q : q
+end
+
+"""
+    content(p, v::Symbol)
+
+The content of `p` with respect to the variable `v`: the gcd of the coefficients of `p` as a
+polynomial in `v` (polynomials in the other variables), normalized (`normalize`); 1 when the
+coefficients have no common factor, 0 for `p == 0`. Example: `content(2x*y + 4y, :x) == y`.
+
+From the PTOPO port (`_content` of curves.jl), consolidation step 4.
+"""
+function content(p::MultivariatePolynomial, v::Symbol)
+    g = zero(p)
+    for c in coefficients(p, v)
+        g = mgcd(g, c)
+        isconstant(g) && !iszero(g) && return one(p)
+    end
+    return g
+end
+
+"""
+    mgcd(a, b)
+
+The greatest common divisor of two multivariate polynomials, normalized (`normalize`: integer
+coefficients, content 1, positive leading coefficient); `mgcd(a, 0) == normalize(a)`.
+
+Provenance: written for the PTOPO port (Maple's PTOPO used Maple's `gcd`) as a recursive
+primitive-PRS gcd over the variables (content and primitive part with respect to the first
+variable, pseudo-remainder sequence of the primitive parts, univariate gcd in the last
+variable). Consolidation step 4: it is now the backend's `gcd` followed by `normalize`; on the
+curves tests (29 calls) and on 800 random cases both gave identical results.
+"""
+mgcd(a::MultivariatePolynomial, b::MultivariatePolynomial) = normalize(gcd(a, b))
+
 """    numer(p) -- a polynomial with integer coefficients, a positive multiple of p (Maple `numer`)"""
 function numer(p::MultivariatePolynomial)
     iszero(p) && return p

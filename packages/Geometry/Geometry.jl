@@ -36,7 +36,7 @@ module Geometry
     # used by curves.jl (consolidation step 3; formerly in PTOPO)
     using ..Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients,
         lcoeff, subs, resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate,
-        univariate, multivariate, primitive_part, leading_coefficient
+        univariate, multivariate, primitive_part, leading_coefficient, mgcd
     using ..Arithmetic: RootOf, Box2D
 
     abstract type AbstractPoint end
