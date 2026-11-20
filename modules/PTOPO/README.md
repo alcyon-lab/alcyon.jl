@@ -1,0 +1,85 @@
+# PTOPO.jl
+
+Julia port of **PTOPO** (Maple) by **Christina Katsamaki**,
+https://github.com/zafeirakopoulos/PTOPO. PTOPO computes the topology of
+rational parametric curves. Ported on 2026-11-20.
+
+It depends on [SLV.jl](../SLV), the port of the SLV library that PTOPO uses for
+real algebraic numbers (developed by relative path,
+`[sources] SLV = {path = "../SLV"}`). The only other dependency is `Printf`
+(stdlib). There is no plotting dependency.
+
+## Usage
+
+```julia
+using PTOPO, SLV
+t = polyvar(:t)
+c = parametrization([t^2 - 1, t^3 - t], [1, 1])   # nodal cubic, phi = p ./ q
+topology(c)
+point_summary(c)          # prints isolated points, poles, extreme, boundary, cusps, double points
+c.Dt, c.Ct, c.Et          # parameters (SLV.RootOf) of double points, cusps, extreme points
+double_points(c)          # [(parameter, exact coordinates at the interval midpoint), ...]
+g = draw(c)               # (points = [(coords, label)], segments = [(p, q)])
+draw_svg(c, "node.svg")   # optional minimal SVG drawing
+```
+
+The README example is
+`parametrization([(t^2+1)^2, 1], [(t^4+1)^2, t^6])`. The port goes through the
+same steps: reparametrization for the point at infinity, the improper
+parametrization made proper, then reparametrization again.
+
+## What was ported
+
+- **Initialization:** `parametrization`, `is_there_point_at_infinity`, random
+  reparametrization `t -> (t0 t + 1)/(t - t0)` (`t0` can be fixed with a
+  keyword), the associated polynomials `h_i(s,t)`, `is_proper`, and
+  `make_proper` (Pérez-Díaz algorithm).
+- **Points of interest:** poles, point at infinity, cusps and double/multiple
+  points (via `SLV.solve_h_2`, with the same index bookkeeping
+  `idxSt/idxSPt/idxDt/idxCt`), extreme points, bounding box, intersections with
+  the box, and isolated points (numerical, as in Maple, which uses
+  `fsolve(..., complex)`; here the roots come from an Aberth iteration in 256-bit
+  `BigFloat`).
+- **Topology:** `topology` (parameter sequences split at poles, with the
+  first/last merge) and `draw`. `draw` builds the same points and segments as the
+  Maple procedure, but returns them as data instead of a plot.
+- Printing (`poles`, `point_at_infinity`, `extreme_points`, `boundary_points`,
+  `cusps`, `double_points`, `isolated_points`, `point_summary`), `get_phi`,
+  `get_assoc`, `get_box`, and `example(n)`.
+
+## Not ported / differences
+
+- **State:** the Maple module keeps global state. Here it lives in a `Curve`
+  object that is passed to every function.
+- **Plane curves only.** The topology (`compute_points`/`topology`) raises an
+  error for space curves. The Maple file also handles only the 2D case
+  (`compute_intersections_with_box_2`, `h[1], h[2]`). The 3D features in the
+  README (random projection, apparent singularities) are not in `ptopo.mpl`.
+  `parametrization`, `is_proper` and `make_proper` work for n = 3.
+- **Plotting:** `draw` returns data, and `draw_svg` writes a simple SVG with the
+  Maple colours. There are no Maple `plots`/`plottools` equivalents.
+- `compute_topology` is exported in Maple but never defined, so it is not ported.
+- Multivariate gcd (Maple `gcd`) is implemented here as `mgcd`, using a
+  primitive PRS.
+- `ListTools:-Categorize` with the non-transitive "share a parameter" relation
+  is implemented as connected components.
+- Bounding box: if there are no poles, extreme points or singular points, the
+  box defaults to `[-1,1]^2`, where Maple would fail on `min([])`. Sample points
+  where a denominator vanishes are skipped.
+- Isolated points are found numerically, as in the original: a non-real root
+  `t` of `Res_s(h1,h2)` whose image has imaginary parts below `1e-10`. They are
+  not certified.
+- The labels in `other` ("p", "e", "b", "c", "d", ...) and the point colours
+  follow the Maple code.
+
+## Tests
+
+`test/runtests.jl` checks:
+- nodal cubic: node at (0,0) from t = ±1, extreme points, box, boundary points
+- cusp `(t^2, t^3)`
+- isolated point of `y^2 = x^2(x-1)`
+- folium of Descartes: pole, reparametrization, node and extreme points
+  `(2^(2/3), 2^(1/3))`, `(2^(1/3), 2^(2/3))`
+- an improper parametrization made proper
+- the README curve
+- SVG output, and the 3D limitation

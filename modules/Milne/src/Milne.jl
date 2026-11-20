@@ -1,0 +1,190 @@
+# Julia port of Milne (Maple) by Zafeirakis Zafeirakopoulos, https://github.com/zafeirakopoulos/milne. Ported 2026-11-20.
+#
+# Real root isolation of bivariate polynomial systems using Milne's volume function.
+
+"""
+    Milne
+
+Isolation of the real solutions of a bivariate system `h1 = h2 = 0` with Milne's
+volume function and a subdivision based on sign permanences of a Sylvester-Habicht
+sequence.  Uses the SLV package for exact polynomial arithmetic.
+"""
+module Milne
+
+using SLV
+using SLV: MPoly, QQ, polyvar, resultant, degree, ldegree, derivative, subs, coefficients,
+           constant_value, divide_exact, PRS
+
+export solveMilne, computeVF, computeInitialBox, computePRS, subdiv2, per, computeVF_multires, MaxBoundRoots
+
+"""
+    per(L) -> Int
+
+Number of sign permanences in the list of numbers `L` (pairs of consecutive
+entries with the same sign, the second one non-zero), exactly as in the Maple code.
+"""
+function per(L)
+    isempty(L) && return 0
+    v = 0
+    tmp = L[1]
+    for i in 2:length(L)
+        if L[i] != 0 && tmp * L[i] >= 0
+            v += 1
+        end
+        tmp = L[i]
+    end
+    v
+end
+
+"""
+    MaxBoundRoots(p; bound = :maple) -> Rational
+
+`bound = :maple` (default) is the Maple procedure: `max(1, |c_1 / c_r|)` over the
+coefficients `c_r` of `p`, where `c_1` is the first element of Maple's
+`[coeffs(p)]`.  Maple lists the leading coefficient first for these polynomials
+(this is the choice that reproduces the README example), so `c_1 = lcoeff(p)`.
+Note that this is *not* a bound on the roots in general (e.g. `x^2 - 100`).
+`bound = :cauchy` uses the Cauchy bound `1 + max |c_r / lcoeff(p)|` instead.
+"""
+function MaxBoundRoots(p::MPoly; bound::Symbol = :maple)
+    v = SLV.vars(p)
+    isempty(v) && return QQ(1)
+    cs = [constant_value(c) for c in coefficients(p, v[1]) if !iszero(c)]
+    lc = cs[end]
+    if bound == :cauchy
+        return 1 + maximum(abs(c / lc) for c in cs[1:end-1]; init = QQ(0))
+    end
+    bound == :maple || error("bound must be :maple or :cauchy")
+    tmp = QQ(1)
+    for r in cs
+        tmp = max(tmp, abs(lc / r))
+    end
+    tmp
+end
+
+"""
+    computeVF(h1, h2; x = :x, y = :y, u = :u, t = :t, s = :s) -> (S0, S1)
+
+Milne's volume function `S0(u, t, s) = Res_x(Res_y(h1, U), Res_y(h2, U))` with
+`U = u + (x - t)(y - s)`, divided by the largest power of `u`, and its derivative
+`S1 = dS0/du`.
+"""
+function computeVF(h1, h2; x::Symbol = :x, y::Symbol = :y, u::Symbol = :u, t::Symbol = :t, s::Symbol = :s)
+    X, Y, U, T, S = polyvar(x), polyvar(y), polyvar(u), polyvar(t), polyvar(s)
+    upol = U + (X - T) * (Y - S)
+    S0 = resultant(resultant(MPoly(h1), upol, y), resultant(MPoly(h2), upol, y), x)
+    S0 = divide_exact(S0, U^ldegree(S0, u))
+    S1 = derivative(S0, u)
+    return S0, S1
+end
+
+"""Not ported: the Maple version uses `mbezout` (multivariate Bezout matrix)."""
+computeVF_multires(h1, h2; kwargs...) =
+    error("computeVF_multires is not ported (it relies on Maple's mbezout); use computeVF")
+
+"""
+    computeInitialBox(h1, h2; x = :x, y = :y, bound = :maple) -> [xmin, xmax, ymin, ymax]
+
+Initial box `[-ceil(b1), ceil(b1)+1] x [-ceil(b2), ceil(b2)+1]` where `b1`, `b2`
+are [`MaxBoundRoots`](@ref) of the resultants eliminating `y` and `x`.
+"""
+function computeInitialBox(h1, h2; x::Symbol = :x, y::Symbol = :y, bound::Symbol = :maple)
+    b1 = MaxBoundRoots(resultant(MPoly(h1), MPoly(h2), y); bound)
+    b2 = MaxBoundRoots(resultant(MPoly(h1), MPoly(h2), x); bound)
+    # (the Maple code writes ceil(abs(b1)+1) for the x-range and ceil(abs(b2))+1
+    # for the y-range; both are the same for rational b)
+    return QQ[-ceil(abs(b1)), ceil(abs(b1) + 1), -ceil(abs(b2)), ceil(abs(b2)) + 1]
+end
+
+"""
+    computePRS(S0, S1, selector; u = :u) -> Vector{MPoly}
+
+Sylvester-Habicht sequence of `S0, S1` in `u`, evaluated at `u = 0`
+(selector 1).  Selectors 2 (subresultant PRS) and 3 (primitive PRS) call
+procedures that do not exist in the Maple PRS module and are not ported.
+"""
+function computePRS(S0::MPoly, S1::MPoly, selector::Integer = 1; u::Symbol = :u)
+    if selector == 1
+        return [subs(f, u => 0) for f in PRS.StHa(S0, S1, u)]
+    end
+    error("computePRS: selector $selector is not available (only 1 = Sylvester-Habicht is ported)")
+end
+
+"""
+    subdiv2(M, bbox; t = :t, s = :s, max_loops = 10^6) -> Vector{Vector{QQ}}
+
+Subdivision of `bbox = [a, b, c, d]`: a box is a solution box when
+`E = -(per(M1) + per(M2) - per(M3) - per(M4)) / 2 == 1`, where `Mi` is the
+sequence `M` evaluated at the corners of the box; boxes with `E == 0` are
+discarded, other boxes are split into four.
+"""
+function subdiv2(M::Vector{MPoly}, bbox; t::Symbol = :t, s::Symbol = :s, max_loops::Integer = 10^6)
+    sols = Vector{QQ}[]
+    lob = [QQ.(collect(bbox))]
+    loops = 0
+    ev(a, b) = [constant_value(subs(f, t => a, s => b)) for f in M]
+    while !isempty(lob)
+        loops += 1
+        loops > max_loops && error("subdiv2: more than $max_loops boxes examined")
+        box = popfirst!(lob)
+        M1 = ev(box[2], box[3])
+        M2 = ev(box[1], box[4])
+        M3 = ev(box[2], box[4])
+        M4 = ev(box[1], box[3])
+        if iszero(M1[end]) || iszero(M2[end]) || iszero(M3[end]) || iszero(M4[end])
+            @warn "FAIL! Last element was 0..."
+            return Vector{QQ}[]
+        end
+        E = -(per(M1) + per(M2) - per(M3) - per(M4)) // 2
+        if E != 0
+            if E == 1
+                push!(sols, copy(box))
+            else
+                mx = box[1] + (box[2] - box[1]) / 2
+                my = box[3] + (box[4] - box[3]) / 2
+                push!(lob, [box[1], mx, my, box[4]])
+                push!(lob, [mx, box[2], my, box[4]])
+                push!(lob, [box[1], mx, box[3], my])
+                push!(lob, [mx, box[2], box[3], my])
+            end
+        end
+    end
+    sols
+end
+
+"""
+    solveMilne(h1, h2, sel = 1; x = :x, y = :y, bound = :maple) -> (boxes, times)
+
+Isolate the real solutions of `h1 = h2 = 0`.  `boxes` is a list of
+`[a, b, c, d]` meaning one real solution in `[a, b] x [c, d]`; `times` holds the
+timings (volume function, initial box, PRS, subdivision, total) in seconds,
+like the five numbers returned by the Maple version.  `bound = :cauchy` uses a
+guaranteed root bound for the initial box (see [`MaxBoundRoots`](@ref)).
+"""
+function solveMilne(h1, h2, sel::Integer = 1; x::Symbol = :x, y::Symbol = :y, bound::Symbol = :maple)
+    u, t, s = _fresh(:u, h1, h2), _fresh(:t, h1, h2), _fresh(:s, h1, h2)
+    time1 = time()
+    S0, S1 = computeVF(h1, h2; x, y, u, t, s)
+    time2 = time()
+    bbox = computeInitialBox(h1, h2; x, y, bound)
+    time3 = time()
+    M = computePRS(S0, S1, sel; u)
+    time4 = time()
+    sols = subdiv2(M, bbox; t, s)
+    time5 = time()
+    return sols, (time2 - time1, time3 - time2, time4 - time3, time5 - time4, time5 - time1)
+end
+
+# auxiliary variable names that do not clash with those of h1, h2
+function _fresh(base::Symbol, h1, h2)
+    used = union(SLV.vars(MPoly(h1)), SLV.vars(MPoly(h2)))
+    v = base
+    k = 0
+    while v in used
+        k += 1
+        v = Symbol(base, "_", k)
+    end
+    v
+end
+
+end # module Milne
