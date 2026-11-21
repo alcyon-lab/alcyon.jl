@@ -27,8 +27,9 @@ Polyhedra.jl, CDDLib, Symbolics.jl, Flux, ...), which takes a few minutes.
 using alcyon
 ```
 
-Loading prints one line per module (`Using package Geometry.` and so on). The modules are
-reached through `alcyon`: `alcyon.Geometry`, `alcyon.Algebra.Polynomials`, ... A short name
+While alcyon is being precompiled (the first `using alcyon`, or the first one after its code
+changed), each module prints a line (`Using package Geometry.` and so on); loading the
+precompiled package prints nothing. The modules are reached through `alcyon`: `alcyon.Geometry`, `alcyon.Algebra.Polynomials`, ... A short name
 for a module you use often is a constant away:
 
 ```julia

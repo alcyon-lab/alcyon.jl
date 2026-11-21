@@ -27,6 +27,7 @@ objective (Polyhedral Omega):
 
 ```julia
 using alcyon.Symbolic
+using alcyon.Symbolic: issymbolic, substitute, evaluate   # not exported
 a = Value(:a)
 v = 2 * a + 3               # Value(:(2a + 3)), free symbols {:a}
 issymbolic(v)               # true

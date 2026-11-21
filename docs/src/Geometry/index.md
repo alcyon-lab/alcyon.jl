@@ -86,7 +86,7 @@ U = G.Polyhedron([[1, 0, 0]]; rays = [[1, 0, 0]], lines = [[0, 1, 0]])
 G.hrepresentation(U)                                         # (A, b, C, d): x ≥ 1, z = 0
 G.normal_fan(sq)                                             # 4 two-dimensional cones
 G.indecomposable_summands(hexagon)                           # 3 segments and 2 triangles
-G.Polytope(p::Polyhedra.Polyhedron); G.backend(sq)           # to / from Polyhedra.jl
+p = G.backend(sq); G.Polytope(p) == sq                       # to / from Polyhedra.jl
 ```
 
 `PolyhedralCone` fits in: `Polyhedron(cone)` is the closed cone as a polyhedron,

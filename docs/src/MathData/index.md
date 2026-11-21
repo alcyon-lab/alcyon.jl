@@ -21,7 +21,8 @@ MD.graph(inst)                  # -> MD.Graph (100 vertices, 1092 edges)
 MD.adjacency_matrix(MD.graph(inst))
 MD.read_definition("data/math-data/local/datastructures/graph.def")
 
-# a math-data server (the web application, e.g. started with docker-compose)
+# a math-data server (the web application, e.g. started with docker-compose); needs a running
+# server and an account; `key`, `instance_key`, `datastructure_key` are keys it lists
 s = MD.Server("http://0.0.0.0:5000")
 MD.login!(s, "me@example.org", "password")    # or MD.Server(url; session = "<session cookie>")
 MD.instances(s)                 # GET /data/api/instances

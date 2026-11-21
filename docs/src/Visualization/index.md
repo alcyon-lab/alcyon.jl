@@ -36,7 +36,8 @@ draw_svg(sq, "square.svg")        # written to a file
 draw_svg(G.normal_fan(sq), "fan.svg"; box = 2)        # the 4 quadrants clipped to [-2, 2]^2
 drawing_data(G.PolyhedralCone([[1, 0], [1, 1]], [0, 0]); box = ([-1, -1], [4, 2]))
 drawing_data(G.Polytope([[x, y, z] for x in 0:1, y in 0:1, z in 0:1][:]))   # 8 vertices, 12 edges, 6 faces
-c = G.parametrization([t^2 - 1, t^3 - t], [1, 1])     # a plane curve (t = polyvar(:t))
+t = alcyon.Algebra.Polynomials.polyvar(:t)
+c = G.parametrization([t^2 - 1, t^3 - t], [1, 1])     # a plane curve
 draw(c)                           # its topology graph (PTOPO): points labelled b/o/e/i/c/d, segments
 draw_svg(c, "curve.svg"; NN = 3)  # the "minimal drawing" of the PTOPO port, Maple colours
 dd = decomposition_drawing(G.Polytope([[0, 0], [1, 0], [2, 1], [2, 2], [1, 2], [0, 1]]))
