@@ -125,6 +125,44 @@ Tests: `packages/Geometry/test/compat.jl`.
 - **`packages/Algebra/Polynomials/RootIsolation/test/polynomial_utility.jl`:** no tests yet
   for the minus remainder, `divideX` and `PLB`.
 
+## Citations not yet in the code
+
+Only papers with a DBLP or arXiv key can be cited with `cite(...)` today. These functions
+implement published algorithms whose reference is in neither:
+
+- **No DBLP or arXiv entry:**
+  - `bareiss_det`: E. H. Bareiss, Math. Comp. 22 (1968).
+  - Sturm functions (`sturm`, `getSturmSequence`, ...): C. Sturm (1835).
+  - Vincent / VAS: A. J. H. Vincent (1836).
+  - `complex_roots`: O. Aberth, Math. Comp. 27 (1973).
+  - Brion functions (`generating_function(P)`, `tangent_cones`, `hypercube_brion`,
+    `count_lattice_points`): M. Brion, Ann. Sci. ENS 21 (1988).
+  - Milne functions: P. S. Milne (1992).
+  - Gosper arithmetic on continued fractions: HAKMEM item 101 (1972).
+  - Continued fraction of a `RootOf`: Cantor, Galyean, Zimmer, Math. Comp. 26 (1972).
+  - `smith` / `snf`: H. J. S. Smith (1861).
+  - The type cone, Minkowski decomposition and chamber complex (`BuildUAb`,
+    `minkowski_decomposition`, `chamber_complex`, ...): I. Z. Emiris, A. Karasoulou,
+    E. Tzanaki, Z. Zafeirakopoulos, "On the space of Minkowski summands of a convex polytope",
+    EuroCG 2016.
+  - Change: either post the EuroCG paper to arXiv and cite it by its arXiv key, or add a third
+    kind of key to `alcyon.Citation` for hand-written BibTeX entries.
+- **Not added yet, though they have a DBLP key:**
+  - The standard references for subresultants, Sturm–Habicht (`PRS.StHa`), Aberth–Ehrlich, root
+    bounds, early-termination sparse interpolation, the bivariate grid solver (`solve_2`),
+    continued-fraction arithmetic and LattE.
+  - Verified keys:
+    - `PRS.StHa`, `computePRS`: DBLP:conf/issac/GonzalezLRR89.
+    - `subresultant(s)`: DBLP:journals/jacm/Collins67, DBLP:journals/jacm/BrownT71.
+    - `complex_roots`: DBLP:journals/cacm/Ehrlich67, DBLP:journals/na/Bini96.
+    - Root bounds: DBLP:journals/jucs/AkritasV07.
+    - `number_of_monomials_*`: DBLP:journals/jsc/KaltofenL03.
+    - `generating_coefficients`: DBLP:conf/issac/KaltofenY88.
+    - `solve_2`, `sign_at_2`: DBLP:journals/jsc/DiochnosET09.
+    - Continued-fraction arithmetic: DBLP:journals/tc/Vuillemin90.
+    - Continued fraction of a `RootOf`: DBLP:conf/ants/BrentPR96.
+    - LattE I/O: DBLP:journals/jsc/LoeraHTY04.
+
 ## Not tested automatically
 
 - **The GLMakie extension** (`ext/AlcyonGLMakieExt.jl`) is checked only by a source test,
