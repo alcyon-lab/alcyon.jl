@@ -28,7 +28,7 @@ using alcyon
         S = alcyon.Symbolic
         @test isdefined(L, :SymbolicMatrix)
         cond = S.createCondition(S.createConstraint(:(i == j)))
-        case = S.Case(S.createValue(:(i + j), Symbol[]), S.createIndexSet(cond))
+        case = S.Case(S.createCaseValue(:(i + j), Symbol[]), S.createIndexSet(cond))
         M = L.SymbolicMatrix([case], 3, 3)
         @test M.m == 3 && M.n == 3
         @test length(M.cases) == 1

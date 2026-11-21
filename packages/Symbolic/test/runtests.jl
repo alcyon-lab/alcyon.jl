@@ -104,7 +104,7 @@ quietly(f) = redirect_stdout(f, devnull)
     end
 
     @testset "CaseValue <-> Value" begin
-        cv = S.createValue(:(i + j), [:m])
+        cv = S.createCaseValue(:(i + j), [:m])
         v = S.Value(cv)
         @test v.val == :(i + j) && v.free == Set([:i, :j]) && v.bound == Set([:m])
         cv2 = S.CaseValue(v)

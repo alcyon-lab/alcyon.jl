@@ -1,6 +1,6 @@
 # Tests for the piecewise structures of alcyon.Symbolic (packages/Symbolic/Piecewise.jl):
 # Constraint, CaseCondition, CaseValue, IndexSet, Case, their constructors createConstraint,
-# createCondition, createIndexSet, createValue, and putUniqElement; and the demo
+# createCondition, createIndexSet, createCaseValue (alias createValue), and putUniqElement; and the demo
 # packages/Symbolic/scripts/piecewise_demo.jl.
 # Original authors: Zafeirakis Zafeirakopoulos (alcyon.jl; the piecewise structures, formerly
 # alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl; this file was
@@ -95,18 +95,22 @@ end
         @test is2.dimension isa Int16
     end
 
-    @testset "createValue" begin
-        v = quietly(() -> S.createValue(:(i + j == 10), [:m, :n]))
+    @testset "createCaseValue" begin
+        v = quietly(() -> S.createCaseValue(:(i + j == 10), [:m, :n]))
         @test v isa S.CaseValue      # gizem's Structures.Value
         @test v.expr == :(i + j == 10)
         @test v.free_variables == [:i, :j]
         @test v.bound_constants == [:m, :n]
+        # gizem's name createValue is a deprecated alias (concept-placement pass)
+        @test S.createValue === S.createCaseValue
+        w = S.createValue(:(i + j == 10), [:m, :n])
+        @test w isa S.CaseValue && w.expr == v.expr && w.free_variables == v.free_variables
     end
 
     @testset "Case" begin
         cond = S.createCondition(S.createConstraint(:(i == j)))
         is = S.createIndexSet(cond)
-        v = quietly(() -> S.createValue(:(i + j), Symbol[]))
+        v = quietly(() -> S.createCaseValue(:(i + j), Symbol[]))
         case = S.Case(v, is)
         @test case.value === v
         @test case.indices === is

@@ -22,6 +22,7 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Geometry.mgcd` (binding of the curve code of consolidation step 3) | `mgcd` of [`alcyon.Algebra.Polynomials`](polynomials.md) |
 | `alcyon.Geometry.PTOPO.QQ` (PTOPO's name of `Rational{BigInt}`; defined only in the alias module since the concept-placement pass) | `QQRat` of [`alcyon.Algebra`](algebra.md) |
 | `alcyon.Combinatorics.AbstractComplex`, `alcyon.Combinatorics.PolyhedralComplex` (compatibility names) | `AbstractComplex`, `AbstractPolyhedralComplex` of [`alcyon.Geometry`](geometry.md) |
+| `alcyon.Symbolic.createValue` (Gizem Sungu's name; it builds a `CaseValue`) | `createCaseValue` of [`alcyon.Symbolic`](symbolic.md) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](linearalgebra.md)) |
 
 ## The alias modules

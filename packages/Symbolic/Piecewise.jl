@@ -6,7 +6,8 @@
 #    files and folders"); the original author is not certain from git alone (see CREDITS.md).
 #  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021:
 #    src/Structures.jl (Constraint, Condition, IndexSet, Value, Case, SymbolicMatrix) and
-#    src/Init.jl (createConstraint, createCondition, createIndexSet, createValue) and
+#    src/Init.jl (createConstraint, createCondition, createIndexSet, createValue, now
+#    createCaseValue) and
 #    src/Util.jl (putUniqElement; in packages/Symbolic/Util.jl until the concept-placement pass).
 #
 # Consolidation step 1: the two sets of types were near-duplicates and are merged here.
@@ -52,7 +53,7 @@ mutable struct Constraint
       CaseValue(expr::Expr, free_variables, bound_constants)
 
   The value of a case: an expression with its free variables (the indices) and bound
-  constants (`createValue`). Converts to and from the symbolic scalar [`Value`](@ref).
+  constants (`createCaseValue`). Converts to and from the symbolic scalar [`Value`](@ref).
   """
   mutable struct CaseValue
     expr::Expr
@@ -162,6 +163,11 @@ function createIndexSet(conditions::CaseCondition...)
 end
 
 # a case value; its free variables are the indices of the expression
-function createValue(expr::Expr, bounds::Array{Symbol})
+# (gizem's Init.createValue; renamed createCaseValue in the concept-placement pass, 2026: it
+# builds a CaseValue, not the symbolic scalar Value)
+function createCaseValue(expr::Expr, bounds::Array{Symbol})
     return CaseValue(expr, getIndices(expr), bounds)
 end
+
+# deprecated alias of createCaseValue (gizem's name, Init.createValue)
+const createValue = createCaseValue
