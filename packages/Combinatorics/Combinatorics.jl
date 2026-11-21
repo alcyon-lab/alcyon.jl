@@ -1,10 +1,9 @@
 # alcyon.Combinatorics (packages/Combinatorics): lattice points and generating functions of
 # polyhedra, LattE file formats, complexes.
 #   complexes.jl             abstract complexes (AbstractComplex, PolyhedralComplex)
-#   latte.jl                 LattE `.rat` generating functions and H-representation files
-#   generating_functions.jl  Brion's theorem, sums of cone generating functions, simplification
-#                            and counting by black-box sparse interpolation
-#   lattice_points.jl        lattice_points, count_lattice_points of polytopes
+#   latte.jl                 LattE `.rat` generating functions (reader, writer `latte_string`)
+#                            and H-representation files
+#   generating_functions.jl  sums of cone generating functions (cone_sum)
 #   polyhedral_omega.jl      Polyhedral Omega (POGA, İsmail Tapan; moved here from
 #                            alcyon.LinearAlgebra in the concept-placement pass, 2026), and the
 #                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra
@@ -29,10 +28,12 @@
 """
     alcyon.Combinatorics
 
-Lattice points and generating functions of polyhedra: `generating_function(P)` (Brion's
-theorem), `count_lattice_points`, `lattice_points`, `hypercube_brion`, `cone_sum`,
-`count_monomials` / `laurent_polynomial` (simplification by black-box sparse interpolation);
-the LattE formats (`read_latte_rat`, `write_latte_rat`, `read_latte_hrep`, `latte_polytope`);
+Lattice points and generating functions of polyhedra: Polyhedral Omega (below), `cone_sum`;
+the LattE formats (`read_latte_rat`, `write_latte_rat`, `latte_string`, `read_latte_hrep`,
+`latte_polytope`); re-exported for compatibility (concept-placement pass): Brion's
+`generating_function(P)`, `tangent_cones`, `count_lattice_points`, `lattice_points`,
+`hypercube_brion` (of `alcyon.Geometry`) and `count_monomials` / `laurent_polynomial`
+(simplification by black-box sparse interpolation, of `alcyon.Algebra`);
 the abstract complexes `AbstractComplex`, `PolyhedralComplex`. The generating functions are
 `alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega (`PolyhedralOmega`,
 `polyhedral_omega`; also the method `solve(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra`):
@@ -43,18 +44,26 @@ module Combinatorics
     import Nemo
     import ..Algebra
     import ..Algebra.Polynomials
-    import ..Algebra: count_lattice_points, evaluate, nvars
-    using ..Algebra: RationalGeneratingFunction, RationalTerm, latte_string, default_variables
+    import ..Algebra: evaluate, nvars, load_rat_blackbox
+    using ..Algebra: RationalGeneratingFunction, RationalTerm, default_variables
     import ..Geometry
     import ..Geometry: generating_function
     using ..Geometry: Polytope, PolyhedralCone, vertices, inequalities, equations,
         ambient_dimension, AbstractPolyhedralComplex
 
-    export generating_function
+    # concept-placement pass (2026): Brion's theorem and the lattice points of polytopes are in
+    # alcyon.Geometry (polytopes.jl, lattice_points.jl), the simplification by sparse
+    # interpolation in alcyon.Algebra (rational_function_simplification.jl); re-exported here,
+    # where they were (the same bindings, so `using alcyon` has no ambiguity)
+    using ..Geometry: tangent_cones, lattice_points, count_lattice_points,
+        hypercube_generating_function, hypercube_brion
+    using ..Algebra: count_monomials, laurent_polynomial, native_simplify_count
+    export generating_function, tangent_cones, lattice_points, count_lattice_points,
+        hypercube_generating_function, hypercube_brion, count_monomials, laurent_polynomial,
+        native_simplify_count, load_rat_blackbox
 
     include("complexes.jl")
     include("latte.jl")
-    include("lattice_points.jl")
     include("generating_functions.jl")
     include("polyhedral_omega.jl")
     include("compat.jl")      # module GFPolyhedraArithmetic (deprecated alias)

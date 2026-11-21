@@ -121,11 +121,15 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   MatrixBOT's `benortiwari` in `sparse_interpolation.jl`); `Benchmarks/RatParser.jl` (merged with the signed parser of
   `Code/becnhmarks/methods/BoT.jl`) is `packages/Combinatorics/latte.jl`; the black boxes of
   `deprecated/Blackboxes.jl` (`hypercube_brion`, `cone_sum`) and `native_simplify_count` are in
-  `packages/Combinatorics/generating_functions.jl`; the benchmarks in
+  `packages/Combinatorics/generating_functions.jl` (since the concept-placement pass:
+  `cone_sum` there, `hypercube_brion` in `packages/Geometry/lattice_points.jl`,
+  `native_simplify_count` and `load_rat_blackbox(f)` in
+  `packages/Algebra/rational_function_simplification.jl`, the compatibility names `parse_rat`,
+  `parse_monomial` in the alias module, `packages/Combinatorics/compat.jl`); the benchmarks in
   `packages/Combinatorics/benchmarks/`, `Applications/` in `packages/Combinatorics/scripts/`;
   `deprecated/`, `Purgatory/`, `Code/G4.jl`, `Code/becnhmarks/` in
   `packages/Combinatorics/archive/` (not loaded); the tests in
-  `packages/Combinatorics/test/gfpolyhedraarithmetic.jl`. See `doc/src/combinatorics.md`.
+  `packages/Combinatorics/test/compat.jl` (`gfpolyhedraarithmetic.jl` until the concept-placement pass). See `doc/src/combinatorics.md`.
 
 ### Reorganized (consolidation step 1, 2026)
 
@@ -233,6 +237,15 @@ unchanged, every moved function carries a "from …, original author …" commen
   `Num` substitution in `packages/Geometry/cones.jl`; `CallableRationalFunction` in
   `packages/Algebra/rational_functions.jl`; tests, scripts and `LICENSE.POGA` in
   `packages/Combinatorics/`.
+- Brion's theorem for polytopes, tangent cones, lattice points (consolidation step 4; the
+  hypercube black boxes of GFPolyhedraArithmetic, **Betsani**, **Zafeirakis Zafeirakopoulos**):
+  `packages/Geometry/polytopes.jl` (`tangent_cones`) and `packages/Geometry/lattice_points.jl`
+  (from `packages/Combinatorics/`), with `count_lattice_points(f)` (from
+  `packages/Algebra/rational_functions.jl`); the simplification by sparse interpolation
+  (`count_monomials`, `laurent_polynomial`, `native_simplify_count`, `load_rat_blackbox(f)`;
+  GFPolyhedraArithmetic) in `packages/Algebra/rational_function_simplification.jl`;
+  `latte_string` in `packages/Combinatorics/latte.jl` (from Algebra); the
+  GFPolyhedraArithmetic test renamed `packages/Combinatorics/test/compat.jl`.
 - `test/core/linearalgebra.jl` (**Zafeirakis Zafeirakopoulos**) →
   `packages/LinearAlgebra/test/{matrices,linear_systems}.jl`.
 

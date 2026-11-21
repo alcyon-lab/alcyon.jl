@@ -9,7 +9,7 @@ using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_d
     number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,
     number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
     number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
-using alcyon.Combinatorics: parse_rat, load_rat_blackbox, native_simplify_count
+using alcyon.Combinatorics: read_latte_rat, load_rat_blackbox, native_simplify_count   # parse_rat is read_latte_rat
 const DATA_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic")
 
 # Dedicated sweep over the cube_2 .. cube_13 family (Benchmarks/instances/cubes/),

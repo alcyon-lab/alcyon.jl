@@ -72,6 +72,13 @@ Core.eval(LinearAlgebra, quote
     const POGASymbolic = $(Combinatorics.POGASymbolic)
     export PolyhedralOmega, MacmahonLifting, polyhedral_omega
 end)
+# Deprecated bindings of two functions of alcyon.Algebra that moved to modules loaded later
+# (concept-placement pass): count_lattice_points (alcyon.Geometry, with the lattice points of
+# polytopes) and latte_string (alcyon.Combinatorics, with the LattE parser). Not exported.
+Core.eval(Algebra, quote
+    const count_lattice_points = $(Geometry.count_lattice_points)
+    const latte_string = $(Combinatorics.latte_string)
+end)
 
 # alcyon.Visualization (packages/Visualization; consolidation step 5): drawing data, SVG output
 # and the plotting backends (package extensions) for the objects of alcyon.Geometry (curves,

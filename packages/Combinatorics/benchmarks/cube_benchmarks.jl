@@ -12,7 +12,7 @@ using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_d
     number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,
     number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
     number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
-using alcyon.Combinatorics: parse_rat, load_rat_blackbox, native_simplify_count
+using alcyon.Combinatorics: read_latte_rat, load_rat_blackbox, native_simplify_count   # parse_rat is read_latte_rat
 const DATA_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic")
 
 # native_simplify_count(rf) (Julia/Nemo's built-in simplification, the naive baseline) is now
@@ -51,7 +51,7 @@ function run_cube_benchmarks(dims; zero_=4,
 
         path = joinpath(instances_dir, "cube_$(d).ine.rat")
         isfile(path) || error("missing instance file: $path")
-        rf = parse_rat(path)
+        rf = read_latte_rat(path)
         box = load_rat_blackbox(path)
         truecount = 3^d
 

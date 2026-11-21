@@ -2,9 +2,11 @@
     alcyon.Geometry
 
 Geometry: points, lines, vertices; polyhedral cones (`PolyhedralCone`, `Ray`,
-`CombinationOfCones`, elimination, fundamental parallelepipeds, generating functions; see
-cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representations with a
-Polyhedra.jl backend, faces, containment, intersection, Minkowski sum); polyhedral fans and
+`CombinationOfCones`, MacMahon lifting, elimination, fundamental parallelepipeds, generating
+functions; see cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representations
+with a Polyhedra.jl backend, faces, tangent cones, containment, intersection, Minkowski sum);
+the lattice points of polytopes and their generating function (Brion's theorem:
+`generating_function(P)`, `count_lattice_points`, `lattice_points`); polyhedral fans and
 normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
 (parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
 ... are re-exported here), and the deprecated aliases `MinkowskiDecomposition`, `PTOPO` and
@@ -38,6 +40,9 @@ module Geometry
     # consolidation step 4: the generating functions of cones are RationalGeneratingFunctions
     using ..Algebra: RationalGeneratingFunction, RationalTerm, to_fraction, to_expression,
         poga_string, default_variables
+    # concept-placement pass: Brion's theorem and the lattice points of polytopes are here
+    # (lattice_points.jl); their counting by sparse interpolation is alcyon.Algebra's
+    using ..Algebra: nvars, count_monomials
     # used by minkowski_decomposition.jl, chamber_complex.jl and polyhedra_backend.jl (the code
     # of MinkowskiDecomposition, written with `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)
@@ -70,7 +75,8 @@ module Geometry
     # consolidation step 3
     include("polyhedra_backend.jl")  # Polyhedra.jl backend: DefaultLib, conversions
     include("polyhedra.jl")          # Polyhedron, Polytope (H/V), containment, ∩, Minkowski sum
-    include("polytopes.jl")          # faces, f-vector
+    include("polytopes.jl")          # faces, f-vector, tangent cones
+    include("lattice_points.jl")     # Brion's generating function, lattice points (concept-placement pass)
     include("fans.jl")               # PolyhedralFan, normal_fan
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
     include("chamber_complex.jl")    # ChamberComplex, chamber_complex

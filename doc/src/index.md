@@ -55,7 +55,7 @@ using alcyon
 G = alcyon.Geometry
 sq = G.Polytope([[0, 0], [1, 0], [0, 1], [1, 1]])
 G.f_vector(sq)                                           # [4, 4]
-alcyon.Combinatorics.count_lattice_points(sq)            # 4
+G.count_lattice_points(sq)                               # 4
 x = alcyon.Algebra.Polynomials.polyvar(:x)
 alcyon.Algebra.Polynomials.RootIsolation.descartes(x^2 - 2)   # two isolating intervals
 ```

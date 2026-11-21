@@ -5,7 +5,8 @@ CurrentModule = alcyon.Geometry
 ```
 
 `alcyon.Geometry` (`packages/Geometry/`) holds the polyhedral geometry of alcyon: points,
-vertices, polyhedral cones, polyhedra and polytopes (on a Polyhedra.jl backend), fans, Minkowski
+vertices, polyhedral cones, polyhedra and polytopes (on a Polyhedra.jl backend), the lattice
+points of polytopes and their generating function (Brion's theorem), fans, Minkowski
 decompositions and chamber complexes. Curves are the nested module
 [`alcyon.Geometry.Curves`](curves.md).
 
@@ -16,7 +17,8 @@ decompositions and chamber complexes. Curves are the nested module
 | `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`MacmahonLifting`](@ref) (moved here from alcyon.LinearAlgebra in the concept-placement pass), [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`cone_generating_functions`](@ref), [`ComputeRationalFunction`](@ref), [`ComputeRationalFunctionStr`](@ref) (compatibility wrappers giving POGA's outputs), [`substitute_cone`](@ref) |
 | `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; helpers on Polyhedra.jl cones (from MinkowskiDecomposition) |
 | `polyhedra.jl` | [`Polyhedron`](@ref), [`Polytope`](@ref) (`AbstractPolytope`): construction from H/V, lazy conversion, [`vertices`](@ref), [`rays`](@ref), [`lines`](@ref), [`inequalities`](@ref), [`equations`](@ref), `hrepresentation`, [`vrepresentation`](@ref), `dim`, [`ambient_dimension`](@ref), [`isbounded`](@ref), `ispointed`, `isempty`, [`facets`](@ref), [`nfacets`](@ref), `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, [`translate`](@ref), dilation `λ * P`, [`backend`](@ref), [`library`](@ref); `Polyhedron(cone)`, `PolyhedralCone(P)` |
-| `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)` |
+| `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)`, [`tangent_cones`](@ref)`(P)` (the cones at the vertices; from alcyon.Combinatorics in the concept-placement pass) |
+| `lattice_points.jl` | the generating function [`generating_function`](@ref)`(P::Polytope)` (Brion's theorem: the sum of the generating functions of the tangent cones), [`hypercube_generating_function`](@ref), [`hypercube_brion`](@ref); [`lattice_points`](@ref)`(P)` (enumeration), [`count_lattice_points`](@ref)`(P; method = :brion / :interpolation / :enumeration)` and `count_lattice_points(f)` of a generating function (its value at 1). Until the concept-placement pass `packages/Combinatorics/lattice_points.jl` and `generating_functions.jl` (`count_lattice_points(f)`: alcyon.Algebra); alcyon.Combinatorics re-exports these names |
 | `fans.jl` | [`AbstractPolyhedralComplex`](@ref), [`PolyhedralFan`](@ref), [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
 | `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
 | `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |
@@ -24,7 +26,7 @@ decompositions and chamber complexes. Curves are the nested module
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
 | `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `LICENSE` (GPL-3.0), `docs/` (the standalone Documenter config, not adapted), `report/`, `presentations/` |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own tests), see below |
-| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
+| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
 
 Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski
@@ -89,6 +91,26 @@ G.Polytope(p::Polyhedra.Polyhedron); G.backend(sq)           # to / from Polyhed
 
 `PolyhedralCone` fits in: `Polyhedron(cone)` is the closed cone as a polyhedron,
 `PolyhedralCone(P)` a polyhedron with one vertex as a cone, and both use the same backend.
+
+## Lattice points and generating functions of polytopes
+
+The generating function `Σ_{x ∈ P ∩ Z^n} x^x` of a full-dimensional simple polytope is the sum
+of the generating functions of its tangent cones (Brion's theorem; the poles cancel in the
+sum), an `alcyon.Algebra.RationalGeneratingFunction`; its value at 1 is the number of lattice
+points. Counting can also go through black-box sparse interpolation (the method of
+GFPolyhedraArithmetic, `alcyon.Algebra.count_monomials`) or enumeration. These functions were
+in [`alcyon.Combinatorics`](combinatorics.md) until the concept-placement pass (2026), which
+still re-exports them.
+
+```julia
+using alcyon; G = alcyon.Geometry
+P = G.Polytope([[0, 0], [3, 0], [0, 3], [3, 3]])
+G.tangent_cones(P)                              # 4 simplicial cones
+f = G.generating_function(P)                    # Brion: 4 vertex-cone terms
+G.count_lattice_points(f)                       # 16
+G.count_lattice_points(P; method = :interpolation)   # 16, by Berlekamp–Massey
+alcyon.Algebra.laurent_polynomial(f)            # the 16 monomials, by sparse interpolation
+```
 
 ## Minkowski decomposition and chamber complex
 

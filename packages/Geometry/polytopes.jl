@@ -1,5 +1,5 @@
-# Polytopes: the face lattice of alcyon's Polytope (the type itself and the operations shared
-# with Polyhedron are in polyhedra.jl).
+# Polytopes: the face lattice of alcyon's Polytope and its local structure at the vertices (the
+# tangent cones); the type itself and the operations shared with Polyhedron are in polyhedra.jl.
 #
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
 #  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/
@@ -8,6 +8,9 @@
 #    `normal_fan(P::Polytope)::PolyhedralFan` (now implemented in fans.jl).
 #  - Consolidation step 3 (2026): faces and f-vector, from the vertex-facet incidences
 #    computed with the Polyhedra.jl backend.
+#  - Consolidation step 4 (2026): tangent_cones, written for Brion's theorem in
+#    packages/Combinatorics/generating_functions.jl; moved here in the concept-placement pass
+#    (2026; its helper `_primitive` replaced by `_primitive_integer` of cones.jl).
 
 """
     faces(P::Polytope, k) -> Vector{Polytope}
@@ -84,3 +87,42 @@ function f_vector(P::Polytope{T}) where {T}
     return f
 end
 f_vector(P::Polyhedron) = f_vector(Polytope(P))
+
+# =============================================================================================
+# Tangent cones at the vertices
+# from packages/Combinatorics/generating_functions.jl (concept-placement pass, 2026), written
+# in consolidation step 4 (alcyon)
+# =============================================================================================
+
+export tangent_cones
+
+"""
+    tangent_cones(P::Polytope) -> Vector{PolyhedralCone}
+
+The tangent cones `v + cone(edge directions)` at the vertices `v` of a full-dimensional simple
+polytope `P` (`A x ≤ b` with exactly `n` tight inequalities at each vertex): simplicial cones
+whose rays are the columns of `-A_I^{-1}` (`I` the tight inequalities), made primitive.
+Non-simple vertices would need a triangulation of the tangent cone, which is not implemented
+(an `ArgumentError`). (consolidation step 4; in alcyon.Geometry since the concept-placement
+pass)
+"""
+function tangent_cones(P::Polytope)
+    C, _ = equations(P)
+    size(C, 1) == 0 || throw(ArgumentError("the polytope is not full-dimensional (it has equations)"))
+    A, b = inequalities(P)
+    n = size(A, 2)
+    Aq = Rational{BigInt}.(A); bq = Rational{BigInt}.(b)
+    cones = PolyhedralCone[]
+    for v in vertices(P)
+        vq = Rational{BigInt}.(v)
+        I = [i for i in axes(Aq, 1) if Aq[i, :]' * vq == bq[i]]
+        length(I) == n || throw(ArgumentError(
+            "the vertex $v is not simple ($(length(I)) tight inequalities in dimension $n): " *
+            "its tangent cone is not simplicial (triangulations are not implemented)"))
+        R = -inv(Aq[I, :])
+        rays = [Int.(_primitive_integer(R[:, j])) for j in 1:n]   # was Combinatorics._primitive
+        apex = all(isinteger, vq) ? Int.(vq) : vq
+        push!(cones, PolyhedralCone(rays, apex))
+    end
+    return cones
+end

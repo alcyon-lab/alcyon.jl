@@ -4,22 +4,28 @@
 CurrentModule = alcyon.Combinatorics
 ```
 
-`alcyon.Combinatorics` (`packages/Combinatorics/`) holds lattice points and generating
-functions of polyhedra, Polyhedral Omega, the LattE file formats and complexes.
+`alcyon.Combinatorics` (`packages/Combinatorics/`) holds generating functions of polyhedra
+(Polyhedral Omega, sums of cone terms), the LattE file formats and complexes. Brion's
+generating function of a polytope, its tangent cones and its lattice points are in
+[`alcyon.Geometry`](geometry.md) (`polytopes.jl`, `lattice_points.jl`) and the simplification
+by black-box sparse interpolation in [`alcyon.Algebra`](algebra.md)
+(`rational_function_simplification.jl`) since the concept-placement pass (2026); this module
+re-exports their names (`generating_function`, `tangent_cones`, `lattice_points`,
+`count_lattice_points`, `hypercube_generating_function`, `hypercube_brion`, `count_monomials`,
+`laurent_polynomial`, `native_simplify_count`, `load_rat_blackbox`), so the old paths work.
 
 | File / folder | Contents |
 |---|---|
-| `generating_functions.jl` | [`generating_function`](@ref)`(P::Polytope)` (Brion's theorem: the sum of the generating functions of the tangent cones), [`tangent_cones`](@ref), [`hypercube_generating_function`](@ref), [`hypercube_brion`](@ref), [`cone_sum`](@ref); simplification by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref); [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline) |
-| `lattice_points.jl` | [`lattice_points`](@ref)`(P)` (enumeration), [`count_lattice_points`](@ref)`(P; method = :brion / :interpolation / :enumeration)` |
-| `latte.jl` | LattE formats: [`read_latte_rat`](@ref), [`parse_latte_rat`](@ref), [`write_latte_rat`](@ref) (`.rat` generating functions, signed and rational coefficients), [`load_rat_blackbox`](@ref), [`read_latte_hrep`](@ref), [`latte_polytope`](@ref) (H-representations) |
+| `generating_functions.jl` | [`cone_sum`](@ref): a generating function given as a sum of simplicial cone terms (GFPolyhedraArithmetic) |
+| `latte.jl` | LattE formats: [`read_latte_rat`](@ref), [`parse_latte_rat`](@ref), [`write_latte_rat`](@ref), [`latte_string`](@ref) (`.rat` generating functions, signed and rational coefficients; `latte_string` was in alcyon.Algebra until the concept-placement pass), `load_rat_blackbox(path)`, [`read_latte_hrep`](@ref), [`latte_polytope`](@ref) (H-representations) |
 | `complexes.jl` | [`AbstractComplex`](@ref); [`PolyhedralComplex`](@ref) (= `alcyon.Geometry.AbstractPolyhedralComplex`) |
 | `polyhedral_omega.jl` | Polyhedral Omega: [`PolyhedralOmega`](@ref) (`output = :fraction / :string / :generating_function / :symbolics`), [`polyhedral_omega`](@ref) (the generating function as a `RationalGeneratingFunction`), and the method [`solve`](@ref)`(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra` (moved here from `packages/LinearAlgebra/` in the concept-placement pass) |
 | `compat.jl` | deprecated alias modules, see [Deprecated aliases](deprecated.md): `alcyon.Geometry.GFPolyhedraArithmetic` (with its submodule `MatrixBOT`), `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (bound into those modules by `src/alcyon.jl`) |
 | `LICENSE.POGA` | POGA's MIT License (İsmail Tapan; POGASymbolic's `LICENSE` was the same text) |
-| `test/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `gfpolyhedraarithmetic.jl` (the former GFPolyhedraArithmetic tests, through the alias module), `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (the former POGASymbolic tests, through the alias module) |
+| `test/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `compat.jl` (the former GFPolyhedraArithmetic tests, through the alias module; `gfpolyhedraarithmetic.jl` until the concept-placement pass), `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (the former POGASymbolic tests, through the alias module) |
 | `scripts/` | `polyhedral_omega_example.jl` (POGA's example script), `polyhedral_omega_symbolics_example.jl` and `polyhedral_omega_birkhoff.jl` (POGASymbolic's example scripts; all written for the standalone POGA packages), `README-po-expr.md` (İsmail Tapan's run notes for the po-expr prototype, formerly the root `README-ismail.md`) |
 | `benchmarks/` | GFPolyhedraArithmetic's benchmarks: `cube_benchmarks.jl` (`run_cube_benchmarks`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` (standalone; need BenchmarkTools / DataFrames; data in `data/GFPolyhedraArithmetic/`) |
-| `scripts/SolidPartitionsOnCube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone script; since the reorganization by concept it calls the sparse interpolation of `alcyon.Algebra.Polynomials` instead of its own stale copies, `ExponentsOfPoly.jl` and the missing `CoefficientsOfPoly.jl`) |
+| `scripts/SolidPartitionsOnCube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone script; since the reorganization by concept it calls the sparse interpolation of `alcyon.Algebra.Polynomials` instead of its own stale copies, `ExponentsOfPoly.jl` and the missing `CoefficientsOfPoly.jl`, and evaluates its sum of rational terms as a `RationalGeneratingFunction` with `common_denominator`, instead of hand-written loops and a hard-coded denominator) |
 | `archive/` | historical code of GFPolyhedraArithmetic, **not loaded**, see below |
 
 The generating functions are `alcyon.Algebra.RationalGeneratingFunction`s
@@ -36,13 +42,11 @@ Berlekamp–Massey [DBLP:journals/tit/Massey69](@cite), Hankel determinants and 
 ```julia
 using alcyon
 const C = alcyon.Combinatorics
-P = alcyon.Geometry.Polytope([[0, 0], [3, 0], [0, 3], [3, 3]])
-f = C.generating_function(P)          # Brion: 4 vertex-cone terms
-alcyon.Algebra.count_lattice_points(f)                # 16
-C.count_lattice_points(P; method = :interpolation)    # 16, by Berlekamp–Massey
 g = C.read_latte_rat("data/GFPolyhedraArithmetic/Benchmarks/instances/cubes/cube_3.ine.rat")
-alcyon.Algebra.count_lattice_points(g)                # 27
-C.laurent_polynomial(g)               # the 27 monomials, by sparse interpolation
+alcyon.Geometry.count_lattice_points(g)        # 27
+alcyon.Algebra.laurent_polynomial(g)           # the 27 monomials, by sparse interpolation
+P = C.latte_polytope("data/GFPolyhedraArithmetic/Benchmarks/instances/cubes/cube_3.ine")
+alcyon.Geometry.generating_function(P)         # Brion: the same function (8 vertex-cone terms)
 ```
 
 ## Polyhedral Omega
@@ -117,12 +121,13 @@ Since consolidation step 4:
 | `Code/Functions.jl` | `packages/Algebra/Polynomials/sparse_interpolation.jl` (unchanged functions, Nemo calls qualified; new API `ben_or_tiwari`, `sparse_interpolation`, and `berlekamp_massey`, since the reorganization by concept in `linear_recurrences.jl`) |
 | `Code/MatrixBOT.jl` | `packages/Algebra/Polynomials/determinants.jl` (formerly `sparse_determinants.jl`; `benortiwari` is in `sparse_interpolation.jl`, MatrixBOT's copies of `number_of_monomials_rank` / `generating_monomials` are replaced by those of `sparse_interpolation.jl` since the reorganization by concept) (bugs fixed: missing AbstractAlgebra import, `nvars` used before its definition, `SymDet` converting a polynomial matrix to QQ, wrong factorization index, unnormalized null vector; new `sparse_determinant`) |
 | `Benchmarks/RatParser.jl` and the signed parser of `Code/becnhmarks/methods/BoT.jl` / `BoTNemo.jl` | `latte.jl` (one parser, producing `RationalGeneratingFunction`) |
-| `deprecated/Blackboxes.jl`: `hypercube`, `hypercube_brion`, `cone_sum`; `deprecated/LatteExamples.jl`: `read_latte_hrep` | `generating_functions.jl`, `latte.jl` (returning generating functions instead of closures) |
-| `Benchmarks/CubeBenchmarks.jl` (`native_simplify_count`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` | `generating_functions.jl` and `benchmarks/` |
+| `deprecated/Blackboxes.jl`: `hypercube`, `hypercube_brion`, `cone_sum`; `deprecated/LatteExamples.jl`: `read_latte_hrep` | `generating_functions.jl` (`cone_sum`), `packages/Geometry/lattice_points.jl` (`hypercube_generating_function`, `hypercube_brion`, since the concept-placement pass), `latte.jl` (returning generating functions instead of closures) |
+| `Benchmarks/CubeBenchmarks.jl` (`native_simplify_count`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` | `packages/Algebra/rational_function_simplification.jl` (`native_simplify_count`, since the concept-placement pass) and `benchmarks/` |
+| `Benchmarks/RatParser.jl`'s `parse_rat`, `parse_monomial` | the alias module (`compat.jl`; in `latte.jl` until the concept-placement pass), `parse_rat` = `read_latte_rat` |
 | `Applications/SolidPartitionsOnCube/` | `scripts/SolidPartitionsOnCube/` |
 | `deprecated/` (with its script environment `Project.toml`), `Purgatory/` (with its README), `Code/G4.jl`, `Code/becnhmarks/` | `archive/` |
 | `src/GFPolyhedraArithmetic.jl` | `compat.jl` (alias module) |
-| `test/runtests.jl` | `test/gfpolyhedraarithmetic.jl` |
+| `test/runtests.jl` | `test/compat.jl` |
 
 Data (LattE inputs and `.rat` files): `data/GFPolyhedraArithmetic/` (paths in the scripts
 updated; the benchmark `run_rational_arithmetic_bench.jl` writes its results there,
@@ -143,8 +148,8 @@ until consolidation step 4.
 | `Code/G4.jl` | the determinant of a 24×24 polynomial matrix by `find_det` (now `alcyon.Algebra.Polynomials`) |
 | `Code/becnhmarks/` | `methods/BoT.jl`, `methods/BoTNemo.jl` (signed `.rat` parser, modular evaluation `evaluate_mod`, minimal polynomials modulo primes, Chinese remaindering) and `Test.jl` |
 
-What became library code: `Blackboxes.jl`'s `hypercube_brion`, `cone_sum` and the hypercube's
-closed form are in `generating_functions.jl`; `LatteExamples.jl`'s `read_latte_hrep` and
+What became library code: `Blackboxes.jl`'s `cone_sum` is in `generating_functions.jl`,
+`hypercube_brion` and the hypercube's closed form in `packages/Geometry/lattice_points.jl`; `LatteExamples.jl`'s `read_latte_hrep` and
 the signed parser of `BoT.jl` are in `latte.jl`; `Code/Functions.jl` and `Code/MatrixBOT.jl`
 are `packages/Algebra/Polynomials/sparse_interpolation.jl` and `determinants.jl`. Data
 paths point to `data/GFPolyhedraArithmetic/` (updated in consolidation step 4; `Code/G4.jl`
@@ -165,7 +170,8 @@ loads alcyon instead of including `MatrixBOT.jl`).
   (`src/Combinatorics.jl`, `src/Combinatorics/Complex.jl`, first in Sena Erdoğan's commit
   c74b82c, 2022).
 - Consolidation step 4 (2026): `RationalGeneratingFunction`, Brion's theorem for polytopes,
-  the merged parser, `lattice_points`, `count_lattice_points`, the tests.
+  the merged parser, `lattice_points`, `count_lattice_points`, the tests (Brion and the lattice
+  points in alcyon.Geometry since the concept-placement pass).
 
 ## API
 

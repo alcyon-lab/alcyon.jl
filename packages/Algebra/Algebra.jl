@@ -5,6 +5,10 @@
 #   Polynomials/    alcyon.Algebra.Polynomials (with sparse interpolation, consolidation step 4)
 #   rational_functions.jl  RationalGeneratingFunction (consolidation step 4),
 #                   CallableRationalFunction (POGASymbolic; concept-placement pass)
+#   rational_function_simplification.jl  count_monomials, laurent_polynomial,
+#                   native_simplify_count, load_rat_blackbox: simplification and counting by
+#                   black-box sparse interpolation (GFPolyhedraArithmetic; from
+#                   alcyon.Combinatorics in the concept-placement pass)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra.jl, moved here with git mv),
 # Sena Erdoğan (docstrings, 2022); consolidation step 2 (2026): the wrappers of backends.jl.
 # See doc/src/algebra.md and doc/src/polynomials.md (the documentation) for the credits of the polynomial code.
@@ -36,6 +40,9 @@ module Algebra
     # consolidation step 4: rational generating functions (sums of c x^a / Π (1 - x^b))
     import .Polynomials: evaluate
     include("rational_functions.jl")
+    # concept-placement pass: count_monomials, laurent_polynomial, native_simplify_count,
+    # load_rat_blackbox (from alcyon.Combinatorics)
+    include("rational_function_simplification.jl")
 
     println("Using package Algebra.")
 end

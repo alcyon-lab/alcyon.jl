@@ -14,7 +14,8 @@ the polynomial types.
 | `structures.jl` | [`Operation`](@ref) (with properties `Associative`, `Commutative`, `HasInverses`; `is(op, P)`), `OperationError`, [`Semigroup`](@ref), [`Monoid`](@ref), [`Group`](@ref), [`Neutral`](@ref), [`Ring`](@ref), [`Field`](@ref) and their abstract types |
 | `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
 | `backends.jl` | delegation to Nemo / AbstractAlgebra: `backend`, `Ring(R)`, `Field(F)`, `ZZ(3)`, `zero(QQ)`, `characteristic`, `elem_type` |
-| `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below) |
+| `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below), [`common_denominator`](@ref), [`CallableRationalFunction`](@ref) |
+| `rational_function_simplification.jl` | simplification and counting by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref), [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline), [`load_rat_blackbox`](@ref) (GFPolyhedraArithmetic; moved here from alcyon.Combinatorics in the concept-placement pass) |
 | `Polynomials/` | [`alcyon.Algebra.Polynomials`](polynomials.md): the polynomial types of alcyon, sparse interpolation, and [`RootIsolation`](rootisolation.md) |
 | `test/` | `runtests.jl` runs `rational_functions.jl`; the structures are tested in `test/core/algebra.jl` of the repository |
 
@@ -67,14 +68,21 @@ Brion/Barvinok) and of LattE's `.rat` files. Design:
 - `+`, `-`, scalar `*`, `*` (products of terms); `evaluate(f, pt)` / `f(pt)`: exact; at a pole
   of single terms (e.g. at `1` for a polytope) the limit along `x_j = pt_j e^{λ_j s}` (Laurent
   expansion in `s`, generic `λ`), a `DomainError` if the sum itself has a pole there;
-  `count_lattice_points(f)` = the value at `1`;
+  `alcyon.Geometry.count_lattice_points(f)` = the value at `1` (in alcyon.Algebra until the
+  concept-placement pass; `alcyon.Algebra.count_lattice_points` remains as a deprecated
+  binding); `common_denominator(f)`;
 - conversions: `to_fraction` (AbstractAlgebra fraction over QQ, POGA's `ComputeRationalFunction`
   output), `to_expression(f, X)` (in given variables, e.g. Symbolics, POGASymbolic's output),
   [`CallableRationalFunction`](@ref)`(f, X)` (that expression, callable with values; moved here
   from POGASymbolic in the concept-placement pass),
-  `latte_string` (LattE syntax, read back by `alcyon.Combinatorics.read_latte_rat`),
+  `alcyon.Combinatorics.latte_string` (LattE syntax, read back by `read_latte_rat`; here until
+  the concept-placement pass, `alcyon.Algebra.latte_string` remains as a deprecated binding),
   `poga_string` (POGA's `ComputeRationalFunctionStr`), `show`; from a `MultivariatePolynomial`
-  or a Dict of monomials.
+  or a Dict of monomials;
+- simplification of a generating function that is a Laurent polynomial (one monomial per
+  lattice point) by black-box sparse interpolation (`rational_function_simplification.jl`,
+  GFPolyhedraArithmetic): `laurent_polynomial(f)`, `count_monomials(f)`, and the baseline
+  `native_simplify_count(f)` in Nemo's rational function field.
 
 It replaces POGA's `ComputeRationalFunction` outputs (now compatibility wrappers in
 `packages/Geometry/cones.jl`; `generating_function(cone)` returns the new type), POGASymbolic's
@@ -84,7 +92,7 @@ It replaces POGA's `ComputeRationalFunction` outputs (now compatibility wrappers
 ```julia
 using alcyon
 gf = alcyon.Combinatorics.polyhedral_omega([1 1; -1 -1], [3, -3])   # x1 + x2 = 3, x ≥ 0
-alcyon.Algebra.count_lattice_points(gf)                             # 4
+alcyon.Geometry.count_lattice_points(gf)                            # 4
 alcyon.Algebra.to_fraction(gf)                                       # an AbstractAlgebra fraction
 ```
 

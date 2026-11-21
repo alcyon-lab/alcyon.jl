@@ -4,36 +4,16 @@
 # (`using LinearAlgebraX` and `using Nemo` were needed only by the removed copies of the
 # sparse-interpolation functions, see the end of the file)
 
-function valofsum(LIST,P)
-    l=length(P)
-    big_sum=0
-    for A in LIST
-        k=length(A[1])
-        m=length(A[2])
-        num_sum=0
-        for i in 1:k
-            num_sum+=prod(P[j]^A[1][i][j] for j in 1:l)
-        end
-        den_prod=1
-        for i in 1:m 
-            den_prod*=BigInt(1)-prod(P[j]^A[2][i][j] for j in 1:l)
-        end
-        big_sum+=A[3]*(num_sum//den_prod)      
-    end
-    return big_sum
-end
+# GFPolyhedraArithmetic's application (Betsani, Zafeirakis Zafeirakopoulos). Concept-placement
+# pass (2026): the hand-written evaluation of the sum of rational terms (`valofsum`) and of its
+# common denominator (`valoflcm`, with the denominator `V` hard-coded) are replaced by the
+# library: the terms below form an alcyon.Algebra.RationalGeneratingFunction, evaluated exactly
+# by `evaluate`, and `common_denominator` gives the same denominator as the former `V` (the
+# multiset union of the denominators of the terms, 57 factors).
+using alcyon.Algebra: RationalGeneratingFunction, RationalTerm, evaluate, common_denominator
 
-function valoflcm(D,P)
-    l=length(P)
-    m=length(D)
-    den_prod=1
-    for i in 1:m 
-        den_prod*=BigInt(1)-prod(P[j]^D[i][j] for j in 1:l)
-    end
-    return den_prod
-end
-
-function blackboxval(P)
+# the terms of the generating function: (numerator monomials, denominator vectors, sign)
+function solid_partition_terms()
     L=[[[(1, 2, 3, 2, 1, 0, 1, 2)],
     [[0, 0, 0, 1, 0, 0, 0, 0],
     [0, 0, 0, 1, 1, 0, 0, 0],
@@ -2295,68 +2275,18 @@ function blackboxval(P)
     [1, 0, 0, 0, 0, 0, 0, 0]],
     1]]
 
-    V=[[0, 0, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 1, 1, 0, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 1],
-    [0, 1, 0, 0, 0, 0, 0, 0],
-    [0, 1, 1, 0, 0, 0, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0],
-    [1, 1, 1, 1, 1, 1, 1, 1],
-    [0, 0, 0, 0, 0, 0, 0, 1],
-    [0, 1, 0, 0, 0, 0, 1, 1],
-    [1, 1, 0, 1, 1, 1, 1, 1],
-    [1, 0, 0, 1, 0, 0, 0, 0],
-    [1, 0, 0, 1, 1, 0, 0, 0],
-    [1, 0, 0, 1, 1, 1, 0, 0],
-    [0, 1, 0, 0, 0, 0, 1, 0],
-    [1, 1, 0, 1, 1, 1, 1, 0],
-    [1, 0, 0, 1, 1, 1, 1, 0],
-    [1, 0, 0, 1, 1, 1, 1, 1],
-    [1, 0, 1, 1, 1, 1, 1, 1],
-    [0, 0, 1, 0, 0, 0, 1, 1],
-    [0, 0, 0, 0, 0, 0, 1, 1],
-    [0, 0, 0, 0, 0, 0, 1, 0],
-    [0, 0, 0, 0, 1, 0, 0, 0],
-    [0, 0, 0, 0, 1, 1, 0, 0],
-    [0, 0, 0, 0, 1, 1, 1, 0],
-    [0, 0, 0, 0, 1, 1, 1, 1],
-    [0, 0, 1, 0, 1, 1, 1, 1],
-    [0, 0, 1, 1, 1, 1, 1, 1],
-    [0, 1, 1, 0, 1, 1, 1, 1],
-    [0, 1, 0, 0, 1, 1, 1, 1],
-    [0, 1, 0, 0, 1, 1, 1, 0],
-    [1, 1, 0, 0, 0, 0, 0, 0],
-    [1, 1, 0, 0, 1, 1, 1, 0],
-    [1, 1, 0, 0, 1, 1, 1, 1],
-    [1, 1, 1, 0, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1, 1, 0, 0],
-    [1, 0, 0, 0, 1, 1, 1, 0],
-    [1, 0, 0, 0, 1, 1, 1, 1],
-    [1, 0, 1, 0, 1, 1, 1, 1],
-    [0, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0, 1, 1, 0],
-    [0, 0, 1, 0, 0, 1, 1, 1],
-    [1, 1, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 1, 1, 1],
-    [1, 0, 0, 0, 0, 1, 0, 0],
-    [1, 1, 0, 0, 0, 1, 1, 0],
-    [1, 1, 1, 0, 0, 1, 1, 1],
-    [1, 1, 0, 0, 0, 1, 1, 1],
-    [0, 1, 1, 0, 0, 1, 1, 1],
-    [1, 1, 1, 1, 0, 1, 1, 1],
-    [0, 1, 0, 0, 0, 1, 1, 1],
-    [1, 1, 0, 1, 0, 1, 1, 1],
-    [0, 1, 0, 0, 0, 1, 1, 0],
-    [1, 1, 0, 1, 0, 1, 1, 0],
-    [1, 0, 0, 0, 0, 1, 1, 0],
-    [1, 0, 1, 0, 0, 1, 1, 1],
-    [1, 0, 0, 0, 0, 1, 1, 1]]
-
-    return valofsum(L,P)*valoflcm(V,P)
+    return L
 
 
 end
+
+"the generating function of solid partitions on a cube, a sum of rational terms"
+const SOLID_PARTITION_GF = RationalGeneratingFunction([RationalTerm(collect.(A[1]), fill(A[3], length(A[1])), A[2])
+                                                       for A in solid_partition_terms()])
+const SOLID_PARTITION_DEN = common_denominator(SOLID_PARTITION_GF)
+
+"the black box: the generating function times its common denominator (a polynomial) at `P`"
+blackboxval(P) = (Q = big.(P); evaluate(SOLID_PARTITION_GF, Q) * prod(1 - prod(Q .^ b) for b in SOLID_PARTITION_DEN))
 
 # The sparse-interpolation functions that followed here (known_number_of_monomials,
 # number_of_monomials_bm, number_of_monomials_faster, number_of_monomials_initialized: Hankel

@@ -3,7 +3,7 @@
 # (consolidation step 4): Berlekamp–Massey and Ben-Or–Tiwari recovering small sparse
 # polynomials. The GFPolyhedraArithmetic functions themselves (number_of_monomials_*,
 # generating_monomials, ...) are also tested through the alias module in
-# packages/Combinatorics/test/gfpolyhedraarithmetic.jl.
+# packages/Combinatorics/test/compat.jl.
 
 using Test
 using alcyon

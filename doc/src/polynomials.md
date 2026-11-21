@@ -90,8 +90,9 @@ monomials by Berlekamp–Massey (or Hankel determinants), the monomials as the r
 minimal polynomial (prime factorizations give the exponents; rational roots give negative
 exponents), the coefficients from a transposed Vandermonde system
 ([DBLP:conf/stoc/Ben-OrT88](@cite), [DBLP:journals/tit/Massey69](@cite)).
-`sparse_interpolation(blackbox, vars)` returns an `MPoly`. [`alcyon.Combinatorics`](combinatorics.md)
-uses it to simplify generating functions of polytopes (`count_monomials`, `laurent_polynomial`).
+`sparse_interpolation(blackbox, vars)` returns an `MPoly`. [`alcyon.Algebra`](algebra.md)
+uses it to simplify generating functions of polytopes (`count_monomials`, `laurent_polynomial`,
+`rational_function_simplification.jl`).
 The functions of GFPolyhedraArithmetic are unchanged apart from qualified Nemo calls (and, since
 the reorganization by concept, without the progress output of `number_of_monomials_rank`);
 MatrixBOT's bugs were fixed (see the header of `determinants.jl`), and its copies of

@@ -7,7 +7,7 @@ using alcyon
 const A = alcyon.Algebra
 const AA = A.AbstractAlgebra
 using alcyon.Algebra: RationalGeneratingFunction, RationalTerm, evaluate, count_lattice_points,
-    to_fraction, to_expression, latte_string, poga_string, nvars, nterms, has_pole
+    to_fraction, to_expression, poga_string, nvars, nterms, has_pole, common_denominator
 
 # the generating function of {0, 1, ..., k} as the Brion sum of its two vertex cones
 segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTerm(1, [k], [[-1]])])
@@ -105,14 +105,11 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         # strings
         @test poga_string(f) == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"
         @test poga_string(-f) == "-(" * poga_string(f) * ")"
-        @test latte_string(f) == "(1+x[0]*x[1])/((1-x[0])*(1-x[0]*x[1]^2))"
         @test sprint(show, f) == "(1+x1*x2)/((1-x1)*(1-x1*x2^2))"
-        @test latte_string(RationalGeneratingFunction([RationalTerm(-2, [1, -1], [[0, 1]])])) == "(-2)*x[0]*x[1]^(-1)/((1-x[1]))"
         @test occursin("RationalGeneratingFunction{$Int}", sprint(show, MIME"text/plain"(), f))
-        # round trips: string -> parser (alcyon.Combinatorics) -> the same function
+        # (latte_string and its round trips through the LattE parser: Combinatorics/test/latte.jl,
+        # since the concept-placement pass)
         g = 3 * f - RationalGeneratingFunction([RationalTerm(1, [-1, 2], [[0, -1]])])
-        @test alcyon.Combinatorics.parse_latte_rat(latte_string(g)) == g
-        @test to_fraction(alcyon.Combinatorics.parse_latte_rat(latte_string(g))) == to_fraction(g)
         # value of the fraction at a point = exact evaluation
         fr = to_fraction(g)
         pt = [2 // 3, 5 // 7]
@@ -121,4 +118,25 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         h = RationalGeneratingFunction([RationalTerm([[1, 1], [0, 0]], [1, 1], [[1, 2], [1, 0]])])
         @test h == f && hash(h) == hash(f)
     end
+end
+
+@testset "concept-placement pass: common_denominator, deprecated bindings" begin
+    f = RationalGeneratingFunction([RationalTerm([[0, 0]], [1], [[1, 0], [1, 0], [0, 1]]),
+                                    RationalTerm([[1, 0]], [2], [[1, 0], [1, 1]])])
+    D = common_denominator(f)
+    @test sort(D) == sort([[1, 0], [1, 0], [0, 1], [1, 1]])
+    pt = [2 // 3, 5 // 7]
+    # f = 1/((1-x)^2 (1-y)) + 2x/((1-x)(1-xy)): times the common denominator (1-x)^2 (1-y)(1-xy)
+    # it is the polynomial (1 - xy) + 2x (1 - x)(1 - y)
+    x, y = pt
+    @test evaluate(f, pt) * prod(1 - prod(pt .^ b) for b in D) == (1 - x * y) + 2x * (1 - x) * (1 - y)
+    @test isempty(common_denominator(RationalGeneratingFunction(Dict([1, 2] => 3))))
+    # count_lattice_points (now alcyon.Geometry) and latte_string (now alcyon.Combinatorics)
+    # keep their former alcyon.Algebra paths
+    @test alcyon.Algebra.count_lattice_points === alcyon.Geometry.count_lattice_points
+    @test alcyon.Algebra.latte_string === alcyon.Combinatorics.latte_string
+    # the simplification by sparse interpolation moved here from alcyon.Combinatorics
+    @test alcyon.Combinatorics.count_monomials === alcyon.Algebra.count_monomials
+    @test alcyon.Combinatorics.laurent_polynomial === alcyon.Algebra.laurent_polynomial
+    @test alcyon.Algebra.count_monomials(RationalGeneratingFunction(Dict([0] => 1, [1] => 1, [2] => 1))) == 3
 end

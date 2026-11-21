@@ -1,10 +1,13 @@
 # Tests of alcyon.Combinatorics (packages/Combinatorics), one file per topic, each run in its own
 # module (they define top-level helpers):
-#   generating_functions.jl   Brion, cube generating functions, lattice-point counting,
-#                             simplification by sparse interpolation (consolidation step 4)
-#   latte.jl                  the LattE `.rat` parser (signed coefficients) and H-representations
-#   gfpolyhedraarithmetic.jl  the deprecated alias module alcyon.Geometry.GFPolyhedraArithmetic
-#                             (the former tests of GFPolyhedraArithmetic)
+#   generating_functions.jl   cone_sum (Brion's theorem for polytopes, the lattice points and the
+#                             simplification by sparse interpolation are tested in Geometry and
+#                             Algebra since the concept-placement pass)
+#   latte.jl                  the LattE `.rat` parser (signed coefficients) and writer, compared
+#                             with Brion; H-representations
+#   compat.jl                 the deprecated alias module alcyon.Geometry.GFPolyhedraArithmetic
+#                             (the former tests of GFPolyhedraArithmetic; gfpolyhedraarithmetic.jl
+#                             until the concept-placement pass)
 #   polyhedral_omega.jl       Polyhedral Omega (with polyhedral_omega_prototype.jl and
 #                             prototype_cases.jl; in packages/LinearAlgebra/test until the
 #                             concept-placement pass)
@@ -17,7 +20,7 @@
 using Test
 using alcyon
 
-for f in ("generating_functions.jl", "latte.jl", "gfpolyhedraarithmetic.jl", "polyhedral_omega.jl",
+for f in ("generating_functions.jl", "latte.jl", "compat.jl", "polyhedral_omega.jl",
           "polyhedral_omega_symbolics.jl")
     m = Module(Symbol("Combinatorics_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))

@@ -7,7 +7,11 @@
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic):
 #      * Benchmarks/RatParser.jl (this file is that one, moved with git mv in consolidation
 #        step 4): split_depth0, strip_outer_parens, ATOM_RE, parse_monomial, parse_rat,
-#        evaluate, load_rat_blackbox; coefficient 1 only (`--no-decomposition` output);
+#        evaluate, load_rat_blackbox; coefficient 1 only (`--no-decomposition` output). Since
+#        the concept-placement pass (2026) parse_monomial and parse_rat, GFPolyhedraArithmetic's
+#        names, are defined in its alias module (compat.jl), and load_rat_blackbox of a
+#        RationalGeneratingFunction is in alcyon.Algebra (rational_function_simplification.jl);
+#        the path method stays here;
 #      * Code/becnhmarks/methods/BoT.jl and BoTNemo.jl (now in archive/Code/becnhmarks/): the
 #        second parser, with signed integer coefficients (`(-N)*monomial` atoms, LattE's
 #        Barvinok decomposition output): COEF_RE and the signed parse_monomial (here
@@ -16,7 +20,9 @@
 #  - Consolidation step 4 (2026): the two parsers merged into one (signed and rational
 #    coefficients, terms without a denominator, the zero function); it produces alcyon's
 #    RationalGeneratingFunction (alcyon.Algebra), whose `evaluate` replaces RatParser's and
-#    BoT's; read_latte_rat / parse_latte_rat / write_latte_rat and latte_polytope are new.
+#    BoT's; read_latte_rat / parse_latte_rat / write_latte_rat and latte_polytope are new;
+#    latte_string, the writer, was in packages/Algebra/rational_functions.jl until the
+#    concept-placement pass.
 #
 # The `.rat` format: an UNSIMPLIFIED sum of rational functions (one per cone of the
 # decomposition), `Σ_k (Σ_i c_ki x^{num_ki}) / Π_j (1 - x^{den_kj})` in the variables
@@ -25,8 +31,8 @@
 # rather than building and JIT-compiling a Julia expression from the source text -- for
 # instances with thousands of monomials the latter is far too slow to compile (RatParser.jl).
 
-export read_latte_rat, parse_latte_rat, write_latte_rat, load_rat_blackbox, read_latte_hrep,
-    latte_polytope
+export read_latte_rat, parse_latte_rat, write_latte_rat, latte_string, load_rat_blackbox,
+    read_latte_hrep, latte_polytope
 
 # Split `s` on single-char `sep`, only where parenthesis depth is 0.
 # (GFPolyhedraArithmetic, RatParser.jl)
@@ -102,18 +108,6 @@ function parse_signed_monomial(s::AbstractString, nvars::Int)
 end
 
 """
-    parse_monomial(s, nvars) -> exponents
-
-The exponent vector of a monomial `x[i]^e*…` (`"1"`: zero). From GFPolyhedraArithmetic,
-Benchmarks/RatParser.jl (it rejects coefficients; see `parse_signed_monomial`).
-"""
-function parse_monomial(s::AbstractString, nvars::Int)
-    c, e = parse_signed_monomial(s, nvars)
-    c == 1 || error("could not parse monomial atom: unexpected coefficient $c in $s")
-    return e
-end
-
-"""
     parse_latte_rat(text; vars = nothing) -> RationalGeneratingFunction
 
 Parse a generating function in LattE's `.rat` syntax (see the header of this file); the
@@ -160,13 +154,25 @@ end
 
 """
     read_latte_rat(path_or_io; vars = nothing) -> RationalGeneratingFunction
-    parse_rat(path)                                  # GFPolyhedraArithmetic's name
 
-Read a LattE `.rat` file ([`parse_latte_rat`](@ref)).
+Read a LattE `.rat` file ([`parse_latte_rat`](@ref)). (GFPolyhedraArithmetic's name for it,
+`parse_rat(path)`, is kept in its alias module `alcyon.Geometry.GFPolyhedraArithmetic`.)
 """
 read_latte_rat(io::IO; kw...) = parse_latte_rat(read(io, String); kw...)
 read_latte_rat(path::AbstractString; kw...) = parse_latte_rat(read(path, String); kw...)
-parse_rat(path::AbstractString) = read_latte_rat(path)
+
+# from packages/Algebra/rational_functions.jl (concept-placement pass, 2026: the writer of the
+# `.rat` syntax goes with its parser), consolidation step 4; the term printer `_term_str` is
+# that of RationalGeneratingFunction's `show` (from GFPolyhedraArithmetic's BoT.jl, Betsani)
+"""
+    latte_string(f)
+
+`f` in the syntax of LattE's `.rat` files (`x[0], x[1], …`; one term per line, `\\n + `
+between terms; a coefficient c ≠ 1 is written `c*monomial`, negative ones as `(-c)*monomial`),
+which [`read_latte_rat`](@ref) / [`parse_latte_rat`](@ref) parse back.
+"""
+latte_string(f::RationalGeneratingFunction) =
+    iszero(f) ? "0" : join([Algebra._term_str(t, j -> "x[$(j-1)]") for t in f.terms], "\n + ")
 
 """
     write_latte_rat(path_or_io, f)
@@ -177,17 +183,13 @@ write_latte_rat(io::IO, f::RationalGeneratingFunction) = (print(io, latte_string
 write_latte_rat(path::AbstractString, f::RationalGeneratingFunction) = open(io -> write_latte_rat(io, f), path, "w")
 
 """
-    load_rat_blackbox(path_or_f)
+    load_rat_blackbox(path)
 
-Returns `(; honest, nvars)` where `honest(pt)` evaluates the polytope's generating function (as
-parsed from the `.rat` file at `path`, or the RationalGeneratingFunction `f`) at `pt` (a
-Vector of Nemo.QQ-convertible values), using exact rational arithmetic (Nemo QQ). From
-GFPolyhedraArithmetic, RatParser.jl.
+The black box `(; honest, nvars)` of the generating function in the LattE `.rat` file at
+`path`: `load_rat_blackbox(read_latte_rat(path))` (the method for a RationalGeneratingFunction
+is in alcyon.Algebra since the concept-placement pass). From GFPolyhedraArithmetic,
+RatParser.jl.
 """
-function load_rat_blackbox(f::RationalGeneratingFunction)
-    honest(pt) = evaluate(f, Nemo.QQ.(pt))
-    return (; honest, nvars = nvars(f))
-end
 load_rat_blackbox(path::AbstractString) = load_rat_blackbox(read_latte_rat(path))
 
 # --- H-representations ----------------------------------------------------------------------

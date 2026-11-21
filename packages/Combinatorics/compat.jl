@@ -31,8 +31,8 @@ returns an `alcyon.Algebra.RationalGeneratingFunction` (use `nvars(rf)` for `rf.
 module GFPolyhedraArithmetic
     import Nemo
     using ...Algebra: evaluate, nvars, RationalGeneratingFunction
-    using ..Combinatorics: split_depth0, strip_outer_parens, ATOM_RE, COEF_RE, parse_monomial,
-        parse_signed_monomial, parse_rat, load_rat_blackbox, native_simplify_count,
+    using ..Combinatorics: split_depth0, strip_outer_parens, ATOM_RE, COEF_RE,
+        parse_signed_monomial, read_latte_rat, load_rat_blackbox, native_simplify_count,
         hypercube_brion, cone_sum
     using ...Algebra.Polynomials: binary_det, binary_det_recur, number_of_monomials_det,
         number_of_monomials_det2, number_of_monomials_rank, number_of_monomials_rank2,
@@ -41,6 +41,24 @@ module GFPolyhedraArithmetic
         number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
     "RatParser's RatFunction is alcyon.Algebra.RationalGeneratingFunction"
     const RatFunction = RationalGeneratingFunction
+
+    # GFPolyhedraArithmetic's names, defined here (concept-placement pass, 2026: moved from
+    # packages/Combinatorics/latte.jl, where they were compatibility names; original authors
+    # Betsani and Zafeirakis Zafeirakopoulos, Benchmarks/RatParser.jl)
+    """
+        parse_monomial(s, nvars) -> exponents
+
+    The exponent vector of a monomial `x[i]^e*…` (`"1"`: zero). From GFPolyhedraArithmetic,
+    Benchmarks/RatParser.jl (it rejects coefficients; see `parse_signed_monomial`).
+    """
+    function parse_monomial(s::AbstractString, nvars::Int)
+        c, e = parse_signed_monomial(s, nvars)
+        c == 1 || error("could not parse monomial atom: unexpected coefficient $c in $s")
+        return e
+    end
+
+    "`parse_rat(path)`: GFPolyhedraArithmetic's name of `alcyon.Combinatorics.read_latte_rat`."
+    parse_rat(path::AbstractString) = read_latte_rat(path)
 
     "the former submodule MatrixBOT (Code/MatrixBOT.jl), now in alcyon.Algebra.Polynomials"
     module MatrixBOT

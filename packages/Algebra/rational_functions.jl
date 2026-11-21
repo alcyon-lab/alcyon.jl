@@ -19,15 +19,15 @@
 #  - GFPolyhedraArithmetic (Betsani and Zafeirakis Zafeirakopoulos): the LattE `.rat` parsers
 #    RatTerm/RatFunction (Benchmarks/RatParser.jl: coefficient 1; Code/becnhmarks/methods/BoT.jl
 #    and BoTNemo.jl: signed coefficients), their exact `evaluate`, and their printing
-#    (`monomial_str`, `join_signed`, `show`, from BoT.jl); see `latte_string` and
-#    packages/Combinatorics/latte.jl for the parser.
+#    (`monomial_str`, `join_signed`, `show`, from BoT.jl); see packages/Combinatorics/latte.jl
+#    for the parser and the writer `latte_string` (there since the concept-placement pass).
 # The type, the arithmetic, the evaluation at poles by Laurent expansion and the lattice-point
 # count are new (consolidation step 4).
 
 import AbstractAlgebra: nvars
 
-export RationalGeneratingFunction, RationalTerm, nvars, nterms, count_lattice_points,
-    to_fraction, to_expression, latte_string, poga_string, has_pole, CallableRationalFunction
+export RationalGeneratingFunction, RationalTerm, nvars, nterms, common_denominator,
+    to_fraction, to_expression, poga_string, has_pole, CallableRationalFunction
 
 # =============================================================================================
 # Types
@@ -87,10 +87,12 @@ first appearance). No other simplification is done, so `==` is equality of these
 representations; compare as rational functions with `to_fraction(f) == to_fraction(g)`.
 
 Operations: `+`, `-`, scalar `*`, `*` of two generating functions, `evaluate(f, pt)` (also
-`f(pt)`, `f(x1, …, xn)`) exact, also at poles of single terms ([`count_lattice_points`](@ref)
-evaluates at 1); conversions [`to_fraction`](@ref) (AbstractAlgebra), [`to_expression`](@ref)
-(e.g. Symbolics.jl variables), [`latte_string`](@ref) (LattE `.rat` syntax),
-[`poga_string`](@ref) (POGA's string), `string`/`show`.
+`f(pt)`, `f(x1, …, xn)`) exact, also at poles of single terms
+(`alcyon.Geometry.count_lattice_points` evaluates at 1); [`common_denominator`](@ref);
+conversions [`to_fraction`](@ref) (AbstractAlgebra), [`to_expression`](@ref) (e.g. Symbolics.jl
+variables), [`CallableRationalFunction`](@ref), `alcyon.Combinatorics.latte_string` (LattE
+`.rat` syntax), [`poga_string`](@ref) (POGA's string), `string`/`show`; simplification by
+sparse interpolation: [`laurent_polynomial`](@ref), [`count_monomials`](@ref).
 
 Consolidation step 4 (2026); see the header of packages/Algebra/rational_functions.jl.
 """
@@ -363,17 +365,34 @@ function _evaluate_limit(f::RationalGeneratingFunction, x::AbstractVector)
     return get(total, 0, zero(o))
 end
 
-"""
-    count_lattice_points(f::RationalGeneratingFunction)
+# count_lattice_points(f::RationalGeneratingFunction) (the value at 1) is a function of
+# alcyon.Geometry since the concept-placement pass (packages/Geometry/lattice_points.jl, next to
+# count_lattice_points(P::Polytope)); alcyon.Algebra.count_lattice_points is a deprecated binding
+# (src/alcyon.jl).
 
-`f` evaluated at `(1, …, 1)` (a limit: every term has a pole there): the number of lattice
-points of the polytope whose generating function is `f` (more generally the sum of the
-coefficients of the Laurent polynomial `f`). An integer value is returned as a `BigInt`. A
-`DomainError` is thrown when `f` has a pole at 1 (an unbounded polyhedron).
 """
-function count_lattice_points(f::RationalGeneratingFunction)
-    v = evaluate(f, ones(Rational{BigInt}, nvars(f)))
-    return v isa Rational && isinteger(v) ? numerator(v) : v
+    common_denominator(f::RationalGeneratingFunction) -> Vector{Vector{Int}}
+
+The vectors `b` of a common denominator `Π_b (1 − x^b)` of the terms of `f`: the union of the
+denominators of the terms as multisets (each vector with its largest multiplicity in a term).
+`f` times it is a Laurent polynomial, e.g. the argument `Q` of the sparse interpolation
+(`Polynomials.generating_monomials`). (concept-placement pass, 2026: replaces the hard-coded
+common denominator of GFPolyhedraArithmetic's SolidPartitionsOnCube script)
+"""
+function common_denominator(f::RationalGeneratingFunction)
+    mult = Dict{Vector{Int},Int}()
+    order = Vector{Int}[]
+    for t in f.terms
+        c = Dict{Vector{Int},Int}()
+        for b in t.denominator
+            c[b] = get(c, b, 0) + 1
+        end
+        for (b, k) in c
+            haskey(mult, b) || push!(order, b)
+            mult[b] = max(get(mult, b, 0), k)
+        end
+    end
+    return reduce(vcat, [fill(b, mult[b]) for b in order]; init = Vector{Int}[])
 end
 
 # =============================================================================================
@@ -530,15 +549,8 @@ function _term_str(t::RationalTerm, var)
     return numstr * "/(" * denstr * ")"
 end
 
-"""
-    latte_string(f)
-
-`f` in the syntax of LattE's `.rat` files (`x[0], x[1], …`; one term per line, `\\n + `
-between terms; a coefficient c ≠ 1 is written `c*monomial`, negative ones as `(-c)*monomial`),
-which `read_latte_rat` (alcyon.Combinatorics) parses back.
-"""
-latte_string(f::RationalGeneratingFunction) =
-    iszero(f) ? "0" : join([_term_str(t, j -> "x[$(j-1)]") for t in f.terms], "\n + ")
+# latte_string(f) (LattE's `.rat` syntax) is in packages/Combinatorics/latte.jl since the
+# concept-placement pass, next to the LattE parser; it uses `_term_str` above.
 
 function Base.show(io::IO, f::RationalGeneratingFunction)
     if iszero(f)

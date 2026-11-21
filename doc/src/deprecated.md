@@ -17,6 +17,8 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility` (h sabri's names; also `RootIsolationBranch.PolynomialUtility`) | the operations of [`alcyon.Algebra.Polynomials`](polynomials.md) (`taylor_shift`, `reversal`, `reflection`, `squarefree_part`, `sign_variations`, `kioustelidis_bound`, `cauchy_bound`, `cauchy_bound_II`, `positive_root_bounds`) and the number helpers of [`alcyon.Arithmetic`](arithmetic.md) |
 | `alcyon.Arithmetic.signCount`, `alcyon.Arithmetic.serializeVector` (not exported any more) | `sign_variations` of [`alcyon.Algebra.Polynomials`](polynomials.md); `PolynomialUtility.signCount`, `PolynomialUtility.serializeVector` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | [`alcyon.ComputationGraphs`](computationgraphs.md) |
+| `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string` (bindings) | `count_lattice_points` of [`alcyon.Geometry`](geometry.md), `latte_string` of [`alcyon.Combinatorics`](combinatorics.md) |
+| `alcyon.Combinatorics.generating_function(P::Polytope)`, `tangent_cones`, `lattice_points`, `count_lattice_points`, `hypercube_*`, `count_monomials`, `laurent_polynomial`, `native_simplify_count` (re-exports) | [`alcyon.Geometry`](geometry.md) (Brion, lattice points), [`alcyon.Algebra`](algebra.md) (sparse interpolation) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](linearalgebra.md)) |
 
 ## The alias modules
