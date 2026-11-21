@@ -7,7 +7,7 @@
 # (https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0, see
 # packages/Geometry/MinkowskiDecomposition/LICENSE): the data preparation of
 # `VisualizeDecomposition` (src/MinkowskiDecomposition.jl) -- the polytope from (A, b)
-# (`BuildPolyhedraPolytope`), `CalculateSummands`, the sum of the summands
+# (`BuildPolyhedraPolytope`, alcyon.Geometry's polyhedra_backend.jl), `CalculateSummands`, the sum of the summands
 # (`CalculateSumOfSummands`), and the rule "a summand with more than two vertices is a mesh,
 # with two a line, with one a point" -- is what `decomposition_drawing` does; its GLMakie
 # figure (the input at the left, the summands in a grid, the sum at the right) is in the

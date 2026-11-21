@@ -6,8 +6,10 @@
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
 #    GPL-3.0, see packages/Geometry/MinkowskiDecomposition/LICENSE): src/Helpers.jl (this file
 #    is that one, moved with git mv: the helpers on Polyhedra.jl cones at the end of the file,
-#    unchanged apart from qualified Polyhedra.jl names), and `DefaultLib` from
-#    src/MinkowskiDecompositionPolyhedra.jl.
+#    unchanged apart from qualified Polyhedra.jl names), and `DefaultLib`,
+#    `BuildPolyhedraPolytope`, `BuildHyperPlanesAndHalfSpaces` from
+#    src/MinkowskiDecompositionPolyhedra.jl (the last two via minkowski_decomposition.jl, moved
+#    here in the concept-placement pass, 2026).
 #  - Consolidation step 3 (2026): the backend interface (everything above the helpers).
 #
 # Design. alcyon's own types store the H- and V-data as plain Julia matrices / vectors with
@@ -91,6 +93,52 @@ function _read_vrep(p::Polyhedra.Polyhedron, ::Type{T}) where {T}
     R = [Vector{T}(Polyhedra.coord(r)) for r in Polyhedra.rays(p)]
     L = [Vector{T}(Polyhedra.coord(l)) for l in Polyhedra.lines(p)]
     return V, R, L
+end
+
+# Polyhedra.jl polyhedra from an H-representation A x ≤ b with mixed coefficient types (the
+# helpers of the MinkowskiDecomposition algorithms; `_backend_hrep` above needs one type T)
+
+# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
+"""
+    BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib])
+
+Build Polytope P from inequality system ``Ax <= b``, ``P = {x ∈ R^d : Ax ≤ b}``
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
+- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
+"""
+function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
+    m, d = size(A)
+    halfspaces = Array{HalfSpace}(undef, m)
+    for i = 1:m
+        halfspaces[i] = HalfSpace(A[i, :], b[i])
+    end
+    return Polyhedra.polyhedron(intersect(halfspaces...), lib)
+end
+
+# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
+"""
+    BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
+
+Build hyperplanes where ``a_i = b`` and halfspaces where ``a_i <= b`` from A and b
+
+# Arguments
+- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
+- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
+"""
+function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
+    m = size(b, 1)
+    halfspaces = Array{HalfSpace}(undef, m) # H^-
+    hyperplanes = Array{HyperPlane}(undef, m) # H
+    for i = 1:m
+        halfspaces[i] = HalfSpace(A[i, :], b[i])
+        hyperplanes[i] = HyperPlane(A[i, :], b[i])
+    end
+    return hyperplanes, halfspaces
 end
 
 # =============================================================================================

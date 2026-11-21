@@ -10,7 +10,8 @@
 #    VisualizeDecomposition stub, merged below; the module itself is now the deprecated alias
 #    alcyon.Geometry.MinkowskiDecomposition, see Geometry.jl). The helpers of src/Helpers.jl
 #    are in polyhedra_backend.jl, the chamber complex (src/ChamberComplex.jl) in
-#    chamber_complex.jl. `DefaultLib` moved to polyhedra_backend.jl.
+#    chamber_complex.jl. `DefaultLib` moved to polyhedra_backend.jl, and so did
+#    `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in the concept-placement pass.
 #  - Consolidation step 3 (2026): fixed the UndefKeywordError(:tol) of every CalculateSummands
 #    call (GetEnclosingHyperPlaneIndices); methods for alcyon's Polytope and for Polyhedra.jl
 #    polyhedra; `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`.
@@ -25,44 +26,8 @@ export CalculateSummands, VisualizeDecomposition,
 # DefaultLib (from this file): see polyhedra_backend.jl
 
 
-"""
-    BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib])
-
-Build Polytope P from inequality system ``Ax <= b``, ``P = {x ∈ R^d : Ax ≤ b}``
-
-# Arguments
-- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
-- `b::Polyhedra.Vector{Rational}`: ``b ∈ R^m``
-- `lib::Polyhedra.Library=DefaultLib`: backend library for Polyhedra.jl
-"""
-function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
-    m, d = size(A)
-    halfspaces = Array{HalfSpace}(undef, m)
-    for i = 1:m
-        halfspaces[i] = HalfSpace(A[i, :], b[i])
-    end
-    return Polyhedra.polyhedron(intersect(halfspaces...), lib)
-end
-
-"""
-    BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
-
-Build hyperplanes where ``a_i = b`` and halfspaces where ``a_i <= b`` from A and b
-
-# Arguments
-- `A::Polyhedra.Matrix{<:Real}`: ``A ∈ Z^{m×d}`` a matrix whose row vectors ``a_i ∈ Z^d`` positively span ``R^d``
-- `b::Polyhedra.Vector{<:Real}`: ``b ∈ R^m``
-"""
-function BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})
-    m = size(b, 1)
-    halfspaces = Array{HalfSpace}(undef, m) # H^-
-    hyperplanes = Array{HyperPlane}(undef, m) # H
-    for i = 1:m
-        halfspaces[i] = HalfSpace(A[i, :], b[i])
-        hyperplanes[i] = HyperPlane(A[i, :], b[i])
-    end
-    return hyperplanes, halfspaces
-end
+# BuildPolyhedraPolytope, BuildHyperPlanesAndHalfSpaces (from this file): Polyhedra.jl
+# polyhedra and hyperplanes from A x ≤ b, in polyhedra_backend.jl since the concept-placement pass
 
 """
     GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
