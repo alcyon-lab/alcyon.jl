@@ -41,7 +41,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `packages/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests and their environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
-| `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `packages/AI/ml_optimal_method.jl` (a topic file of `alcyon.AI`; tests in `packages/AI/test/`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
+| `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `packages/AI/method_selection.jl` (a topic file of `alcyon.AI`, `ml_optimal_method.jl` until the concept-placement pass; tests in `packages/AI/test/method_selection.jl`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
 | `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`; the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
 | `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
@@ -209,8 +209,8 @@ no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl
 - `packages/AI/` (`alcyon.AI`): `src/AI.jl`, `src/AI/Autoencoders.jl` (first in **Sena
   Erdoğan**'s commit c74b82c; `Autoencoder2` fixed for the current Flux API) as `AI.jl`,
   `autoencoders.jl`; **jin Hussein**'s `src/ml_optimal_method/combined.jl` as the loadable
-  `ml_optimal_method.jl` (the script part removed, `run_experiment` ported to the explicit Flux
-  API); tests from `test/core/ai.jl` and `test/ml_optimal_method/`.
+  `ml_optimal_method.jl` (now `method_selection.jl`; the script part removed, `run_experiment`
+  ported to the explicit Flux API); tests from `test/core/ai.jl` and `test/ml_optimal_method/`.
 - `packages/Optimization/` (`alcyon.Optimization`): `src/Optimization.jl` and
   `LinearOptimization.jl` (**Zafeirakis Zafeirakopoulos**'s skeleton) as `Optimization.jl`,
   `linear_optimization.jl`.

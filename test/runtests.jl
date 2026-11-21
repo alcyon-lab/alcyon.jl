@@ -47,7 +47,7 @@ end
             ("Visualization (drawing data, SVG, curves, polytopes, cones, fans, decompositions)", "Visualization"),
             ("Optimization (skeleton)", "Optimization"),
             ("ComputationGraphs (computation graph editor)", "ComputationGraphs"),
-            ("AI (Autoencoder2, ML optimal method)", "AI"),
+            ("AI (Autoencoder2, method selection)", "AI"),
         ]
         @testset "$name (packages/$dir)" begin
             include_isolated(joinpath(PKGS, dir, "test", "runtests.jl"))

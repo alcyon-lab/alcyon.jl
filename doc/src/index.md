@@ -33,7 +33,7 @@ submodule of `alcyon` (not a standalone package); the module path follows the fo
 | [`alcyon.Combinatorics`](combinatorics.md) | lattice points and generating functions of polyhedra, LattE formats |
 | [`alcyon.Visualization`](visualization.md) | all visualization: drawing data of curves, polytopes, cones, fans, Minkowski decompositions; SVG output; interactive figures with GLMakie (package extension) |
 | [`alcyon.Optimization`](optimization.md) | a skeleton |
-| [`alcyon.AI`](ai.md) | machine learning (Flux): `Autoencoder2`, the ML optimal method experiment |
+| [`alcyon.AI`](ai.md) | machine learning (Flux): `Autoencoder2`, the method-selection experiment ("ML optimal method") |
 | [`alcyon.Citation`](citation.md) | cite your code inside your code (DBLP) |
 | [`alcyon.MathData`](mathdata.md) | interface to math-data (local data and the server API) |
 | [`alcyon.ComputationGraphs`](computationgraphs.md) | computation graphs and their web editor (Genie, package extension) |

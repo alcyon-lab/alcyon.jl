@@ -1,5 +1,6 @@
-# Tests for packages/AI/ml_optimal_method.jl (neural network that predicts the best method,
-# Flux). Original author: jin Hussein (src/ml_optimal_method/combined.jl).
+# Tests for packages/AI/method_selection.jl (method selection: a neural network that predicts the
+# best method, Flux). Original author: jin Hussein (src/ml_optimal_method/combined.jl). The file
+# was test/ml_optimal_method.jl until the concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 # (was test/ml_optimal_method/runtests.jl in its own environment until consolidation step 5)
@@ -21,7 +22,7 @@ const M = alcyon.AI
 
 quietly(f) = redirect_stdout(f, devnull)
 
-@testset "ml_optimal_method.jl" begin
+@testset "method_selection.jl" begin
 
     @testset "loads as a topic file of alcyon.AI" begin
         # fixed in consolidation step 5: the file loads (it was a script that imported the

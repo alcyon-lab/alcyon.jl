@@ -1,5 +1,6 @@
-# ML optimal method: a dense neural network (Flux) that predicts the best of four methods for
-# a problem instance given as a 101×101 integer matrix and a variable vector.
+# Method selection (jin Hussein's "ML optimal method"): a dense neural network (Flux) that
+# predicts the best of four methods for a problem instance given as a 101×101 integer matrix
+# and a variable vector (per-instance algorithm selection).
 #   prepare_data(matrix, var)    one instance as the flat input vector (101*101 Float64)
 #   read_data(path), get_data(path)   the instances from a JSON file (fields "matrix", "var",
 #                                "best"), split 3/4 training, 1/4 test
@@ -9,7 +10,8 @@
 #
 # Part of alcyon.AI (module file packages/AI/AI.jl, which loads Flux and JSON).
 # Author: jin Hussein (alcyon-lab/alcyon.jl branch ML-optimal-method, 2022:
-# src/ml_optimal_method/combined.jl). Moved here with git mv in consolidation step 5 (2026)
+# src/ml_optimal_method/combined.jl). Moved here with git mv in consolidation step 5 (2026) as
+# ml_optimal_method.jl (renamed method_selection.jl in the concept-placement pass, 2026)
 # and made a loadable topic file: the `using` lines (Flux, Statistics, Random, Unicode,
 # Parameters, JSON3; only Flux and JSON are used) and the top-level experiment
 # (`result = run_experiment(get_data()...)`, which read `jsondata2.json` from the working
@@ -36,7 +38,7 @@ end
 """
     prepare_data(matrix, var) -> Vector{Float32}
 
-One instance of the ML optimal method experiment as a flat input vector: the matrix (rows of
+One instance of the method-selection experiment as a flat input vector: the matrix (rows of
 `matrix`) and the variable vector `var` written into a 101×101 grid, flattened (jin Hussein).
 """
 function prepare_data(vecvec , var_vec)
