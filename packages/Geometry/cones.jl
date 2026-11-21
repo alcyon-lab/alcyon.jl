@@ -22,6 +22,12 @@
 #    removed; their content is merged below.
 #  - Consolidation step 1 (2026): one Ray type, PolyhedralCone{T} (was Cone), hash, lazy
 #    H-representation, cone properties, caching, bug fixes (marked "consolidation step 1").
+#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
+#    GPL-3.0, see packages/Geometry/MinkowskiDecomposition/LICENSE): the helpers on cones given
+#    as Polyhedra.jl polyhedra of its src/Helpers.jl (SelectPointInsideCone, GetFacetsOfCone,
+#    GetFacetNormalsOfCone, CompareCones, IsInsideAnotherCone, IsInsideAnotherCone2,
+#    RaysOfFacets), the last section of this file, which is distributed under the GPL-3.0;
+#    moved here from polyhedra_backend.jl in the concept-placement pass (2026).
 #
 # Conventions. A PolyhedralCone{T} is the set
 #     { apex + Σ_j λ_j rays[j] : λ_j ≥ 0, and λ_j > 0 when openness[j] }
@@ -1060,4 +1066,127 @@ function Base.in(x::AbstractVector, cone::PolyhedralCone)
         "containment in a half-open cone is only implemented for full-dimensional simplicial cones"))
     λ = inv(_exact_matrix(vrep_matrix(cone))) * (_exact.(x) - _exact.(cone.apex))
     return all(j -> cone.openness[j] ? λ[j] > 0 : λ[j] >= 0, eachindex(λ))
+end
+
+# =============================================================================================
+# Cones given as Polyhedra.jl polyhedra: helpers from MinkowskiDecomposition (İsmail Tapan),
+# src/Helpers.jl. This section is distributed under the GPL-3.0 (see
+# packages/Geometry/MinkowskiDecomposition/LICENSE), unlike the MIT-licensed POGA code of this
+# file. Used by the chamber complex (chamber_complex.jl). The general versions for alcyon's
+# types are `facets`, `issubset` and `==` in polyhedra.jl.
+# From packages/Geometry/polyhedra_backend.jl (which is src/Helpers.jl, moved with git mv in
+# consolidation step 3; concept-placement pass, 2026), original author İsmail Tapan.
+# =============================================================================================
+
+function SelectPointInsideCone(rs::Vector{Polyhedra.Ray{T,AT}}) where {T,AT}
+    rayCount = size(rs, 1)
+    if rayCount < 2
+        return rs[1].a
+    end
+    largestNorm = max(map(r -> norm(r.a), rs)...)
+    sum = rs[1].a
+    for i = 2:rayCount
+        ray = rs[i].a
+        rayNorm = norm(ray)
+        scale = floor(Int, largestNorm / rayNorm)
+        if scale < 1
+            @warn "Scale < 1: $scale"
+            scale = 1
+        end
+        sum += scale * ray
+    end
+    return sum
+end
+
+function SelectPointInsideCone(cone::Polyhedra.Polyhedron)
+    return SelectPointInsideCone(collect(Polyhedra.rays(cone)))
+end
+
+function GetFacetsOfCone(cone::Polyhedra.Polyhedron)
+    Polyhedra.removehredundancy!(cone)
+    facets = Polyhedra.HyperPlane[]
+    for halfspace in Polyhedra.halfspaces(cone)
+        push!(facets, Polyhedra.HyperPlane(halfspace.a, halfspace.β))
+    end
+    return facets
+end
+
+function GetFacetNormalsOfCone(cone::Polyhedra.Polyhedron)
+    Polyhedra.removehredundancy!(cone)
+    normals = Vector[]
+    for halfspace in Polyhedra.halfspaces(cone)
+        push!(normals, halfspace.a)
+    end
+    return normals
+end
+
+function CompareCones(c1::Polyhedra.Polyhedron, c2::Polyhedra.Polyhedron)
+    pc1 = collect(Polyhedra.points(c1))
+    pc2 = collect(Polyhedra.points(c2))
+    if size(pc1, 1) != size(pc2, 1)
+        return false
+    end
+    for i in eachindex(pc1)
+        if pc1[i] != pc2[i]
+            return false
+        end
+    end
+    lc1 = collect(Polyhedra.lines(c1))
+    lc2 = collect(Polyhedra.lines(c2))
+    if size(lc1, 1) != size(lc2, 1)
+        return false
+    end
+    for i in eachindex(lc1)
+        if lc1[i] != lc2[i]
+            return false
+        end
+    end
+    rc1 = collect(Polyhedra.rays(c1))
+    rc2 = collect(Polyhedra.rays(c2))
+    if size(rc1, 1) != size(rc2, 1)
+        return false
+    end
+    for i in eachindex(rc1)
+        if rc1[i] != rc2[i]
+            return false
+        end
+    end
+    return true
+end
+
+
+function IsInsideAnotherCone(inner::Polyhedra.Polyhedron, outer::Polyhedra.Polyhedron)
+    inside = true
+    for r in Polyhedra.rays(inner)
+        if !Polyhedra.in(r, outer)
+            inside = false
+        end
+    end
+    return inside
+end
+
+function IsInsideAnotherCone2(inner::Polyhedra.Polyhedron, outer::Polyhedra.Polyhedron)
+    inside = true
+    for hs in Polyhedra.allhalfspaces(outer)
+        if !Polyhedra.issubset(inner, hs)
+            inside = false
+        end
+    end
+    return inside
+end
+
+function RaysOfFacets(cone)
+    coneFacets = GetFacetsOfCone(cone)
+    coneRays = collect(Polyhedra.rays(cone))
+    M = Matrix{Bool}(undef, size(coneFacets, 1), size(coneRays, 1))
+    for f_i in eachindex(coneFacets)
+        for r_i in eachindex(coneRays)
+            if Polyhedra.in(coneRays[r_i], coneFacets[f_i])
+                M[f_i, r_i] = true
+            else
+                M[f_i, r_i] = false
+            end
+        end
+    end
+    return M
 end

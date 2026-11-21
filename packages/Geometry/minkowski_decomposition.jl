@@ -9,7 +9,7 @@
 #    git mv) and src/MinkowskiDecomposition.jl (the module file: CalculateSummands and the
 #    VisualizeDecomposition stub, merged below; the module itself is now the deprecated alias
 #    alcyon.Geometry.MinkowskiDecomposition, see Geometry.jl). The helpers of src/Helpers.jl
-#    are in polyhedra_backend.jl, the chamber complex (src/ChamberComplex.jl) in
+#    are in polyhedra_backend.jl (since the concept-placement pass in cones.jl), the chamber complex (src/ChamberComplex.jl) in
 #    chamber_complex.jl. `DefaultLib` moved to polyhedra_backend.jl, and so did
 #    `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in the concept-placement pass.
 #  - Consolidation step 3 (2026): fixed the UndefKeywordError(:tol) of every CalculateSummands

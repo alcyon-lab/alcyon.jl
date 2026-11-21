@@ -6,7 +6,7 @@
 #    GPL-3.0: this file is distributed under the GPL-3.0, see
 #    packages/Geometry/MinkowskiDecomposition/LICENSE): src/ChamberComplex.jl (this file is that
 #    one, moved with git mv). Uses BuildUAb (minkowski_decomposition.jl), BuildPolyhedraPolytope
-#    and the cone helpers of src/Helpers.jl (polyhedra_backend.jl).
+#    (polyhedra_backend.jl) and the cone helpers of src/Helpers.jl (cones.jl).
 #  - Consolidation step 3 (2026): `chamber_complex` for alcyon's Polytope / matrices, returning
 #    alcyon Polyhedra.
 #
