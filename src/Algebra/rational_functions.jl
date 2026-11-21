@@ -525,8 +525,8 @@ end
 
 # --- strings --------------------------------------------------------------------------------
 
-# from GFPolyhedraArithmetic (Betsani), Code/becnhmarks/methods/BoT.jl: monomial_str,
-# join_signed, show(::RatTerm); generalized to any coefficient and variable names
+# from GFPolyhedraArithmetic (Betsani and Zafeirakis Zafeirakopoulos),
+# Code/becnhmarks/methods/BoT.jl: monomial_str, join_signed, show(::RatTerm); generalized to any coefficient and variable names
 function _monomial_str(c, e::AbstractVector{Int}, var)
     atoms = String[]
     for j in eachindex(e)

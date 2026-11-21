@@ -1,3 +1,5 @@
+# İsmail Tapan, POGA's symbolic version (https://github.com/ismltpn/POGA, branch symbolic.jl),
+# example.jl.
 
 using POGA
 

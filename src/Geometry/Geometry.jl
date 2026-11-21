@@ -1,3 +1,6 @@
+# alcyon.Geometry, module file (src/Geometry/Geometry.jl). Authors: Zafeirakis Zafeirakopoulos
+# (consolidation, 2026) and Sena Erdoğan (the alcyon skeleton); the topic files name the authors
+# of their code.
 """
     alcyon.Geometry
 
@@ -51,7 +54,7 @@ module Geometry
     # (lattice_points.jl); their counting by sparse interpolation is alcyon.Algebra's
     using ..Algebra: nvars, count_monomials, evaluate   # evaluate: the RationalGeneratingFunction method
     # deprecated: Geometry.mgcd, reachable since consolidation step 3 (the curve code was here,
-    # tested in Curves/test/runtests.jl) through the polynomial imports removed in the
+    # tested in packages/Geometry/test/ptopo.jl, now test/Geometry/Curves/runtests.jl) through the polynomial imports removed in the
     # concept-placement pass; the multivariate gcd is alcyon.Algebra.Polynomials.mgcd
     using ..Algebra.Polynomials: mgcd
     # used by chamber_complex.jl, type_cones.jl, minkowski_decomposition.jl, cones.jl and

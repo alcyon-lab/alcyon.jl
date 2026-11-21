@@ -11,9 +11,11 @@
 # calls the operations of alcyon.Algebra.Polynomials directly (taylor_shift, reversal,
 # reflection, positive_root_bounds of root_bounds.jl) instead of h sabri's PolynomialUtility
 # names, which are now a compatibility module (RootIsolationBranch.PolynomialUtility,
-# compat.jl). The upstream file included
-# benchmark/FileUtility.jl, which it did not use. Bugs fixed: a root at 0 was lost (only x = 1
-# was tested), and the input is made square-free first.
+# compat.jl). The upstream file included benchmark/FileUtility.jl, which it did not use. Bugs
+# fixed: a root at 0 was lost (only x = 1 was tested), and the input is made square-free first.
+# Dropped (not in use): the commented-out draft of an alternative VAS, CF(A, M::Function,
+# intervals), which was never loaded; it is in the history, git show
+# merged-layout:packages/Algebra/Polynomials/RootIsolation/julia/src/Vincent/Vincent.jl.
 
 """
     RootIsolation.VincentModule

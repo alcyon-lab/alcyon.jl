@@ -1,3 +1,5 @@
+# İsmail Tapan, POGA's symbolic version (https://github.com/ismltpn/POGA, branch symbolic.jl),
+# birkhoff.jl.
 using POGA
 
 # Birkhoff (2)

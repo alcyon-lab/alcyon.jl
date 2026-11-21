@@ -2,11 +2,13 @@
 # Constraint, CaseCondition, CaseValue, IndexSet, Case, their constructors createConstraint,
 # createCondition, createIndexSet, createCaseValue (alias createValue), and putUniqElement; and the demo
 # scripts/Symbolic/piecewise_demo.jl.
-# Original authors: Zafeirakis Zafeirakopoulos (alcyon.jl; the piecewise structures, formerly
-# alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl; this file was
-# test/core/symbolics.jl until the concept-placement pass, 2026); Gizem Sungu (gizemsungu),
-# `gizem` branch of alcyon-lab/alcyon.jl, 2021 (src/Init.jl, src/Structures.jl, src/Util.jl and
-# the demo src/Test.jl; these tests were in packages/Symbolic/test/gizem.jl).
+# Authors of the tested code: Zafeirakis Zafeirakopoulos (alcyon.jl; the piecewise structures,
+# formerly alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl, first in Sena
+# Erdoğan's commit c74b82c, see CREDITS.md); Gizem Sungu (gizemsungu), `gizem` branch of
+# alcyon-lab/alcyon.jl, 2021 (src/Init.jl, src/Structures.jl, src/Util.jl and the demo
+# src/Test.jl). Tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos: this file was
+# test/core/symbolics.jl until the concept-placement pass, 2026, and the tests of the gizem code
+# were in packages/Symbolic/test/gizem.jl.
 #
 # Included by test/Symbolic/runtests.jl (which defines `S` and `quietly`).
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'

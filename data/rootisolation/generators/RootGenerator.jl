@@ -1,3 +1,5 @@
+# h sabri, RootIsolation (https://github.com/hsabri75/rootisolation),
+# julia/benchmark/dataset/RootGenerator.jl.
 module RootGenerator
 T = BigInt
 

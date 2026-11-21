@@ -4,6 +4,8 @@
 # polynomials. The GFPolyhedraArithmetic functions themselves (number_of_monomials_*,
 # generating_monomials, ...) are also tested through the alias module in
 # test/Combinatorics/compat.jl.
+# Authors of the tested code: Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic);
+# tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

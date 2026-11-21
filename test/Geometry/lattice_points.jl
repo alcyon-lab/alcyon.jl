@@ -4,7 +4,7 @@
 # lattice points, and the counting by black-box sparse interpolation of GFPolyhedraArithmetic
 # (Betsani, Zafeirakis Zafeirakopoulos). Until the concept-placement pass (2026) this was
 # test/Combinatorics/generating_functions.jl (moved with git mv); its LattE testset is
-# in Combinatorics/test/latte.jl, its cone_sum testset in Combinatorics/test/generating_functions.jl.
+# in test/Combinatorics/latte.jl, its cone_sum testset in test/Combinatorics/generating_functions.jl.
 
 using Test
 using alcyon

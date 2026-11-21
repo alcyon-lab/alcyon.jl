@@ -4,6 +4,8 @@
 # the test machine, so the extension is only parsed and checked against the names it uses).
 # Consolidation step 5 (2026). The curve-topology tests themselves are in
 # test/Geometry/Curves/runtests.jl.
+# Authors of the tested code: Zafeirakis Zafeirakopoulos (consolidation step 5), Christina
+# Katsamaki (PTOPO's drawing) and İsmail Tapan (VisualizeDecomposition); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 

@@ -13,7 +13,7 @@ using alcyon
 for f in ("autoencoders.jl", "method_selection.jl")
     m = Module(Symbol("AI_test_", replace(splitext(f)[1], r"[^A-Za-z0-9]" => "_")))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
-    @testset "AI/test/$f" begin
+    @testset "test/AI/$f" begin
         Base.include(m, joinpath(@__DIR__, f))
     end
 end

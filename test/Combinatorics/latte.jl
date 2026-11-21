@@ -1,6 +1,8 @@
 # Tests of src/Combinatorics/latte.jl (consolidation step 4): the one LattE `.rat` parser,
 # merged from GFPolyhedraArithmetic's RatParser.jl (coefficient 1) and BoT.jl (signed
 # coefficients), producing alcyon.Algebra.RationalGeneratingFunction; LattE H-representations.
+# Authors of the tested code: Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic);
+# tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

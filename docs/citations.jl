@@ -1,3 +1,4 @@
+# Written by Zafeirakis Zafeirakopoulos for alcyon (2026).
 # Citations in the documentation of alcyon (included by docs/make.jl).
 #
 # The authors cite inside their functions with `cite("DBLP:…")` or `cite("arXiv:…")`

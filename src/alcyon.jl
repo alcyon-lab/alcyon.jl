@@ -1,3 +1,6 @@
+# alcyon, the root module (src/alcyon.jl). Authors: Sena Erdoğan and Zafeirakis Zafeirakopoulos
+# (gitlab.com/alcyon-lab/alcyon.jl, branch `dev`; the merge and reorganization of 2026 by
+# Zafeirakis Zafeirakopoulos). The authors of the submodules are in their headers and CREDITS.md.
 module alcyon
 
 greet() = print("alcyon: a computational platform for algebra, combinatorics, geometry, number theory and optimization.")

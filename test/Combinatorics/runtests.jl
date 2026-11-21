@@ -14,6 +14,8 @@
 #   polyhedral_omega_symbolics.jl  Symbolics.jl output (`output = :symbolics`) and the
 #                             deprecated alias module alcyon.LinearAlgebra.POGASymbolic (the
 #                             former tests of POGASymbolic)
+# Written for alcyon (2026) by Zafeirakis Zafeirakopoulos; the topic files name the authors of
+# the tested code.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
@@ -24,7 +26,7 @@ for f in ("generating_functions.jl", "latte.jl", "compat.jl", "polyhedral_omega.
           "polyhedral_omega_symbolics.jl")
     m = Module(Symbol("Combinatorics_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
-    @testset "Combinatorics/test/$f" begin
+    @testset "test/Combinatorics/$f" begin
         Base.include(m, joinpath(@__DIR__, f))
     end
 end

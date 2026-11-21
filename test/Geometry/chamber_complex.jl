@@ -4,7 +4,10 @@
 # chamber_complex(A; method = :walk) (MinkowskiDecomposition, İsmail Tapan) and
 # chamber_complex(A; method = :subsets) with its helpers (XLVII-47, alcyon-lab branch
 # minkDecomp), and the generic helpers on Polyhedra.jl polyhedra of cones.jl that :subsets uses.
-# This file was XLVII-47's test/minkdecomp/runtests.jl (packages/Geometry/alternatives/test/
+# Authors of the tested code: İsmail Tapan (MinkowskiDecomposition), XLVII-47 (minkDecomp),
+# Zafeirakis Zafeirakopoulos (the port and the chamber of b, 2026); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
+# This file was test/minkdecomp/runtests.jl, written for the merge (2026) to test XLVII-47's
+# code (the minkDecomp branch has no tests) (packages/Geometry/alternatives/test/
 # runtests.jl from consolidation step 3, moved with git mv to test/minkowski_alternatives.jl when
 # the code was ported off Oscar into alcyon.Geometry, clean-up of 2026, and renamed by concept
 # with git mv in the same clean-up: its Minkowski decomposition testset (method = :normal_fan /

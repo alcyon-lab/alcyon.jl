@@ -1,7 +1,7 @@
 # Tests for the matrix types of alcyon.LinearAlgebra (src/LinearAlgebra/matrix.jl,
-# symbolic_matrix.jl; formerly src/LinearAlgebra/*.jl). Original authors: Zafeirakis
-# Zafeirakopoulos (alcyon.jl), Gizem Sungu (SymbolicMatrix). From test/core/linearalgebra.jl
-# (concept-placement pass, 2026).
+# symbolic_matrix.jl; formerly src/LinearAlgebra/*.jl). Authors of the tested code: Zafeirakis
+# Zafeirakopoulos (alcyon.jl), Gizem Sungu (SymbolicMatrix); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos. From
+# test/core/linearalgebra.jl (concept-placement pass, 2026).
 
 using Test
 using alcyon

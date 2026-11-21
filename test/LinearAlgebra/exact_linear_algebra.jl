@@ -1,6 +1,7 @@
 # Tests of src/LinearAlgebra/exact_linear_algebra.jl: the exact linear-algebra helpers of
 # alcyon.LinearAlgebra (moved from alcyon.Geometry's cones.jl in the concept-placement pass;
 # Geometry uses them for dimensions and ranks of cones, polyhedra and polytopes).
+# Author of the tested code: Zafeirakis Zafeirakopoulos (consolidation step 1); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

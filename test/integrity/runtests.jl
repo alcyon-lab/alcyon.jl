@@ -1,4 +1,4 @@
-# Merge-integrity tests for the `merging` branch.
+# Merge-integrity tests for the `merging` branch. Written by Zafeirakis Zafeirakopoulos (2026).
 #
 # Checks, using git itself, that everything imported into this repository is
 # present and unchanged, apart from a documented list of intentional changes:

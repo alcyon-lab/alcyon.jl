@@ -1,5 +1,8 @@
-# Tests for the Citation subpackage (src/Citation, submodule alcyon.Citation): cite your code inside your code (DBLP and arXiv sources).
-# Original author: Abdullah Küsgülü
+# Tests for the Citation subpackage (src/Citation, submodule alcyon.Citation): cite your code
+# inside your code (DBLP and arXiv sources).
+# Authors of the tested code: Abdullah Küsgülü (alcyon-lab branch citation-project), and for
+# the arXiv sources (arxiv.jl, 2026) Zafeirakis Zafeirakopoulos; tests written for alcyon (2026)
+# by Zafeirakis Zafeirakopoulos.
 #
 # Run from the repository root:   test/jl.sh --project=. test/Citation/runtests.jl
 #

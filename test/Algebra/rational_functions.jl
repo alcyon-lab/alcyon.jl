@@ -1,6 +1,9 @@
 # Tests of alcyon.Algebra.RationalGeneratingFunction (src/Algebra/rational_functions.jl,
 # consolidation step 4): construction, sums and cancellation, products, exact evaluation (also
 # at poles of single terms), lattice-point counts, conversions and their round trips.
+# Authors of the tested code: Zafeirakis Zafeirakopoulos (consolidation step 4), with code from
+# POGA / POGASymbolic (İsmail Tapan) and GFPolyhedraArithmetic (Betsani and Zafeirakis
+# Zafeirakopoulos); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon
@@ -107,7 +110,7 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         @test poga_string(-f) == "-(" * poga_string(f) * ")"
         @test sprint(show, f) == "(1+x1*x2)/((1-x1)*(1-x1*x2^2))"
         @test occursin("RationalGeneratingFunction{$Int}", sprint(show, MIME"text/plain"(), f))
-        # (latte_string and its round trips through the LattE parser: Combinatorics/test/latte.jl,
+        # (latte_string and its round trips through the LattE parser: test/Combinatorics/latte.jl,
         # since the concept-placement pass)
         g = 3 * f - RationalGeneratingFunction([RationalTerm(1, [-1, 2], [[0, -1]])])
         # value of the fraction at a point = exact evaluation

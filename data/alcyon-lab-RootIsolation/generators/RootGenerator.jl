@@ -1,3 +1,5 @@
+# h sabri, the RootIsolation branch of alcyon-lab (https://gitlab.com/alcyon-lab/alcyon.jl, branch
+# RootIsolation), src/DataSet/RootGenerator.jl.
 module RootGenerator
 T=BigInt
 

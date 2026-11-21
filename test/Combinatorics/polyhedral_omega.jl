@@ -2,6 +2,8 @@
 # concept-placement pass (2026) this was test/LinearAlgebra/runtests.jl (moved with
 # git mv): Polyhedral Omega was alcyon.LinearAlgebra.PolyhedralOmega, which is now a deprecated
 # binding (tested below); MacmahonLifting is in alcyon.Geometry.
+# Authors of the tested code: İsmail Tapan (POGA) and Zafeirakis Zafeirakopoulos (the PO
+# prototype, consolidation); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

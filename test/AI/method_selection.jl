@@ -1,6 +1,7 @@
 # Tests for src/AI/method_selection.jl (method selection: a neural network that predicts the
-# best method, Flux). Original author: jin Hussein (src/ml_optimal_method/combined.jl). The file
-# was test/ml_optimal_method.jl until the concept-placement pass (2026).
+# best method, Flux). Authors of the tested code: jin Hussein (src/ml_optimal_method/combined.jl
+# of the alcyon-lab branch ML-optimal-method); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos. The file was
+# test/ml_optimal_method.jl until the concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 # (was test/ml_optimal_method/runtests.jl in its own environment until consolidation step 5)

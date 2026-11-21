@@ -1,8 +1,8 @@
 # Coefficient rings and polynomial rings of alcyon.Algebra.Polynomials.
-# Written in consolidation step 2 (2026). It replaces the module-global variable registry
-# (`_VARS`, `_VARIDX`) of the SLV port: every polynomial lives in a polynomial ring with its
-# own variable set; the rings are created on demand and cached by (coefficient ring,
-# variable names). Results never depend on the order in which rings were created.
+# Written by Zafeirakis Zafeirakopoulos in consolidation step 2 (2026). It replaces the
+# module-global variable registry (`_VARS`, `_VARIDX`) of the SLV port: every polynomial lives
+# in a polynomial ring with its own variable set; the rings are created on demand and cached by
+# (coefficient ring, variable names). Results never depend on the order in which rings were created.
 
 # QQRat (= Rational{BigInt}) is defined in src/Algebra/symbols.jl (alcyon.Algebra) and
 # imported by Polynomials.jl (it was defined here until the reorganization by concept).

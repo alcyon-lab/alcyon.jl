@@ -1,3 +1,5 @@
+# h sabri, RootIsolation (https://github.com/hsabri75/rootisolation),
+# julia/benchmark/correctness/OscarIntervalCheck.jl.
 module OscarInterval
 using Polynomials
 using StringBuilders

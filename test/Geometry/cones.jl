@@ -1,5 +1,8 @@
 # Tests of src/Geometry/cones.jl: Ray, PolyhedralCone, CombinationOfCones, elimination,
 # fundamental parallelepipeds, generating functions, substitution (consolidation step 1).
+# Authors of the tested code: İsmail Tapan (POGA's cones) and Zafeirakis Zafeirakopoulos
+# (consolidation step 1); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos, except
+# the CombinationOfCones checks taken from POGA's test/runtests.jl (İsmail Tapan; marked below).
 
 using Test
 using alcyon

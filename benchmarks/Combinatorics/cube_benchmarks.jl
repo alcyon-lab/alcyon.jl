@@ -1,3 +1,6 @@
+# Zafeirakis Zafeirakopoulos, GFPolyhedraArithmetic
+# (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic),
+# Benchmarks/CubeBenchmarks.jl.
 using BenchmarkTools
 using DataFrames
 

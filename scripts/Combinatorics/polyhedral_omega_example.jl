@@ -1,3 +1,4 @@
+# İsmail Tapan, POGA (https://github.com/ismltpn/POGA), example.jl.
 using POGA
 
 A = Matrix{Value}(

@@ -1,3 +1,8 @@
+# Deprecated names and alias modules of alcyon.Combinatorics. Written by Zafeirakis
+# Zafeirakopoulos (2026); the APIs kept are those of the alcyon skeleton (Sena Erdoğan, Zafeirakis
+# Zafeirakopoulos), GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos) and POGA /
+# POGASymbolic (İsmail Tapan), as noted at each definition.
+#
 # Compatibility names of the complexes (concept-placement pass, 2026). The complexes topic of
 # this module, complexes.jl (the alcyon skeleton: AbstractComplex; `PolyhedralComplex`, since
 # consolidation step 4 the name of Geometry's AbstractPolyhedralComplex), moved to alcyon.Geometry

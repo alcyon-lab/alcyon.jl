@@ -2,6 +2,8 @@
 # alcyon's Polyhedron / Polytope (H/V-representations, Polyhedra.jl backend), faces,
 # containment, intersection, Minkowski sum, cones as polyhedra, normal fans
 # (consolidation step 3).
+# Authors of the tested code: Zafeirakis Zafeirakopoulos (alcyon; consolidation step 3) and
+# İsmail Tapan (the helpers of MinkowskiDecomposition); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

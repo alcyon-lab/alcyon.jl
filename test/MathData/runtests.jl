@@ -1,5 +1,6 @@
 # Tests for the MathData subpackage (src/MathData, submodule alcyon.MathData):
 # the programming interface from Alcyon to math-data.
+# Author of the tested code: Zafeirakis Zafeirakopoulos (2026); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 #
 # Run from the repository root:   test/jl.sh --project=. test/MathData/runtests.jl
 #

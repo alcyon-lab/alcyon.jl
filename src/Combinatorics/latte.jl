@@ -164,7 +164,8 @@ read_latte_rat(path::AbstractString; kw...) = parse_latte_rat(read(path, String)
 
 # from src/Algebra/rational_functions.jl (concept-placement pass, 2026: the writer of the
 # `.rat` syntax goes with its parser), consolidation step 4; the term printer `_term_str` is
-# that of RationalGeneratingFunction's `show` (from GFPolyhedraArithmetic's BoT.jl, Betsani)
+# that of RationalGeneratingFunction's `show` (from GFPolyhedraArithmetic's
+# BoT.jl, Betsani and Zafeirakis Zafeirakopoulos)
 """
     latte_string(f)
 

@@ -1,3 +1,5 @@
+# h sabri, RootIsolation (https://github.com/hsabri75/rootisolation), graph/FileUtility.jl (the
+# identical copy in julia/benchmark/ was merged into this one).
 module FileUtility
 
 function writeToFile(fileName:: String, data:: String)    

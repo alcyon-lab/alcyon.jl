@@ -16,7 +16,7 @@
 #                               deprecated alias module of compat.jl (test/core/polyhedra.jl
 #                               until the concept-placement pass)
 # The nested module Curves (parametric curves, PTOPO, implicit curves) has its tests in
-# Curves/test/runtests.jl, run at the end. The GFPolyhedraArithmetic alias module is tested in
+# Curves/runtests.jl, run at the end. The GFPolyhedraArithmetic alias module is tested in
 # test/Combinatorics/compat.jl.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'

@@ -1,3 +1,6 @@
+# Zafeirakis Zafeirakopoulos, GFPolyhedraArithmetic
+# (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic),
+# Benchmarks/run_rational_arithmetic_bench.jl.
 # consolidation step 4: this script uses alcyon (the parser is alcyon.Combinatorics, the
 # monomial counts alcyon.Algebra.Polynomials; formerly it included RatParser.jl and
 # Code/Functions.jl). BenchmarkTools, DataFrames and Primes are dependencies of alcyon, so it

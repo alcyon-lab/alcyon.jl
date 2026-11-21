@@ -1,3 +1,4 @@
+# Written by Zafeirakis Zafeirakopoulos for alcyon (2026).
 # Builds the documentation of alcyon (Documenter + DocumenterCitations) into docs/build.
 #
 #   test/jl.sh --project=docs docs/make.jl        # from the repository root (or: makeDocs.jl)

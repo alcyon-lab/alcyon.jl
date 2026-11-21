@@ -1,6 +1,8 @@
 # Tests of src/Combinatorics/generating_functions.jl: cone_sum (GFPolyhedraArithmetic's
 # sum of simplicial cone terms). From the former generating_functions.jl tests, now
 # test/Geometry/lattice_points.jl (concept-placement pass, 2026).
+# Authors of the tested code: Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic);
+# tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
 using alcyon

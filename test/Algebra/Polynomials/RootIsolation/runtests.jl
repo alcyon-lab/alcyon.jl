@@ -11,16 +11,16 @@
 # byte-identical, the dataset generators of the branch differ and are tested too) and includes
 # the tests of the SLV and Milne ports (slv.jl, milne.jl) and the agreement of the methods
 # (agreement.jl).
-# 1. Runs h sabri's own test scripts test/upstream/*.jl, each in its own sandbox module (they
-#    include the dataset generators directly), against data_generators/ and against the
-#    RootIsolation branch versions in data_generators/branch/. test/upstream/IntervalCheckTest.jl
-#    needs Oscar, which is NOT installed (too heavy for the test machine): its Oscar-free tests
+# 1. Runs h sabri's own test scripts upstream/*.jl (next to this file), each in its own sandbox
+#    module (they include the dataset generators directly), against the generators in
+#    data/rootisolation/generators/ and against the RootIsolation branch versions in
+#    data/alcyon-lab-RootIsolation/generators/. upstream/IntervalCheckTest.jl needs Oscar, which is NOT installed (too heavy for the test machine): its Oscar-free tests
 #    are run, the Oscar ones are recorded as @test_broken.
-# 2. test/polynomial_utility.jl (the former Test/PolynomialUtilityTest.jl; the @test that the
+# 2. polynomial_utility.jl (next to this file; the former Test/PolynomialUtilityTest.jl; the @test that the
 #    former runner turned into @test_broken by line number now pass, see that file).
 # 3. Sturm / Vincent real root isolation on polynomials with known roots.
-# The benchmark scripts (benchmarks/), the dataset generators' main programs and scripts/
-# (graph/, mpsolve/) need Oscar, MPSolve, Plots, ... and are not run.
+# The benchmark scripts (benchmarks/Algebra/Polynomials/RootIsolation/), the dataset generators'
+# main programs and scripts/Algebra/Polynomials/RootIsolation/ (graph/, mpsolve/) need Oscar, MPSolve, Plots, ... and are not run.
 
 using Test
 using Polynomials
@@ -49,7 +49,7 @@ function isolates(intervals, roots)
         all(iv -> count(r -> inint(r, iv), roots) == 1, intervals)
 end
 # A fresh module with `using Test` and an `include` that resolves relative paths against
-# `basedir` (like the file being run as a script from test/upstream/), after `pathmap`.
+# `basedir` (like the file being run as a script from upstream/), after `pathmap`.
 function sandbox(name::Symbol, basedir::AbstractString, pathmap)
     m = Module(name)
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, $pathmap(isabspath(p) ? p : normpath(joinpath($basedir, p))))))
@@ -89,16 +89,16 @@ const V = RI.VincentModule
 
 @testset "RootIsolation" begin
 
-    @testset "h sabri's tests: test/upstream/$f ($(name))" for f in ("DataSetTest.jl", "PolynomialWithRootsTest.jl",
+    @testset "h sabri's tests: upstream/$f ($(name))" for f in ("DataSetTest.jl", "PolynomialWithRootsTest.jl",
                                                                       "RootGeneratorTest.jl"),
-                                                                (name, pm) in (("data_generators", identity),
-                                                                               ("data_generators/branch", to_branch))
-        # data_generators/DataSet.jl reads ds50C.json (now from data/rootisolation) when it is
+                                                                (name, pm) in (("data/rootisolation/generators", identity),
+                                                                               ("data/alcyon-lab-RootIsolation/generators", to_branch))
+        # the generators' DataSet.jl reads ds50C.json (now from data/rootisolation) when it is
         # loaded, and prints it
         quietly(() -> run_script(joinpath(TESTDIR, f); pathmap = pm))
     end
 
-    @testset "h sabri's tests: test/upstream/IntervalCheckTest.jl (Oscar-free part)" begin
+    @testset "h sabri's tests: upstream/IntervalCheckTest.jl (Oscar-free part)" begin
         # Skips `using Oscar` and everything that uses Oscar (getSqrt2 builds sqrt(2) with
         # Oscar's PolynomialRing / QQBar; the checkOscarRoots tests call it).
         skipped = quietly(() -> run_script(joinpath(TESTDIR, "IntervalCheckTest.jl");
@@ -108,7 +108,7 @@ const V = RI.VincentModule
         @test_broken Base.find_package("Oscar") !== nothing
     end
 
-    @testset "h sabri's tests: test/polynomial_utility.jl" begin
+    @testset "h sabri's tests: polynomial_utility.jl" begin
         include_fresh("polynomial_utility.jl")
     end
 

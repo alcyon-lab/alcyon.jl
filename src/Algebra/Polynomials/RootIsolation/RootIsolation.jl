@@ -5,8 +5,10 @@
 #   vincent.jl             continued fractions / VAS (h sabri; module VincentModule)
 #   real_solving.jl        real solving into RootOf: solve_1, solve_2, solve_h_2 (SLV port)
 #   milne.jl               Milne's volume function (Milne port, Zafeirakis Zafeirakopoulos)
-#   benchmarks/, data_generators/, scripts/   h sabri's benchmarks, dataset generators, plots
-#                          and MPSolve scripts (not loaded)
+# Not loaded, elsewhere in the tree: h sabri's benchmarks (benchmarks/Algebra/Polynomials/
+# RootIsolation/), dataset generators (data/rootisolation/generators/,
+# data/alcyon-lab-RootIsolation/generators/), plots and MPSolve scripts
+# (scripts/Algebra/Polynomials/RootIsolation/); tests in test/Algebra/Polynomials/RootIsolation/.
 # Authors: h sabri (RootIsolation: hsabri75/rootisolation and the alcyon-lab RootIsolation
 # branch, src/RootIsolation.jl of the former subpackage is this file, moved with git mv); the
 # SLV port (original Maple author not recorded); Zafeirakis Zafeirakopoulos (Milne, Maple

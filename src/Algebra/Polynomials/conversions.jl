@@ -1,5 +1,6 @@
 # Conversions between the polynomial types of alcyon and Nemo, AbstractAlgebra and
-# Polynomials.jl. Part of alcyon.Algebra.Polynomials. Written in consolidation step 2 (2026).
+# Polynomials.jl. Part of alcyon.Algebra.Polynomials. Written in consolidation step 2 (2026) by
+# Zafeirakis Zafeirakopoulos.
 
 """
     to_nemo(p) -- the backend polynomial of `p` (a Nemo polynomial for QQ / ZZ coefficients)

@@ -2,9 +2,11 @@
 # UnivariatePolynomial, MultivariatePolynomial, their rings, operations and conversions.
 # Written in consolidation step 2 (2026); the expected values of the SLV-derived operations
 # (prem, resultant, subresultants, StHa) are those of the SLV port's tests.
+# Authors of the tested code: the SLV port (original Maple author not recorded) and Zafeirakis
+# Zafeirakopoulos (consolidation step 2); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 #
 # Run with the whole alcyon test suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# (the root-isolation algorithms are tested in RootIsolation/test/)
+# (the root-isolation algorithms are tested in RootIsolation/runtests.jl)
 
 using Test
 using alcyon
@@ -167,7 +169,7 @@ end
 # reorganization by concept: the root bounds (root_bounds.jl; h sabri's PolynomialUtility,
 # the SLV port's root_bound, the copies in Arithmetic/continued_fractions.jl)
 @testset "root bounds" begin
-    p = UnivariatePolynomial([97995998, -3959960, 59800, -400, 1])   # as in test/polynomial_utility.jl
+    p = UnivariatePolynomial([97995998, -3959960, 59800, -400, 1])   # as in RootIsolation/polynomial_utility.jl
     @test cauchy_bound_II(p) == 1600 && kioustelidis_bound(p) == 800
     @test cauchy_bound(UnivariatePolynomial([-6, 1, 2])) == 4      # 1 + max(6/2, 1/2)
     @test cauchy_bound(UnivariatePolynomial([5])) == 1
