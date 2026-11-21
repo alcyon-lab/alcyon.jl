@@ -112,3 +112,18 @@ end
     @test A_.count_lattice_points(rs[1]) == 4
     @test A_.to_fraction(rs[2]) == LA.PolyhedralOmega([1 1; -1 -1], [3, -3], [1, 2], [0, 1])[3][2]
 end
+
+@testset "Polyhedral Omega: the :string output (POGA's string, integer ray exponents)" begin
+    # Equivalent to POGA's string, not identical: POGA printed the (rational) entries of the rays
+    # as they were stored, "(1 - (x1^(0//1) * x2^(1//1)))"; alcyon prints integers (review of
+    # 2026: the docstrings say so). The numerator exponents were integers in POGA too.
+    s = LA.PolyhedralOmega([1 0; 0 1], [0, 0]; output = :string)[3]
+    @test s == "((x1^(0) * x2^(0)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(0))))"
+    poga = "((x1^(0) * x2^(0)))/((1 - (x1^(0//1) * x2^(1//1))) * (1 - (x1^(1//1) * x2^(0//1))))"
+    @test replace(poga, r"(-?\d+)//1\b" => s"\1") == s
+    @test LA.PolyhedralOmega([1 1; -1 -1], [3, -3]; output = :string)[3] ==
+          "((x1^(0) * x2^(3)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(-1)))) + " *
+          "-(((x1^(4) * x2^(-1)))/((1 - (x1^(1) * x2^(-1))) * (1 - (x1^(1) * x2^(0))))) + " *
+          "-(((x1^(0) * x2^(4)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(-1))))) + " *
+          "((x1^(5) * x2^(-1)))/((1 - (x1^(1) * x2^(-1))) * (1 - (x1^(1) * x2^(0))))"
+end

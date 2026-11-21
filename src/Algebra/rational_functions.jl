@@ -571,7 +571,9 @@ Base.show(io::IO, t::RationalTerm) = print(io, _term_str(t, j -> "x$j"))
 The string of POGA's `ComputeRationalFunctionStr` (İsmail Tapan): for each term
 `(num)/(den)` with the monomials written `(x1^(a1) * x2^(a2))` and the factors
 `(1 - (x1^(b1) * …))`; a term whose coefficients are all -1 is written `-((num)/(den))`, other
-coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `.
+coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `. The exponents are
+integers: where POGA printed the rational entries of a ray (`x1^(1//1)`), this prints
+`x1^(1)` (an equivalent string).
 """
 function poga_string(f::RationalGeneratingFunction)
     iszero(f) && return "0"

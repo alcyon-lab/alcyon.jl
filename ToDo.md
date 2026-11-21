@@ -21,9 +21,6 @@ same time as the fix.
 
 Tests: `test/Geometry/compat.jl`.
 
-- **`Ray{T}(::Array{T})` for a non-vector array** calls `Point(direction, n)`, a two-argument
-  `Point` constructor that does not exist, so it throws `MethodError`.
-  - Change: either reshape or reject matrices with a clear error, or remove the method.
 - **`isforward` of the zero ray returns `nothing`**: the loop falls through.
   - Change: decide the convention (`false`, or an `ArgumentError`) and return a `Bool`.
 - **`primitive` of a rational ray** such as (1/2, 1/3) does not give the primitive integer

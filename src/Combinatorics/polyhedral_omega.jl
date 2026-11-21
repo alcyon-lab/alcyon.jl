@@ -70,7 +70,8 @@ combination of cones (`EliminateCoordinates` of `MacmahonLifting(A, b)`), their 
 parallelepipeds and the rational generating function `r` in `x1, …, x_(n+m)` of the solutions;
 the first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s. `output`:
 * `:fraction`: an AbstractAlgebra fraction over QQ (POGA);
-* `:string`: POGA's string (also `rf_as_string = true`, POGA's keyword);
+* `:string`: POGA's string (also `rf_as_string = true`, POGA's keyword), equivalent to POGA's:
+  the exponents of the rays are printed as integers (`x1^(1)`, POGA: `x1^(1//1)`);
 * `:generating_function`: the exact `alcyon.Algebra.RationalGeneratingFunction` (as
   [`polyhedral_omega`](@ref));
 * `:symbolics`: an `alcyon.Algebra.CallableRationalFunction` in Symbolics.jl variables

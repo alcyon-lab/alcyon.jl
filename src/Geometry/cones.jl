@@ -932,7 +932,9 @@ ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{
 
 The generating function as a string. From POGA (İsmail Tapan), src/ComputeRationalFunction.jl
 (identical in POGASymbolic). Consolidation step 4: a compatibility wrapper,
-`poga_string(generating_function(cone, fpp))`, the same string.
+`poga_string(generating_function(cone, fpp))`: an equivalent string (the same terms in the same
+order), with the exponents of the rays printed as integers (`x1^(1)` where POGA printed the
+rational entries of its cones, `x1^(1//1)`).
 """
 ComputeRationalFunctionStr(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number} =
     poga_string(generating_function(cone, parallelepipeds))

@@ -20,7 +20,7 @@
 #     being ignored (the cases do not record it).
 # Mismatches are recorded as @test_broken (code not changed). Consolidation step 4: the 5
 # mismatching cases have the same signed generating function as the expected cones (an
-# equivalent decomposition); see the end of polyhedral_omega.jl.
+# equivalent decomposition); see the end of polyhedral_omega_prototype.jl.
 
 PrototypeCase(A, b, rays, apex, openness) = (; A, b, rays, apex, openness)
 

@@ -69,9 +69,10 @@ coords(r::P.Ray) = r.direction
         # there was no untyped Ray(...) constructor (a @test_throws MethodError); the merged Ray
         # has POGA's untyped constructor
         @test P.Ray([1, 2]) == r
-        # BUG: Ray{T}(::Array{T}) (used for non-vector arrays) calls Point(direction, n),
-        # a 2-argument Point constructor that does not exist.
-        @test_broken (try P.Ray{Int}([1 2; 3 4]) isa P.Ray catch; false end)
+        # A ray is not built from a matrix: the Ray constructors (src/Geometry/cones.jl) take a
+        # vector, a Ray or a point, and none accepts an AbstractMatrix (the old Ray{T}(::Array{T})
+        # method, which called a missing 2-argument Point constructor, was removed in
+        # consolidation step 1; review fix, 2026: no longer recorded as a bug).
         @test_throws MethodError P.Ray{Int}([1 2; 3 4])
     end
 
