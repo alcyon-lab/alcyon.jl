@@ -103,22 +103,34 @@ macro disable_citations()
 end
 
 """Resolve recorded queries by matching them with corresponding 
-bibkeys chosen from a list of publications."""
+bibkeys chosen from a list of publications. A query for which DBLP gives no key (no hit, or
+the search is not reachable) is skipped with a warning and stays unresolved."""
 function resolve_queries()
     for (key, v) in __citation_list
         if _is_query(key)
             bibkey = dblp_query(key)
-            __citation_list[key] = "DBLP:" * bibkey
+            # fixed 2026 (review): a query without a DBLP key stopped the loop with a MethodError
+            # ("DBLP:" * nothing), leaving the remaining queries unresolved
+            if bibkey === nothing
+                @warn "Citation query not resolved (DBLP gave no key), skipped: $(key)"
+            else
+                __citation_list[key] = "DBLP:" * bibkey
+            end
         end
     end
 end
 
 """ Export a list of bib entries using the recorded citations 
 to the given IO source. If you have any queries, resolve them with
-[`Citation.resolve_queries`](@ref)  
+[`Citation.resolve_queries`](@ref); unresolved queries are skipped with a warning.
 """
 function export_citations(out::IO)
     for (key, v) in __citation_list
+        # fixed 2026 (review): an unresolved query raised a KeyError (find_citation(""))
+        if _is_query(key) && isempty(v)
+            @warn "Citation query not resolved (see resolve_queries), skipped: $(key)"
+            continue
+        end
         print(out, find_citation(key))
     end
 end
@@ -131,9 +143,13 @@ _is_query(citation::AbstractString) = !occursin(':', citation)
 
 # the bib entry of a recorded citation: a query through the key it was resolved to, a "DBLP:"
 # key from DBLP (dblp_key, dblp.jl), an "arXiv:" key from arXiv (arxiv_key, arxiv.jl; 2026);
-# `nothing` for keys of other sources
+# `nothing` for keys of other sources and for queries that are not resolved (2026, review: was a
+# KeyError on the empty key of an unresolved query)
 function find_citation(citation::String)
-    _is_query(citation) && return find_citation(__citation_list[citation])
+    if _is_query(citation)
+        resolved = get(__citation_list, citation, "")
+        return isempty(resolved) ? nothing : find_citation(resolved)
+    end
     key = dblp_key(citation)
     key === nothing || return dblp_bib_record(key)
     id = arxiv_key(citation)

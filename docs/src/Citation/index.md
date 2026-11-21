@@ -60,7 +60,8 @@ julia> export_citations(stdout) # pipe somewhere
 
 `cite` is a no-op until `@enable_citations` is run, so the calls cost nothing in normal use. A
 query (`"zafeirakis polyhedral"`) is resolved to a DBLP key by `resolve_queries` (interactively
-when DBLP returns several hits); a key (`"DBLP:journals/cacm/Kernighan73"`,
+when DBLP returns several hits; a query without a hit is skipped with a warning and stays
+unresolved, and `export_citations` skips unresolved queries with a warning); a key (`"DBLP:journals/cacm/Kernighan73"`,
 `"arXiv:1501.07773"`) is used as is, and `export_citations` fetches its entry from DBLP or
 arXiv.
 `replace_queries(file)` rewrites the queries of a file into keys.

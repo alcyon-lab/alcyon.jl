@@ -190,10 +190,37 @@ reset_citations!() = empty!(C.__citation_list)
         @test C.find_citation("arXiv:not-an-id") === nothing
         # query or bib key (concept-placement pass: one test for resolve_queries and find_citation)
         @test C._is_query("zafeirakis polyhedral") && !C._is_query("DBLP:conf/stub/zp")
-        # an unresolved query cannot be exported (resolve_queries must be called first)
+        # an unresolved query is not exported (resolve_queries must be called first): skipped with
+        # a warning (a KeyError until the review of 2026)
         reset_citations!()
         C.__citation_list["unresolved query"] = ""
-        @test_throws KeyError C.export_citations(IOBuffer())
+        io = IOBuffer()
+        @test_logs (:warn, r"not resolved.*unresolved query") C.export_citations(io)
+        @test isempty(take!(io))
+        @test C.find_citation("unresolved query") === nothing
+        reset_citations!()
+    end
+
+    @testset "resolve_queries: a query without a DBLP key (lookup mocked)" begin
+        # review of 2026: dblp_query returns `nothing` when DBLP has no hit (or the search is not
+        # reachable); resolve_queries stopped there with a MethodError ("DBLP:" * nothing) and
+        # export_citations then failed with a KeyError. Now such a query is skipped with a
+        # warning, the others are resolved and exported.
+        reset_citations!()
+        Core.eval(C, :(dblp_query(q::String) = occursin("no hit", q) ? nothing : "conf/stub/" * replace(q, " " => "_")))
+        Core.eval(C, :(dblp_bib_record(k::Union{String,SubString{String}}) = "@article{DBLP:" * k * ",}\n"))
+        C.__citation_list["a query with no hit"] = ""
+        C.__citation_list["zafeirakis polyhedral"] = ""
+        C.__citation_list["DBLP:journals/cacm/Kernighan73"] = ""
+        @test_logs (:warn, r"no key.*a query with no hit") Base.invokelatest(C.resolve_queries)
+        @test C.__citation_list["a query with no hit"] == ""
+        @test C.__citation_list["zafeirakis polyhedral"] == "DBLP:conf/stub/zafeirakis_polyhedral"
+        io = IOBuffer()
+        @test_logs (:warn, r"not resolved.*a query with no hit") Base.invokelatest(C.export_citations, io)
+        s = String(take!(io))
+        @test count("@article", s) == 2
+        @test occursin("@article{DBLP:conf/stub/zafeirakis_polyhedral,}", s)
+        @test Base.invokelatest(C.find_citation, "a query with no hit") === nothing
         reset_citations!()
     end
 
