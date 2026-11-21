@@ -7,6 +7,7 @@
 # complex_roots (nothing in it is about curves; RootIsolation is exact real isolation, so this
 # numerical solver is a file of Polynomials, loaded in the first stage).
 
+# from packages/Geometry/Curves/ParametricCurves.jl (_complex_roots; the PTOPO port)
 """
     complex_roots(u; prec = 256, maxiter = 2000) -> Vector{Complex{BigFloat}}
 
@@ -17,7 +18,6 @@ the largest correction is below `2^(20 - prec)`). Numerical: the roots of a poly
 multiple roots converge slowly; use `squarefree_part` first. (The exact real roots are given
 by `alcyon.Algebra.Polynomials.RootIsolation`.)
 """
-# from packages/Geometry/Curves/ParametricCurves.jl (_complex_roots; the PTOPO port)
 function complex_roots(u::UnivariatePolynomial; prec::Int = 256, maxiter::Int = 2000)
     p = coefficients(u)      # dense ascending coefficients (consolidation step 2)
     n = degree(u)

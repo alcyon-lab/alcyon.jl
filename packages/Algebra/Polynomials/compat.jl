@@ -131,9 +131,9 @@ until the reorganization by concept).
 """
 signCount(v) = sign_variations(v)
 
-"""    serializeVector(cfs) -- "c1, c2, ..." (the coefficient vectors of h sabri's data sets)"""
 # from packages/Arithmetic/numbers.jl (serializeVector; h sabri, PolynomialUtility), moved back
 # here in the reorganization by concept
+"""    serializeVector(cfs) -- "c1, c2, ..." (the coefficient vectors of h sabri's data sets)"""
 serializeVector(cfs) = join(map(item -> string(item), cfs), ", ")
 
 """

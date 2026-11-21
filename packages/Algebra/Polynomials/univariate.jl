@@ -291,6 +291,8 @@ discriminant(u::UnivariatePolynomial) = _tojulia(AA.discriminant(u.p))
 content(u::UnivariatePolynomial) = content(multivariate(u))
 """    primitive_part(u) -- u / content(u): integer coefficients, gcd 1 (sign kept)"""
 primitive_part(u::UnivariatePolynomial) = iszero(u) ? u : u / content(u)
+# from packages/Arithmetic/real_algebraic_numbers.jl (_uprim, the SLV port's `uprim`; original
+# Maple author not recorded), moved here in the reorganization by concept
 """
     normalize(u::UnivariatePolynomial)
 
@@ -299,8 +301,6 @@ primitive_part(u::UnivariatePolynomial) = iszero(u) ? u : u / content(u)
 `normalize` (see the multivariate method): two polynomials that differ by a
 nonzero rational factor have the same normalization.
 """
-# from packages/Arithmetic/real_algebraic_numbers.jl (_uprim, the SLV port's `uprim`; original
-# Maple author not recorded), moved here in the reorganization by concept
 function normalize(u::UnivariatePolynomial)
     iszero(u) && return u
     q = primitive_part(u)
@@ -359,6 +359,8 @@ reversal(u::UnivariatePolynomial) =
 """    reflection(u) -- u(-x) (RootIsolation `minusPolynomial`)"""
 reflection(u::UnivariatePolynomial) =
     UnivariatePolynomial(parent(u.p)([isodd(k) ? -AA.coeff(u.p, k) : AA.coeff(u.p, k) for k in 0:degree(u)]))
+# reorganization by concept: the univariate method of mobius_substitution (multivariate.jl, from
+# the PTOPO port's _homsubs)
 """
     mobius_substitution(u::UnivariatePolynomial, (a, b, c, d); degree = degree(u))
 
@@ -366,8 +368,6 @@ reflection(u::UnivariatePolynomial) =
 transformation, of which `taylor_shift`, `scale`, `reversal` and `reflection` are special
 cases (see the multivariate method).
 """
-# reorganization by concept: the univariate method of mobius_substitution (multivariate.jl, from
-# the PTOPO port's _homsubs)
 mobius_substitution(u::UnivariatePolynomial, abcd; degree = nothing) =
     univariate(mobius_substitution(multivariate(u), var(u), abcd; degree), var(u))
 

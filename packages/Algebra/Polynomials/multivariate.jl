@@ -284,6 +284,9 @@ function _subs1(p::MultivariatePolynomial, v::Symbol, val)
     return r
 end
 
+# from packages/Geometry/Curves/ParametricCurves.jl (_homsubs(f, T, t0, d) = the map
+# (t0 T + 1) / (T - t0); the PTOPO port of Christina Katsamaki's Maple package), moved here and
+# generalized to any (a, b, c, d) in the reorganization by concept
 """
     mobius_substitution(p, v::Symbol, (a, b, c, d); degree = degree(p, v)) -> MultivariatePolynomial
 
@@ -294,9 +297,6 @@ by `s`, `(s, 0, 0, 1)` is `scale` by `s`, `(-1, 0, 0, 1)` is `reflection`, `(0, 
 `degree = deg p` is `reversal` (for `p(0) != 0`). For a `UnivariatePolynomial`:
 `mobius_substitution(u, (a, b, c, d); degree)`.
 """
-# from packages/Geometry/Curves/ParametricCurves.jl (_homsubs(f, T, t0, d) = the map
-# (t0 T + 1) / (T - t0); the PTOPO port of Christina Katsamaki's Maple package), moved here and
-# generalized to any (a, b, c, d) in the reorganization by concept
 function mobius_substitution(p::MultivariatePolynomial, v::Symbol, abcd; degree = nothing)
     a, b, c, d = abcd
     cs = coefficients(p, v)
@@ -488,6 +488,9 @@ curves tests (29 calls) and on 800 random cases both gave identical results.
 """
 mgcd(a::MultivariatePolynomial, b::MultivariatePolynomial) = normalize(gcd(a, b))
 
+# from packages/Geometry/Curves/ParametricCurves.jl (_reduce; the PTOPO port of Christina
+# Katsamaki's Maple package), moved here in the reorganization by concept; the joint content is
+# computed with `content` (it was lcm of the denominators over gcd of the numerators, inline)
 """
     normalize_fraction(num, den, v::Symbol) -> (num, den)
 
@@ -498,9 +501,6 @@ and the value of the fraction is unchanged), and the leading coefficient of `den
 positive. `(0, 1)` for `num == 0`; an error for `den == 0`. The fraction form of
 [`normalize`](@ref).
 """
-# from packages/Geometry/Curves/ParametricCurves.jl (_reduce; the PTOPO port of Christina
-# Katsamaki's Maple package), moved here in the reorganization by concept; the joint content is
-# computed with `content` (it was lcm of the denominators over gcd of the numerators, inline)
 function normalize_fraction(num::MultivariatePolynomial, den::MultivariatePolynomial, v::Symbol)
     iszero(den) && error("zero denominator")
     iszero(num) && return zero(num), one(num)

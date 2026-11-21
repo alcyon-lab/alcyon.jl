@@ -382,12 +382,12 @@ function recursiveFraction(f0::Rational, f1::Rational, a::Number)
   return p // q
 end
 
-"""
-Returns previous and last convergents (0 and inf)
-"""
 # reorganization by concept: the last two entries of `[1//0; convergents(cf)]` (h sabri's loop
 # over recursiveFraction repeated the recurrence of `convergents`); the values are
 # Rational{BigInt}
+"""
+Returns previous and last convergents (0 and inf)
+"""
 getConvergents(cf::Vector) = [1 // 0; convergents(cf)][end-1:end]
 
 """

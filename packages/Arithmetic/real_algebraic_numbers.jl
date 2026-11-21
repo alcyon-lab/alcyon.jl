@@ -295,6 +295,9 @@ function _msort(v::Vector, lt)
     r
 end
 
+# from packages/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
+# Katsamaki's Maple package), moved here in the reorganization by concept: it is about real
+# algebraic numbers, not curves
 """
     sort_algebraic(v) -> Vector
 
@@ -303,9 +306,6 @@ increasing order. Unlike `sort` (which works through `isless`), it is a stable m
 that never compares an element with itself, so equal numbers keep their order (as in the
 Maple code of PTOPO) and no isolating interval is refined to compare a number with itself.
 """
-# from packages/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
-# Katsamaki's Maple package), moved here in the reorganization by concept: it is about real
-# algebraic numbers, not curves
 sort_algebraic(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 # ---------------------------------------------------------------------------
