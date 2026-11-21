@@ -12,11 +12,12 @@
 #        names, are defined in its alias module (compat.jl), and load_rat_blackbox of a
 #        RationalGeneratingFunction is in alcyon.Algebra (rational_function_simplification.jl);
 #        the path method stays here;
-#      * Code/becnhmarks/methods/BoT.jl and BoTNemo.jl (now in archive/Code/becnhmarks/): the
+#      * Code/becnhmarks/methods/BoT.jl and BoTNemo.jl (in the history): the
 #        second parser, with signed integer coefficients (`(-N)*monomial` atoms, LattE's
 #        Barvinok decomposition output): COEF_RE and the signed parse_monomial (here
 #        parse_signed_monomial);
-#      * deprecated/LatteExamples.jl (now in archive/deprecated/): read_latte_hrep.
+#      * deprecated/LatteExamples.jl (in the history): read_latte_hrep.
+#    (The old files were in packages/Combinatorics/archive/ until the clean-up of 2026.)
 #  - Consolidation step 4 (2026): the two parsers merged into one (signed and rational
 #    coefficients, terms without a denominator, the zero function); it produces alcyon's
 #    RationalGeneratingFunction (alcyon.Algebra), whose `evaluate` replaces RatParser's and

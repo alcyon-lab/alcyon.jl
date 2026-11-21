@@ -5,7 +5,9 @@ authors = ["zaf <zafeirakopoulos@gmail.com>"]
 
 [deps]
 AbstractAlgebra = "c3fe647b-3220-5bb0-a1ea-a7954cac585d"
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
 CDDLib = "3391f64e-dcde-5f30-b752-e11513730f60"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
 Flux = "587475ba-b771-5e3f-ad9e-33799f191a9c"
 Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
@@ -27,8 +29,8 @@ StringBuilders = "db12335b-fddc-5e1b-b0ee-42071d21ae50"
 Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
 
 [weakdeps]
-Genie = "c43c736e-a2d1-11e8-161f-af95117fbd1e"
 GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
+Genie = "c43c736e-a2d1-11e8-161f-af95117fbd1e"
 
 [extensions]
 AlcyonGLMakieExt = "GLMakie"
@@ -36,7 +38,9 @@ AlcyonGenieExt = "Genie"
 
 [compat]
 AbstractAlgebra = "0.51.4"
+BenchmarkTools = "1.8.0"
 CDDLib = "0.10.5"
+DataFrames = "1.8.3"
 DataStructures = "0.19.7"
 Flux = "0.16.15"
 Graphs = "1.15.0"

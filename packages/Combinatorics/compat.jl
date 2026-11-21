@@ -30,7 +30,8 @@ const PolyhedralComplex = AbstractPolyhedralComplex
 #     MatrixBOT keeps the old signatures as adapters;
 #   * deprecated/Blackboxes.jl hypercube_brion, cone_sum -> packages/Combinatorics/generating_functions.jl.
 # Benchmarks -> packages/Combinatorics/benchmarks/, Applications -> scripts/, deprecated/,
-# Purgatory/, Code/G4.jl, Code/becnhmarks/ -> archive/ (not loaded). Data:
+# Purgatory/, Code/G4.jl, Code/becnhmarks/ -> archive/ (not loaded; removed in the clean-up of
+# 2026, they remain in the history). Data:
 # data/GFPolyhedraArithmetic/. src/alcyon.jl binds this module as
 # alcyon.Geometry.GFPolyhedraArithmetic (Geometry is loaded before Combinatorics).
 """

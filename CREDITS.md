@@ -127,8 +127,9 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `packages/Algebra/rational_function_simplification.jl`, the compatibility names `parse_rat`,
   `parse_monomial` in the alias module, `packages/Combinatorics/compat.jl`); the benchmarks in
   `packages/Combinatorics/benchmarks/`, `Applications/` in `packages/Combinatorics/scripts/`;
-  `deprecated/`, `Purgatory/`, `Code/G4.jl`, `Code/becnhmarks/` in
-  `packages/Combinatorics/archive/` (not loaded); the tests in
+  `deprecated/`, `Purgatory/`, `Code/G4.jl`, `Code/becnhmarks/` were in
+  `packages/Combinatorics/archive/` (not loaded) until the clean-up of 2026 removed them (they
+  remain in the history of the repository); the tests in
   `packages/Combinatorics/test/compat.jl` (`gfpolyhedraarithmetic.jl` until the concept-placement pass). See `doc/src/combinatorics.md`.
 
 ### Reorganized (consolidation step 1, 2026)

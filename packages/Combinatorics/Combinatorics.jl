@@ -15,7 +15,8 @@
 #                            into PolyhedralOmega, `output = :symbolics`)
 #   LICENSE.POGA             POGA's and POGASymbolic's MIT license (İsmail Tapan; the two
 #                            LICENSE files were identical)
-#   benchmarks/, scripts/    standalone (not loaded); archive/: historical code, not loaded
+#   benchmarks/, scripts/    standalone (not loaded; the historical code of archive/ was
+#                            removed in the clean-up of 2026 and remains in the history)
 # Authors: Zafeirakis Zafeirakopoulos and Sena Erdoğan (the module skeleton, src/Combinatorics.jl
 # and src/Combinatorics/Complex.jl, which first appear in Sena Erdoğan's commit c74b82c, 2022;
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos

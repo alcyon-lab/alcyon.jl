@@ -70,7 +70,7 @@ graph editor ([ComputationGraphs](computationgraphs.md)).
 - `packages/<Concept>/` — one folder per concept, on a standard layout: the module file
   `<Concept>.jl`, one lowercase `<topic>.jl` file per sub-concept, nested `<Subconcept>/`
   folders on the same pattern, `test/runtests.jl`, and `scripts/`, `benchmarks/`,
-  `data_generators/`, `archive/` for code the module never loads. There are no `src/`
+  `data_generators/` for code the module never loads. There are no `src/`
   folders and no `Project.toml` inside `packages/`; `test/layout.jl` checks this.
 - `ext/` — the package extensions `AlcyonGLMakieExt` and `AlcyonGenieExt`.
 - `data/` — all datasets, by source.

@@ -8,10 +8,11 @@
 # alcyon.Combinatorics re-exports its names. Authors and origin:
 #  - Betsani and Zafeirakis Zafeirakopoulos, GFPolyhedraArithmetic: the brute-force scan of a
 #    box (`latte_hpolytope` and `simplex` of deprecated/LatteExamples.jl and
-#    deprecated/Blackboxes.jl, now in archive/deprecated/), the ground truth of their
+#    deprecated/Blackboxes.jl; in the history), the ground truth of their
 #    benchmarks.
 #  - Betsani and Zafeirakis Zafeirakopoulos, GFPolyhedraArithmetic, deprecated/Blackboxes.jl
-#    (now packages/Combinatorics/archive/deprecated/Blackboxes.jl): hypercube_brion and the
+#    (in packages/Combinatorics/archive/ until the clean-up of 2026; in the history):
+#    hypercube_brion and the
 #    hypercube's closed form (hypercube_generating_function), here returning
 #    RationalGeneratingFunctions instead of closures.
 #  - Consolidation step 4 (2026): lattice_points / count_lattice_points for alcyon's Polytope;

@@ -3,10 +3,9 @@ using DataFrames
 
 # consolidation step 4: this script uses alcyon (the parser is alcyon.Combinatorics, the
 # monomial counts alcyon.Algebra.Polynomials; formerly it included RatParser.jl and
-# Code/Functions.jl). Run it in an environment with alcyon, BenchmarkTools and DataFrames,
-# e.g. from the repository root:  test/jl.sh --project=<env> packages/Combinatorics/benchmarks/<file>
-# (the GFPolyhedraArithmetic script environment packages/Combinatorics/archive/deprecated/Project.toml
-# has BenchmarkTools and DataFrames; add alcyon with Pkg.develop(path = ".")).
+# Code/Functions.jl). BenchmarkTools, DataFrames and Primes are dependencies of alcyon, so it
+# runs in alcyon's environment, from the repository root:
+#   test/jl.sh --project=. packages/Combinatorics/benchmarks/cube_benchmarks.jl
 using alcyon
 using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_det2,
     number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,

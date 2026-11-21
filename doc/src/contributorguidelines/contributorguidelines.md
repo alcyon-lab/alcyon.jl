@@ -10,7 +10,7 @@ Every subpackage of alcyon is a submodule in `packages/`, on the standard layout
 - one lowercase `<topic>.jl` file per sub-concept, included by the module file;
 - nested `<Subconcept>/` folders on the same pattern;
 - `test/runtests.jl`, run by the root suite (`test/runtests.jl` lists it);
-- `scripts/`, `benchmarks/`, `data_generators/`, `archive/` for code the module never loads
+- `scripts/`, `benchmarks/`, `data_generators/` for code the module never loads
   (the only places where a `Project.toml` may live, besides the `test/` folder of a suite that
   needs its own environment);
 - no `src/` folders and no `README.md` under `packages/`: the documentation of a subpackage is

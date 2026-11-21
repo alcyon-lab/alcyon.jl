@@ -2,7 +2,7 @@
 # (consolidation step 5, 2026):
 #   packages/<Concept>/<Concept>.jl   the module file, <topic>.jl topic files,
 #   <Subconcept>/                     nested submodules on the same pattern,
-#   test/runtests.jl, and scripts/, benchmarks/, data_generators/, archive/ for code that is
+#   test/runtests.jl, and scripts/, benchmarks/, data_generators/ for code that is
 #   never loaded (the only places where a Project.toml may live, besides the test/ folder of
 #   a suite that needs its own environment, listed in SEPARATE_SUITES).
 # No README.md under packages/ (documentation step, 2026): the former READMEs became the pages
@@ -26,7 +26,7 @@ const LAYOUT_PKGS = joinpath(LAYOUT_ROOT, "packages")
 const SEPARATE_SUITES = [
     "packages/Geometry/alternatives/test/runtests.jl",   # XLVII-47's alternative (Bijections, Combinatorics)
 ]
-const UNLOADED_FOLDERS = ("scripts", "benchmarks", "archive", "data_generators")
+const UNLOADED_FOLDERS = ("scripts", "benchmarks", "data_generators")
 # what the root test/ folder may hold (besides what is never committed: the Manifest of its
 # environment, coverage / allocation output, hidden files, empty folders)
 const ROOT_TEST_ENTRIES = ["runtests.jl", "layout.jl", "toplevel.jl", "integrity",
@@ -113,7 +113,7 @@ end
             end
         end
         @test isempty(srcs) || (@info "src/ folders under packages/" srcs; false)
-        @test isempty(projects) || (@info "Project.toml files outside scripts/benchmarks/archive/data_generators/separate test suites" projects; false)
+        @test isempty(projects) || (@info "Project.toml files outside scripts/benchmarks/data_generators/separate test suites" projects; false)
     end
 
     @testset "no README.md under packages/ (the documentation is doc/src)" begin

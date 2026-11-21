@@ -5,7 +5,7 @@
 #   test/jl.sh --project=<repository root> SolidPartCube.jl
 # Reorganization by concept: the script used the copies number_of_monomials_faster (in
 # CubeNumberOfMono.jl), exponents_of_poly (ExponentsOfPoly.jl, removed) and a
-# CoefficientsOfPoly.jl that was not in this folder (archive/Purgatory/); it now calls the
+# CoefficientsOfPoly.jl that was not in this folder (Purgatory/; in the history); it now calls the
 # library functions of alcyon.Algebra.Polynomials (sparse_interpolation.jl).
 using alcyon
 using alcyon.Algebra.Polynomials: number_of_monomials_rank, generating_monomials, generating_coefficients

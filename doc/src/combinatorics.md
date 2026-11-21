@@ -25,7 +25,6 @@ re-exports their names (`generating_function`, `tangent_cones`, `lattice_points`
 | `scripts/` | `polyhedral_omega_example.jl` (POGA's example script), `polyhedral_omega_symbolics_example.jl` and `polyhedral_omega_birkhoff.jl` (POGASymbolic's example scripts; all written for the standalone POGA packages), `README-po-expr.md` (İsmail Tapan's run notes for the po-expr prototype, formerly the root `README-ismail.md`) |
 | `benchmarks/` | GFPolyhedraArithmetic's benchmarks: `cube_benchmarks.jl` (`run_cube_benchmarks`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` (standalone; need BenchmarkTools / DataFrames; data in `data/GFPolyhedraArithmetic/`) |
 | `scripts/SolidPartitionsOnCube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone script; since the reorganization by concept it calls the sparse interpolation of `alcyon.Algebra.Polynomials` instead of its own stale copies, `ExponentsOfPoly.jl` and the missing `CoefficientsOfPoly.jl`, and evaluates its sum of rational terms as a `RationalGeneratingFunction` with `common_denominator`, instead of hand-written loops and a hard-coded denominator) |
-| `archive/` | historical code of GFPolyhedraArithmetic, **not loaded**, see below |
 
 The generating functions are `alcyon.Algebra.RationalGeneratingFunction`s
 (`packages/Algebra/rational_functions.jl`, see [Algebra](algebra.md)): exact sums of terms
@@ -124,7 +123,7 @@ Since consolidation step 4:
 | `Benchmarks/CubeBenchmarks.jl` (`native_simplify_count`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` | `packages/Algebra/rational_function_simplification.jl` (`native_simplify_count`, since the concept-placement pass) and `benchmarks/` |
 | `Benchmarks/RatParser.jl`'s `parse_rat`, `parse_monomial` | the alias module (`compat.jl`; in `latte.jl` until the concept-placement pass), `parse_rat` = `read_latte_rat` |
 | `Applications/SolidPartitionsOnCube/` | `scripts/SolidPartitionsOnCube/` |
-| `deprecated/` (with its script environment `Project.toml`), `Purgatory/` (with its README), `Code/G4.jl`, `Code/becnhmarks/` | `archive/` |
+| `deprecated/` (with its script environment `Project.toml`), `Purgatory/` (with its README), `Code/G4.jl`, `Code/becnhmarks/` | `archive/` until the clean-up of 2026, then removed (see below) |
 | `src/GFPolyhedraArithmetic.jl` | `compat.jl` (alias module) |
 | `test/runtests.jl` | `test/compat.jl` |
 
@@ -132,17 +131,22 @@ Data (LattE inputs and `.rat` files): `data/GFPolyhedraArithmetic/` (paths in th
 updated; the benchmark `run_rational_arithmetic_bench.jl` writes its results there,
 `Benchmarks/instances/bench_results.csv`, as upstream did next to its instances).
 
-### archive/
+### Historical code (removed `archive/`)
 
-Historical code of GFPolyhedraArithmetic, kept for reference and credit; it is **not loaded**
-by alcyon, not part of its API and not tested. It is by **Betsani** and **Zafeirakis
-Zafeirakopoulos** and was `packages/Geometry/GFPolyhedraArithmetic/{deprecated,Purgatory,Code/G4.jl,Code/becnhmarks}`
-until consolidation step 4.
+Historical code of GFPolyhedraArithmetic, by **Betsani** and **Zafeirakis Zafeirakopoulos**,
+was kept in `packages/Combinatorics/archive/` (from consolidation step 4; before that
+`packages/Geometry/GFPolyhedraArithmetic/{deprecated,Purgatory,Code/G4.jl,Code/becnhmarks}`). It
+was never loaded by alcyon, not part of its API and not tested, so the clean-up of 2026 removed
+it; the files remain in the history of the repository (e.g. at tag `merged-layout`). Its
+script environment, `deprecated/Project.toml`, was also the environment of the benchmarks in
+`benchmarks/`; their packages (BenchmarkTools, DataFrames, Primes) are now dependencies of
+alcyon, and the benchmarks run with `test/jl.sh --project=. packages/Combinatorics/benchmarks/<file>`.
+The LattE example polytopes are data, in `data/GFPolyhedraArithmetic/deprecated/latte_examples/`.
 
 | Folder / file | Contents |
 |---|---|
-| `deprecated/` | example black boxes (`Blackboxes.jl`: hypercube, simplex, hypercube_brion, simplicial cones, cone_sum), LattE examples and comparison with `latte-count` (`LatteExamples.jl`, `LatteCompare.jl`), a dense interpolation baseline (`DenseBaseline.jl`); `Project.toml` is the environment of these scripts (kept beside them) |
-| `deprecated/latte_examples/` | LattE example polytopes (H-representations) taken unmodified from the `latte-int-doc` Debian package (`/usr/share/doc/latte-int/examples/`), the example suite of [LattE integrale](https://github.com/latte-int/latte) (GPL-2, Copyright 2002-2004 J. De Loera, D. Haws, R. Hemmecke, P. Huggins, J. Tauzer, R. Yoshida): `example1`, `example2`, `cube_3.ine`, `cube_4.ine`, `24_cell`, `hickerson-10`, `garcia`, `birkhoff-4.latte`, `magic4x4` (dimensions 2 to 16, 1 to 81 lattice points: small enough for the brute-force ground truth of `LatteExamples.jl`; larger LattE stress examples such as `magic5x5`, `birkhoff-6`, `cuww1` were excluded for that reason only). LattE's native format: first line `nrows ncols`, each row `b a_1 ... a_n` meaning `b + a.x >= 0`, optional `linearity` / `nonnegative` lines; cddlib's `.ine` format wraps the same rows in `H-representation ... begin/end` (`latte-count --cdd`) |
+| `deprecated/` | example black boxes (`Blackboxes.jl`: hypercube, simplex, hypercube_brion, simplicial cones, cone_sum), LattE examples and comparison with `latte-count` (`LatteExamples.jl`, `LatteCompare.jl`), a dense interpolation baseline (`DenseBaseline.jl`); `Project.toml` was the environment of these scripts |
+| `deprecated/latte_examples/` (in `data/GFPolyhedraArithmetic/`) | LattE example polytopes (H-representations) taken unmodified from the `latte-int-doc` Debian package (`/usr/share/doc/latte-int/examples/`), the example suite of [LattE integrale](https://github.com/latte-int/latte) (GPL-2, Copyright 2002-2004 J. De Loera, D. Haws, R. Hemmecke, P. Huggins, J. Tauzer, R. Yoshida): `example1`, `example2`, `cube_3.ine`, `cube_4.ine`, `24_cell`, `hickerson-10`, `garcia`, `birkhoff-4.latte`, `magic4x4` (dimensions 2 to 16, 1 to 81 lattice points: small enough for the brute-force ground truth of `LatteExamples.jl`; larger LattE stress examples such as `magic5x5`, `birkhoff-6`, `cuww1` were excluded for that reason only). LattE's native format: first line `nrows ncols`, each row `b a_1 ... a_n` meaning `b + a.x >= 0`, optional `linearity` / `nonnegative` lines; cddlib's `.ine` format wraps the same rows in `H-representation ... begin/end` (`latte-count --cdd`) |
 | `Purgatory/` | earlier Ben-Or–Tiwari / Berlekamp–Massey experiments: `CoefficientsOfPoly.jl` and a README that is itself an early version of the code (prime points, Hankel matrices, `benortiwari`, `SymDet`; "in honour of panagiotiani") |
 | `Code/G4.jl` | the determinant of a 24×24 polynomial matrix by `find_det` (now `alcyon.Algebra.Polynomials`) |
 | `Code/becnhmarks/` | `methods/BoT.jl`, `methods/BoTNemo.jl` (signed `.rat` parser, modular evaluation `evaluate_mod`, minimal polynomials modulo primes, Chinese remaindering) and `Test.jl` |

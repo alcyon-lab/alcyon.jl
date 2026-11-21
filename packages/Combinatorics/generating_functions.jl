@@ -5,8 +5,9 @@
 # Authors and origin:
 #  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic):
-#    deprecated/Blackboxes.jl (now archive/deprecated/Blackboxes.jl): cone_sum (here returning
-#    a RationalGeneratingFunction instead of a closure).
+#    deprecated/Blackboxes.jl (in archive/deprecated/ until the clean-up of 2026, which removed
+#    archive/; the file remains in the history): cone_sum (here returning a
+#    RationalGeneratingFunction instead of a closure).
 #  - Consolidation step 4 (2026): this file also held Brion's theorem for polytopes
 #    (generating_function(P), tangent_cones, hypercube_generating_function, hypercube_brion)
 #    and the simplification by sparse interpolation (count_monomials, laurent_polynomial,
