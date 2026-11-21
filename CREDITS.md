@@ -45,7 +45,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `src/AI/method_selection.jl` (a topic file of `alcyon.AI`, `ml_optimal_method.jl` until the concept-placement pass; tests in `test/AI/method_selection.jl`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
 | `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `src/Symbolic/`: `Expressions.jl`, `Piecewise.jl` (with `putUniqElement`, `Util.jl` until the concept-placement pass), the demo `scripts/Symbolic/piecewise_demo.jl`, tests `test/Symbolic/expressions.jl`, `test/Symbolic/piecewise.jl`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`; the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
-| `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
+| `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/createPackage.jl`, a PkgTemplates script for standalone packages; removed after the layout restructure (not in use: alcyon is one package), kept in the history |
 | `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
 | `documenter` | Sena Erdoğan | Already part of `dev` | see above |
 
@@ -54,9 +54,9 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 - **Author:** İsmail Tapan (branch `po-expr`, 2023: `EliminateLastCoordinate` with `Expr`
   support, `README-ismail.md`), on top of the `PO` branch above.
 - **Where:** `packages/Geometry/src/` (now the topic files of `src/Geometry/`), and
-  `README-ismail.md`, which is `packages/LinearAlgebra/scripts/README-po-expr.md` since
-  consolidation step 5 and `scripts/Combinatorics/README-po-expr.md` since the
-  concept-placement pass. The PO prototype files `packages/LinearAlgebra/PolyhedralOmega.jl` and
+  `README-ismail.md` (run notes of the superseded PO prototype; it was
+  `scripts/Combinatorics/README-po-expr.md` until the layout restructure, then removed as not
+  in use; kept in the history). The PO prototype files `packages/LinearAlgebra/PolyhedralOmega.jl` and
   `packages/LinearAlgebra/types.jl` were removed from the tree (they are kept in the history);
   see the POGA section below.
 - `src/LinearAlgebra/SmithNormalForm/` (`alcyon.LinearAlgebra.SmithNormalForm`; was
@@ -235,7 +235,8 @@ current ones.
   Zafeirakopoulos**): the renamed `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`
   (`vertices.jl` merged into `points.jl` in the concept-placement pass).
 - Root-level leftovers: the PO-era draft `alcyon.jl` removed (history), `README-ismail.md`
-  (**İsmail Tapan**) → `packages/LinearAlgebra/scripts/README-po-expr.md`, the CI files of
+  (**İsmail Tapan**) → `packages/LinearAlgebra/scripts/README-po-expr.md` (removed after the
+  layout restructure, kept in the history), the CI files of
   POGASymbolic and the Project.toml of SmithNormalForm removed.
 
 ### Reorganized (concept-placement pass, 2026)
