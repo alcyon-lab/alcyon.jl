@@ -47,8 +47,8 @@ using ..Geometry: Geometry, AbstractPoint, Point, Vertex, Ray, PolyhedralCone, P
     isbounded, facets, CalculateSummands, DefaultLib
 import ..Geometry.Polyhedra
 import ..Geometry: JuliaPolyhedra      # the Polyhedra.jl package (not alcyon.Polyhedra)
-using ..Geometry.Curves: Curve, topology, _phi_at, QQ
-using ..Arithmetic: RootOf, get_midpoint, compute_rational_in_between
+using ..Geometry.Curves: Curve, topology, point_at
+using ..Arithmetic: RootOf, compute_rational_in_between
 
 export Drawing, DecompositionDrawing, drawing_data, decomposition_drawing, visualize,
     bounds, draw, draw_svg, svg, register_backend!, backends

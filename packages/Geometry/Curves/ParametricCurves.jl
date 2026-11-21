@@ -16,7 +16,8 @@
 #  - Consolidation step 2 (2026): moved onto the polynomial types of alcyon.Algebra.Polynomials,
 #    the real algebraic numbers of alcyon.Arithmetic (RootOf, Box2D) and the solvers of
 #    alcyon.Algebra.Polynomials.RootIsolation (formerly all in the SLV port); the coefficient
-#    type QQ is Rational{BigInt} (QQRat).
+#    type QQ is Rational{BigInt} (QQRat; the name QQ only in the PTOPO alias module since the
+#    concept-placement pass).
 #  - Consolidation step 3 (2026): split by concept into packages/Geometry/curves.jl (the curve
 #    code, in alcyon.Geometry) and packages/Geometry/ptopo.jl (the topology, module
 #    alcyon.Geometry.PTOPO).
@@ -34,7 +35,9 @@
 #
 # The functions are moved unchanged.
 
-const QQ = QQRat   # PTOPO's name for the coefficient type
+# PTOPO's name QQ for the coefficient type QQRat (Rational{BigInt}) was `const QQ = QQRat` here;
+# since the concept-placement pass it is defined only in the deprecated alias module
+# alcyon.Geometry.PTOPO (Geometry.jl), and this file writes QQRat.
 
 """
     Curve
@@ -93,10 +96,29 @@ _log(c::Curve, args...) = c.verbose && print(args...)
 # the PTOPO port) is alcyon.Algebra.Polynomials.normalize_fraction (multivariate.jl) since the
 # reorganization by concept.
 
-# phi at the rational parameter r, exactly (the helper _evalq(p, T, r) was
-# evaluate(p, T => QQRat(r)) of alcyon.Algebra.Polynomials, which is called directly since the
+# from `_phi_at` of this file (the PTOPO port, Christina Katsamaki's PTOPO; Julia port 2026),
+# made public as `point_at` in the concept-placement pass (2026); the RootOf method replaces
+# the `coords` helper of the Curves tests and Visualization's `_par` (the helper _evalq(p, T, r)
+# was evaluate(p, T => QQRat(r)) of alcyon.Algebra.Polynomials, called directly since the
 # reorganization by concept)
-_phi_at(c::Curve, r) = [evaluate(c.NP[i], c.T => QQRat(r)) / evaluate(c.DP[i], c.T => QQRat(r)) for i in 1:c.n]
+"""
+    point_at(c::Curve, t) -> Vector{QQRat}
+    point_at(c::Curve, t::RootOf; width = big"1e-30") -> Vector{Float64}
+
+The point φ(t) = (p_1(t)/q_1(t), …, p_n(t)/q_n(t)) of the parametric curve `c` at the parameter
+`t` (not a pole of `c`).
+
+For an integer or rational `t` the point is exact: a vector of `QQRat` (`Rational{BigInt}`).
+For a real algebraic number `t::RootOf` it is an approximation: the isolating interval of `t`
+is first refined in place until it is no wider than `width` (`refine!(t; width)`; `width =
+nothing` does not refine), then φ is evaluated exactly at its midpoint and converted to
+`Float64`.
+"""
+point_at(c::Curve, t) = [evaluate(c.NP[i], c.T => QQRat(t)) / evaluate(c.DP[i], c.T => QQRat(t)) for i in 1:c.n]
+function point_at(c::Curve, t::RootOf; width = big"1e-30")
+    width === nothing || refine!(t; width = width)
+    return Float64.(point_at(c, get_midpoint(t)))
+end
 # ---------------------------------------------------------------------------
 # Initialization
 
@@ -289,7 +311,7 @@ end
 function compute_point_at_infinity(c::Curve)
     _log(c, " * Computing point at infinity... ")
     if is_there_point_at_infinity(c.NP, c.DP, c.T)
-        c.p_inf = [degree(c.NP[i], c.T) < degree(c.DP[i], c.T) ? QQ(0) :
+        c.p_inf = [degree(c.NP[i], c.T) < degree(c.DP[i], c.T) ? QQRat(0) :
                    constant_value(lcoeff(c.NP[i], c.T)) / constant_value(lcoeff(c.DP[i], c.T)) for i in 1:c.n]
     end
     _log(c, "                   -- END\n")
@@ -359,8 +381,8 @@ end
 
 function compute_bounding_box(c::Curve)
     _log(c, " * Computing intersections with bounding box 2D... ")
-    LSP = Vector{QQ}[]
-    pushpt!(r) = all(!iszero(evaluate(d, c.T => QQRat(r))) for d in c.DP) && push!(LSP, _phi_at(c, r))
+    LSP = Vector{QQRat}[]
+    pushpt!(r) = all(!iszero(evaluate(d, c.T => QQRat(r))) for d in c.DP) && push!(LSP, point_at(c, r))
     if !isempty(c.Pt)
         pushpt!(get_midpoint(c.Pt[1]) - 1)       # a rational before the first pole
         for i in 1:length(c.Pt)-1
@@ -370,7 +392,7 @@ function compute_bounding_box(c::Curve)
     end
     foreach(e -> pushpt!(get_midpoint(e)), c.Et)
     foreach(g -> pushpt!(get_midpoint(c.Ht[g[1][1]])), c.idxSPt)
-    isempty(LSP) && push!(LSP, zeros(QQ, c.n))   # (Maple would fail on an empty list)
+    isempty(LSP) && push!(LSP, zeros(QQRat, c.n))   # (Maple would fail on an empty list)
     mx, Mx = extrema(p[1] for p in LSP)
     my, My = extrema(p[2] for p in LSP)
     r = 1
@@ -436,12 +458,12 @@ end
 
 function print_list_points(io::IO, c::Curve, L, str)
     for t in L
-        coords = Float64.(_phi_at(c, get_midpoint(t)))
+        coords = Float64.(point_at(c, get_midpoint(t)))
         @printf(io, "%s : [ %+10.6f, %+10.6f],   t: %+10.6f   %s\n", str, coords[1], coords[2],
                 get_approximation(t), t.other)
     end
 end
-_pts(c::Curve, L) = [(t, _phi_at(c, get_midpoint(t))) for t in L]
+_pts(c::Curve, L) = [(t, point_at(c, get_midpoint(t))) for t in L]
 
 """    poles(c::Curve; io = stdout) -- the parameters (`RootOf`) of the poles of a plane curve after `topology`; printed when `c.verbose`"""
 function poles(c::Curve; io::IO = stdout)

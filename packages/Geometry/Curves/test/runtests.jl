@@ -19,12 +19,9 @@ const PTOPO = alcyon.Geometry.PTOPO
 
 const t = polyvar(:t)
 
-# coordinates of the point with parameter r, after refining the isolating
-# interval (exact evaluation at the midpoint, converted to Float64)
-function coords(c, r)
-    m = get_midpoint(refine!(r; width = big"1e-30"))    # refine! with width: reorganization by concept
-    [Float64(evaluate(c.NP[i], :t => m) / evaluate(c.DP[i], :t => m)) for i in 1:c.n]
-end
+# the point with parameter r: `point_at(c, r)` refines the isolating interval of r to width
+# 1e-30 and evaluates exactly at the midpoint, converted to Float64 (concept-placement pass: it
+# replaces the helper `coords` of this file, which did the same)
 param(r) = Float64(get_midpoint(refine!(r; width = big"1e-30")))
 near(a, b; tol = 1e-9) = maximum(abs.(a .- b)) < tol
 # multiset comparison of point lists up to tolerance
@@ -48,11 +45,14 @@ end
     @test isempty(c.Pt) && isempty(c.Ct) && isempty(c.IP_lst)
     # double point: the node (0,0), reached at t = -1 and t = 1
     @test sort(param.(c.Dt)) ≈ [-1.0, 1.0]
-    @test all(r -> near(coords(c, r), [0, 0]), c.Dt)
+    @test all(r -> near(point_at(c, r), [0, 0]), c.Dt)
     @test all(r -> occursin("d", r.other), c.Dt)
+    # point_at at a rational parameter is exact (QQRat); at a RootOf, Float64 after refining
+    @test point_at(c, 1//2) == [-3//4, -3//8] && eltype(point_at(c, 2)) == Rational{BigInt}
+    @test point_at(c, c.Dt[1]; width = nothing) isa Vector{Float64}
     # extreme points: x' = 2t = 0 at t = 0 -> (-1, 0); y' = 3t^2 - 1 = 0 at t = ±1/sqrt3
     a = 1 / sqrt(3)
-    @test sameset([coords(c, e) for e in c.Et], [[-1.0, 0.0], [a^2 - 1, a^3 - a], [a^2 - 1, -(a^3 - a)]])
+    @test sameset([point_at(c, e) for e in c.Et], [[-1.0, 0.0], [a^2 - 1, a^3 - a], [a^2 - 1, -(a^3 - a)]])
     @test sort(param.(c.Et)) ≈ [-a, 0, a]
     @test get_box(c) == Box2D(-2, 1, -2, 2)
     # the curve leaves the box twice, through the right side x = 1 (t = ±sqrt2)
@@ -68,7 +68,7 @@ end
     topology(c)
     @test length(c.Ct) == 1 && isempty(c.Dt)
     @test param(c.Ct[1]) == 0.0 && is_rational(c.Ct[1])
-    @test near(coords(c, c.Ct[1]), [0, 0])
+    @test near(point_at(c, c.Ct[1]), [0, 0])
     @test occursin("c", c.Ct[1].other)
     # the only stationary parameter (t = 0) is the cusp, so no extreme points
     @test isempty(c.Et)
@@ -82,7 +82,7 @@ end
     # the origin is reached for t = ±i only
     @test length(c.IP_lst) == 1 && near(c.IP_lst[1], [0.0, 0.0])
     # extreme point (1, 0) at t = 0 (x' = 2t); y' = 1 + 3t^2 has no real roots
-    @test length(c.Et) == 1 && near(coords(c, c.Et[1]), [1.0, 0.0])
+    @test length(c.Et) == 1 && near(point_at(c, c.Et[1]), [1.0, 0.0])
     @test any(p -> p[2] == "i", draw(c).points)
 end
 
@@ -94,9 +94,9 @@ end
     @test length(c.Pt) == 1                      # the (reparametrized) pole t = -1
     @test isempty(c.Ct)
     @test length(c.Dt) == 2
-    @test all(r -> near(coords(c, r), [0, 0]; tol = 1e-8), c.Dt)
+    @test all(r -> near(point_at(c, r), [0, 0]; tol = 1e-8), c.Dt)
     # extreme points (2^(2/3), 2^(1/3)) and (2^(1/3), 2^(2/3))
-    @test sameset([coords(c, e) for e in c.Et], [[2^(2 / 3), 2^(1 / 3)], [2^(1 / 3), 2^(2 / 3)]]; tol = 1e-8)
+    @test sameset([point_at(c, e) for e in c.Et], [[2^(2 / 3), 2^(1 / 3)], [2^(1 / 3), 2^(2 / 3)]]; tol = 1e-8)
     @test isempty(c.IP_lst)
     @test c.p_inf !== nothing                    # (degrees stay balanced after the Moebius map)
     @test length(c.Sq) >= 1
@@ -120,7 +120,7 @@ end
     # u = infinity, a finite parameter after the Moebius reparametrization).
     @test length(c.Pt) == 1
     @test length(c.Ct) == 1
-    @test near(coords(c, c.Ct[1]), [0.0, 0.0])
+    @test near(point_at(c, c.Ct[1]), [0.0, 0.0])
     @test all(r -> !occursin("d", r.other), c.Ct)
     io = IOBuffer(); c.verbose = true; point_summary(c; io); c.verbose = false
     @test occursin("* Cusps:", String(take!(io)))
@@ -180,6 +180,10 @@ end
     @test !isdefined(C, :draw) && !isdefined(C, :draw_svg)
     @test PTOPO.mgcd === alcyon.Algebra.Polynomials.mgcd
     @test PTOPO.Box2D === alcyon.Arithmetic.Box2D
+    # concept-placement pass: PTOPO's coefficient type QQ is defined only in the alias module
+    # (Curves writes QQRat), and the point of a curve at a parameter is the public point_at
+    @test PTOPO.QQ === alcyon.Algebra.QQRat === Rational{BigInt} && !isdefined(C, :QQ)
+    @test :point_at in names(C) && !isdefined(C, :_phi_at)
     # the step-3 names of alcyon.Geometry are still exported
     @test issubset([:Curve, :ParametricCurve, :parametrization, :is_proper, :make_proper,
                     :is_there_point_at_infinity, :get_phi, :get_assoc, :ImplicitCurve, :Curves],

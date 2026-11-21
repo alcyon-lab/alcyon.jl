@@ -32,7 +32,7 @@ using ...Arithmetic: RootOf, compare, is_equal, is_in_list, sign_at_1, compute_r
 
 # the parametric curve, its parametrization and properness (the step-3 names of alcyon.Geometry)
 export Curve, ParametricCurve, parametrization, is_proper, make_proper,
-    is_there_point_at_infinity, get_phi, get_assoc, curve_example
+    is_there_point_at_infinity, get_phi, get_assoc, curve_example, point_at
 # the topology of plane parametric curves (formerly alcyon.Geometry.PTOPO)
 export compute_points, get_box, topology, isolated_points, point_at_infinity, poles,
     extreme_points, cusps, double_points, boundary_points, point_summary

@@ -8,10 +8,9 @@
 # packages/Geometry/Curves/drawing.jl, and from there to this file in consolidation step 5
 # (git mv); `draw` now returns a `Drawing` (same points and segments) and `draw_svg` is the
 # generic SVG writer of svg.jl (the Maple colours are kept there). The curve itself is
-# alcyon.Geometry.Curves.Curve (packages/Geometry/Curves/ParametricCurves.jl).
+# alcyon.Geometry.Curves.Curve (packages/Geometry/Curves/ParametricCurves.jl); the points are
+# `Curves.point_at` (concept-placement pass; the helpers `_par` and the private `_phi_at` before).
 
-_par(t::RootOf) = get_midpoint(t)
-_par(t) = QQ(t)
 _label(t::RootOf) = t.other
 _label(t) = "o"
 
@@ -25,7 +24,7 @@ version returns a plot): `points` is a list of `(coords, label)` with label "b"/
 or sample point, black), "e" (extreme, khaki), "i" (isolated, red asterisk) or a combination
 of "c"/"d" (cusp/double point, red box); `segments` is a list of coordinate pairs. The
 coordinates are `Float64`, computed exactly at the rational parameters or at the midpoints of
-the isolating intervals; `NN` sample points are inserted between consecutive points of
+the isolating intervals, refined to width 1e-30 (`Curves.point_at`); `NN` sample points are inserted between consecutive points of
 interest. The viewport is the bounding box of the curve (`c.box`); the topology is computed
 first if it is not yet.
 """
@@ -33,7 +32,7 @@ function draw(c::Curve; NN::Integer = 2)
     isempty(c.Tt) && topology(c)
     pts = Tuple{Vector{Float64},String}[]
     segs = Tuple{Vector{Float64},Vector{Float64}}[]
-    co(t) = Float64.(_phi_at(c, _par(t)))
+    co(t) = Float64.(point_at(c, t))   # at a RootOf: refined, then at the midpoint (Curves.point_at)
     seg!(a, b) = push!(segs, (co(a), co(b)))
     pt!(a) = push!(pts, (co(a), _label(a)))
     for L in c.Sq
