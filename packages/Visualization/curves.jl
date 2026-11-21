@@ -21,9 +21,9 @@ get_points(L, R, d) = d == 0 ? Any[L, R] : Any[L, compute_rational_in_between(L,
 
 The graph of the topology of the plane parametric curve `c` as drawing data (the Maple
 version returns a plot): `points` is a list of `(coords, label)` with label "b"/"o" (boundary
-or sample point, black), "e" (extreme, khaki), "i" (isolated, red asterisk) or a combination
-of "c"/"d" (cusp/double point, red box); `segments` is a list of coordinate pairs. The
-coordinates are `Float64`, computed exactly at the rational parameters or at the midpoints of
+or sample point), "e" (extreme), "i" (isolated) or a combination of "c"/"d" (cusp/double
+point), drawn as [`point_style`](@ref) says (black, khaki, red dots; red boxes); `segments`
+is a list of coordinate pairs. The coordinates are `Float64`, computed exactly at the rational parameters or at the midpoints of
 the isolating intervals, refined to width 1e-30 (`Curves.point_at`); `NN` sample points are inserted between consecutive points of
 interest. The viewport is the bounding box of the curve (`c.box`); the topology is computed
 first if it is not yet.

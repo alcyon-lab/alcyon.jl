@@ -78,8 +78,8 @@ function Visualization.makie_plot!(ax, d::Drawing; color = :red)
         GLMakie.lines!(ax, eachrow(hcat(p, q))..., color = segcol)      # İsmail Tapan
     end
     for (p, label) in d.points
-        marker = label in ("b", "o", "v", "a", "e", "r", "i") ? :circle : :rect
-        col = label in ("b", "o", "v", "a") ? :black : label == "e" ? :khaki : label == "r" ? :blue : :red
+        col, marker = Visualization.point_style(label)    # the table of drawing.jl
+        col = Symbol(col)
         GLMakie.scatter!(ax, p...; color = col, marker = marker, markersize = marker == :rect ? 10 : 7)
     end
     return ax

@@ -156,6 +156,25 @@ end
     @test drawing_data(F3).dim == 3 && length(drawing_data(F3).polygons) == 8 * 6
 end
 
+@testset "point labels: one table for all backends (point_style)" begin
+    # concept-placement pass (2026): was POINT_COLORS of svg.jl and a copy in the GLMakie extension
+    for l in ("v", "o", "b", "a")
+        @test V.point_style(l) == ("black", :circle)
+    end
+    @test V.point_style("e") == ("khaki", :circle) && V.point_style("r") == ("blue", :circle)
+    @test V.point_style("i") == ("red", :circle)
+    for l in ("c", "d", "cd", "unknown")
+        @test V.point_style(l) == ("red", :rect)
+    end
+    d = V.Drawing(2; points = [([0, 0], "e"), ([1, 1], "cd"), ([1, 0], "r")])
+    s = svg(d)
+    @test occursin("r=\"3\" fill=\"khaki\"", s) && occursin("r=\"3\" fill=\"blue\"", s)
+    @test occursin("height=\"7\" fill=\"red\"", s) && count_tag(s, "rect") == 2   # frame + box
+    # the GLMakie extension reads the same table
+    ext = read(joinpath(pkgdir(alcyon), "ext", "AlcyonGLMakieExt.jl"), String)
+    @test occursin("Visualization.point_style(label)", ext) && !occursin(":khaki", ext)
+end
+
 @testset "SVG output" begin
     sq = Polytope([[0, 0], [1, 0], [0, 1], [1, 1]])
     s = svg(sq)

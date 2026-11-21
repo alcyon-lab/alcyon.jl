@@ -13,9 +13,9 @@
 Drawing data in `R^dim` (`dim` is 2 or 3), in `Float64` coordinates:
 
 - `points`: a list of `(coordinates, label)`; the label is a short string that the backends
-  map to a marker / colour: `"v"` (vertex) or `"o"` (sample point) black dot, `"b"` (boundary
-  point) black, `"e"` (extreme point) khaki, `"r"` blue, `"i"` (isolated point) red, `"c"`,
-  `"d"` (cusp, double point; also combinations like `"cd"`) red box, `"a"` (apex) black;
+  map to a colour and marker with [`point_style`](@ref) (`"v"` vertex, `"o"` sample point,
+  `"b"` boundary point, `"a"` apex, `"e"` extreme point, `"r"`, `"i"` isolated point: dots;
+  `"c"`, `"d"` cusp, double point, also combinations like `"cd"`: red boxes);
 - `segments`: a list of `(p, q)` coordinate pairs;
 - `polygons`: a list of `(vertices, label)`, the vertices in cyclic order (a convex face in
   the plane or in space);
@@ -60,6 +60,30 @@ _float(x) = Float64(convert(Number, x))      # alcyon.Symbolic.Value with a nume
 
 Base.:(==)(a::Drawing, b::Drawing) = a.dim == b.dim && a.points == b.points &&
     a.segments == b.segments && a.polygons == b.polygons && a.box == b.box
+
+# The meaning of a point label, one table for all backends (concept-placement pass, 2026: it
+# was `POINT_COLORS` of svg.jl, Christina Katsamaki's PTOPO colours, and a hand-written copy in
+# ext/AlcyonGLMakieExt.jl).
+const POINT_STYLES = Dict{String,Tuple{String,Symbol}}(
+    "v" => ("black", :circle),   # vertex
+    "o" => ("black", :circle),   # sample point (curves)
+    "b" => ("black", :circle),   # boundary point (curves)
+    "a" => ("black", :circle),   # apex
+    "e" => ("khaki", :circle),   # extreme point (curves)
+    "r" => ("blue", :circle),
+    "i" => ("red", :circle),     # isolated point (curves)
+)
+const DEFAULT_POINT_STYLE = ("red", :rect)   # "c", "d", "cd" (cusp, double point) and any other label
+
+"""
+    point_style(label) -> (colour, marker)
+
+How the backends draw a point of a [`Drawing`](@ref) with the given label: the colour name
+(`"black"`, `"khaki"`, `"blue"`, `"red"`) and the marker (`:circle`, or `:rect` for a box).
+`"v"`, `"o"`, `"b"`, `"a"` are black dots, `"e"` a khaki dot, `"r"` a blue dot, `"i"` a red dot;
+every other label (`"c"`, `"d"`, `"cd"`: cusps and double points of curves) is a red box.
+"""
+point_style(label::AbstractString) = get(POINT_STYLES, label, DEFAULT_POINT_STYLE)
 
 """
     merge(d1::Drawing, d2::Drawing...)   (also d1 + d2)

@@ -9,10 +9,8 @@
 # blue points; red boxes for cusps and double points). Generalized in step 5 to any `Drawing`
 # (polygons with a palette, viewport from `bounds`) and to `DecompositionDrawing`s.
 
-const POINT_COLORS = Dict("b" => "black", "o" => "black", "v" => "black", "a" => "black",
-                          "e" => "khaki", "r" => "blue", "i" => "red")
-_point_color(label) = get(POINT_COLORS, label, "red")      # "c", "d", "cd", ...: red box
-_point_is_box(label) = !haskey(POINT_COLORS, label)
+# (the colours and markers of the point labels are `point_style` of drawing.jl since the
+# concept-placement pass, 2026; they were POINT_COLORS here)
 # the palette of the polygons (one colour per polygon)
 const PALETTE = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2",
                  "#7f7f7f", "#bcbd22", "#17becf"]
@@ -60,10 +58,11 @@ function _svg_body!(io::IO, d::Drawing, size::Float64, margin::Real, ox::Float64
         println(io, """<line x1="$(_fmt(X(p[1])))" y1="$(_fmt(Y(p[2])))" x2="$(_fmt(X(q[1])))" y2="$(_fmt(Y(q[2])))" stroke="$segcol" stroke-width="1.5"/>""")
     end
     for (p, label) in d.points
-        if _point_is_box(label)
-            println(io, """<rect x="$(_fmt(X(p[1]) - 3.5))" y="$(_fmt(Y(p[2]) - 3.5))" width="7" height="7" fill="red"/>""")
+        col, marker = point_style(label)
+        if marker === :rect
+            println(io, """<rect x="$(_fmt(X(p[1]) - 3.5))" y="$(_fmt(Y(p[2]) - 3.5))" width="7" height="7" fill="$col"/>""")
         else
-            println(io, """<circle cx="$(_fmt(X(p[1])))" cy="$(_fmt(Y(p[2])))" r="3" fill="$(_point_color(label))"/>""")
+            println(io, """<circle cx="$(_fmt(X(p[1])))" cy="$(_fmt(Y(p[2])))" r="3" fill="$col"/>""")
         end
     end
     return W, H
