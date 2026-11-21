@@ -74,6 +74,7 @@ module Geometry
     include("polytopes.jl")          # faces, f-vector, tangent cones
     include("lattice_points.jl")     # Brion's generating function, lattice points (concept-placement pass)
     include("fans.jl")               # PolyhedralFan, normal_fan
+    include("type_cones.jl")         # U(A), the type cone U(A)_b (concept-placement pass)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
     include("chamber_complex.jl")    # ChamberComplex, chamber_complex
 

@@ -5,7 +5,8 @@
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
 #    GPL-3.0: this file is distributed under the GPL-3.0, see
 #    packages/Geometry/MinkowskiDecomposition/LICENSE): src/ChamberComplex.jl (this file is that
-#    one, moved with git mv). Uses BuildUAb (minkowski_decomposition.jl), BuildPolyhedraPolytope
+#    one, moved with git mv). Uses the type cones (BuildCleanUAb, which was here, and BuildUAb;
+#    type_cones.jl since the concept-placement pass), BuildPolyhedraPolytope
 #    (polyhedra_backend.jl) and the cone helpers of src/Helpers.jl (cones.jl).
 #  - Consolidation step 3 (2026): `chamber_complex` for alcyon's Polytope / matrices, returning
 #    alcyon Polyhedra.
@@ -29,21 +30,6 @@ function FindOuterFeasibleBs(A::Polyhedra.Matrix{<:Real}, uab::Polyhedra.Polyhed
         end
     end
     return newBs
-end
-
-function BuildCleanUAb(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib)
-    UAb = BuildUAb(A, b, lib, ignoreScaling=true)
-    # remove 0 dimensional summand producing rays and lines from cone
-    rs = collect(Polyhedra.rays(UAb))
-    nrs = Polyhedra.Ray[]
-    for r in rs
-        pr = BuildPolyhedraPolytope(A, r.a, lib)
-        if Polyhedra.dim(pr) > 0
-            push!(nrs, r)
-        end
-    end
-    newUab = Polyhedra.polyhedron(Polyhedra.conichull(nrs...), lib)
-    return newUab
 end
 
 function ChamberComplex(A::Matrix{<:Real}, uab::Polyhedra.Polyhedron, computedCones::Vector{Polyhedra.Polyhedron}, lib::Polyhedra.Library=DefaultLib; depth::Int=1)

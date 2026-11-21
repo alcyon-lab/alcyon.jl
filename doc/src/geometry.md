@@ -20,6 +20,7 @@ decompositions and chamber complexes. Curves are the nested module
 | `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)`, [`tangent_cones`](@ref)`(P)` (the cones at the vertices; from alcyon.Combinatorics in the concept-placement pass) |
 | `lattice_points.jl` | the generating function [`generating_function`](@ref)`(P::Polytope)` (Brion's theorem: the sum of the generating functions of the tangent cones), [`hypercube_generating_function`](@ref), [`hypercube_brion`](@ref); [`lattice_points`](@ref)`(P)` (enumeration), [`count_lattice_points`](@ref)`(P; method = :brion / :interpolation / :enumeration)` and `count_lattice_points(f)` of a generating function (its value at 1). Until the concept-placement pass `packages/Combinatorics/lattice_points.jl` and `generating_functions.jl` (`count_lattice_points(f)`: alcyon.Algebra); alcyon.Combinatorics re-exports these names |
 | `fans.jl` | [`AbstractPolyhedralComplex`](@ref), [`PolyhedralFan`](@ref), [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
+| `type_cones.jl` | cones in the space of right-hand sides b of `A x ≤ b` (MinkowskiDecomposition; gathered in the concept-placement pass from `minkowski_decomposition.jl` and `chamber_complex.jl`): `BuildUACone` (U(A), the cone of the feasible b), `BuildUAb` (the type cone U(A)_b of the polytope `{x : A x ≤ b}`), `BuildCleanUAb` (without the rays that only translate), with `GetRaysOfKernel`, `BuildOrthantCone`, `GetAllFacesOfPolytope`, `GetEnclosingHyperPlaneIndices` |
 | `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
 | `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |
 | `Curves/` | nested module [`alcyon.Geometry.Curves`](curves.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
@@ -160,8 +161,8 @@ Where the code of the standalone package is now:
 
 | Was | Now |
 |---|---|
-| `src/MinkowskiDecompositionPolyhedra.jl`, `src/MinkowskiDecomposition.jl` | `packages/Geometry/minkowski_decomposition.jl` |
-| `src/ChamberComplex.jl` | `packages/Geometry/chamber_complex.jl` |
+| `src/MinkowskiDecompositionPolyhedra.jl`, `src/MinkowskiDecomposition.jl` | `packages/Geometry/minkowski_decomposition.jl` (since the concept-placement pass: the type cones in `type_cones.jl`, `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in `polyhedra_backend.jl`) |
+| `src/ChamberComplex.jl` | `packages/Geometry/chamber_complex.jl` (`BuildCleanUAb` in `type_cones.jl` since the concept-placement pass) |
 | `src/Helpers.jl` | `packages/Geometry/polyhedra_backend.jl` (the file, with the Polyhedra.jl backend of alcyon's polyhedra); its helpers on Polyhedra.jl cones are the last section of `packages/Geometry/cones.jl` since the concept-placement pass |
 | `test/runtests.jl` | `packages/Geometry/test/minkowski_decomposition.jl` |
 | `gui.jl` | `packages/Visualization/scripts/minkowski_decomposition_gui.jl` |
