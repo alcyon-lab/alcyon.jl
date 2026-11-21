@@ -32,7 +32,8 @@ mathematical concept; the module path follows the folder (`packages/Algebra/Poly
 
 Every subpackage folder holds its module file `<X>.jl`, one file per topic, nested submodule
 folders, `test/runtests.jl`, and `scripts/`, `benchmarks/`, `data_generators/` for code that
-is never loaded; `src/` holds only `src/alcyon.jl`, `ext/` the package extensions,
+is never loaded (no `Project.toml`, `LICENSE`, `.gitignore` or editor files there: one
+package, one `Project.toml` and one `LICENSE`, at the root); `src/` holds only `src/alcyon.jl`, `ext/` the package extensions,
 `data/` the datasets. `test/layout.jl` checks this. Who wrote what: [CREDITS.md](CREDITS.md) and
 the header of every file.
 

@@ -10,9 +10,12 @@ Every subpackage of alcyon is a submodule in `packages/`, on the standard layout
 - one lowercase `<topic>.jl` file per sub-concept, included by the module file;
 - nested `<Subconcept>/` folders on the same pattern;
 - `test/runtests.jl`, run by the root suite (`test/runtests.jl` lists it);
-- `scripts/`, `benchmarks/`, `data_generators/` for code the module never loads
-  (the only places where a `Project.toml` may live, besides the `test/` folder of a suite that
-  needs its own environment);
+- `scripts/`, `benchmarks/`, `data_generators/` for code the module never loads (it runs in
+  alcyon's environment, `test/jl.sh --project=. <script>`: a package a script needs is a
+  dependency of alcyon);
+- no `Project.toml` or other `*.toml`, `.gitignore`, `.gitkeep`, `.vscode/`, `docs/build/` or
+  `LICENSE*` files below `packages/`, `ext/`, `src/`: alcyon is one package with one
+  `Project.toml` and one `LICENSE`, at the root;
 - no `src/` folders and no `README.md` under `packages/`: the documentation of a subpackage is
   its page in `doc/src/` (this site), its module docstring and the docstrings of its functions;
 - data goes to `data/<source>/`, never next to the code.

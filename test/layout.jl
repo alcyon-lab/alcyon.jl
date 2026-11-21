@@ -3,8 +3,12 @@
 #   packages/<Concept>/<Concept>.jl   the module file, <topic>.jl topic files,
 #   <Subconcept>/                     nested submodules on the same pattern,
 #   test/runtests.jl, and scripts/, benchmarks/, data_generators/ for code that is
-#   never loaded (the only places where a Project.toml may live, besides the test/ folder of
-#   a suite that needs its own environment, listed in SEPARATE_SUITES).
+#   never loaded (it runs in alcyon's environment: test/jl.sh --project=. <script>).
+# No package or editor files below packages/, ext/, src/ (clean-up of 2026, the user's decision:
+# alcyon is one package with one Project.toml, at the root, and one LICENSE, at the root): no
+# *.toml, .gitignore, .gitkeep, .vscode/, docs/build/ or LICENSE* there (except the
+# Project.toml of a test suite that needs its own environment, listed in SEPARATE_SUITES), and no
+# tracked file named LICENSE* anywhere except the root LICENSE.
 # No README.md under packages/ (documentation step, 2026): the former READMEs became the pages
 # of the Documenter documentation (doc/src/<concept>.md); a subpackage is documented by its page,
 # its module docstring and the docstrings of its functions.
@@ -96,24 +100,30 @@ end
         @test occursin(Regex("^\\s*module\\s+" * name * "\\b", "m"), read(joinpath(d, name * ".jl"), String))
     end
 
-    @testset "no src/ folders, Project.toml only in unloaded folders" begin
+    @testset "no src/ folders under packages/" begin
         srcs = String[]
-        projects = String[]
-        for (root, dirs, files) in walkdir(LAYOUT_PKGS)
-            for sub in dirs
-                sub == "src" && push!(srcs, rel(joinpath(root, sub)))
-            end
-            for f in files
-                f == "Project.toml" || continue
-                r = rel(joinpath(root, f))
-                parts = split(r, '/')
-                allowed = any(u -> u in parts, UNLOADED_FOLDERS) ||
-                          (parts[end-1] == "test" && any(s -> dirname(s) == dirname(r), SEPARATE_SUITES))
-                allowed || push!(projects, r)
-            end
+        for (root, dirs, _) in walkdir(LAYOUT_PKGS), sub in dirs
+            sub == "src" && push!(srcs, rel(joinpath(root, sub)))
         end
         @test isempty(srcs) || (@info "src/ folders under packages/" srcs; false)
-        @test isempty(projects) || (@info "Project.toml files outside scripts/benchmarks/data_generators/separate test suites" projects; false)
+    end
+
+    @testset "no package / editor / licence files below packages/, ext/, src/" begin
+        # the files git sees (tracked, and untracked but not ignored: a gitignored Manifest.toml
+        # of a local environment is not part of the repository)
+        files = split(readchomp(Cmd(`git ls-files --cached --others --exclude-standard`; dir = LAYOUT_ROOT)), '\n')
+        separate_projects = Set(dirname(s) * "/Project.toml" for s in SEPARATE_SUITES)
+        forbidden(f) = (b = basename(f);
+                        endswith(b, ".toml") || b in (".gitignore", ".gitkeep") ||
+                        startswith(uppercase(b), "LICENSE") ||
+                        occursin("/.vscode/", "/" * f) || occursin("/docs/build/", "/" * f))
+        bad = [f for f in files if any(t -> startswith(f, t * "/"), ("packages", "ext", "src")) &&
+                                   forbidden(f) && !(f in separate_projects)]
+        @test isempty(bad) || (@info "files not allowed below packages/, ext/, src/ (*.toml, .gitignore, .gitkeep, .vscode/, docs/build/, LICENSE*)" bad; false)
+        # one LICENSE, at the root (tracked files)
+        tracked = split(readchomp(Cmd(`git ls-files`; dir = LAYOUT_ROOT)), '\n')
+        licences = filter(f -> startswith(uppercase(basename(f)), "LICENSE"), tracked)
+        @test licences == ["LICENSE"] || (@info "licence files besides the root LICENSE" licences; false)
     end
 
     @testset "no README.md under packages/ (the documentation is doc/src)" begin

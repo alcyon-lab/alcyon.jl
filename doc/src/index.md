@@ -71,7 +71,8 @@ graph editor ([ComputationGraphs](computationgraphs.md)).
   `<Concept>.jl`, one lowercase `<topic>.jl` file per sub-concept, nested `<Subconcept>/`
   folders on the same pattern, `test/runtests.jl`, and `scripts/`, `benchmarks/`,
   `data_generators/` for code the module never loads. There are no `src/`
-  folders and no `Project.toml` inside `packages/`; `test/layout.jl` checks this.
+  folders and no `Project.toml`, `LICENSE`, `.gitignore` or editor files inside `packages/`
+  (one package: one `Project.toml` and one `LICENSE`, at the root); `test/layout.jl` checks this.
 - `ext/` — the package extensions `AlcyonGLMakieExt` and `AlcyonGenieExt`.
 - `data/` — all datasets, by source.
 - `doc/` — this documentation (`doc/make.jl`, sources in `doc/src/`).
