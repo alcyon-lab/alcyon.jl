@@ -16,7 +16,7 @@ functions of polyhedra, the LattE file formats and complexes.
 | `compat.jl` | `alcyon.Geometry.GFPolyhedraArithmetic`, a deprecated alias module (bound into `alcyon.Geometry` by `src/alcyon.jl`), with its submodule `MatrixBOT`, see [Deprecated aliases](deprecated.md) |
 | `test/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `gfpolyhedraarithmetic.jl` (the former GFPolyhedraArithmetic tests, through the alias module) |
 | `benchmarks/` | GFPolyhedraArithmetic's benchmarks: `cube_benchmarks.jl` (`run_cube_benchmarks`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` (standalone; need BenchmarkTools / DataFrames; data in `data/GFPolyhedraArithmetic/`) |
-| `scripts/SolidPartitionsOnCube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone; `SolidPartCube.jl` includes a `CoefficientsOfPoly.jl` that is in `archive/Purgatory/`) |
+| `scripts/SolidPartitionsOnCube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone script; since the reorganization by concept it calls the sparse interpolation of `alcyon.Algebra.Polynomials` instead of its own stale copies, `ExponentsOfPoly.jl` and the missing `CoefficientsOfPoly.jl`) |
 | `archive/` | historical code of GFPolyhedraArithmetic, **not loaded**, see below |
 
 The generating functions are `alcyon.Algebra.RationalGeneratingFunction`s
