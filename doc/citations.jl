@@ -10,7 +10,9 @@
 #      file, so the build works offline when every key is cached. (The SPARQL client was in this
 #      file until the concept-placement pass, 2026; it is now packages/Citation/dblp.jl.)
 #   3. writes doc/src/citations.md, the "Citations by function" page, where every citing function
-#      is a cross-reference to its docstring and every key a DocumenterCitations `@cite` link.
+#      is a cross-reference to its docstring and every key a DocumenterCitations `@cite` link;
+#   4. appends a "References" section with those `@cite` links to the docstring of every citing
+#      function (in memory, for this build), so the papers appear in the API entries.
 
 using alcyon
 using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citation_keys, dblp_key,
@@ -173,6 +175,48 @@ function write_citations_page(path::AbstractString, cs::AbstractVector{SourceCit
 end
 
 """
+    add_references_to_docstrings!(citations, resolved, root) -> Int
+
+Append a "References" section to the docstring of every citing function, listing the keys
+the function cites (`[key](@cite)` for the keys with a bibliography entry), so that the papers
+appear in the function's entry of the API documentation. Only the in-memory docstrings
+(`Base.Docs` metadata) of this Julia session are changed, not the source files. The `cite`
+calls in the code remain the single source. A function with several documented methods gets
+the section on the docstrings written in the file of the call (on all of them if none is).
+Keys the docstring already cites with `(@cite)` are not repeated. Returns the number of
+docstrings changed.
+"""
+function add_references_to_docstrings!(cs::AbstractVector{SourceCitation}, resolved,
+                                       root::AbstractString)
+    resolved = Set(resolved)
+    changed = 0
+    for file in unique([c.file for c in cs])
+        in_file = [c for c in cs if c.file == file]
+        for (mods, func) in unique([(c.modules, c.func) for c in in_file])
+            func === nothing && continue
+            mod = resolve_module(full_module_path(file, mods, root))
+            (mod === nothing || !has_docstring(mod, func)) && continue
+            parts = split(func, '.')
+            m = resolve_module(mod, parts[1:end-1])
+            docs = Documenter.DocSystem.getdocs(Docs.Binding(m, Symbol(parts[end])))
+            here = [d for d in docs if realpath(get(d.data, :path, "")) == realpath(file)]
+            targets = isempty(here) ? docs : here
+            keys_of = unique([c.key for c in in_file if c.modules == mods && c.func == func])
+            for d in targets
+                text = join(string.(d.text))
+                new = [k for k in keys_of if !occursin("[$k](@cite)", text)]
+                isempty(new) && continue
+                items = [k in resolved ? "- [$k](@cite)" : "- `$k` (no bibliography entry)" for k in new]
+                d.text = Core.svec(d.text..., "\n\n# References\n\n" * join(items, "\n") * "\n")
+                d.object = nothing          # re-parsed from the new text
+                changed += 1
+            end
+        end
+    end
+    return changed
+end
+
+"""
     build_citations!(root) -> (citations, resolved, unresolved)
 
 Steps 1–3 for the repository at `root`: scan `packages/`, update `doc/src/refs.bib`, write
@@ -184,6 +228,7 @@ function build_citations!(root::AbstractString)
     resolved, unresolved = update_bibliography!(bib, citation_keys(cs))
     isempty(unresolved) || @warn "citations without a bibliography entry (query keys, or DBLP not reachable)" unresolved
     write_citations_page(joinpath(root, "doc", "src", "citations.md"), cs, resolved, root)
-    @info "citations: $(length(cs)) calls in $(length(unique(c.file for c in cs))) files, $(length(resolved)) keys in refs.bib"
+    n = add_references_to_docstrings!(cs, resolved, root)
+    @info "citations: $(length(cs)) calls in $(length(unique(c.file for c in cs))) files, $(length(resolved)) keys in refs.bib, references added to $n docstrings"
     return cs, resolved, unresolved
 end

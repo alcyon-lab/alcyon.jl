@@ -9,8 +9,9 @@ code, by **Abdullah Küsgülü** (originally the `citation-project` branch of
 https://gitlab.com/alcyon-lab/alcyon.jl, 2021–2023). Currently it only uses DBLP as the
 citation source. It is loaded first by `src/alcyon.jl`, so that every subpackage can
 `using ..Citation: cite` and cite the papers it implements inside its functions; the
-documentation collects those citations on the [Citations by function](citations.md) page and in
-the [References](references.md).
+documentation shows them in a "References" section of each citing function's docstring, and
+collects them on the [Citations by function](citations.md) page and in the
+[References](references.md).
 
 | File | Contents |
 |---|---|
@@ -94,8 +95,10 @@ every Julia file of `packages/` with [`citations_in_directory`](@ref) and associ
 functors, qualified names, nested modules). The DBLP keys found are kept in `doc/src/refs.bib`
 (committed; a missing key is fetched once, from DBLP's `.bib` export through
 `dblp_bib_record` or, when dblp.org does not serve programs, from DBLP's SPARQL endpoint), and
-DocumenterCitations renders them. Inside a docstring, `[DBLP:…](@cite)` refers to the same
-entries.
+DocumenterCitations renders them. The build appends to the docstring of every citing function
+a "References" section with its keys (in memory, for the build only; the `cite` calls stay the
+single source), unless the docstring already cites them. Inside a docstring,
+`[DBLP:…](@cite)` refers to the same entries.
 
 ```julia
 using alcyon.Citation
