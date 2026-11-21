@@ -450,6 +450,17 @@ of MinkowskiDecomposition, +1 for the new package / editor / licence file check,
 removed checks of separate suites, +123 for `minkowski_alternatives.jl`); docs build 0 errors,
 0 warnings. The separate alternatives suite (38 / 5) no longer exists.
 
+Afterwards `minkowski_alternatives.jl` was folded into the concept files (alcyon organizes code
+by concept; the methods are chosen by the `method` keyword) and removed: the type cone from the
+normal fan and `_type_cone_by` into `type_cones.jl`, next to `BuildUAb`; U(A), the basis cones,
+the chamber of b (used by the `:chamber` method) and the chamber complex by subsets into
+`chamber_complex.jl`, next to the walk; the generic helpers on Polyhedra.jl polyhedra into
+`cones.jl`; the `_xlvii_` helpers renamed by concept. The chamber complex is its own topic,
+loaded before the type cones (`chamber_complex.jl`, `type_cones.jl`,
+`minkowski_decomposition.jl`). The test file became `packages/Geometry/test/chamber_complex.jl`
+(`git mv`), with the chamber complex testset of `test/minkowski_decomposition.jl`; its Minkowski
+decomposition testset moved to `test/minkowski_decomposition.jl`.
+
 ### Result
 
 `src/` contains only `alcyon.jl`. `packages/` contains one folder per concept, each on the

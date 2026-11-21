@@ -7,7 +7,9 @@ functions; see cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V
 with a Polyhedra.jl backend, faces, tangent cones, containment, intersection, Minkowski sum);
 the lattice points of polytopes and their generating function (Brion's theorem:
 `generating_function(P)`, `count_lattice_points`, `lattice_points`); complexes
-(`AbstractComplex`, `AbstractPolyhedralComplex`), polyhedral fans and normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
+(`AbstractComplex`, `AbstractPolyhedralComplex`), polyhedral fans and normal fans; chamber
+complexes of matrices (`chamber_complex`); type cones and the Minkowski decomposition of
+polytopes (`minkowski_decomposition`, `indecomposable_summands`). Nested modules: `Curves`
 (parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
 ... are re-exported here), and the deprecated aliases `MinkowskiDecomposition`, `PTOPO` and
 `GFPolyhedraArithmetic` (bound by src/alcyon.jl; the code is in alcyon.Combinatorics and
@@ -52,7 +54,7 @@ module Geometry
     # tested in Curves/test/runtests.jl) through the polynomial imports removed in the
     # concept-placement pass; the multivariate gcd is alcyon.Algebra.Polynomials.mgcd
     using ..Algebra.Polynomials: mgcd
-    # used by minkowski_decomposition.jl, chamber_complex.jl, minkowski_alternatives.jl and
+    # used by chamber_complex.jl, type_cones.jl, minkowski_decomposition.jl, cones.jl and
     # polyhedra_backend.jl (the code of MinkowskiDecomposition and XLVII-47, written with
     # `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)
@@ -80,10 +82,14 @@ module Geometry
     include("lattice_points.jl")     # Brion's generating function, lattice points (concept-placement pass)
     include("complexes.jl")          # AbstractComplex, AbstractPolyhedralComplex (concept-placement pass)
     include("fans.jl")               # PolyhedralFan, normal_fan
-    include("type_cones.jl")         # U(A), the type cone U(A)_b (concept-placement pass)
+    # the chamber complex of a matrix is its own topic; the type cones and the Minkowski
+    # decomposition use it (method = :chamber), not the other way round, except that the walk,
+    # its default algorithm, computes each chamber as a type cone (BuildCleanUAb, type_cones.jl).
+    # XLVII-47's alternative methods are in these files, next to the default ones (after the
+    # port off Oscar, clean-up of 2026, they were in minkowski_alternatives.jl for a while).
+    include("chamber_complex.jl")    # ChamberComplex, chamber_complex (method = :walk / :subsets)
+    include("type_cones.jl")         # U(A), the type cone U(A)_b (method = :type_cone / :normal_fan / :chamber)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
-    include("chamber_complex.jl")    # ChamberComplex, chamber_complex
-    include("minkowski_alternatives.jl")   # method = :normal_fan / :chamber / :subsets (XLVII-47)
 
     # consolidation step 4: alcyon.Geometry.Curves (packages/Geometry/Curves): parametric
     # curves and their topology (PTOPO), implicit curves. The step-3 names of alcyon.Geometry

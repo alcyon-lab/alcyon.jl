@@ -14,6 +14,9 @@
 #  - Consolidation step 3 (2026): fixed the UndefKeywordError(:tol) of every CalculateSummands
 #    call (GetEnclosingHyperPlaneIndices); methods for alcyon's Polytope and for Polyhedra.jl
 #    polyhedra; `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable`.
+#  - Clean-up of 2026: the `method` keyword (`:type_cone`, the default; XLVII-47's `:normal_fan`
+#    and `:chamber`), which chooses how the type cone is computed (`_type_cone_by`,
+#    type_cones.jl; `:chamber` uses the chamber of b in the chamber complex, chamber_complex.jl).
 #
 # The algorithm works with Polyhedra.jl polyhedra built with the library `lib` (default
 # DefaultLib = CDDLib.Library(:exact)); the alcyon-level functions at the end of the file
@@ -157,8 +160,8 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 - `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
 - `method::Symbol=:type_cone` (alcyon, clean-up of 2026): how the type cone ``U(A)_b`` is
   computed: `:type_cone` (İsmail Tapan's `BuildUAb`, from the vertices), `:normal_fan` or
-  `:chamber` (XLVII-47's alternatives, minkowski_alternatives.jl); see
-  [`minkowski_decomposition`](@ref).
+  `:chamber` (XLVII-47's alternatives; all three in type_cones.jl, `:chamber` through the
+  chamber complex, chamber_complex.jl); see [`minkowski_decomposition`](@ref).
 
 Also (consolidation step 3): `CalculateSummands(p::Polyhedra.Polyhedron[, lib])` (a full-dimensional
 Polyhedra.jl polytope) and `CalculateSummands(P::Polytope; lib, ignoreScaling)` (alcyon's
@@ -201,30 +204,17 @@ function VisualizeDecomposition end
 # alcyon's Polytope and Polyhedra.jl polyhedra (consolidation step 3)
 # =============================================================================================
 
-# The input (A, b) of the type-cone algorithms (CalculateSummands, ChamberComplex) for a
-# full-dimensional polytope P: its integral facet system (`_integral_facet_system`,
-# polyhedra.jl; until the concept-placement pass this function computed it itself, as
-# `_integral_facet_system`), narrowed to Matrix{Int} and Vector{Int} or Vector{Rational{Int}}.
-# `what` names the algorithm in the error messages.
-function _type_cone_input(P::HVPolyhedron, what::AbstractString = "the Minkowski decomposition")
-    isbounded(P) || throw(ArgumentError("$(what) needs a polytope"))
-    dim(P) == ambient_dimension(P) || throw(ArgumentError(
-        "$(what) needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
-    A, rhs = _integral_facet_system(P)
-    b = all(isinteger, rhs) ? Vector{Int}(rhs) : Vector{Rational{Int}}(rhs)
-    return Matrix{Int}(A), b
-end
-
-_type_cone_input(p::Polyhedra.Polyhedron, what::AbstractString = "the Minkowski decomposition") =
-    _type_cone_input(Polytope(p), what)
+# The input (A, b) of CalculateSummands for a full-dimensional polytope: `_polytope_facet_input`
+# (polyhedra.jl; `_type_cone_input` of this file until the clean-up of 2026, moved there because
+# the chamber complex uses it as well).
 
 CalculateSummands(p::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false,
                   method::Symbol=:type_cone) =
-    CalculateSummands(_type_cone_input(p)..., lib; ignoreScaling, method)
+    CalculateSummands(_polytope_facet_input(p)..., lib; ignoreScaling, method)
 
 function CalculateSummands(P::Polytope; lib::Polyhedra.Library=library(P), ignoreScaling::Bool=false,
                            method::Symbol=:type_cone)
-    summands = CalculateSummands(_type_cone_input(P)..., lib; ignoreScaling, method)
+    summands = CalculateSummands(_polytope_facet_input(P)..., lib; ignoreScaling, method)
     return [Polytope(s) for s in summands]
 end
 
@@ -245,9 +235,10 @@ rays in the same way, so all methods give the same summands):
 - `:normal_fan`: XLVII-47's algorithm (alcyon-lab branch minkDecomp), the linear relations
   among the b_i under which every face of P persists, one set for each cone of the normal fan
   of P ([`normal_fan`](@ref));
-- `:chamber`: XLVII-47's algorithm through the chamber complex, the intersection of U(A) with
-  every basis cone `{A t + s : s ≥ 0, s_i = 0 for i ∈ S}` (`|S| = d`) that contains b, i.e. the
-  chamber of b. It goes through all d-subsets of the m facets.
+- `:chamber`: XLVII-47's algorithm through the chamber complex ([`chamber_complex`](@ref)):
+  the chamber of b, the intersection of U(A) with every basis cone
+  `{A t + s : s ≥ 0, s_i = 0 for i ∈ S}` (`|S| = d`) that contains b. It goes through all
+  d-subsets of the m facets.
 """
 minkowski_decomposition(P::Polytope; lib::Polyhedra.Library=library(P), method::Symbol=:type_cone) =
     CalculateSummands(P; lib, method)

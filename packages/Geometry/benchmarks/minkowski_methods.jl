@@ -5,8 +5,9 @@
 # method's, up to translation, and their sum with P), and `chamber_complex(A; method = :subsets)`
 # (XLVII-47; it visits up to 2^C(m, d) subsets of basis cones) against the default walk on a
 # pentagon. Prints the times. Standalone script, not loaded by alcyon (clean-up of 2026, with the
-# port of XLVII-47's alternatives, packages/Geometry/minkowski_alternatives.jl). Run in alcyon's
-# environment, from the repository root:
+# port of XLVII-47's alternatives, then packages/Geometry/minkowski_alternatives.jl, since folded
+# into type_cones.jl and chamber_complex.jl). Run in alcyon's environment, from the repository
+# root:
 #   test/jl.sh --project=. packages/Geometry/benchmarks/minkowski_methods.jl
 using alcyon
 const G = alcyon.Geometry

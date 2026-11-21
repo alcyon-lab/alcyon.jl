@@ -39,7 +39,7 @@ end
             ("Algebra.Polynomials (with sparse interpolation)", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
-            ("Geometry (points, lines, cones, polyhedra, fans, Minkowski decomposition, Polyhedra alias, Curves (PTOPO))", "Geometry"),
+            ("Geometry (points, lines, cones, polyhedra, fans, chamber complex, Minkowski decomposition, Polyhedra alias, Curves (PTOPO))", "Geometry"),
             ("LinearAlgebra (matrices, linear systems)", "LinearAlgebra"),
             ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),
             ("Combinatorics (generating functions, LattE, Polyhedral Omega, GFPolyhedraArithmetic)", "Combinatorics"),

@@ -336,12 +336,31 @@ nfacets(P::HVPolyhedron) = size(inequalities(P)[1], 1)
 # The integral facet system (A, b) of P: its facets a x ≤ β with each row a scaled to a
 # primitive integer vector and β along (`_primitive_inequality`, cones.jl); A is a
 # Matrix{BigInt}, b a Vector{Rational{BigInt}}. For any polyhedron (no boundedness or
-# dimension check; see `_type_cone_input` in minkowski_decomposition.jl for the algorithms).
+# dimension check; see `_polytope_facet_input` below for the algorithms on A x ≤ b).
 function _integral_facet_system(P::HVPolyhedron)
     fs = [_primitive_inequality(a, β) for (a, β) in facets(P)]
     A = _rows([f[1] for f in fs], ambient_dimension(P), BigInt)
     return A, Rational{BigInt}[f[2] for f in fs]
 end
+
+# from packages/Geometry/minkowski_decomposition.jl (`_type_cone_input`; clean-up of 2026, moved
+# here because the chamber complex uses it as well), original author Zafeirakis Zafeirakopoulos
+# (consolidation step 3)
+# The input (A, b) of the algorithms on A x ≤ b (the Minkowski decomposition, CalculateSummands;
+# the chamber complex, ChamberComplex) for a full-dimensional polytope P: its integral facet
+# system (`_integral_facet_system`), narrowed to Matrix{Int} and Vector{Int} or
+# Vector{Rational{Int}}. `what` names the algorithm in the error messages.
+function _polytope_facet_input(P::HVPolyhedron, what::AbstractString = "the Minkowski decomposition")
+    isbounded(P) || throw(ArgumentError("$(what) needs a polytope"))
+    dim(P) == ambient_dimension(P) || throw(ArgumentError(
+        "$(what) needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
+    A, rhs = _integral_facet_system(P)
+    b = all(isinteger, rhs) ? Vector{Int}(rhs) : Vector{Rational{Int}}(rhs)
+    return Matrix{Int}(A), b
+end
+
+_polytope_facet_input(p::Polyhedra.Polyhedron, what::AbstractString = "the Minkowski decomposition") =
+    _polytope_facet_input(Polytope(p), what)
 
 # ---------------------------------------------------------------------------------------------
 # containment, intersection, equality

@@ -24,8 +24,8 @@
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (the
 # alternative Minkowski decomposition of XLVII-47 used it until its port in the clean-up of 2026,
-# minkowski_alternatives.jl in alcyon.Geometry); an absolute `import Combinatorics` would get the
-# package.
+# now type_cones.jl and chamber_complex.jl in alcyon.Geometry); an absolute `import Combinatorics`
+# would get the package.
 
 """
     alcyon.Combinatorics

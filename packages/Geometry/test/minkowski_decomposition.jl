@@ -1,9 +1,10 @@
 # Tests of the Minkowski decomposition (MinkowskiDecomposition, İsmail Tapan):
-# packages/Geometry/minkowski_decomposition.jl, chamber_complex.jl, polyhedra_backend.jl.
+# packages/Geometry/minkowski_decomposition.jl, type_cones.jl, polyhedra_backend.jl.
 # This file was MinkowskiDecomposition's test/runtests.jl (moved with git mv in consolidation
 # step 3); the old API is still reached through the deprecated alias module
-# alcyon.Geometry.MinkowskiDecomposition. New tests (alcyon's Polytope, known decompositions,
-# chamber complex) at the end.
+# alcyon.Geometry.MinkowskiDecomposition. New tests (alcyon's Polytope, known decompositions;
+# the methods :normal_fan and :chamber of XLVII-47) at the end. The chamber complex has its own
+# tests, chamber_complex.jl (its testset here moved there in the clean-up of 2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 using alcyon
@@ -273,16 +274,49 @@ directions(S) = (V = G.vertices(S); d = V[2] - V[1]; d .* sign(d[findfirst(!isze
         @test length(G.indecomposable_summands(Pf)) == 2
         @test_throws ArgumentError G.indecomposable_summands(G.Polytope([[0, 0], [1, 1]]))   # not full-dimensional
     end
-    @testset "chamber complex" begin
-        cc = G.chamber_complex(square)                # cones in the space R^4 of right-hand sides
-        @test length(cc) == 1 && cc[1] isa G.Polyhedron
-        @test G.ambient_dimension(cc[1]) == 4 && G.dim(cc[1]) == 2
-        @test G.vertices(cc[1]) == [[0, 0, 0, 0]] && isempty(G.lines(cc[1]))
-        @test sort(G.rays(cc[1])) == [[0, 1, 0, 0], [1, 0, 0, 0]]
-        A = [-1 0; 0 -1; 1 0; 0 1; 1 1]               # a square with a cut corner (pentagon)
-        cc = G.chamber_complex(A)
-        @test length(cc) == 1 && G.dim(cc[1]) == 3 && length(G.rays(cc[1])) == 3
-        # the same as the Polyhedra.jl version
-        @test G.Polyhedron(ChamberComplex(A)[1]) == cc[1]
+end
+
+# ---------------------------------------------------------------------------------------------
+# clean-up of 2026: the methods of XLVII-47 (alcyon-lab branch minkDecomp), ported off Oscar, for
+# the type cone (`_type_cone_by`, type_cones.jl): from test/minkowski_alternatives.jl (now
+# test/chamber_complex.jl). They are cross-checked with the default method on the test
+# polytopes above (except the 10-dimensional one: see
+# packages/Geometry/benchmarks/minkowski_methods.jl for it).
+# a summand up to translation: its vertices, moved so that the smallest one is at the origin
+canon(S) = (V = G.vertices(S); m = minimum(V); sort([v - m for v in V]))
+@testset "minkowski_decomposition(P; method = :normal_fan / :chamber) (XLVII-47)" begin
+    # was @test_broken (Oscar): the two methods of MinkowskiDecomposition.jl and
+    # MinDecompChamber.jl, ported off Oscar, give the same summands as the default method
+    methodSets = [
+        "2d5m" => ([1 0; -1 0; 1 1; 0 -1; -1 1], [6, -2, 11, -1, 3]),
+        "2d6m" => ([0 1; -1 -1; -1 0; 0 -1; 1 0; 1 1], [2, 1, 1, 1, 2, 3]),
+        "3d10m" => ([0 1 1; 1 0 1; 1 0 0; 0 1 0; 0 0 -1; 0 0 1; 0 -1 0; 0 -1 1; -1 0 0; -1 0 1],
+                    [4, 4, 3, 3, 0, 2, 0, 1, 0, 1]),
+        "4d6m" => (-[0 0 1 0; -1 -1 -1 1; -1 1 -1 -1; 1 0 0 0; 1 1 1 1; -1 -1 -1 -1], [0, 1, 1, 0, -1, 3]),
+    ]
+    polytopes = [k => G.Polytope(A, b) for (k, (A, b)) in methodSets]
+    append!(polytopes, [
+        "square" => G.Polytope([[0, 0], [1, 0], [0, 1], [1, 1]]),
+        "hexagon" => G.Polytope([[0, 0], [1, 0], [2, 1], [2, 2], [1, 2], [0, 1]]),
+        "triangle" => G.Polytope([[0, 0], [1, 0], [0, 1]]),
+        "simplex" => G.Polytope([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+    ])
+    @testset "$name" for (name, P) in polytopes
+        base = sort(canon.(G.indecomposable_summands(P)))
+        for method in (:type_cone, :normal_fan, :chamber)
+            @test sort(canon.(G.indecomposable_summands(P; method))) == base
+            D = G.minkowski_decomposition(P; method)
+            @test all(d -> d isa G.Polytope, D) && sum(D) == P
+            @test G.isdecomposable(P; method) == (length(base) > 1)
+        end
     end
+    # the Polyhedra.jl level: CalculateSummands(A, b; method)
+    A, b = [1 0; -1 0; 0 1; 0 -1], [1, 0, 1, 0]
+    @test length(G.CalculateSummands(A, b; ignoreScaling = true, method = :normal_fan)) == 2
+    @test length(G.CalculateSummands(A, b; ignoreScaling = true, method = :chamber)) == 2
+    @test_throws ArgumentError G.minkowski_decomposition(polytopes[1][2]; method = :nosuch)
+    # every cone of the normal fan of the square: 4 rays (facets) and 4 maximal cones (vertices)
+    sq = G.Polytope([1 0; -1 0; 0 1; 0 -1], [1, 0, 1, 0])
+    nfcones = G._normal_fan_cones([1 0; -1 0; 0 1; 0 -1], sq)
+    @test sort(nfcones) == [[1], [1, 3], [1, 4], [2], [2, 3], [2, 4], [3], [4]]
 end

@@ -26,8 +26,13 @@
 #    the helpers on cones given
 #    as Polyhedra.jl polyhedra of its src/Helpers.jl (SelectPointInsideCone, GetFacetsOfCone,
 #    GetFacetNormalsOfCone, CompareCones, IsInsideAnotherCone, IsInsideAnotherCone2,
-#    RaysOfFacets), the last section of this file;
+#    RaysOfFacets), the second-to-last section of this file;
 #    moved here from polyhedra_backend.jl in the concept-placement pass (2026).
+#  - XLVII-47 (git name; email mucahitucer), alcyon-lab branch minkDecomp (2022), ported off
+#    Oscar in the clean-up of 2026: the generic helpers on Polyhedra.jl polyhedra of the chamber
+#    complex by basis cones (null space, ker(Aᵀ), R^m, membership, containment `issubseth` /
+#    `issubsetv`), the last section of this file (from minkowski_alternatives.jl, folded into
+#    the concept files in the same clean-up).
 #
 # Conventions. A PolyhedralCone{T} is the set
 #     { apex + Σ_j λ_j rays[j] : λ_j ≥ 0, and λ_j > 0 when openness[j] }
@@ -1187,4 +1192,50 @@ function RaysOfFacets(cone)
         end
     end
     return M
+end
+
+# =============================================================================================
+# Polyhedra.jl polyhedra: generic helpers of XLVII-47's algorithms (the chamber complex by
+# basis cones, chamber_complex.jl; the type cones by the normal fan and by the chamber,
+# type_cones.jl).
+# From packages/Geometry/minkowski_alternatives.jl (clean-up of 2026, where they were the
+# `_xlvii_` helpers of the port off Oscar; folded into the concept files in the same clean-up),
+# original author XLVII-47 (alcyon-lab branch minkDecomp, ChamberComplex.jl: issubseth,
+# issubsetv and their Base.issubset method, now private and without type piracy).
+# =============================================================================================
+
+# a basis of the null space of M (exact for exact entries), as Rational{BigInt} vectors
+_nullspace_basis(M::AbstractMatrix) =
+    [Rational{BigInt}.(c) for c in eachcol(nullspacex(M)) if any(!iszero, c)]
+
+# the subspace ker(Aᵀ) ⊆ R^m (the left kernel of A) as a Polyhedra.jl polyhedron (lines only)
+function _left_kernel_polyhedron(A::AbstractMatrix, lib::Polyhedra.Library)
+    m = size(A, 1)
+    K = _nullspace_basis(collect(transpose(A)))
+    isempty(K) && return Polyhedra.polyhedron(Polyhedra.vrep([zeros(Rational{BigInt}, m)]), lib)
+    return Polyhedra.polyhedron(Polyhedra.vrep([Polyhedra.Line(k) for k in K]), lib)
+end
+
+# R^m as a Polyhedra.jl polyhedron (no inequalities)
+_polyhedra_whole_space(m::Int, lib::Polyhedra.Library) =
+    Polyhedra.polyhedron(Polyhedra.hrep(zeros(Rational{BigInt}, 0, m), Rational{BigInt}[]), lib)
+
+# b in the Polyhedra.jl polyhedron p, with b converted to the coefficient type of p (Polyhedra's
+# exact membership test needs one coefficient type)
+_polyhedra_in(b::AbstractVector, p::Polyhedra.Polyhedron) =
+    Polyhedra.in(convert(Vector{Polyhedra.coefficient_type(p)}, b), p)
+
+# issubseth / issubsetv of XLVII-47 (they were Base.issubset methods on Polyhedra.jl types):
+# p ⊆ q by the H-representation of q, or by the V-representation of p
+_polyhedron_issubset_h(p, h) = all(el -> issubset(p, el), Polyhedra.hyperplanes(h)) &&
+                               all(el -> issubset(p, el), Polyhedra.halfspaces(h))
+_polyhedron_issubset_v(v, q) = all(el -> el in q, Polyhedra.lines(v)) &&
+                               all(el -> el in q, Polyhedra.rays(v)) && all(el -> el in q, points(v))
+function _polyhedron_issubset(p::Polyhedra.Polyhedron, q::Polyhedra.Polyhedron)
+    # H-representation first (as XLVII-47 did), unless only p's V-representation is known
+    if Polyhedra.hrepiscomputed(q) || !Polyhedra.vrepiscomputed(p)
+        return _polyhedron_issubset_h(p, Polyhedra.hrep(q))
+    else
+        return _polyhedron_issubset_v(Polyhedra.vrep(p), q)
+    end
 end
