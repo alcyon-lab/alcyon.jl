@@ -41,6 +41,16 @@ sortv(x) = sort(x)
         @test G.f_vector(seg) == [2]
     end
 
+    @testset "box (concept-placement pass: from alcyon.Visualization)" begin
+        B = G.box([0, 0], [1, 1])
+        @test B isa Polytope{Rational{BigInt}} && B == Polytope([[0, 0], [1, 0], [0, 1], [1, 1]])
+        @test sortv(G.vertices(G.box([-1, -1, -1], [1, 1, 1]))) == sortv([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
+        @test G.box([0.0, 0.0], [2.0, 1.0]) isa Polytope{Float64} && [1.5, 0.5] in G.box([0.0, 0.0], [2.0, 1.0])
+        @test G.dim(G.box([0, 0], [0, 1])) == 1                     # degenerate boxes are allowed
+        @test_throws DimensionMismatch G.box([0, 0], [1])
+        @test_throws ArgumentError G.box([1, 0], [0, 1])
+    end
+
     @testset "simplex" begin
         S = Polytope([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]])
         @test G.dim(S) == 3 && G.nfacets(S) == 4

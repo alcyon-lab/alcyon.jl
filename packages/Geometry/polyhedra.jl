@@ -24,7 +24,7 @@
 export AbstractPolytope, Polyhedron, Polytope, backend, library,
     vertices, rays, lines, inequalities, equations, vrepresentation,
     ambient_dimension, dim, isbounded, ispointed, facets, nfacets, faces, f_vector,
-    translate
+    translate, box
 
 """
     AbstractPolytope <: AbstractPolyhedron
@@ -138,6 +138,27 @@ function Polytope(A::AbstractMatrix, b::AbstractVector; equations = nothing,
 end
 Polytope(vertices::AbstractVector{<:AbstractVector}; lib::Polyhedra.Library = DefaultLib) =
     _from_v(Polytope, vertices, Vector{Int}[], Vector{Int}[], lib)
+
+# from packages/Visualization/polyhedra.jl (_box_polytope, the box to which unbounded objects
+# are clipped for drawing; concept-placement pass, 2026), written in consolidation step 5
+# (Zafeirakis Zafeirakopoulos)
+"""
+    box(lo, hi; lib = DefaultLib) -> Polytope
+
+The axis-parallel box `[lo, hi] = {x ∈ R^n : lo ≤ x ≤ hi}` (componentwise; `lo ≤ hi`) as a
+`Polytope`, given by its H-representation `I x ≤ hi`, `-I x ≤ -lo`. The coefficient type is
+taken from `lo` and `hi` (promoted; integer and rational bounds give an exact polytope). E.g.
+`box([0, 0], [1, 1])` is the unit square, `box(fill(-1, n), fill(1, n))` the cube `[-1, 1]^n`.
+"""
+function box(lo::AbstractVector, hi::AbstractVector; lib::Polyhedra.Library = DefaultLib)
+    n = length(lo)
+    length(hi) == n || throw(DimensionMismatch("the corners lo and hi of a box must have the same length"))
+    all(lo .<= hi) || throw(ArgumentError("the box [lo, hi] needs lo ≤ hi in every coordinate"))
+    T = promote_type(eltype(lo), eltype(hi))
+    A = Matrix{T}(vcat(LinearAlgebra.I(n), -LinearAlgebra.I(n)))
+    b = T[hi..., (-lo)...]
+    return Polytope(A, b; lib)
+end
 
 function _check_bounded(P::Polytope)
     _vrep!(P)

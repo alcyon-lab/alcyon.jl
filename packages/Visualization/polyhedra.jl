@@ -5,7 +5,8 @@
 # Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl). Written
 # for consolidation step 5 (2026). The faces come from alcyon.Geometry's `faces` (the
 # vertex-facet incidences of the Polyhedra.jl backend, polytopes.jl); the clipping of cones
-# and unbounded polyhedra is the intersection with a box polytope through the same backend.
+# and unbounded polyhedra is the intersection with a box polytope (alcyon.Geometry's `box`)
+# through the same backend.
 # The idea of drawing a polytope by its vertices (point / segment / mesh by their number) is
 # İsmail Tapan's, from VisualizeDecomposition (MinkowskiDecomposition, GPL-3.0).
 
@@ -24,16 +25,14 @@ function _box(box, n::Int, default)
     return (lo, hi)
 end
 
-# the box as a Polytope with the coefficient type of P
-function _box_polytope(lo, hi, ::Type{T}, lib) where {T}
-    n = length(lo)
+# P clipped to the box (lo, hi) (Float64 corners, converted to the coefficient type of P). The
+# box polytope is alcyon.Geometry's `box` (this file's `_box_polytope` until the
+# concept-placement pass).
+function _clip(P::HVPolyhedron, (lo, hi))
+    T = eltype(P)
     conv(x) = T <: AbstractFloat ? T(x) : T(rationalize(BigInt, x))
-    A = Matrix{T}(vcat(LinearAlgebra.I(n), -LinearAlgebra.I(n)))
-    b = T[conv.(hi)..., (-conv.(lo))...]
-    return Polytope(A, b; lib)
+    return Polytope(P ∩ Geometry.box(conv.(lo), conv.(hi); lib = Geometry.library(P)))
 end
-
-_clip(P::HVPolyhedron, (lo, hi)) = Polytope(P ∩ _box_polytope(lo, hi, eltype(P), Geometry.library(P)))
 
 # ---------------------------------------------------------------------------------------------
 # polygons: the vertices of a convex face in cyclic order (sorted by angle around the centroid
