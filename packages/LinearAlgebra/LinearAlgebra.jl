@@ -5,7 +5,7 @@
 #   exact_linear_algebra.jl  exact conversion to Rational{BigInt} and rank over QQ (internal
 #                        helpers of alcyon.Geometry; from Geometry/cones.jl, concept-placement pass)
 #   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
-#                        (Art, MIT)
+#                        (Art)
 # Concept-placement pass (2026): Polyhedral Omega (POGA, POGASymbolic; İsmail Tapan) computes
 # the generating function of the lattice points of a polyhedron and is in alcyon.Combinatorics
 # (packages/Combinatorics/polyhedral_omega.jl), the MacMahon lifting and the elimination are in
@@ -36,7 +36,7 @@ module LinearAlgebra
     include("symbolic_matrix.jl")
     include("exact_linear_algebra.jl")   # _exact, _exact_matrix, _rank (used by alcyon.Geometry)
 
-    # vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm (nested
+    # vendored SmithNormalForm.jl (Art), packages/LinearAlgebra/SmithNormalForm (nested
     # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was
     # included by src/alcyon.jl before Geometry)
     include("SmithNormalForm/SmithNormalForm.jl")

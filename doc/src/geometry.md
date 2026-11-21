@@ -14,7 +14,7 @@ Minkowski decompositions and chamber complexes. Curves are the nested module
 |---|---|
 | `points.jl`, `lines.jl` | [`AbstractPoint`](@ref) with its two types [`Point`](@ref) and [`Vertex`](@ref) (`+`, `-` on both), [`AbstractLine`](@ref), [`Line`](@ref) (were `Point.jl`, `Line.jl`, `Vertex.jl` until consolidation step 5; `Vertex` moved from `vertices.jl` to `points.jl`, and the abstract types from the module file, in the concept-placement pass) |
 | `abstract_polyhedra.jl` | [`AbstractPolyhedron`](@ref), the root of the polyhedra hierarchy (was `AbstractPolyhedron.jl`) |
-| `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`MacmahonLifting`](@ref) (moved here from alcyon.LinearAlgebra in the concept-placement pass), [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`cone_generating_functions`](@ref), [`ComputeRationalFunction`](@ref), [`ComputeRationalFunctionStr`](@ref) (compatibility wrappers giving POGA's outputs), [`substitute_cone`](@ref); the helpers on cones given as Polyhedra.jl polyhedra of MinkowskiDecomposition (`SelectPointInsideCone`, `GetFacetsOfCone`, `GetFacetNormalsOfCone`, `CompareCones`, `IsInsideAnotherCone`, `IsInsideAnotherCone2`, `RaysOfFacets`; GPL-3.0; in `polyhedra_backend.jl` until the concept-placement pass) |
+| `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`MacmahonLifting`](@ref) (moved here from alcyon.LinearAlgebra in the concept-placement pass), [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`cone_generating_functions`](@ref), [`ComputeRationalFunction`](@ref), [`ComputeRationalFunctionStr`](@ref) (compatibility wrappers giving POGA's outputs), [`substitute_cone`](@ref); the helpers on cones given as Polyhedra.jl polyhedra of MinkowskiDecomposition (`SelectPointInsideCone`, `GetFacetsOfCone`, `GetFacetNormalsOfCone`, `CompareCones`, `IsInsideAnotherCone`, `IsInsideAnotherCone2`, `RaysOfFacets`; in `polyhedra_backend.jl` until the concept-placement pass) |
 | `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; `BuildPolyhedraPolytope`, `BuildHyperPlanesAndHalfSpaces` (Polyhedra.jl polyhedra from `A x ≤ b`; from `minkowski_decomposition.jl` in the concept-placement pass) |
 | `polyhedra.jl` | [`Polyhedron`](@ref), [`Polytope`](@ref) (`AbstractPolytope`): construction from H/V, lazy conversion, [`vertices`](@ref), [`rays`](@ref), [`lines`](@ref), [`inequalities`](@ref), [`equations`](@ref), `hrepresentation`, [`vrepresentation`](@ref), `dim`, [`ambient_dimension`](@ref), [`isbounded`](@ref), `ispointed`, `isempty`, [`facets`](@ref), [`nfacets`](@ref), `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, [`translate`](@ref), dilation `λ * P`, [`box`](@ref)`(lo, hi)` (the axis-parallel box as a `Polytope`; from `alcyon.Visualization` in the concept-placement pass), [`backend`](@ref), [`library`](@ref); `Polyhedron(cone)`, `PolyhedralCone(P)` |
 | `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)`, [`tangent_cones`](@ref)`(P)` (the cones at the vertices; from alcyon.Combinatorics in the concept-placement pass) |
@@ -126,13 +126,12 @@ in the space of right-hand sides b.
 
 This is the graduation project (Bitirme Projesi) of **İsmail Tapan**, supervised by Zafeirakis
 Zafeirakopoulos, Gebze Technical University, 2022–2023 (upstream
-https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0; [trailer video](https://www.youtube.com/watch?v=gtQhD3dtPXg)).
+https://gitlab.com/ismltpn/minkowski-decomposition; [trailer video](https://www.youtube.com/watch?v=gtQhD3dtPXg)).
 Its report, presentations and the Documenter pages of the standalone package were merged
 into `packages/Geometry/MinkowskiDecomposition/` and removed in the clean-up of 2026 (they are
 not Julia code); they remain in the history of the merged repository (tag `merged-layout`; the
-report's LaTeX uses the Gebze Technical University thesis template, © 2021 U. I. I. Derbashi,
-MIT License; the presentations the GTU beamer style of
-https://github.com/zafeirakopoulos/gtu-presentation, GPL-3.0). The report cites
+report's LaTeX uses the Gebze Technical University thesis template, © 2021 U. I. I. Derbashi; the presentations the GTU beamer style of
+https://github.com/zafeirakopoulos/gtu-presentation). The report cites
 the EuroCG 2016 paper "On the space of Minkowski summands of a convex polytope" (Emiris,
 Karasoulou, Tzanaki, Zafeirakopoulos), which DBLP does not index, so it does not appear in the
 [References](references.md).
@@ -170,7 +169,7 @@ Where the code of the standalone package is now:
 | `gui.jl` | `packages/Visualization/scripts/minkowski_decomposition_gui.jl` |
 | `benchmarks.jl`, `benchmark.out` | `packages/Geometry/benchmarks/minkowski_decomposition.{jl,out}` |
 | `VisualizeDecomposition` method (GLMakie) | `ext/AlcyonGLMakieExt.jl` (loaded with `using GLMakie`) |
-| `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, then removed (in the history; the `LICENSE` is the GPL-3.0 text of the root `LICENSE`) |
+| `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, then removed (in the history) |
 
 ### Alternative implementation (XLVII-47)
 
@@ -207,14 +206,13 @@ unchanged in consolidation step 3, 2026; `git log --follow` shows their history)
 
 - **İsmail Tapan**: `Ray`, the canonical cone, combinations of cones, elimination, fundamental
   parallelepipeds, rational generating functions, substitution, from POGA
-  (https://github.com/ismltpn/POGA, MIT License) and its `symbolic.jl` branch (POGASymbolic).
+  (https://github.com/ismltpn/POGA) and its `symbolic.jl` branch (POGASymbolic).
   POGA is the finished version of the Polyhedral Omega prototype of Zafeirakis
   Zafeirakopoulos (2023).
 - **İsmail Tapan**: MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-  GPL-3.0; graduation project at Gebze Technical University supervised by Zafeirakis
+  graduation project at Gebze Technical University supervised by Zafeirakis
   Zafeirakopoulos, 2022–2023): `minkowski_decomposition.jl`, `chamber_complex.jl`, the helpers
-  in `polyhedra_backend.jl`, the GUI, benchmarks and tests. These files are under the GPL-3.0
-  (the root `LICENSE`).
+  in `polyhedra_backend.jl`, the GUI, benchmarks and tests.
 - **Zafeirakis Zafeirakopoulos**: `Point`, `Line`, `Vertex`, alcyon's original `Cone` and
   `Ray` (H-representation, cone properties, `flip!`), the `Polyhedron`, `Polytope`,
   `PolyhedralFan` skeletons and `normal_fan` stub, `alcyon.Polyhedra`, 2021; docstrings by Sena

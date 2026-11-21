@@ -1,4 +1,4 @@
-# Benchmarks of the vendored SmithNormalForm.jl (Art, MIT), upstream benchmark/benchmarks.jl.
+# Benchmarks of the vendored SmithNormalForm.jl (Art), upstream benchmark/benchmarks.jl.
 # Standalone script (needs BenchmarkTools, not a dependency of alcyon, and the parameter file
 # bmsetup.json next to it); not loaded by alcyon. Adapted in consolidation step 5 (2026): the
 # module is alcyon.LinearAlgebra.SmithNormalForm.

@@ -9,7 +9,7 @@
 #
 # Part of alcyon.Algebra (module file packages/Algebra/Algebra.jl). Consolidation step 4 (2026)
 # unifies here the rational-function representations that existed in alcyon:
-#  - POGA (İsmail Tapan, https://github.com/ismltpn/POGA, MIT License): ComputeRationalFunction
+#  - POGA (İsmail Tapan, https://github.com/ismltpn/POGA): ComputeRationalFunction
 #    (an AbstractAlgebra fraction over QQ in x1, …, xn), ComputeRationalFunctionStr (a String);
 #    now in packages/Geometry/cones.jl as compatibility wrappers of `generating_function`
 #    (see `to_fraction`, `poga_string`).

@@ -13,8 +13,6 @@
 #                            alcyon.LinearAlgebra.POGA, alcyon.LinearAlgebra.POGASymbolic
 #                            (POGASymbolic, Polyhedral Omega with Symbolics.jl output, is merged
 #                            into PolyhedralOmega, `output = :symbolics`)
-#   LICENSE.POGA             POGA's and POGASymbolic's MIT license (İsmail Tapan; the two
-#                            LICENSE files were identical)
 #   benchmarks/, scripts/    standalone (not loaded; the historical code of archive/ was
 #                            removed in the clean-up of 2026 and remains in the history)
 # Authors: Zafeirakis Zafeirakopoulos and Sena Erdoğan (the module skeleton, src/Combinatorics.jl

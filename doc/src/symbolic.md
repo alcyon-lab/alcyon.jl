@@ -36,7 +36,7 @@ evaluate(substitute(v, :a => 5))   # 13
 ## Credits
 
 - **İsmail Tapan**: `Value` and `symbols`/`substitute`, from POGA
-  (https://github.com/ismltpn/POGA, MIT License), `src/Value.jl` and `src/SubstituteUtils.jl`
+  (https://github.com/ismltpn/POGA), `src/Value.jl` and `src/SubstituteUtils.jl`
   (previously `packages/LinearAlgebra/PolyhedralOmega/src/`).
 - **Gizem Sungu** (gizemsungu): expression utilities, the index-set structures and their
   constructors, `putUniqElement` and the demo, from the `gizem` branch of

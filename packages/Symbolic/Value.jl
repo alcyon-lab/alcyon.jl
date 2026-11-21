@@ -1,6 +1,6 @@
 # Symbolic scalar `Value` of alcyon.Symbolic.
 #
-# Author: İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License),
+# Author: İsmail Tapan, POGA (https://github.com/ismltpn/POGA),
 #         src/Value.jl (moved here from packages/LinearAlgebra/PolyhedralOmega/src/Value.jl).
 # alcyon integration notes (Zafeirakis Zafeirakopoulos) were folded into the changes below.
 #

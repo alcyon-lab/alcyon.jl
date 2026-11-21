@@ -41,7 +41,7 @@ Who wrote what is recorded in [CREDITS.md](CREDITS.md).
 | `packages/Geometry/PTOPO/` | `alcyon.Geometry.PTOPO` | Julia port of github.com/zafeirakopoulos/PTOPO (Maple) |
 | `packages/LinearAlgebra/PolyhedralOmega/` | `alcyon.LinearAlgebra.POGA` | github.com/ismltpn/POGA `master` (absorbs the PO prototype) |
 | `packages/LinearAlgebra/POGASymbolic/` | `alcyon.LinearAlgebra.POGASymbolic` | github.com/ismltpn/POGA `symbolic.jl` |
-| `packages/SmithNormalForm/` | `alcyon.LinearAlgebra.SmithNormalForm` | vendored SmithNormalForm.jl (third party, MIT) |
+| `packages/SmithNormalForm/` | `alcyon.LinearAlgebra.SmithNormalForm` | vendored SmithNormalForm.jl (third party) |
 | `packages/Algebra/Polynomials/{SLV,Milne}` | `alcyon.Algebra.Polynomials.{SLV,Milne}` | Julia ports of SLV and github.com/zafeirakopoulos/milne (Maple) |
 | `packages/Algebra/Polynomials/RootIsolation/` | `alcyon.Algebra.Polynomials.RootIsolation` | github.com/hsabri75/rootisolation (Julia code) |
 | `packages/Algebra/Polynomials/RootIsolationBranch/` | `alcyon.Algebra.Polynomials.RootIsolationBranch` | alcyon-lab `RootIsolation` branch |

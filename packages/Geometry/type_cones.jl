@@ -8,9 +8,8 @@
 # with the library `lib` (default DefaultLib).
 #
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
-#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-#    GPL-3.0: this file is distributed under the GPL-3.0, see
-#    the root LICENSE): GetRaysOfKernel, BuildOrthantCone,
+#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition):
+#    GetRaysOfKernel, BuildOrthantCone,
 #    BuildUACone, GetAllFacesOfPolytope, GetEnclosingHyperPlaneIndices, BuildUAb from
 #    src/MinkowskiDecompositionPolyhedra.jl (via packages/Geometry/minkowski_decomposition.jl)
 #    and BuildCleanUAb from src/ChamberComplex.jl (via packages/Geometry/chamber_complex.jl),

@@ -28,7 +28,7 @@ Merged with full history from the `dev` branch of https://gitlab.com/alcyon-lab/
   Optimization and Symbolics modules first appear in the history. The commit message
   suggests these files may have been brought in from elsewhere, so their original author
   is not certain from git alone.
-- Generated `doc/assets/` files come from Documenter.jl (MIT License).
+- Generated `doc/assets/` files come from Documenter.jl.
 
 ### Other alcyon-lab/alcyon.jl branches (merged with full history)
 
@@ -60,13 +60,15 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   see the POGA section below.
 - `packages/LinearAlgebra/SmithNormalForm/` (`alcyon.LinearAlgebra.SmithNormalForm`; was
   `packages/SmithNormalForm/` until consolidation step 5) is a vendored copy of
-  **SmithNormalForm.jl** by Art (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT
-  License (its `LICENSE.md` is kept there; its README is in the documentation, `doc/src/linearalgebra.md`).
+  **SmithNormalForm.jl** by Art (https://github.com/wildart/SmithNormalForm.jl), © 2017 (its
+  README is in the documentation, `doc/src/linearalgebra.md`; its `LICENSE.md` was removed in
+  the clean-up of 2026, with the other licence files below `packages/`, and remains in the
+  history). The vendored SmithNormalForm is scheduled for removal.
 
 ### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `packages/Combinatorics/polyhedral_omega.jl`)
 
 - **Author:** İsmail Tapan
-- **Upstream:** https://github.com/ismltpn/POGA, MIT License
+- **Upstream:** https://github.com/ismltpn/POGA
 - `packages/LinearAlgebra/PolyhedralOmega/` (module `alcyon.LinearAlgebra.POGA`): `master` branch (Polyhedral Omega with AbstractAlgebra.jl, up to 2024-03-02).
   This PolyhedralOmega subpackage is İsmail Tapan's POGA, the finished version of the PO
   prototype (`packages/LinearAlgebra/PolyhedralOmega.jl` and `types.jl`: Zafeirakis
@@ -80,8 +82,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   `packages/Combinatorics/polyhedral_omega.jl` (`alcyon.Combinatorics.PolyhedralOmega`), the
   cone code and `MacmahonLifting` in `packages/Geometry/cones.jl`, `Value` in
   `packages/Symbolic/`, POGASymbolic's `CallableRationalFunction` in
-  `packages/Algebra/rational_functions.jl`; `LICENSE.POGA` (also POGASymbolic's identical
-  `LICENSE`), the scripts and the tests (with the prototype's cases) in `packages/Combinatorics/`.
+  `packages/Algebra/rational_functions.jl`; the scripts and the tests (with the prototype's cases) in `packages/Combinatorics/`.
   `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` are deprecated alias
   modules (`packages/Combinatorics/compat.jl`).
 
@@ -239,8 +240,8 @@ unchanged, every moved function carries a "from …, original author …" commen
   prototype and `solve(::LinearSystem{ZZ,NN})`): `packages/Combinatorics/polyhedral_omega.jl`
   (from `packages/LinearAlgebra/`), POGASymbolic merged into it; `MacmahonLifting` and the
   `Num` substitution in `packages/Geometry/cones.jl`; `CallableRationalFunction` in
-  `packages/Algebra/rational_functions.jl`; tests, scripts and `LICENSE.POGA` in
-  `packages/Combinatorics/`.
+  `packages/Algebra/rational_functions.jl`; tests and scripts in
+  `packages/Combinatorics/` (`LICENSE.POGA` too, until the clean-up of 2026 removed it).
 - Brion's theorem for polytopes, tangent cones, lattice points (consolidation step 4; the
   hypercube black boxes of GFPolyhedraArithmetic, **Betsani**, **Zafeirakis Zafeirakopoulos**):
   `packages/Geometry/polytopes.jl` (`tangent_cones`) and `packages/Geometry/lattice_points.jl`
@@ -262,7 +263,7 @@ unchanged, every moved function carries a "from …, original author …" commen
   the integral facet system of a polyhedron (`_integral_facet_system`) from
   `minkowski_decomposition.jl` to `polyhedra.jl`, with `_primitive_inequality` in `cones.jl`;
   `box(lo, hi)` in `polyhedra.jl` (from `_box_polytope` of `packages/Visualization/polyhedra.jl`);
-  MinkowskiDecomposition's code (**İsmail Tapan**, GPL-3.0): `BuildPolyhedraPolytope`,
+  MinkowskiDecomposition's code (**İsmail Tapan**): `BuildPolyhedraPolytope`,
   `BuildHyperPlanesAndHalfSpaces` to `polyhedra_backend.jl`, the type cones to the new
   `type_cones.jl`, the helpers on Polyhedra.jl cones to `cones.jl`.
 - `_exact`, `_exact_matrix`, `_rank` (exact linear algebra, consolidation step 1, **Zafeirakis
@@ -375,16 +376,15 @@ and `src/MinkowskiDecomposition.jl`), `chamber_complex.jl` (`src/ChamberComplex.
 `type_cones.jl` (the type cones of both algorithms: `BuildUACone`, `BuildUAb`, `BuildCleanUAb`
 and their helpers), `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in
 `polyhedra_backend.jl`, the helpers on Polyhedra.jl cones of `src/Helpers.jl` in `cones.jl`
-(a section marked GPL-3.0), `test/minkowski_decomposition.jl`
+(its last section), `test/minkowski_decomposition.jl`
 (`test/runtests.jl`), `benchmarks/minkowski_decomposition.{jl,out}` (`benchmarks.jl`,
 `benchmark.out`); since consolidation step 5 the visualization is in `alcyon.Visualization`:
 `packages/Visualization/minkowski_decomposition.jl` (the data preparation of
 `VisualizeDecomposition`), `ext/AlcyonGLMakieExt.jl` (its GLMakie figure) and
 `packages/Visualization/scripts/minkowski_decomposition_gui.jl` (`gui.jl`; was
 `packages/Geometry/scripts/` in steps 3–4); `alcyon.Geometry.MinkowskiDecomposition` is a
-deprecated alias module and `VisualizeDecomposition` a deprecated forwarding method. These
-files remain under the GPL-3.0 (the root `LICENSE`; upstream's `LICENSE` is the same text). Its
-`docs/` (the standalone Documenter config), `report/` and `presentations/` were kept in
+deprecated alias module and `VisualizeDecomposition` a deprecated forwarding method. Its
+`LICENSE`, `docs/` (the standalone Documenter config), `report/` and `presentations/` were kept in
 `packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, which removed them (not
 Julia code); they remain in the history of the merged repository (tag `merged-layout`). Its
 README is part of `doc/src/geometry.md`.
@@ -394,7 +394,6 @@ README is part of `doc/src/geometry.md`.
 - **Context:** Graduation project (Bitirme Projesi), Gebze Technical University, 2022–2023
 - **Upstream:** https://gitlab.com/ismltpn/minkowski-decomposition
   (merged at upstream commit `d618c76`, 2023-03-08)
-- **License:** GPL-3.0
 - **What it contains:** computation of all Minkowski decompositions of an integral
   polytope given as `Ax ≤ b` (`CalculateSummands`), chamber complex computation
   (`ChamberComplex`), visualization (`VisualizeDecomposition`), a GUI (`gui.jl`),
@@ -405,6 +404,6 @@ README is part of `doc/src/geometry.md`.
 #### Third-party material of this component (in the history only since the clean-up of 2026)
 
 - `report/src/` — Gebze Technical University thesis LaTeX template,
-  © 2021 U. I. I. Derbashi, MIT License (see `report/src/LICENSE`).
+  © 2021 U. I. I. Derbashi.
 - `presentations/*/src/gtu-presentation.sty` — GTU beamer presentation style from
-  [zafeirakopoulos/gtu-presentation](https://github.com/zafeirakopoulos/gtu-presentation), GPL-3.0.
+  [zafeirakopoulos/gtu-presentation](https://github.com/zafeirakopoulos/gtu-presentation).

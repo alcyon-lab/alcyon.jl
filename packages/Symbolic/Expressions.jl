@@ -4,7 +4,7 @@
 #  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021: src/Types.jl
 #    (isIndex, isOperation, getIndices, getOperations, getSymbols, getExpressions). The
 #    `module Types` wrapper was dropped; the functions now live in alcyon.Symbolic.
-#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT), src/Value.jl: `symbols`,
+#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA), src/Value.jl: `symbols`,
 #    `substitute`.
 #  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions), and
 #    the arithmetic on expressions `_add`, `_sub`, `_mul`, `_div`, `_rdiv`, `_neg` (replacing

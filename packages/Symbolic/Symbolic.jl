@@ -4,7 +4,7 @@
 # symbolic-expression code that was spread over the tree:
 #
 #  - Value.jl        symbolic scalar `Value` (an expression with free and bound symbols).
-#                    From POGA (İsmail Tapan, https://github.com/ismltpn/POGA, MIT),
+#                    From POGA (İsmail Tapan, https://github.com/ismltpn/POGA),
 #                    packages/LinearAlgebra/PolyhedralOmega/src/Value.jl; its type piracy on
 #                    Base.Expr / Base.Symbol was removed.
 #  - Expressions.jl  expression utilities (getSymbols, getIndices, getOperations, ...).

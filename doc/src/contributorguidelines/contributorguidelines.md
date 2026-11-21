@@ -23,8 +23,8 @@ extensions for heavy optional dependencies (GLMakie, Genie).
 ## Code
 
 - Every file starts with a header comment that says what the file holds, which module it is
-  part of, and who wrote it (authors and origin, with the upstream repository and license when
-  the code was merged from elsewhere). Author credit lines belong in file headers and in
+  part of, and who wrote it (authors and origin, with the upstream repository when the code
+  was merged from elsewhere). Author credit lines belong in file headers and in
   `CREDITS.md`, not in docstrings.
 - Every exported name has a docstring; the documentation is built with `checkdocs = :exports`.
   Do not put a comment between a docstring and the definition it documents (that detaches the
@@ -57,5 +57,5 @@ so edit the sources, not the generated files.
 ## Credit
 
 Credit is kept everywhere: when you add or merge code, add yourself to the header of the file
-and to `CREDITS.md`, keep the license of merged code next to it, and keep upstream history when
+and to `CREDITS.md`, and keep upstream history when
 you merge a repository (`git subtree add`, or a merge with `--allow-unrelated-histories`).

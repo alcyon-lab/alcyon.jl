@@ -1,4 +1,4 @@
-# Tests of the Minkowski decomposition (MinkowskiDecomposition, İsmail Tapan; GPL-3.0):
+# Tests of the Minkowski decomposition (MinkowskiDecomposition, İsmail Tapan):
 # packages/Geometry/minkowski_decomposition.jl, chamber_complex.jl, polyhedra_backend.jl.
 # This file was MinkowskiDecomposition's test/runtests.jl (moved with git mv in consolidation
 # step 3); the old API is still reached through the deprecated alias module

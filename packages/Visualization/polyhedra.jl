@@ -8,7 +8,7 @@
 # and unbounded polyhedra is the intersection with a box polytope (alcyon.Geometry's `box`)
 # through the same backend.
 # The idea of drawing a polytope by its vertices (point / segment / mesh by their number) is
-# İsmail Tapan's, from VisualizeDecomposition (MinkowskiDecomposition, GPL-3.0).
+# İsmail Tapan's, from VisualizeDecomposition (MinkowskiDecomposition).
 
 # ---------------------------------------------------------------------------------------------
 # boxes: `box` is nothing (default), a number b ([-b, b]^n), or a pair (lo, hi) of vectors

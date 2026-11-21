@@ -2,10 +2,9 @@
 # P = {x : A x ≤ b}, from the rays of its type cone U(A)_b.
 #
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
-#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-#    GPL-3.0: this file is distributed under the GPL-3.0, see the root LICENSE; the report,
-#    presentations and standalone docs remain in the history of the merged repository, tag
-#    merged-layout): src/MinkowskiDecompositionPolyhedra.jl (this file is that one, moved with
+#  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition;
+#    the report, presentations and standalone docs remain in the history of the merged
+#    repository, tag merged-layout): src/MinkowskiDecompositionPolyhedra.jl (this file is that one, moved with
 #    git mv) and src/MinkowskiDecomposition.jl (the module file: CalculateSummands and the
 #    VisualizeDecomposition stub, merged below; the module itself is now the deprecated alias
 #    alcyon.Geometry.MinkowskiDecomposition, see Geometry.jl). The helpers of src/Helpers.jl

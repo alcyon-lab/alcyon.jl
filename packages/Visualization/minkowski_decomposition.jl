@@ -4,8 +4,7 @@
 #
 # Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl).
 # Authors and origin: İsmail Tapan, MinkowskiDecomposition
-# (https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0, see
-# the root LICENSE): the data preparation of
+# (https://gitlab.com/ismltpn/minkowski-decomposition): the data preparation of
 # `VisualizeDecomposition` (src/MinkowskiDecomposition.jl) -- the polytope from (A, b)
 # (`BuildPolyhedraPolytope`, alcyon.Geometry's polyhedra_backend.jl), `CalculateSummands`, the sum of the summands
 # (`CalculateSumOfSummands`), and the rule "a summand with more than two vertices is a mesh,

@@ -8,7 +8,7 @@
 # EliminateCoordinates, EnumerateFundamentalParallelepiped, generating_function) are functions of
 # alcyon.Geometry (cones.jl).
 # Authors and origin:
-#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT License, see LICENSE.POGA),
+#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA),
 #    src/POGA.jl (PolyhedralOmega; this file is that one, moved with git mv). POGA is the
 #    finished version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (2023-05;
 #    Expr support by İsmail Tapan 2023-10).

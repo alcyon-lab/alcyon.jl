@@ -1,4 +1,4 @@
-# Tests of the vendored SmithNormalForm.jl (Art, MIT), upstream test/runtests.jl, adapted for
+# Tests of the vendored SmithNormalForm.jl (Art), upstream test/runtests.jl, adapted for
 # alcyon in consolidation step 5 (2026): the module is alcyon.LinearAlgebra.SmithNormalForm
 # (not a package), and LinearAlgebra / SparseArrays are taken from it.
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'

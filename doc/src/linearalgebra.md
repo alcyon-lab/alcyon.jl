@@ -22,7 +22,7 @@ LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
 | `matrix.jl` | placeholder types [`AbstractAlcyonMatrix`](@ref), [`AbstractAlcyonVector`](@ref), [`AlcyonMatrix`](@ref), [`AlcyonVector`](@ref), [`AbstractSparseMatrix`](@ref) (formerly `AbstractMatrix`, `Matrix`, ..., which shadowed Base's) |
 | `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases) |
 | `exact_linear_algebra.jl` | internal helpers of exact linear algebra used by [`alcyon.Geometry`](geometry.md): `_exact`, `_exact_matrix` (entries as `Rational{BigInt}`), `_rank` (rank by Gaussian elimination over QQ); in `Geometry/cones.jl` until the concept-placement pass |
-| `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art, MIT License; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
+| `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
 | `test/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`), `exact_linear_algebra.jl` |
 
 ```julia
@@ -35,9 +35,11 @@ cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
 
 ## Smith normal form
 
+!!! warning "Planned removal"
+    The vendored SmithNormalForm is scheduled for removal; do not build new code on it.
+
 `alcyon.LinearAlgebra.SmithNormalForm` is a vendored copy of **SmithNormalForm.jl** by **Art**
-(wildart), https://github.com/wildart/SmithNormalForm.jl, © 2017, MIT License (`LICENSE.md` in
-its folder). It is a nested module (`SmithNormalForm.jl`, `bezout.jl`, `snf.jl`; tests in
+(wildart), https://github.com/wildart/SmithNormalForm.jl, © 2017. It is a nested module (`SmithNormalForm.jl`, `bezout.jl`, `snf.jl`; tests in
 `test/`, the upstream benchmark in `benchmarks/`), used by the cones of `alcyon.Geometry`
 (fundamental parallelepipeds) and by Polyhedral Omega. It came with the PO branch as
 `packages/SmithNormalForm/` and moved here in consolidation step 5 (2026); the upstream
@@ -68,7 +70,7 @@ F.S * SNF.diagm(F) * F.T == M
   Zafeirakopoulos) was a file of this module from consolidation step 1 to the
   concept-placement pass; see [Combinatorics](combinatorics.md#Polyhedral-Omega) for its
   credits.
-- **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`, MIT License), vendored.
+- **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`), vendored.
 
 ## API
 

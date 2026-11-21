@@ -2,7 +2,7 @@
 # bezout.jl (extended gcd) and snf.jl (the elimination).
 #
 # Vendored copy of SmithNormalForm.jl by Art (wildart), https://github.com/wildart/SmithNormalForm.jl,
-# © 2017, MIT License (LICENSE.md in this folder; the upstream README is in doc/src/linearalgebra.md). It came
+# © 2017 (the upstream README is in doc/src/linearalgebra.md). It came
 # into alcyon with the PO branch (packages/SmithNormalForm/src/) and was moved to
 # packages/LinearAlgebra/SmithNormalForm/ (integer linear algebra) in consolidation step 5
 # (2026) with git mv, unchanged apart from this header. Nested module of alcyon.LinearAlgebra
@@ -13,7 +13,7 @@
     alcyon.LinearAlgebra.SmithNormalForm
 
 The Smith normal form of integer matrices ([`smith`](@ref), [`snf`](@ref), `Smith`): the
-vendored SmithNormalForm.jl by Art (wildart), MIT License. Used by the cones of
+vendored SmithNormalForm.jl by Art (wildart). Used by the cones of
 `alcyon.Geometry` (fundamental parallelepipeds) and by Polyhedral Omega.
 """
 module SmithNormalForm
