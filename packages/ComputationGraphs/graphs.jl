@@ -7,7 +7,8 @@
 # Author: Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs, 2023:
 # src/json_to_graph.jl). The file was packages/ComputationGraphs/CompGraphEditor/src/
 # json_to_graph.jl until consolidation step 5 (2026), moved with git mv; the graph library
-# path is assets/loaded/ (was loaded/ next to src/).
+# path is assets/loaded/ (was loaded/ next to src/). Concept-placement pass (2026): the dead
+# `draw_graph` (GraphPlot/Compose drawing, neither a dependency, never called) was removed.
 
 import JSON
 import Graphs
@@ -117,10 +118,6 @@ function generate_name(node)
     end
 end
 
-function draw_graph(filename, graph::CompGraph)
-    draw(PNG("./" * filename, 16cm, 16cm), gplot(graph.g, nodelabel=graph.names, nodesize=5.0, nodelabelsize=0.5))
-end
-
 function update_graph(graphmodel, graph::CompGraph)
     id_to_graphid = Vector{Integer}()
     names = Vector{String}()
@@ -196,7 +193,6 @@ function update_graph(graphmodel, graph::CompGraph)
         end
 
     end
-    #draw_graph("update_test.png", CompGraph("graph", names, types, operations, annotations, precedence, g))
     return CompGraph("graph", names, types, operations, annotations, precedence, argument, g)
 end
 
