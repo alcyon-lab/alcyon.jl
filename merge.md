@@ -182,8 +182,6 @@ and the package depot inside the repository (`.julia-depot/`, gitignored):
 ```sh
 test/jl.sh test/integrity/runtests.jl                  # the merge itself
 test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # all functional tests
-# XLVII-47's alternative Minkowski/chamber code (needs its own environment; parts need Oscar)
-test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 test/jl.sh --project=doc doc/make.jl                   # the documentation (Documenter + citations)
 test/check_all.sh                                      # all of the above, stopping at the first failure
 ```
@@ -401,12 +399,63 @@ Result (`test/check_all.sh`): integrity 465; root suite 3310 pass / 14 broken / 
 is SmithNormalForm on a Rational matrix, a bug of the vendored package kept as a record);
 alternatives 38 / 5; docs build 0 errors, 0 warnings.
 
+### Clean-up and the alternative Minkowski methods
+
+The user's decisions (2026-11-21): what is neither Julia code nor in use is removed (it stays in
+the history, e.g. at tag `merged-layout`); alcyon is one package, with one `Project.toml` and one
+`LICENSE`, both at the root; XLVII-47's alternative Minkowski code becomes part of
+`alcyon.Geometry`.
+
+Phase 1, clean-up:
+
+- removed `packages/Geometry/MinkowskiDecomposition/` (the standalone `docs/` with a generated
+  `docs/build/`, `report/`, `presentations/`, `.gitignore`, `.gitkeep`, and a `LICENSE` with the
+  GPL-3.0 text of the root `LICENSE`), `packages/Combinatorics/archive/` (32 files of
+  GFPolyhedraArithmetic's historical code, never loaded) and the four `.vscode/` folders of
+  `data/rootisolation/` (their rows left `test/integrity/data_manifest.tsv`: 30,525 data files);
+- `archive/deprecated/Project.toml` was the environment of the benchmarks in
+  `packages/Combinatorics/benchmarks/`: BenchmarkTools and DataFrames became dependencies of
+  alcyon (Primes already was), and the benchmarks run with `--project=.`;
+- the licence files below `packages/` (`LICENSE.POGA`, `SmithNormalForm/LICENSE.md`) were
+  removed; the root `LICENSE` is unchanged, and the licence remarks in file headers and pages
+  were reduced to provenance and author credit (CREDITS.md keeps every author);
+- `test/layout.jl` forbids `*.toml`, `.gitignore`, `.gitkeep`, `.vscode/`, `docs/build/` and
+  `LICENSE*` below `packages/`, `ext/`, `src/`, and any tracked `LICENSE*` file but the root one;
+  `archive/` is no longer an unloaded folder of the layout;
+- the vendored SmithNormalForm is marked as scheduled for removal (README, docs, ToDo.md).
+
+Phase 2, XLVII-47's alternatives (`packages/Geometry/alternatives/`, not loaded until then:
+Oscar, type piracy, removed AbstractAlgebra API) are ported into
+`packages/Geometry/minkowski_alternatives.jl` (`MinkowskiDecomposition.jl` moved there with
+`git mv`, the other two merged into it) as alternative methods next to the defaults:
+`minkowski_decomposition(P; method = :type_cone | :normal_fan | :chamber)` (also of
+`indecomposable_summands`, `isdecomposable`, `CalculateSummands`) and
+`chamber_complex(A; method = :walk | :subsets)`. Oscar's normal fan is replaced by alcyon's
+`normal_fan` (every cone of the fan as an intersection of maximal cones), the polynomial ring
+of the relations by coefficient vectors, Bijections.jl and Combinatorics.jl by row indices and
+`IterTools.subsets`, AbstractAlgebra's kernel by `nullspacex`; the pirated `Base.issubset` and
+the `last` shadowing `Base.last` are private helpers. No new dependency. Its tests moved
+(`git mv`) to `packages/Geometry/test/minkowski_alternatives.jl` and run in the root suite: the 5
+former `@test_broken` (Oscar, the issubset ambiguity, `last`, `ChamberComplex(A)`, `printf`) are
+real tests, and every method is cross-checked with the default on the Minkowski test polytopes
+(the same indecomposable summands up to translation, and decompositions that sum to P); the
+top-dimensional cells of `:subsets` are the chambers of the walk projected onto ker(Aᵀ). The
+10-dimensional test polytope and a pentagon's chamber complex, too slow for the suite, are in
+`packages/Geometry/benchmarks/minkowski_methods.jl`. The separate suite and its environment are
+gone: `test/check_all.sh` runs three checks.
+
+Result (`test/check_all.sh`, three checks): integrity 465; root suite 3428 pass / 14 broken /
+0 fail / 0 error (from 3310 / 14: -4 for the layout checks of the removed LaTeX `src/` folders
+of MinkowskiDecomposition, +1 for the new package / editor / licence file check, -2 for the
+removed checks of separate suites, +123 for `minkowski_alternatives.jl`); docs build 0 errors,
+0 warnings. The separate alternatives suite (38 / 5) no longer exists.
+
 ### Result
 
 `src/` contains only `alcyon.jl`. `packages/` contains one folder per concept, each on the
 standard layout: AI, Algebra (with Polynomials and Polynomials/RootIsolation), Arithmetic,
-Citation, Combinatorics, ComputationGraphs, Geometry (with Curves, and `alternatives/` for
-code that needs Oscar), LinearAlgebra (with SmithNormalForm), MathData,
+Citation, Combinatorics, ComputationGraphs, Geometry (with Curves; until the clean-up of 2026
+also `alternatives/` for XLVII-47's code that needed Oscar), LinearAlgebra (with SmithNormalForm), MathData,
 Optimization, Symbolic, Visualization. `ext/` holds the GLMakie and Genie extensions.
 
 Old module paths keep working through deprecated alias modules (`alcyon.Polyhedra`,
