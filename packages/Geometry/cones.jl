@@ -290,6 +290,18 @@ PolyhedralCone{T}(rays::AbstractVector, apex::AbstractPoint, args...) where {T} 
 # `primitive_integer_vector` of alcyon.Arithmetic (numbers.jl; here as `_primitive_integer`
 # until the concept-placement pass), imported by Geometry.jl
 
+# from packages/Geometry/cones.jl (hrepresentation) and minkowski_decomposition.jl
+# (_integral_facet_system), where the same row scaling was inlined twice; concept-placement
+# pass (2026), original author Zafeirakis Zafeirakopoulos (consolidation steps 1 and 3)
+# The inequality a x (≤ or ≥) β scaled so that its row is a primitive integer vector:
+# (primitive_integer_vector(a), β scaled along), exact. A zero row keeps β (as Rational{BigInt}).
+function _primitive_inequality(a::AbstractVector, β)
+    aq = _exact.(a)
+    r = primitive_integer_vector(aq)
+    k = findfirst(!iszero, aq)
+    return (r, k === nothing ? _exact(β) : _exact(β) * r[k] / aq[k])
+end
+
 # ---------------------------------------------------------------------------------------------
 # H-representation (from alcyon's Cone(A, b; e), Zafeirakis Zafeirakopoulos)
 
@@ -336,8 +348,7 @@ function hrepresentation(cone::PolyhedralCone{T}) where {T}
         Aq = isempty(rows) ? zeros(Rational{BigInt}, 0, ambient_dimension(cone)) :
              _exact_matrix(_rows(rows, ambient_dimension(cone), eltype(P)))
         # primitive integer rows, b scaled along
-        scaled = [(r = Aq[i, :]; s = primitive_integer_vector(r); k = findfirst(!iszero, r);
-                   (s, k === nothing ? _exact(rhs[i]) : _exact(rhs[i]) * s[k] / r[k])) for i in 1:size(Aq, 1)]
+        scaled = [_primitive_inequality(Aq[i, :], rhs[i]) for i in 1:size(Aq, 1)]
         cone.A = isempty(scaled) ? zeros(T, 0, ambient_dimension(cone)) : Matrix{T}(_rows([x[1] for x in scaled], ambient_dimension(cone), BigInt))
         cone.b = T[x[2] for x in scaled]
         cone.e = fill(true, length(scaled))

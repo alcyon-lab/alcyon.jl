@@ -309,6 +309,19 @@ end
 """    nfacets(P)  the number of facets"""
 nfacets(P::HVPolyhedron) = size(inequalities(P)[1], 1)
 
+# from packages/Geometry/minkowski_decomposition.jl (_integral_facet_system, its polyhedral
+# part; concept-placement pass, 2026), original author Zafeirakis Zafeirakopoulos
+# (consolidation step 3)
+# The integral facet system (A, b) of P: its facets a x ≤ β with each row a scaled to a
+# primitive integer vector and β along (`_primitive_inequality`, cones.jl); A is a
+# Matrix{BigInt}, b a Vector{Rational{BigInt}}. For any polyhedron (no boundedness or
+# dimension check; see `_type_cone_input` in minkowski_decomposition.jl for the algorithms).
+function _integral_facet_system(P::HVPolyhedron)
+    fs = [_primitive_inequality(a, β) for (a, β) in facets(P)]
+    A = _rows([f[1] for f in fs], ambient_dimension(P), BigInt)
+    return A, Rational{BigInt}[f[2] for f in fs]
+end
+
 # ---------------------------------------------------------------------------------------------
 # containment, intersection, equality
 

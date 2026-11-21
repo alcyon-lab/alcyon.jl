@@ -407,35 +407,28 @@ function VisualizeDecomposition end
 # alcyon's Polytope and Polyhedra.jl polyhedra (consolidation step 3)
 # =============================================================================================
 
-# the integral facet system (A, b) of a full-dimensional polytope: rows primitive integer
-function _integral_facet_system(P::HVPolyhedron)
-    isbounded(P) || throw(ArgumentError("the Minkowski decomposition needs a polytope"))
+# The input (A, b) of the type-cone algorithms (CalculateSummands, ChamberComplex) for a
+# full-dimensional polytope P: its integral facet system (`_integral_facet_system`,
+# polyhedra.jl; until the concept-placement pass this function computed it itself, as
+# `_integral_facet_system`), narrowed to Matrix{Int} and Vector{Int} or Vector{Rational{Int}}.
+# `what` names the algorithm in the error messages.
+function _type_cone_input(P::HVPolyhedron, what::AbstractString = "the Minkowski decomposition")
+    isbounded(P) || throw(ArgumentError("$(what) needs a polytope"))
     dim(P) == ambient_dimension(P) || throw(ArgumentError(
-        "the Minkowski decomposition needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
-    fs = facets(P)
-    rows = Vector{BigInt}[]
-    rhs = Rational{BigInt}[]
-    for (a, β) in fs
-        aq = _exact.(a)
-        r = primitive_integer_vector(aq)
-        k = findfirst(!iszero, aq)
-        push!(rows, r)
-        push!(rhs, _exact(β) * r[k] / aq[k])
-    end
-    A = Matrix{Int}(_rows(rows, ambient_dimension(P), BigInt))
+        "$(what) needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
+    A, rhs = _integral_facet_system(P)
     b = all(isinteger, rhs) ? Vector{Int}(rhs) : Vector{Rational{Int}}(rhs)
-    return A, b
+    return Matrix{Int}(A), b
 end
 
-function _integral_facet_system(p::Polyhedra.Polyhedron)
-    return _integral_facet_system(Polytope(p))
-end
+_type_cone_input(p::Polyhedra.Polyhedron, what::AbstractString = "the Minkowski decomposition") =
+    _type_cone_input(Polytope(p), what)
 
 CalculateSummands(p::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false) =
-    CalculateSummands(_integral_facet_system(p)..., lib; ignoreScaling=ignoreScaling)
+    CalculateSummands(_type_cone_input(p)..., lib; ignoreScaling=ignoreScaling)
 
 function CalculateSummands(P::Polytope; lib::Polyhedra.Library=library(P), ignoreScaling::Bool=false)
-    summands = CalculateSummands(_integral_facet_system(P)..., lib; ignoreScaling=ignoreScaling)
+    summands = CalculateSummands(_type_cone_input(P)..., lib; ignoreScaling=ignoreScaling)
     return [Polytope(s) for s in summands]
 end
 

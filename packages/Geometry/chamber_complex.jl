@@ -175,7 +175,7 @@ are dropped at the end. Each chamber is returned as an alcyon Polyhedron (a cone
 algorithm, whose completeness was not checked independently.)
 """
 function chamber_complex(P::Polytope; lib::Polyhedra.Library=library(P))
-    A, b = _integral_facet_system(P)
+    A, b = _type_cone_input(P, "the chamber complex")   # minkowski_decomposition.jl
     return chamber_complex(A, b; lib)
 end
 chamber_complex(A::AbstractMatrix, b::AbstractVector; lib::Polyhedra.Library=DefaultLib) =
