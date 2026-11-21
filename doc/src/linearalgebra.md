@@ -4,71 +4,33 @@
 CurrentModule = alcyon.LinearAlgebra
 ```
 
-`alcyon.LinearAlgebra` (`packages/LinearAlgebra/`) holds linear systems and Polyhedral Omega,
-the algorithm that solves linear Diophantine systems by computing the generating function of
-their non-negative integer solutions, together with the Symbolics.jl variant `POGASymbolic` and
-the vendored `SmithNormalForm`.
+`alcyon.LinearAlgebra` (`packages/LinearAlgebra/`) holds matrices, linear systems and the
+vendored `SmithNormalForm`. Polyhedral Omega, the algorithm that solves linear Diophantine
+systems `LinearSystem{ZZ,NN}` by computing the generating function of their non-negative
+integer solutions, was here until the concept-placement pass (2026); it is in
+[`alcyon.Combinatorics`](combinatorics.md#Polyhedral-Omega) (the generating function of the
+lattice points of a polyhedron), and its steps on cones (`MacmahonLifting`, the elimination)
+in [`alcyon.Geometry`](geometry.md). `solve(::LinearSystem{ZZ,NN})` is a method that
+`alcyon.Combinatorics` adds to [`solve`](@ref). The old paths
+`alcyon.LinearAlgebra.PolyhedralOmega`, `polyhedral_omega`, `MacmahonLifting`, `POGA` and
+`POGASymbolic` are deprecated bindings (see [Deprecated aliases](deprecated.md)). Since
+LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
 
 | File / folder | Contents |
 |---|---|
-| `linear_system.jl` | [`LinearSystem`](@ref)`{C,S}(A, b, e)`: `A x ≥ b` (row `i` an equation when `e[i]`), coefficients in `C`, solutions in `S`; [`solve`](@ref) of a `LinearSystem{ZZ,NN}` runs Polyhedral Omega, `solve(::LinearSystem{AbstractField,AbstractField})` is a stub |
+| `linear_system.jl` | [`LinearSystem`](@ref)`{C,S}(A, b, e)`: `A x ≥ b` (row `i` an equation when `e[i]`), coefficients in `C`, solutions in `S`; [`solve`](@ref): `solve(::LinearSystem{AbstractField,AbstractField})` is a stub, `solve(::LinearSystem{ZZ,NN})` runs Polyhedral Omega (defined in `alcyon.Combinatorics`) |
 | `matrix.jl` | placeholder types [`AbstractAlcyonMatrix`](@ref), [`AbstractAlcyonVector`](@ref), [`AlcyonMatrix`](@ref), [`AlcyonVector`](@ref), [`AbstractSparseMatrix`](@ref) (formerly `AbstractMatrix`, `Matrix`, ..., which shadowed Base's) |
 | `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases) |
-| `polyhedral_omega.jl` | Polyhedral Omega: [`MacmahonLifting`](@ref), [`PolyhedralOmega`](@ref), [`polyhedral_omega`](@ref) (the generating function as a `RationalGeneratingFunction`), and the deprecated alias module `alcyon.LinearAlgebra.POGA` |
-| `POGASymbolic/` | [`alcyon.LinearAlgebra.POGASymbolic`](@ref): Polyhedral Omega with Symbolics.jl output, kept side by side; its [`POGASymbolic.CallableRationalFunction`](@ref) wraps a `RationalGeneratingFunction` (step 4) |
-| `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art, MIT License; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Included by `src/alcyon.jl` before `alcyon.Geometry` (so also reachable as `alcyon.SmithNormalForm`); moved here from `packages/SmithNormalForm/` in consolidation step 5 |
-| `scripts/polyhedral_omega_example.jl` | POGA's example script (written for the standalone POGA package) |
-| `scripts/README-po-expr.md` | İsmail Tapan's run notes for the po-expr prototype (the PO branch's `PolyhedralOmega.jl`, `types.jl`, now in the history); was the root `README-ismail.md` |
-| `test/` | tests (`runtests.jl`, `polyhedral_omega.jl`, `prototype_cases.jl`) |
-| `LICENSE.POGA` | POGA's MIT License |
-
-## Polyhedral Omega
-
-Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) computes the generating function
-``\sum_{x} x_1^{x_1} \cdots x_n^{x_n}`` of the non-negative integer solutions of a linear
-Diophantine system ``A x \ge b`` (equations as pairs of inequalities) as a signed sum of the
-generating functions of simplicial cones: MacMahon lifting → elimination of coordinates (a
-signed `CombinationOfCones`) → enumeration of the fundamental parallelepipeds → the rational
-generating function. The implementation is İsmail Tapan's POGA
-[DBLP:journals/cca/AyyildizDTZ24](@cite), on the cones of [`alcyon.Geometry`](geometry.md).
+| `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art, MIT License; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
+| `test/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`) |
 
 ```julia
 using alcyon
 L, Al = alcyon.LinearAlgebra, alcyon.Algebra
-# x1 + x2 = 2, x ≥ 0 as a linear Diophantine system: (cones, fpps, generating function)
+# x1 + x2 = 2, x ≥ 0 as a linear Diophantine system: (cones, fpps, generating function),
+# by Polyhedral Omega (alcyon.Combinatorics)
 cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
-# the solutions of x1 + x2 = 3, x ≥ 0 (an equation is two inequalities A x ≥ b)
-cones, fpps, r = alcyon.LinearAlgebra.PolyhedralOmega([1 1; -1 -1], [3, -3])
-r   # x1^3 + x1^2*x2 + x1*x2^2 + x2^3 (an AbstractAlgebra fraction)
-# with an objective f: one generating function per value of the symbolic apex entry
-cones, fpps, rs = alcyon.LinearAlgebra.PolyhedralOmega(A, b, f, [0, 1, 2])
-# the generating function as an alcyon.Algebra.RationalGeneratingFunction (consolidation step 4)
-gf = alcyon.LinearAlgebra.polyhedral_omega([1 1; -1 -1], [3, -3])
-alcyon.Algebra.count_lattice_points(gf)   # 4 solutions
 ```
-
-The algorithm uses the cones of `alcyon.Geometry` (`packages/Geometry/cones.jl`):
-`MacmahonLifting` → `EliminateCoordinates` (a signed `CombinationOfCones`) →
-`EnumerateFundamentalParallelepiped` → `generating_function` (a `RationalGeneratingFunction`;
-the signed sum over the cones is the result, converted to POGA's fraction or string by
-`PolyhedralOmega`); symbolic apex entries are `alcyon.Symbolic.Value`s, evaluated with
-`substitute_cone`.
-
-The five test cases of the Polyhedral Omega prototype whose cones differ from the prototype's
-expected ones (cases 11, 12, 14, 18, 21, `@test_broken`) were checked in consolidation step 4:
-the signed generating functions of the cones are the same rational function as those of the
-expected cones (for some signs, which the cases do not record), so they are equivalent
-decompositions (tested at the end of `test/polyhedral_omega.jl`).
-
-## POGASymbolic
-
-`alcyon.LinearAlgebra.POGASymbolic` (`POGASymbolic/`) is POGA's `symbolic.jl` branch: the same
-algorithm with Symbolics.jl variables, returning a `CallableRationalFunction` that can be
-evaluated at values of its variables. Since consolidation step 1 it uses the shared cones; since
-step 4 its rational function wraps an exact `RationalGeneratingFunction`. Its original README
-only described how to run the standalone package (`julia --project example.jl`,
-`julia --project test/runtests.jl`; the registry `https://github.com/wildart/BoffinStuff.git`
-was needed for SmithNormalForm.jl, which is vendored here).
 
 ## Smith normal form
 
@@ -101,28 +63,20 @@ F.S * SNF.diagm(F) * F.T == M
   into `symbolic_matrix.jl` in step 1.
 - Consolidation step 2 (2026): the shadowing placeholder types renamed, `LinearSystem`
   constructible, `solve(::LinearSystem{ZZ,NN})` through Polyhedral Omega.
-- **İsmail Tapan**: POGA, https://github.com/ismltpn/POGA (MIT License, `LICENSE.POGA`),
-  `master` branch up to 2024-03-02, and its `symbolic.jl` branch (`POGASymbolic/`).
-- POGA is the finished version of the Polyhedral Omega prototype by **Zafeirakis
-  Zafeirakopoulos** (2023-05; Expr support by İsmail Tapan, 2023-10), kept in the git history;
-  its test cases are in `test/prototype_cases.jl`.
-- Consolidation step 4 (2026): the generating functions are `RationalGeneratingFunction`s
-  (`polyhedral_omega`; `CallableRationalFunction` of POGASymbolic wraps one).
-- Reorganized in consolidation step 1 (2026): the cone code moved to alcyon.Geometry, `Value`
-  to alcyon.Symbolic; Polyhedral Omega became a file of alcyon.LinearAlgebra
-  (previously the module `alcyon.LinearAlgebra.POGA`, folder `PolyhedralOmega/`).
+- Polyhedral Omega (İsmail Tapan's POGA and POGASymbolic; the prototype by Zafeirakis
+  Zafeirakopoulos) was a file of this module from consolidation step 1 to the
+  concept-placement pass; see [Combinatorics](combinatorics.md#Polyhedral-Omega) for its
+  credits.
 - **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`, MIT License), vendored.
-- **İsmail Tapan**: `scripts/README-po-expr.md` (po-expr, 2023).
 
 ## API
 
 ```@docs
 Main.alcyon.LinearAlgebra
-Main.alcyon.LinearAlgebra.POGASymbolic
 Main.alcyon.LinearAlgebra.SmithNormalForm
 ```
 
 ```@autodocs
-Modules = [Main.alcyon.LinearAlgebra, Main.alcyon.LinearAlgebra.POGASymbolic, Main.alcyon.LinearAlgebra.SmithNormalForm]
+Modules = [Main.alcyon.LinearAlgebra, Main.alcyon.LinearAlgebra.SmithNormalForm]
 Filter = t -> !(t isa Module)
 ```

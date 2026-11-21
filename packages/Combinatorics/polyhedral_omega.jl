@@ -12,8 +12,11 @@
 #    src/POGA.jl (PolyhedralOmega; this file is that one, moved with git mv). POGA is the
 #    finished version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (2023-05;
 #    Expr support by İsmail Tapan 2023-10).
-#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch), src/POGA.jl: the same algorithm
-#    with Symbolics.jl output (`output = :symbolics`).
+#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch), src/POGA.jl (in alcyon:
+#    packages/LinearAlgebra/POGASymbolic/POGASymbolic.jl): the same algorithm with Symbolics.jl
+#    output, merged here in the concept-placement pass as `output = :symbolics` (its
+#    CallableRationalFunction is in alcyon.Algebra, its Num substitution in alcyon.Geometry;
+#    alcyon.LinearAlgebra.POGASymbolic is a deprecated alias module, compat.jl).
 #  - Consolidation step 1 (2026): the cone code (PolyhedralCone, CombinationOfCones,
 #    EliminateCoordinates, EnumerateFundamentalParallelepiped, ComputeRationalFunction,
 #    substitute_cone) moved to alcyon.Geometry (packages/Geometry/cones.jl) and the symbolic
@@ -35,7 +38,8 @@
 using ..Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,
     substitute_cone, cone_generating_functions, _signed_sum, _signed_sum_string
 using ..Symbolic: Value
-using ..Algebra: RationalGeneratingFunction, to_fraction
+using ..Algebra: RationalGeneratingFunction, to_fraction, to_expression, CallableRationalFunction
+import Symbolics             # the variables of `output = :symbolics` (POGASymbolic)
 import ..LinearAlgebra: solve
 using ..LinearAlgebra: LinearSystem
 using ..Algebra: ZZ, NN
@@ -43,46 +47,79 @@ using ..Citation: cite       # the papers implemented here, cited inside the fun
 
 export PolyhedralOmega, polyhedral_omega
 
+# the output form of PolyhedralOmega (concept-placement pass: one keyword `output` for the
+# outputs of POGA (fraction, string), of consolidation step 4 (generating function) and of
+# POGASymbolic (Symbolics.jl); `rf_as_string` and `as_generating_function` are POGA's keywords,
+# kept)
+const _PO_OUTPUTS = (:fraction, :string, :generating_function, :symbolics)
+function _po_output(output::Symbol, rf_as_string::Bool, as_generating_function::Bool)
+    rf_as_string && return :string
+    as_generating_function && return :generating_function
+    output in _PO_OUTPUTS || throw(ArgumentError("output must be one of $(_PO_OUTPUTS), not :$output"))
+    return output
+end
+
+# the Symbolics.jl variables x[1:n] of POGASymbolic's outputs
+_symbolics_variables(n::Integer) = collect(first(Symbolics.@variables x[1:n]))
+
 """
-    PolyhedralOmega(A, b; rf_as_string = false) -> (cones, fpps, r)
+    PolyhedralOmega(A, b; output = :fraction) -> (cones, fpps, r)
 
 Polyhedral Omega for `A x ≥ b, x ≥ 0` (an equation is given as two inequalities). Returns the
-combination of cones, their fundamental parallelepipeds and the rational generating function
-`r` in `x1, …, x_(n+m)` (an AbstractAlgebra fraction, or a String with `rf_as_string`); the
-first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s.
-From POGA (İsmail Tapan), src/POGA.jl. References: the Polyhedral Omega algorithm
-[DBLP:journals/corr/BreuerZ15](@cite) and its Julia package POGA
-[DBLP:journals/cca/AyyildizDTZ24](@cite).
+combination of cones (`EliminateCoordinates` of `MacmahonLifting(A, b)`), their fundamental
+parallelepipeds and the rational generating function `r` in `x1, …, x_(n+m)` of the solutions;
+the first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s. `output`:
+* `:fraction`: an AbstractAlgebra fraction over QQ (POGA);
+* `:string`: POGA's string (also `rf_as_string = true`, POGA's keyword);
+* `:generating_function`: the exact `alcyon.Algebra.RationalGeneratingFunction` (as
+  [`polyhedral_omega`](@ref));
+* `:symbolics`: an `alcyon.Algebra.CallableRationalFunction` in Symbolics.jl variables
+  `x[1:n+m]` (POGASymbolic's output, a conversion of the generating function).
+From POGA (İsmail Tapan), src/POGA.jl, and POGASymbolic (merged in the concept-placement pass).
+References: the Polyhedral Omega algorithm [DBLP:journals/corr/BreuerZ15](@cite) and its Julia
+package POGA [DBLP:journals/cca/AyyildizDTZ24](@cite).
 """
-function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; rf_as_string::Bool=false) where {T<:Value}
+function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; output::Symbol = :fraction,
+                         rf_as_string::Bool = false, as_generating_function::Bool = false) where {T<:Value}
     cite("DBLP:journals/corr/BreuerZ15")   # the algorithm
     cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
+    output = _po_output(output, rf_as_string, as_generating_function)
     macmahon_cone = MacmahonLifting(A, b)
     list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1))
     # the fundamental parallelepipeds and generating functions of the cones (Geometry); the
     # cones are made numeric (PolyhedralCone{Number}) and the fpps keyed by them, as in POGA
     items = cone_generating_functions(list_of_cones)
     fpps = Dict{Any,Any}(it.cone => it.fpp for it in items)
-    rf_as_string && return list_of_cones, fpps, _signed_sum_string(items)
+    output === :string && return list_of_cones, fpps, _signed_sum_string(items)
     # = Σ count * ComputeRationalFunction(cone, fpp) (POGA); consolidation step 4: a
     # RationalGeneratingFunction in the ambient space of the cones after the elimination, R^n
-    return list_of_cones, fpps, to_fraction(_signed_sum(items, size(A, 2)))
+    gf = _signed_sum(items, size(A, 2))
+    r = output === :fraction ? to_fraction(gf) :
+        output === :generating_function ? gf :
+        CallableRationalFunction(gf, _symbolics_variables(length(macmahon_cone.apex)))   # POGASymbolic
+    return list_of_cones, fpps, r
 end
 
 """
-    PolyhedralOmega(A, b, f, values; rf_as_string = false) -> (cones, fpps, rs)
+    PolyhedralOmega(A, b, f, values; output = :fraction) -> (cones, fpps, rs)
 
 Polyhedral Omega with the objective `f`: the lifted cone gets a symbolic apex entry `α` that
 is eliminated symbolically once; then for each `α` in `values` the cones are evaluated
-(`substitute_cone`) and their generating function computed. From POGA (İsmail Tapan).
-With `as_generating_function = true` the generating functions are
-`RationalGeneratingFunction`s (consolidation step 4).
+(`substitute_cone`) and their generating function computed (in `n + 1` variables, the last
+one marking `f·x + α`). `output` as for `PolyhedralOmega(A, b)`, except that `:symbolics`
+gives POGASymbolic's Symbolics.jl expressions (`to_expression` in `x[1:n+1+m]`); POGA's
+keywords `rf_as_string` and `as_generating_function` (consolidation step 4) are kept. From
+POGA (İsmail Tapan) and POGASymbolic (merged in the concept-placement pass).
 """
-function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number}; rf_as_string::Bool=false,
-                         as_generating_function::Bool=false) where {T<:Value}
+function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number};
+                         output::Symbol = :fraction, rf_as_string::Bool = false,
+                         as_generating_function::Bool = false) where {T<:Value}
+    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")
+    output = _po_output(output, rf_as_string, as_generating_function)
     α = Symbol("α")
     macmahon_cone = MacmahonLifting(A, b, f, symbol=α)
     list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1))
+    x = output === :symbolics ? _symbolics_variables(length(macmahon_cone.apex)) : nothing
     ret = []
     fpps = []
     for val in values
@@ -90,11 +127,12 @@ function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}
         items = cone_generating_functions([substitute_cone(cone, Dict(α => val)) => count
                                            for (cone, count) in list_of_cones.cones])
         push!(fpps, Dict{Any,Any}(it.cone => it.fpp for it in items))
-        if rf_as_string
+        if output === :string
             push!(ret, _signed_sum_string(items))
         else
             gf = _signed_sum(items, size(A, 2) + 1)
-            push!(ret, as_generating_function ? gf : to_fraction(gf))
+            push!(ret, output === :fraction ? to_fraction(gf) :
+                       output === :generating_function ? gf : to_expression(gf, x))
         end
     end
     return list_of_cones, fpps, ret
@@ -122,7 +160,7 @@ function polyhedral_omega(A::Base.Matrix, b::Base.Vector)
 end
 polyhedral_omega(A::Base.Matrix, b::Base.Vector, f::Base.Vector, values::Base.Vector{<:Number}) =
     PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f), values;
-                    as_generating_function = true)[3]
+                    output = :generating_function)[3]
 
 # consolidation step 1: numeric input is converted to Values (the elimination needs entries
 # that can become rational)

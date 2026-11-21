@@ -6,7 +6,7 @@ CurrentModule = alcyon.Symbolic
 
 `alcyon.Symbolic` (`packages/Symbolic/`) holds the symbolic expressions of alcyon. The old
 module name `alcyon.Symbolics` is an alias. (This is not the Symbolics.jl package, which
-`alcyon.LinearAlgebra.POGASymbolic` uses.)
+Polyhedral Omega's `output = :symbolics` and `alcyon.Algebra.CallableRationalFunction` use.)
 
 | File | Contents |
 |---|---|

@@ -27,7 +27,7 @@ submodule of `alcyon` (not a standalone package); the module path follows the fo
 | [`alcyon.Algebra.Polynomials`](polynomials.md) | alcyon's polynomial types (dense univariate, sparse multivariate; Nemo / AbstractAlgebra backend), resultants and subresultants, sparse interpolation |
 | [`alcyon.Algebra.Polynomials.RootIsolation`](rootisolation.md) | real root isolation (Descartes, Sturm, Vincent) and real solving of bivariate systems (SLV, Milne) |
 | [`alcyon.Arithmetic`](arithmetic.md) | real algebraic numbers, continued fractions, exact intervals |
-| [`alcyon.LinearAlgebra`](linearalgebra.md) | linear systems, Polyhedral Omega (`PolyhedralOmega`, `POGASymbolic`), the vendored `SmithNormalForm` |
+| [`alcyon.LinearAlgebra`](linearalgebra.md) | matrices, linear systems, the vendored `SmithNormalForm` |
 | [`alcyon.Geometry`](geometry.md) | points, vertices, polyhedral cones, polyhedra and polytopes (Polyhedra.jl backend), fans, Minkowski decompositions and chamber complexes |
 | [`alcyon.Geometry.Curves`](curves.md) | parametric curves and their topology (PTOPO); implicit curves |
 | [`alcyon.Combinatorics`](combinatorics.md) | lattice points and generating functions of polyhedra, LattE formats |

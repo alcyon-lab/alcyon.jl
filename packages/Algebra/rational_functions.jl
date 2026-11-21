@@ -14,7 +14,8 @@
 #    now in packages/Geometry/cones.jl as compatibility wrappers of `generating_function`
 #    (see `to_fraction`, `poga_string`).
 #  - POGASymbolic (İsmail Tapan): ComputeRationalFunction in given (Symbolics.jl) variables and
-#    CallableRationalFunction (packages/LinearAlgebra/POGASymbolic); see `to_expression`.
+#    CallableRationalFunction (packages/LinearAlgebra/POGASymbolic; since the concept-placement
+#    pass in this file); see `to_expression`.
 #  - GFPolyhedraArithmetic (Betsani and Zafeirakis Zafeirakopoulos): the LattE `.rat` parsers
 #    RatTerm/RatFunction (Benchmarks/RatParser.jl: coefficient 1; Code/becnhmarks/methods/BoT.jl
 #    and BoTNemo.jl: signed coefficients), their exact `evaluate`, and their printing
@@ -26,7 +27,7 @@
 import AbstractAlgebra: nvars
 
 export RationalGeneratingFunction, RationalTerm, nvars, nterms, count_lattice_points,
-    to_fraction, to_expression, latte_string, poga_string, has_pole
+    to_fraction, to_expression, latte_string, poga_string, has_pole, CallableRationalFunction
 
 # =============================================================================================
 # Types
@@ -452,6 +453,55 @@ function to_expression(f::RationalGeneratingFunction, X)
         res += num / den
     end
     return res
+end
+
+# --- a callable expression in Symbolics.jl variables -----------------------------------------
+# from packages/LinearAlgebra/POGASymbolic/CallableRationalFunction.jl (concept-placement pass,
+# 2026: it is a rational-function type; POGASymbolic was merged into the one Polyhedral Omega,
+# whose `output = :symbolics` returns it), original author İsmail Tapan, POGASymbolic
+# (POGA's `symbolic.jl` branch), src/CallableRationalFunction.jl. Consolidation step 4: a thin
+# wrapper of a RationalGeneratingFunction: CallableRationalFunction(gf, x) is its Symbolics
+# expression (`to_expression`) in the variables x; `gf` keeps the exact generating function
+# (or `nothing` when the wrapper was built from an expression).
+
+"""
+    CallableRationalFunction(gf::RationalGeneratingFunction, variables)
+    CallableRationalFunction(expr::Num, variables)
+
+A Symbolics.jl rational function `expr` in `variables` that can be called with values,
+`p(x1, x2, ...)` (İsmail Tapan, POGASymbolic). Built from an exact
+[`RationalGeneratingFunction`](@ref) it is the conversion `to_expression(gf, variables)` and
+keeps `gf` (`RationalGeneratingFunction(p)` returns it). Polyhedral Omega returns one with
+`output = :symbolics` (`alcyon.Combinatorics.PolyhedralOmega`).
+"""
+struct CallableRationalFunction
+    expr::Symbolics.Num
+    variables::Vector
+    gf::Union{Nothing,RationalGeneratingFunction}
+end
+CallableRationalFunction(expr, variables) = CallableRationalFunction(expr, collect(variables), nothing)
+CallableRationalFunction(gf::RationalGeneratingFunction, variables) =
+    CallableRationalFunction(Symbolics.Num(to_expression(gf, variables)), collect(variables), gf)
+
+"""
+    RationalGeneratingFunction(p::CallableRationalFunction)
+
+The exact generating function a CallableRationalFunction was built from (consolidation
+step 4).
+"""
+function RationalGeneratingFunction(p::CallableRationalFunction)
+    p.gf === nothing && throw(ArgumentError("this CallableRationalFunction was built from an expression"))
+    return p.gf
+end
+
+function (p::CallableRationalFunction)(x...)
+    vars = Dict()
+    for (i, var) in enumerate(p.variables)
+        if i <= length(x)
+            vars[var] = x[i]
+        end
+    end
+    return Symbolics.substitute(p.expr, vars)
 end
 
 # --- strings --------------------------------------------------------------------------------

@@ -43,7 +43,6 @@ end
             ("LinearAlgebra (matrices, linear systems)", "LinearAlgebra"),
             ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),
             ("Combinatorics (generating functions, LattE, Polyhedral Omega, GFPolyhedraArithmetic)", "Combinatorics"),
-            ("Combinatorics.POGASymbolic", "Combinatorics/POGASymbolic"),
             ("Visualization (drawing data, SVG, curves, polytopes, cones, fans, decompositions)", "Visualization"),
             ("Optimization (skeleton)", "Optimization"),
             ("ComputationGraphs (computation graph editor)", "ComputationGraphs"),

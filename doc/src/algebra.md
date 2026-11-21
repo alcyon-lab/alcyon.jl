@@ -70,18 +70,20 @@ Brion/Barvinok) and of LattE's `.rat` files. Design:
   `count_lattice_points(f)` = the value at `1`;
 - conversions: `to_fraction` (AbstractAlgebra fraction over QQ, POGA's `ComputeRationalFunction`
   output), `to_expression(f, X)` (in given variables, e.g. Symbolics, POGASymbolic's output),
+  [`CallableRationalFunction`](@ref)`(f, X)` (that expression, callable with values; moved here
+  from POGASymbolic in the concept-placement pass),
   `latte_string` (LattE syntax, read back by `alcyon.Combinatorics.read_latte_rat`),
   `poga_string` (POGA's `ComputeRationalFunctionStr`), `show`; from a `MultivariatePolynomial`
   or a Dict of monomials.
 
 It replaces POGA's `ComputeRationalFunction` outputs (now compatibility wrappers in
 `packages/Geometry/cones.jl`; `generating_function(cone)` returns the new type), POGASymbolic's
-`CallableRationalFunction` (now a thin wrapper) and GFPolyhedraArithmetic's
+`CallableRationalFunction` (now a thin wrapper, defined here) and GFPolyhedraArithmetic's
 `RatTerm`/`RatFunction` (the LattE parsers, now `alcyon.Combinatorics.read_latte_rat`).
 
 ```julia
 using alcyon
-gf = alcyon.LinearAlgebra.polyhedral_omega([1 1; -1 -1], [3, -3])   # x1 + x2 = 3, x ≥ 0
+gf = alcyon.Combinatorics.polyhedral_omega([1 1; -1 -1], [3, -3])   # x1 + x2 = 3, x ≥ 0
 alcyon.Algebra.count_lattice_points(gf)                             # 4
 alcyon.Algebra.to_fraction(gf)                                       # an AbstractAlgebra fraction
 ```
@@ -97,6 +99,8 @@ alcyon.Algebra.to_fraction(gf)                                       # an Abstra
 - Consolidation step 4 (2026): `rational_functions.jl`, unifying the rational-function outputs of
   POGA and POGASymbolic (**İsmail Tapan**) and the `.rat` representation and printing of
   GFPolyhedraArithmetic (**Betsani**, **Zafeirakis Zafeirakopoulos**).
+- **İsmail Tapan**: `CallableRationalFunction` (POGASymbolic, `src/CallableRationalFunction.jl`),
+  in `rational_functions.jl` since the concept-placement pass (2026).
 - For the polynomial code see [Polynomials](polynomials.md).
 
 ## API

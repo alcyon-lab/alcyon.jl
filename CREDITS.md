@@ -54,7 +54,8 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   support, `README-ismail.md`), on top of the `PO` branch above.
 - **Where:** `packages/Geometry/src/` (now the topic files of `packages/Geometry/`), and
   `README-ismail.md`, which is `packages/LinearAlgebra/scripts/README-po-expr.md` since
-  consolidation step 5. The PO prototype files `packages/LinearAlgebra/PolyhedralOmega.jl` and
+  consolidation step 5 and `packages/Combinatorics/scripts/README-po-expr.md` since the
+  concept-placement pass. The PO prototype files `packages/LinearAlgebra/PolyhedralOmega.jl` and
   `packages/LinearAlgebra/types.jl` were removed from the tree (they are kept in the history);
   see the POGA section below.
 - `packages/LinearAlgebra/SmithNormalForm/` (`alcyon.LinearAlgebra.SmithNormalForm`; was
@@ -62,7 +63,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   **SmithNormalForm.jl** by Art (https://github.com/wildart/SmithNormalForm.jl), © 2017, MIT
   License (its `LICENSE.md` is kept there; its README is in the documentation, `doc/src/linearalgebra.md`).
 
-### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/`
+### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `packages/Combinatorics/polyhedral_omega.jl`)
 
 - **Author:** İsmail Tapan
 - **Upstream:** https://github.com/ismltpn/POGA, MIT License
@@ -73,7 +74,16 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   kept in the history (`git log -- packages/LinearAlgebra/PolyhedralOmega.jl`); its test cases are
   in `packages/LinearAlgebra/PolyhedralOmega/test/prototype_cases.jl`.
 - `packages/LinearAlgebra/POGASymbolic/` (`alcyon.LinearAlgebra.POGASymbolic`): `symbolic.jl` branch (a Symbolics.jl variant). The two
-  diverge, so they are kept side by side.
+  diverged, so they were kept side by side at the merge.
+- Where they are now (concept-placement pass, 2026): the algorithm (both variants, one
+  implementation: POGASymbolic is `output = :symbolics`) in
+  `packages/Combinatorics/polyhedral_omega.jl` (`alcyon.Combinatorics.PolyhedralOmega`), the
+  cone code and `MacmahonLifting` in `packages/Geometry/cones.jl`, `Value` in
+  `packages/Symbolic/`, POGASymbolic's `CallableRationalFunction` in
+  `packages/Algebra/rational_functions.jl`; `LICENSE.POGA` (also POGASymbolic's identical
+  `LICENSE`), the scripts and the tests (with the prototype's cases) in `packages/Combinatorics/`.
+  `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` are deprecated alias
+  modules (`packages/Combinatorics/compat.jl`).
 
 ### RootIsolation: `packages/Algebra/Polynomials/RootIsolation/`, `packages/Arithmetic/` and `data/rootisolation/`
 
@@ -128,7 +138,8 @@ each consolidated file lists the authors of its code in its header.
   POGA and POGASymbolic (İsmail Tapan) and alcyon's `Cone`/`Ray` (Zafeirakis
   Zafeirakopoulos). See `doc/src/geometry.md`.
 - `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
-  POGA's algorithm (İsmail Tapan). See `doc/src/linearalgebra.md`.
+  POGA's algorithm (İsmail Tapan); since the concept-placement pass
+  `packages/Combinatorics/polyhedral_omega.jl`. See `doc/src/combinatorics.md`.
 
 ### Reorganized (consolidation step 2, 2026)
 
@@ -209,6 +220,21 @@ no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl
 - Root-level leftovers: the PO-era draft `alcyon.jl` removed (history), `README-ismail.md`
   (**İsmail Tapan**) → `packages/LinearAlgebra/scripts/README-po-expr.md`, the CI files of
   POGASymbolic and the Project.toml of SmithNormalForm removed.
+
+### Reorganized (concept-placement pass, 2026)
+
+Functions and files moved to the concept they belong to (a placement audit); the authors are
+unchanged, every moved function carries a "from …, original author …" comment, and merge.md
+("Concept-placement pass") lists the moves.
+
+- Polyhedral Omega (**İsmail Tapan**'s POGA and POGASymbolic; **Zafeirakis Zafeirakopoulos**'s
+  prototype and `solve(::LinearSystem{ZZ,NN})`): `packages/Combinatorics/polyhedral_omega.jl`
+  (from `packages/LinearAlgebra/`), POGASymbolic merged into it; `MacmahonLifting` and the
+  `Num` substitution in `packages/Geometry/cones.jl`; `CallableRationalFunction` in
+  `packages/Algebra/rational_functions.jl`; tests, scripts and `LICENSE.POGA` in
+  `packages/Combinatorics/`.
+- `test/core/linearalgebra.jl` (**Zafeirakis Zafeirakopoulos**) →
+  `packages/LinearAlgebra/test/{matrices,linear_systems}.jl`.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 

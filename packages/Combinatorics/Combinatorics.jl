@@ -8,15 +8,19 @@
 #   polyhedral_omega.jl      Polyhedral Omega (POGA, İsmail Tapan; moved here from
 #                            alcyon.LinearAlgebra in the concept-placement pass, 2026), and the
 #                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra
-#   POGASymbolic/            Polyhedral Omega with Symbolics.jl output (merged next)
 #   compat.jl                deprecated alias modules: alcyon.Geometry.GFPolyhedraArithmetic,
-#                            alcyon.LinearAlgebra.POGA
+#                            alcyon.LinearAlgebra.POGA, alcyon.LinearAlgebra.POGASymbolic
+#                            (POGASymbolic, Polyhedral Omega with Symbolics.jl output, is merged
+#                            into PolyhedralOmega, `output = :symbolics`)
+#   LICENSE.POGA             POGA's and POGASymbolic's MIT license (İsmail Tapan; the two
+#                            LICENSE files were identical)
 #   benchmarks/, scripts/    standalone (not loaded); archive/: historical code, not loaded
 # Authors: Zafeirakis Zafeirakopoulos and Sena Erdoğan (the module skeleton, src/Combinatorics.jl
 # and src/Combinatorics/Complex.jl, which first appear in Sena Erdoğan's commit c74b82c, 2022;
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos
 # (GFPolyhedraArithmetic); İsmail Tapan (POGA: the generating functions of cones, in
-# alcyon.Geometry). See doc/src/combinatorics.md (the documentation).
+# alcyon.Geometry; POGA and POGASymbolic, Polyhedral Omega, polyhedral_omega.jl). See
+# doc/src/combinatorics.md (the documentation).
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (only
 # the alternative Minkowski decomposition in packages/Geometry/alternatives/ does, in its own
@@ -53,7 +57,6 @@ module Combinatorics
     include("lattice_points.jl")
     include("generating_functions.jl")
     include("polyhedral_omega.jl")
-    include("POGASymbolic/POGASymbolic.jl")   # module POGASymbolic
     include("compat.jl")      # module GFPolyhedraArithmetic (deprecated alias)
 
     println("Using package Combinatorics.")

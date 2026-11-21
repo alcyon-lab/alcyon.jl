@@ -94,3 +94,63 @@ module POGA
         EnumerateFundamentalParallelepiped,
         PolyhedralOmega
 end
+
+# alcyon.LinearAlgebra.POGASymbolic: deprecated alias module (concept-placement pass, 2026).
+# POGASymbolic (İsmail Tapan, POGA's `symbolic.jl` branch; packages/LinearAlgebra/POGASymbolic,
+# later packages/Combinatorics/POGASymbolic) was the same algorithm as Polyhedral Omega with
+# Symbolics.jl output; it is merged into PolyhedralOmega (`output = :symbolics`,
+# polyhedral_omega.jl), its CallableRationalFunction is in alcyon.Algebra and its Num
+# substitution in alcyon.Geometry (cones.jl). This module keeps its old API (its PolyhedralOmega
+# returns Symbolics.jl output by default); src/alcyon.jl binds it as
+# alcyon.LinearAlgebra.POGASymbolic.
+"""
+    alcyon.LinearAlgebra.POGASymbolic
+
+Deprecated alias module: POGASymbolic (İsmail Tapan), Polyhedral Omega with Symbolics.jl
+output, is `alcyon.Combinatorics.PolyhedralOmega(A, b; output = :symbolics)` since the
+concept-placement pass (2026). `POGASymbolic.PolyhedralOmega(A, b)` returns a
+`CallableRationalFunction` (`alcyon.Algebra`), with an objective the `to_expression`s; the
+cone names are re-exported from `alcyon.Geometry` (`Cone` is `PolyhedralCone`). Input entries
+are converted to `alcyon.Symbolic.Value` (Symbolics `Num` coefficients in `A`, `b` are not
+supported).
+"""
+module POGASymbolic
+    import Symbolics           # `POGASymbolic.Symbolics`, as when the module did `using Symbolics`
+    using ...Geometry: Ray, PolyhedralCone, CombinationOfCones, ComputeRationalFunction,
+        ComputeRationalFunctionStr, MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
+        EnumerateFundamentalParallelepiped, substitute_cone
+    using ...Algebra: CallableRationalFunction
+    import ..Combinatorics
+
+    "Deprecated name of `alcyon.Geometry.PolyhedralCone` (POGASymbolic's `Cone`)."
+    const Cone = PolyhedralCone   # deprecated name
+
+    """
+        POGASymbolic.PolyhedralOmega(A, b; rf_as_string = false) -> (cones, fpps, rf)
+        POGASymbolic.PolyhedralOmega(A, b, f, values; rf_as_string = false) -> (cones, fpps, rfs)
+
+    Deprecated: `alcyon.Combinatorics.PolyhedralOmega(...; output = :symbolics)` (or
+    `output = :string` with `rf_as_string`).
+    """
+    PolyhedralOmega(A::Matrix{<:Number}, b::Vector{<:Number}; rf_as_string::Bool = false) =
+        Combinatorics.PolyhedralOmega(A, b; output = rf_as_string ? :string : :symbolics)
+    PolyhedralOmega(A::Matrix{<:Number}, b::Vector{<:Number}, f::Vector{<:Number}, values::Vector{<:Number};
+                    rf_as_string::Bool = false) =
+        Combinatorics.PolyhedralOmega(A, b, f, values; output = rf_as_string ? :string : :symbolics)
+
+    export
+        # Types
+        Ray,
+        PolyhedralCone,
+        Cone,
+        CombinationOfCones,
+        CallableRationalFunction,
+        # Functions
+        ComputeRationalFunction,
+        ComputeRationalFunctionStr,
+        MacmahonLifting,
+        EliminateLastCoordinate,
+        EliminateCoordinates,
+        EnumerateFundamentalParallelepiped,
+        PolyhedralOmega
+end

@@ -264,4 +264,18 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
             @test G.EnumerateFundamentalParallelepiped(sc) == [[a + 1]]
         end
     end
+
+    # from POGASymbolic's scripts/snf_errors.jl (İsmail Tapan; concept-placement pass, 2026): a
+    # cone found by Polyhedral Omega for A = [7 1 1; 1 2 2; 1 1 2], b = [10, 10, 10] on which
+    # POGA's EnumerateFundamentalParallelepiped threw; it no longer does (the apex is not a
+    # lattice point: the openness TypeError fixed in consolidation step 1)
+    @testset "fundamental parallelepiped of a cone with a rational apex (snf_errors.jl)" begin
+        cone = PolyhedralCone{Number}([[2, 0, -1], [1, -13, 6], [1, 0, -7]], Number[10 // 13, 0, 60 // 13],
+                                      [false, true, true])
+        fpp = (try G.EnumerateFundamentalParallelepiped(cone) catch; nothing end)
+        @test fpp isa Vector
+        @test length(fpp) == 169            # |det| of the rays: the index of their lattice
+        @test length(unique(fpp)) == 169
+    end
 end
+

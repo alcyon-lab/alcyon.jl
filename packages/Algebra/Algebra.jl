@@ -3,7 +3,8 @@
 #   symbols.jl      the number symbols NN, ZZ, QQ, RR, CC; QQRat = Rational{BigInt}
 #   backends.jl     delegation of the structures to Nemo / AbstractAlgebra (`backend`)
 #   Polynomials/    alcyon.Algebra.Polynomials (with sparse interpolation, consolidation step 4)
-#   rational_functions.jl  RationalGeneratingFunction (consolidation step 4)
+#   rational_functions.jl  RationalGeneratingFunction (consolidation step 4),
+#                   CallableRationalFunction (POGASymbolic; concept-placement pass)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra.jl, moved here with git mv),
 # Sena Erdoğan (docstrings, 2022); consolidation step 2 (2026): the wrappers of backends.jl.
 # See doc/src/algebra.md and doc/src/polynomials.md (the documentation) for the credits of the polynomial code.
@@ -22,6 +23,8 @@ module Algebra
     # Nemo / AbstractAlgebra are imported, not `using`-ed: their names do not leak into alcyon
     import Nemo
     import AbstractAlgebra
+    # Symbolics.jl (a dependency of alcyon): CallableRationalFunction (rational_functions.jl)
+    import Symbolics
 
     include("structures.jl")
     include("symbols.jl")
