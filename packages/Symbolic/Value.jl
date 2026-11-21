@@ -8,8 +8,9 @@
 #  - Type piracy removed. POGA defined Base.+, -, *, /, // on Base's Expr and Symbol, plus
 #    Base.isinteger(::Union{Symbol,Expr}) and Base.transpose(::Union{Symbol,Expr}). These
 #    methods are gone. The arithmetic on the symbolic part of a Value is done by the internal
-#    helpers `_add`, `_sub`, `_mul`, ... below, which build `Expr`s without extending Base on
-#    Base types. Only methods with a `Value` argument extend Base.
+#    helpers `_add`, `_sub`, `_mul`, ... (in Expressions.jl since the concept-placement pass,
+#    2026: arithmetic on expressions), which build `Expr`s without extending Base on Base
+#    types. Only methods with a `Value` argument extend Base.
 #  - The helpers fold trivial cases (x + 0, x * 1, x * 0, 0 // x, number op number).
 #  - `+`, `-`, ... of two Values now take the union of the free symbols of both (POGA took
 #    `symbols(b)` of the Value `b`, which is always empty).
@@ -119,49 +120,6 @@ function Base.isless(a::Value, b::Any)
 end
 function Base.isless(a::Any, b::Value)
     return isless(a, _cmpval(b))
-end
-
-# ---------------------------------------------------------------------------------------------
-# Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
-# types (consolidation step 1; replaces POGA's Base.:+(::Expr, ::Number) etc.).
-const _Sym = Union{Number,Symbol,Expr}
-
-_iszero(x) = x isa Number && iszero(x)
-_isone(x) = x isa Number && isone(x)
-
-_neg(a::Number) = -a
-_neg(a::Union{Symbol,Expr}) = Expr(:call, :-, a)
-
-function _add(a::_Sym, b::_Sym)
-    a isa Number && b isa Number && return a + b
-    _iszero(a) && return b
-    _iszero(b) && return a
-    return Expr(:call, :+, a, b)
-end
-function _sub(a::_Sym, b::_Sym)
-    a isa Number && b isa Number && return a - b
-    _iszero(b) && return a
-    _iszero(a) && return _neg(b)
-    return Expr(:call, :-, a, b)
-end
-function _mul(a::_Sym, b::_Sym)
-    a isa Number && b isa Number && return a * b
-    _iszero(a) && return a
-    _iszero(b) && return b
-    _isone(a) && return b
-    _isone(b) && return a
-    return Expr(:call, :*, a, b)
-end
-function _div(a::_Sym, b::_Sym)
-    a isa Number && b isa Number && return a / b
-    _isone(b) && return a
-    return Expr(:call, :/, a, b)
-end
-function _rdiv(a::_Sym, b::_Sym)
-    a isa Number && b isa Number && return a // b
-    _isone(b) && return a
-    _iszero(a) && return a
-    return Expr(:call, ://, a, b)
 end
 
 _free(x::Value) = x.free

@@ -6,7 +6,9 @@
 #    `module Types` wrapper was dropped; the functions now live in alcyon.Symbolic.
 #  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA, MIT), src/Value.jl: `symbols`,
 #    `substitute`.
-#  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions).
+#  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions), and
+#    the arithmetic on expressions `_add`, `_sub`, `_mul`, `_div`, `_rdiv`, `_neg` (replacing
+#    POGA's Base methods on Expr/Symbol; in Value.jl until the concept-placement pass, 2026).
 
 using MacroTools
 
@@ -238,4 +240,50 @@ function evaluate(ex::Expr)
         throw(ArgumentError("cannot evaluate: free symbol $(ex.head)"))
     end
     throw(ArgumentError("cannot evaluate expression $(ex)"))
+end
+
+# ---------------------------------------------------------------------------------------------
+# Arithmetic on expressions: the builders of the call Exprs that `evaluate` interprets.
+# From packages/Symbolic/Value.jl (concept-placement pass, 2026), original author Zafeirakis
+# Zafeirakopoulos (consolidation step 1), replacing İsmail Tapan's POGA methods.
+# Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
+# types (consolidation step 1; replaces POGA's Base.:+(::Expr, ::Number) etc.).
+const _Sym = Union{Number,Symbol,Expr}
+
+_iszero(x) = x isa Number && iszero(x)
+_isone(x) = x isa Number && isone(x)
+
+_neg(a::Number) = -a
+_neg(a::Union{Symbol,Expr}) = Expr(:call, :-, a)
+
+function _add(a::_Sym, b::_Sym)
+    a isa Number && b isa Number && return a + b
+    _iszero(a) && return b
+    _iszero(b) && return a
+    return Expr(:call, :+, a, b)
+end
+function _sub(a::_Sym, b::_Sym)
+    a isa Number && b isa Number && return a - b
+    _iszero(b) && return a
+    _iszero(a) && return _neg(b)
+    return Expr(:call, :-, a, b)
+end
+function _mul(a::_Sym, b::_Sym)
+    a isa Number && b isa Number && return a * b
+    _iszero(a) && return a
+    _iszero(b) && return b
+    _isone(a) && return b
+    _isone(b) && return a
+    return Expr(:call, :*, a, b)
+end
+function _div(a::_Sym, b::_Sym)
+    a isa Number && b isa Number && return a / b
+    _isone(b) && return a
+    return Expr(:call, :/, a, b)
+end
+function _rdiv(a::_Sym, b::_Sym)
+    a isa Number && b isa Number && return a // b
+    _isone(b) && return a
+    _iszero(a) && return a
+    return Expr(:call, ://, a, b)
 end
