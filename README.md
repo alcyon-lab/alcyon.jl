@@ -3,39 +3,51 @@
 Alcyon — the CAS for **A**lgebra, geometr**Y**, **C**ombinatorics, **O**ptimization and
 **N**umber theory — is a computational system based on Julia.
 
-**Documentation:** build it with `test/jl.sh --project=doc doc/make.jl` (or `makeDocs.jl`) and
-open `doc/build/index.html`. It has one page per subpackage (what it is, how to use it, examples,
-credits, API), the papers cited inside the code ([Citations by function](doc/src/citations.md)
-and the references), the [credits](CREDITS.md) and the story of
-[how this repository was merged](merge.md).
+**Documentation:** build it with `test/jl.sh --project=docs docs/make.jl` (or `makeDocs.jl`) and
+open `docs/build/index.html`. It has a user guide (getting started, an overview of the modules,
+the deprecated aliases), one page per module (what it is, how to use it, examples, credits, API),
+a developer guide (contributing, testing, documentation and citations, the [credits](CREDITS.md),
+the story of [how this repository was merged](merge.md), the [ToDo](ToDo.md) list) and the papers
+cited inside the code (Citations by function, generated at build time, and the references).
 
 ## Overview
 
-The subpackages in `packages/` are submodules of `alcyon` (not standalone packages), one per
-mathematical concept; the module path follows the folder (`packages/Algebra/Polynomials` is
-`alcyon.Algebra.Polynomials`):
+alcyon is one Julia package; its submodules (not standalone packages), one per mathematical
+concept, are the folders of `src/`, and the module path follows the folder
+(`src/Algebra/Polynomials` is `alcyon.Algebra.Polynomials`):
 
 | Module | What it is | Page |
 |---|---|---|
-| `alcyon.Symbolic` | symbolic scalars, expression utilities, piecewise structures | [symbolic](doc/src/symbolic.md) |
-| `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](doc/src/algebra.md), [polynomials](doc/src/polynomials.md), [rootisolation](doc/src/rootisolation.md) |
-| `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals | [arithmetic](doc/src/arithmetic.md) |
-| `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems, exact rational linear algebra, the vendored Smith normal form (**the vendored SmithNormalForm is scheduled for removal; do not build new code on it**; see [ToDo.md](ToDo.md)) | [linearalgebra](doc/src/linearalgebra.md) |
-| `alcyon.Geometry` (+ `Curves`) | points, cones (MacMahon lifting, elimination, generating functions), polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function of polytopes, complexes, fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](doc/src/geometry.md), [curves](doc/src/curves.md) |
-| `alcyon.Combinatorics` | generating functions of polyhedra: Polyhedral Omega (POGA, with Symbolics.jl output), sums of cone terms; LattE formats | [combinatorics](doc/src/combinatorics.md) |
-| `alcyon.Visualization` | drawing data, SVG; GLMakie figures (package extension) | [visualization](doc/src/visualization.md) |
-| `alcyon.Optimization` | a skeleton | [optimization](doc/src/optimization.md) |
-| `alcyon.AI` | machine learning (Flux) | [ai](doc/src/ai.md) |
-| `alcyon.Citation` | cite your code inside your code (DBLP) | [citation](doc/src/citation.md) |
-| `alcyon.MathData` | interface to math-data | [mathdata](doc/src/mathdata.md) |
-| `alcyon.ComputationGraphs` | computation graphs and their web editor (Genie, package extension) | [computationgraphs](doc/src/computationgraphs.md) |
+| `alcyon.Symbolic` | symbolic scalars, expression utilities, piecewise structures | [symbolic](docs/src/Symbolic/index.md) |
+| `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](docs/src/Algebra/index.md), [polynomials](docs/src/Algebra/Polynomials/index.md), [rootisolation](docs/src/Algebra/Polynomials/RootIsolation/index.md) |
+| `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals | [arithmetic](docs/src/Arithmetic/index.md) |
+| `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems, exact rational linear algebra, the vendored Smith normal form (**the vendored SmithNormalForm is scheduled for removal; do not build new code on it**; see [ToDo.md](ToDo.md)) | [linearalgebra](docs/src/LinearAlgebra/index.md) |
+| `alcyon.Geometry` (+ `Curves`) | points, cones (MacMahon lifting, elimination, generating functions), polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function of polytopes, complexes, fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](docs/src/Geometry/index.md), [curves](docs/src/Geometry/Curves/index.md) |
+| `alcyon.Combinatorics` | generating functions of polyhedra: Polyhedral Omega (POGA, with Symbolics.jl output), sums of cone terms; LattE formats | [combinatorics](docs/src/Combinatorics/index.md) |
+| `alcyon.Visualization` | drawing data, SVG; GLMakie figures (package extension) | [visualization](docs/src/Visualization/index.md) |
+| `alcyon.Optimization` | a skeleton | [optimization](docs/src/Optimization/index.md) |
+| `alcyon.AI` | machine learning (Flux) | [ai](docs/src/AI/index.md) |
+| `alcyon.Citation` | cite your code inside your code (DBLP) | [citation](docs/src/Citation/index.md) |
+| `alcyon.MathData` | interface to math-data | [mathdata](docs/src/MathData/index.md) |
+| `alcyon.ComputationGraphs` | computation graphs and their web editor (Genie, package extension) | [computationgraphs](docs/src/ComputationGraphs/index.md) |
 
-Every subpackage folder holds its module file `<X>.jl`, one file per topic, nested submodule
-folders, `test/runtests.jl`, and `scripts/`, `benchmarks/`, `data_generators/` for code that
-is never loaded (no `Project.toml`, `LICENSE`, `.gitignore` or editor files there: one
-package, one `Project.toml` and one `LICENSE`, at the root); `src/` holds only `src/alcyon.jl`, `ext/` the package extensions,
-`data/` the datasets. `test/layout.jl` checks this. Who wrote what: [CREDITS.md](CREDITS.md) and
-the header of every file.
+## Layout
+
+The module tree is replicated in top-level folders (the layout restructure of 2026; until then
+every module was a folder `packages/<Concept>/` with its sources, tests, scripts and benchmarks):
+
+| Folder | What it holds |
+|---|---|
+| `src/alcyon.jl`, `src/<M>/` | the root module, which includes the submodules in dependency order; the module file `src/<M>/<M>.jl` of `alcyon.<M>` with one lowercase `<topic>.jl` file per topic beside it, nested modules on the same pattern (`src/Algebra/Polynomials/RootIsolation/RootIsolation.jl`) |
+| `test/<M>/` | the tests of each module (`test/<M>/runtests.jl`, run by `test/runtests.jl`); `test/` itself holds the runner, `toplevel.jl`, `layout.jl`, `integrity/` and the scripts `jl.sh`, `check_all.sh` |
+| `docs/` | the documentation (`docs/make.jl`); the page of each module is `docs/src/<M>/index.md`, besides `docs/src/user-guide/` and `docs/src/developer-guide/` |
+| `benchmarks/<M>/`, `scripts/<M>/` | code that is never loaded (benchmarks, demos, tools); it runs in alcyon's environment, `test/jl.sh --project=. <file>` |
+| `ext/` | the package extensions (GLMakie, Genie) |
+| `data/` | the datasets, by source, with the programs that generate them (`data/rootisolation/generators/`, `data/alcyon-lab-RootIsolation/generators/`) |
+
+One package: one `Project.toml` and one `LICENSE`, at the root (no `*.toml`, `LICENSE`,
+`.gitignore` or editor files below `src/`, `ext/`). `test/layout.jl` checks this. Who wrote
+what: [CREDITS.md](CREDITS.md) and the header of every file.
 
 ## Checks
 
@@ -43,15 +55,15 @@ From the repository root (`test/jl.sh` runs Julia with a 6 GB memory cap and the
 inside the repository):
 
 ```sh
-test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # the root suite (every subpackage)
+test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # the root suite (every module)
 test/jl.sh test/integrity/runtests.jl                   # merge integrity (git only)
-test/jl.sh --project=doc doc/make.jl                    # the documentation
+test/jl.sh --project=docs docs/make.jl                  # the documentation
 test/check_all.sh                                       # all of the above, stopping at the first failure
 ```
 
 ## Deprecated aliases
 
-Old module names kept as aliases (each docstring says so; the [deprecated aliases](doc/src/deprecated.md)
+Old module names kept as aliases (each docstring says so; the [deprecated aliases](docs/src/user-guide/deprecated.md)
 page has the details); new code should use the current names:
 
 | Deprecated | Use instead |
