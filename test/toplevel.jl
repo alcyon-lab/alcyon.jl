@@ -1,8 +1,10 @@
 # Tests for the core package `alcyon` (src/alcyon.jl): loading, submodules and exported names.
-# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
+# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/toplevel.jl until the
+# concept-placement pass (2026), when the concept tests of test/core/ moved to
+# packages/<Concept>/test/.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. test/core/toplevel.jl
+# or on its own:                   test/jl.sh --project=. test/toplevel.jl
 
 using Test
 using alcyon
@@ -63,11 +65,7 @@ using alcyon
     @test alcyon.b == [1, 2, 3]
     @test alcyon.e == [true, true, true]
 
-    # Combinatorics / Optimization are placeholders (Optimization: packages/Optimization/test)
-    @test isabstracttype(alcyon.Combinatorics.AbstractComplex)
-    # (consolidation step 5: the module has a docstring, which adds a ##meta# binding)
-    @test filter(n -> !startswith(string(n), "#"),
-                 setdiff(names(alcyon.Optimization; all = true), [:Optimization, :eval, :include])) == []
+    # (the contents of Combinatorics and Optimization are tested in their packages' test/)
     # the source tree: src/ holds only the entry point (consolidation step 5)
     @test readdir(joinpath(pkgdir(alcyon), "src")) == ["alcyon.jl"]
 

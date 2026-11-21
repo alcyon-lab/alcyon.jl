@@ -1,13 +1,17 @@
-# Tests of packages/Algebra (alcyon.Algebra) that are not in test/core/algebra.jl (the
-# structures) or in the nested modules' own tests (Polynomials/test, RootIsolation/test):
+# Tests of packages/Algebra (alcyon.Algebra), one file per topic, each run in its own module;
+# the nested modules have their own tests (Polynomials/test, RootIsolation/test):
+#   structures.jl           algebraic structures, number symbols (structures.jl, symbols.jl)
+#   backends.jl             the Nemo wrappers (backends.jl)
 #   rational_functions.jl   RationalGeneratingFunction (consolidation step 4)
+# (structures.jl and backends.jl were the root test/core/algebra.jl until the concept-placement
+# pass, 2026)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
 
-for f in ("rational_functions.jl",)
+for f in ("structures.jl", "backends.jl", "rational_functions.jl")
     m = Module(Symbol("Algebra_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "Algebra/test/$f" begin

@@ -5,10 +5,13 @@
 #   test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
 #     (the alternative Minkowski decomposition / chamber complex of XLVII-47 in
 #      packages/Geometry/alternatives/; its environment is the Project.toml in that test folder)
-# The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl; all of
-# them are run from here, each in a fresh module, so that their top-level definitions do not
-# collide. test/layout.jl checks that every subpackage follows the layout standard and that
-# every test suite is reachable from here (or listed above).
+# The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl (since
+# the concept-placement pass, 2026, also those that were in test/core/); all of them are run
+# from here, each in a fresh module, so that their top-level definitions do not collide.
+# test/layout.jl checks that every subpackage follows the layout standard and that
+# every test suite is reachable from here (or listed above), and that test/ itself holds only
+# this runner, layout.jl, toplevel.jl (the root package src/alcyon.jl), integrity/ and the
+# scripts.
 
 using Test
 using alcyon
@@ -23,9 +26,7 @@ function include_isolated(path)
 end
 
 @testset "alcyon" begin
-    for f in ("toplevel.jl", "algebra.jl", "geometry.jl", "polyhedra.jl")
-        include(joinpath(@__DIR__, "core", f))
-    end
+    include(joinpath(@__DIR__, "toplevel.jl"))
     include(joinpath(@__DIR__, "layout.jl"))
     @testset "Citation (packages/Citation)" begin
         include(joinpath(@__DIR__, "..", "packages", "Citation", "test", "runtests.jl"))
@@ -35,11 +36,11 @@ end
     end
     for (name, dir) in [
             ("Symbolic", "Symbolic"),
-            ("Algebra (rational generating functions)", "Algebra"),
+            ("Algebra (structures, Nemo wrappers, rational generating functions)", "Algebra"),
             ("Algebra.Polynomials (with sparse interpolation)", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
-            ("Geometry (cones, polyhedra, fans, Minkowski decomposition, Curves (PTOPO))", "Geometry"),
+            ("Geometry (points, lines, cones, polyhedra, fans, Minkowski decomposition, Polyhedra alias, Curves (PTOPO))", "Geometry"),
             ("LinearAlgebra (matrices, linear systems)", "LinearAlgebra"),
             ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),
             ("Combinatorics (generating functions, LattE, Polyhedral Omega, GFPolyhedraArithmetic)", "Combinatorics"),

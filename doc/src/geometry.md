@@ -28,7 +28,7 @@ Minkowski decompositions and chamber complexes. Curves are the nested module
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
 | `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `LICENSE` (GPL-3.0), `docs/` (the standalone Documenter config, not adapted), `report/`, `presentations/` |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own tests), see below |
-| `test/` | `runtests.jl` runs `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl` and `Curves/test/runtests.jl` |
+| `test/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
 
 Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski

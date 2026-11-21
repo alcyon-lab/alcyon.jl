@@ -10,10 +10,11 @@
 # adapted: ray coordinates are `r.direction` (was `r.direction.coordinates`), apices are
 # vectors (was a Vertex), `openness` (was the misspelled `openess`), and the rays of a cone are
 # kept sorted (canonical form), so expected rays/openness are listed in that order.
-# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
+# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/polyhedra.jl until the
+# concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. test/core/polyhedra.jl
+# or on its own:                   test/jl.sh --project=. packages/Geometry/test/compat.jl
 
 using Test
 using alcyon

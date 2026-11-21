@@ -11,6 +11,9 @@
 # Also: no src/ folder under packages/ (except LaTeX sources of reports), src/ holds only
 # alcyon.jl, ext/ only *Ext.jl, and every packages/**/test/runtests.jl is reachable from the
 # root test/runtests.jl (following the include chain textually) or listed in SEPARATE_SUITES.
+# Concept tests live in packages/<Concept>/test/ (concept-placement pass, 2026: the former
+# test/core/ files moved there): the root test/ folder holds only the runner, layout.jl, the test
+# of the root package (toplevel.jl), integrity/ and the scripts (ROOT_TEST_ENTRIES).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
@@ -32,6 +35,12 @@ const NON_JULIA_SRC = [
     "packages/Geometry/MinkowskiDecomposition/presentations/preliminary/src",
 ]
 const UNLOADED_FOLDERS = ("scripts", "benchmarks", "archive", "data_generators")
+# what the root test/ folder may hold (besides what is never committed: the Manifest of its
+# environment, coverage / allocation output, hidden files, empty folders)
+const ROOT_TEST_ENTRIES = ["runtests.jl", "layout.jl", "toplevel.jl", "integrity",
+                           "check_all.sh", "jl.sh", "Project.toml"]
+uncommitted_test_entry(f) = startswith(f, ".") || occursin(r"^Manifest.*\.toml$", f) ||
+                            endswith(f, ".cov") || endswith(f, ".mem")
 
 rel(p) = replace(relpath(p, LAYOUT_ROOT), '\\' => '/')
 
@@ -133,6 +142,14 @@ end
         @test readdir(joinpath(LAYOUT_ROOT, "src")) == ["alcyon.jl"]
         exts = readdir(joinpath(LAYOUT_ROOT, "ext"))
         @test !isempty(exts) && all(f -> endswith(f, "Ext.jl"), exts)
+    end
+
+    @testset "the root test/ holds no concept tests (they live in packages/<Concept>/test)" begin
+        tdir = joinpath(LAYOUT_ROOT, "test")
+        extra = [f for f in readdir(tdir) if !(f in ROOT_TEST_ENTRIES) && !uncommitted_test_entry(f) &&
+                 !(isdir(joinpath(tdir, f)) && isempty(readdir(joinpath(tdir, f))))]
+        @test isempty(extra) || (@info "files in test/ that are not the runner, layout.jl, toplevel.jl, integrity/ or the scripts (move concept tests to packages/<Concept>/test)" extra; false)
+        @test isfile(joinpath(LAYOUT_ROOT, "test", "toplevel.jl"))
     end
 
     @testset "every packages/**/test/runtests.jl is run by the root runner or listed as separate" begin

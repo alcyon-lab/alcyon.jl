@@ -17,7 +17,7 @@ the polynomial types.
 | `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below), [`common_denominator`](@ref), [`CallableRationalFunction`](@ref) |
 | `rational_function_simplification.jl` | simplification and counting by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref), [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline), [`load_rat_blackbox`](@ref) (GFPolyhedraArithmetic; moved here from alcyon.Combinatorics in the concept-placement pass) |
 | `Polynomials/` | [`alcyon.Algebra.Polynomials`](polynomials.md): the polynomial types of alcyon, sparse interpolation, and [`RootIsolation`](rootisolation.md) |
-| `test/` | `runtests.jl` runs `rational_functions.jl`; the structures are tested in `test/core/algebra.jl` of the repository |
+| `test/` | `runtests.jl` runs `structures.jl`, `backends.jl` (the root `test/core/algebra.jl` until the concept-placement pass) and `rational_functions.jl` |
 
 ## Wrappers of Nemo
 
