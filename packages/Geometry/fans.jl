@@ -72,7 +72,7 @@ function normal_fan(P::Polytope)::PolyhedralFan
     # consolidation step 3: was an empty stub (returned nothing, failing the declared type)
     exact = !(eltype(P) <: AbstractFloat)
     U = exact ? BigInt : Float64
-    norm_ray(a) = exact ? _primitive_integer(_exact.(a)) : Vector{Float64}(a)
+    norm_ray(a) = exact ? primitive_integer_vector(_exact.(a)) : Vector{Float64}(a)
     C, _ = equations(P)
     lineality = [norm_ray(C[i, :]) for i in 1:size(C, 1)]
     lineality = vcat(lineality, [-l for l in lineality])

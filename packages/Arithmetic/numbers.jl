@@ -48,6 +48,29 @@ function toIntegerCoefficients(cfs)
     return map(r -> BigInt(r * lcmi), cfs)
 end
 
+# from packages/Geometry/cones.jl (_primitive_integer) and packages/Combinatorics/generating_functions.jl
+# (_primitive, removed earlier in the concept-placement pass), unified in the concept-placement
+# pass (2026); original author Zafeirakis Zafeirakopoulos (consolidation steps 1 and 4)
+"""
+    primitive_integer_vector(v::AbstractVector) -> Vector{BigInt}
+
+The primitive integer vector on the ray of the integer or rational vector `v`: `v` times the
+lcm of the denominators of its entries, divided by the gcd of the result (so the entries are
+coprime integers with the signs of `v`). The zero vector is returned unchanged (as BigInts).
+Unlike [`toIntegerCoefficients`](@ref), which only clears the denominators, the result is
+primitive: `primitive_integer_vector([1//2, 1//3, 2]) == [3, 2, 12]`,
+`primitive_integer_vector([2, -4, 6]) == [1, -2, 3]`.
+
+alcyon.Geometry uses it for the rays and facet normals of cones, polyhedra, polytopes and fans.
+"""
+function primitive_integer_vector(v::AbstractVector)
+    q = Rational{BigInt}.(v)
+    l = reduce(lcm, denominator.(q); init = one(BigInt))
+    w = numerator.(q .* l)
+    g = reduce(gcd, w; init = zero(BigInt))
+    return iszero(g) ? w : w .÷ g
+end
+
 """
     getBitSizeOfCoefficient(q) -- floor(log2 |num|) + floor(log2 |den|) (0 for 0).
 From RootIsolation (h sabri), PolynomialUtility.

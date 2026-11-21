@@ -32,6 +32,9 @@ module Geometry
     # exact linear algebra (conversion to Rational{BigInt}, rank over QQ): alcyon.LinearAlgebra's
     # exact_linear_algebra.jl, from cones.jl since the concept-placement pass
     import ..LinearAlgebra: _exact, _exact_matrix, _rank
+    # the primitive integer vector on a rational ray (alcyon.Arithmetic, numbers.jl; was
+    # cones.jl's _primitive_integer until the concept-placement pass)
+    using ..Arithmetic: primitive_integer_vector
     # Symbolics.jl (a dependency of alcyon): cone entries may be Symbolics `Num`s
     # (`substitute_entry`, cones.jl); imported, not `using`, so that its names do not clash
     import Symbolics

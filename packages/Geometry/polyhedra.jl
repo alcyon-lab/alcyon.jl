@@ -203,7 +203,7 @@ function PolyhedralCone(P::Polyhedron)
     rs = vcat(R, L, [-l for l in L])
     eltype(P) <: AbstractFloat && return PolyhedralCone{Float64}(rs, V[1], falses(length(rs)))
     U = all(isinteger, V[1]) ? BigInt : Rational{BigInt}
-    return PolyhedralCone{U}([U.(_primitive_integer(_exact.(r))) for r in rs], U.(V[1]), falses(length(rs)))
+    return PolyhedralCone{U}([U.(primitive_integer_vector(_exact.(r))) for r in rs], U.(V[1]), falses(length(rs)))
 end
 
 # ---------------------------------------------------------------------------------------------

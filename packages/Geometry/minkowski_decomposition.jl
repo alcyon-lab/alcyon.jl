@@ -417,7 +417,7 @@ function _integral_facet_system(P::HVPolyhedron)
     rhs = Rational{BigInt}[]
     for (a, β) in fs
         aq = _exact.(a)
-        r = _primitive_integer(aq)
+        r = primitive_integer_vector(aq)
         k = findfirst(!iszero, aq)
         push!(rows, r)
         push!(rhs, _exact(β) * r[k] / aq[k])

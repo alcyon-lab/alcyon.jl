@@ -1,6 +1,7 @@
 # alcyon.Arithmetic (packages/Arithmetic): exact real arithmetic.
 #   intervals.jl               exact rational intervals (Interval) and boxes (Box2D)
-#   numbers.jl                 integer / rational helpers (gcdNumber, lcmNumber, bit sizes, ...)
+#   numbers.jl                 integer / rational helpers (gcdNumber, lcmNumber, bit sizes,
+#                              primitive_integer_vector, ...)
 #   real_algebraic_numbers.jl  real algebraic numbers as isolating intervals (RootOf): compare,
 #                              sign_at_1, sign_at_2, refine
 #   continued_fractions.jl     continued fractions (ContinuedFraction, Gosper arithmetic,
@@ -37,7 +38,8 @@ using ..Algebra: QQRat                      # the exact rationals (packages/Alge
 
 export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates
-export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector
+export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector,
+    primitive_integer_vector
 # signCount and serializeVector (exported here from consolidation step 2 on) are deprecated
 # aliases since the reorganization by concept (h sabri's names are in
 # RootIsolation.PolynomialUtility): see numbers.jl

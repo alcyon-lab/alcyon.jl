@@ -10,7 +10,7 @@
 #    computed with the Polyhedra.jl backend.
 #  - Consolidation step 4 (2026): tangent_cones, written for Brion's theorem in
 #    packages/Combinatorics/generating_functions.jl; moved here in the concept-placement pass
-#    (2026; its helper `_primitive` replaced by `_primitive_integer` of cones.jl).
+#    (2026; its helper `_primitive` replaced by `primitive_integer_vector` of alcyon.Arithmetic).
 
 """
     faces(P::Polytope, k) -> Vector{Polytope}
@@ -120,7 +120,7 @@ function tangent_cones(P::Polytope)
             "the vertex $v is not simple ($(length(I)) tight inequalities in dimension $n): " *
             "its tangent cone is not simplicial (triangulations are not implemented)"))
         R = -inv(Aq[I, :])
-        rays = [Int.(_primitive_integer(R[:, j])) for j in 1:n]   # was Combinatorics._primitive
+        rays = [Int.(primitive_integer_vector(R[:, j])) for j in 1:n]   # was Combinatorics._primitive
         apex = all(isinteger, vq) ? Int.(vq) : vq
         push!(cones, PolyhedralCone(rays, apex))
     end

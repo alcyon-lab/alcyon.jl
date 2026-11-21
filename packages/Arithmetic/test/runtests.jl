@@ -125,6 +125,13 @@ end
 @testset "number helpers" begin
     @test gcdNumber(12, 18) == 6 && lcmNumber(4, 6) == 12 && lcmNumber([2, 3, 4]) == 12 && lcmNumber([]) == 1
     @test toIntegerCoefficients([1 // 2, 1 // 3, 2]) == [3, 2, 12]
+    # concept-placement pass: the primitive integer vector (Geometry's _primitive_integer)
+    @test primitive_integer_vector([1 // 2, 1 // 3, 2]) == [3, 2, 12]
+    @test primitive_integer_vector([2, -4, 6]) == [1, -2, 3]
+    @test primitive_integer_vector(Rational{BigInt}[-3 // 4, 0, 3 // 2]) == [-1, 0, 2]
+    @test primitive_integer_vector([0, 0]) == [0, 0] && primitive_integer_vector([0, 0]) isa Vector{BigInt}
+    @test primitive_integer_vector([1 // 3, 2 // 3]) isa Vector{BigInt}
+    @test primitive_integer_vector(Int[]) == BigInt[]
     @test getBitSizeOfCoefficient(0) == 0 && getBitSizeOfCoefficient(8 // 3) == 4
     @test getBitSizeOfVector([1, 8 // 3, 1024]) == 10
     # reorganization by concept: serializeVector and signCount are h sabri's names in

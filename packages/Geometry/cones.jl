@@ -286,13 +286,9 @@ PolyhedralCone{T}(rays::AbstractVector, apex::AbstractPoint, args...) where {T} 
 # in alcyon.LinearAlgebra (packages/LinearAlgebra/exact_linear_algebra.jl) since the
 # concept-placement pass, imported by Geometry.jl
 
-# the positive multiple of a rational vector that is a primitive integer vector
-function _primitive_integer(v::AbstractVector{Rational{BigInt}})
-    all(iszero, v) && return BigInt.(v)
-    l = lcm(denominator.(v))
-    w = BigInt.(v .* l)
-    return w .÷ gcd(w)
-end
+# the positive multiple of a rational vector that is a primitive integer vector:
+# `primitive_integer_vector` of alcyon.Arithmetic (numbers.jl; here as `_primitive_integer`
+# until the concept-placement pass), imported by Geometry.jl
 
 # ---------------------------------------------------------------------------------------------
 # H-representation (from alcyon's Cone(A, b; e), Zafeirakis Zafeirakopoulos)
@@ -311,7 +307,7 @@ function PolyhedralCone(A::AbstractMatrix{T}, b::AbstractVector{S}; e::Union{Not
     _rank(Aq) == n || throw(ArgumentError("the matrix A of the H-representation must be invertible"))
     Ainv = inv(Aq)
     apex = Ainv * _exact.(b)                      # the vertex: A apex = b
-    rays = [_primitive_integer(Ainv[:, j]) for j in 1:n]   # A rays[j] = (multiple of) e_j
+    rays = [primitive_integer_vector(Ainv[:, j]) for j in 1:n]   # A rays[j] = (multiple of) e_j
     openness = .!e                               # row j strict <=> λ_j > 0
     R = promote_type(T, S)
     U = all(isinteger, apex) ? R : promote_type(R, Rational{Int})
@@ -340,7 +336,7 @@ function hrepresentation(cone::PolyhedralCone{T}) where {T}
         Aq = isempty(rows) ? zeros(Rational{BigInt}, 0, ambient_dimension(cone)) :
              _exact_matrix(_rows(rows, ambient_dimension(cone), eltype(P)))
         # primitive integer rows, b scaled along
-        scaled = [(r = Aq[i, :]; s = _primitive_integer(r); k = findfirst(!iszero, r);
+        scaled = [(r = Aq[i, :]; s = primitive_integer_vector(r); k = findfirst(!iszero, r);
                    (s, k === nothing ? _exact(rhs[i]) : _exact(rhs[i]) * s[k] / r[k])) for i in 1:size(Aq, 1)]
         cone.A = isempty(scaled) ? zeros(T, 0, ambient_dimension(cone)) : Matrix{T}(_rows([x[1] for x in scaled], ambient_dimension(cone), BigInt))
         cone.b = T[x[2] for x in scaled]
@@ -348,7 +344,7 @@ function hrepresentation(cone::PolyhedralCone{T}) where {T}
     elseif cone.A === nothing
         V = _exact_matrix(vrep_matrix(cone))
         W = inv(V)                                    # λ = W (x - apex)
-        rows = [_primitive_integer(W[i, :]) for i in 1:size(W, 1)]
+        rows = [primitive_integer_vector(W[i, :]) for i in 1:size(W, 1)]
         A = Matrix{T}(permutedims(reduce(hcat, rows)))
         cone.A = A
         cone.b = Vector{T}(A * cone.apex)
