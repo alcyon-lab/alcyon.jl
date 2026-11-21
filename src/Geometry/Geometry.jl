@@ -82,13 +82,14 @@ module Geometry
     include("lattice_points.jl")     # Brion's generating function, lattice points (concept-placement pass)
     include("complexes.jl")          # AbstractComplex, AbstractPolyhedralComplex (concept-placement pass)
     include("fans.jl")               # PolyhedralFan, normal_fan
-    # the chamber complex of a matrix is its own topic; the type cones and the Minkowski
-    # decomposition use it (method = :chamber), not the other way round, except that the walk,
-    # its default algorithm, computes each chamber as a type cone (BuildCleanUAb, type_cones.jl).
-    # XLVII-47's alternative methods are in these files, next to the default ones (after the
-    # port off Oscar, clean-up of 2026, they were in minkowski_alternatives.jl for a while).
-    include("chamber_complex.jl")    # ChamberComplex, chamber_complex (method = :walk / :subsets)
-    include("type_cones.jl")         # U(A), the type cone U(A)_b (method = :type_cone / :normal_fan / :chamber)
+    # the chamber complex of a matrix is its own topic: it defines U(A) and the chamber of b,
+    # and the type cones and the Minkowski decomposition are built on it, not the other way
+    # round (layout restructure of 2026: until then the walk computed each chamber with
+    # BuildCleanUAb of type_cones.jl). XLVII-47's alternative methods are in these files, next
+    # to the default ones (after the port off Oscar, clean-up of 2026, they were in
+    # minkowski_alternatives.jl for a while).
+    include("chamber_complex.jl")    # U(A), the chamber of b, ChamberComplex, chamber_complex (method = :walk / :subsets)
+    include("type_cones.jl")         # the type cone U(A)_b (BuildUAb, BuildCleanUAb; method = :type_cone / :normal_fan / :chamber)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
 
     # consolidation step 4: alcyon.Geometry.Curves (src/Geometry/Curves): parametric

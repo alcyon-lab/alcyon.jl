@@ -1,4 +1,6 @@
-# Tests of the chamber complex of a matrix, src/Geometry/chamber_complex.jl:
+# Tests of the chamber complex of a matrix, src/Geometry/chamber_complex.jl: the chamber of b
+# (two methods, and the type cones BuildUAb / BuildCleanUAb built on it, since the layout
+# restructure of 2026),
 # chamber_complex(A; method = :walk) (MinkowskiDecomposition, İsmail Tapan) and
 # chamber_complex(A; method = :subsets) with its helpers (XLVII-47, alcyon-lab branch
 # minkDecomp), and the generic helpers on Polyhedra.jl polyhedra of cones.jl that :subsets uses.
@@ -40,6 +42,58 @@ raydirs(p) = sort([Vector{Rational{BigInt}}(Polyhedra.coord(r)) for r in Polyhed
         @test length(cc) == 1 && G.dim(cc[1]) == 3 && length(G.rays(cc[1])) == 3
         # the same as the Polyhedra.jl version
         @test G.Polyhedron(G.ChamberComplex(A)[1]) == cc[1]
+    end
+
+    # layout restructure of 2026: the chamber of b is defined in chamber_complex.jl, in two ways
+    # (İsmail Tapan's algorithm of BuildUAb, from the vertices of {x : A x ≤ b}, and XLVII-47's
+    # intersection of the basis cones containing b); the type cones (BuildUAb, BuildCleanUAb)
+    # and the walk are built on it
+    @testset "the chamber of b: :vertices and :basis_cones give the same cone" begin
+        same(p, q) = G._polyhedron_issubset(p, q) && G._polyhedron_issubset(q, p)
+        cases = [
+            ([-1 0; 0 -1; 1 0; 0 1], [0, 0, 1, 1]),                 # the unit square
+            ([-1 0; 0 -1; 1 0; 0 1], [0, 0, 3, 1]),                 # a rectangle
+            ([-1 0; 0 -1; 1 1], [0, 0, 1]),                         # a triangle
+            ([-1 0; 0 -1; 1 0; 0 1; 1 1], [0, 0, 2, 2, 3]),         # a pentagon (square with a cut corner)
+            ([-1 0; 0 -1; 1 0; 0 1; 1 1], [0, 0, 2, 2, 4]),         # the cut touches the corner (b on a wall)
+            ([-1 0; 0 -1; 1 0; 0 1; 1 1; -1 -1], [0, 0, 2, 2, 3, -1]),   # a hexagon
+            ([-1 0 0; 0 -1 0; 0 0 -1; 1 0 0; 0 1 0; 0 0 1], [0, 0, 0, 1, 1, 1]),   # the unit cube
+        ]
+        for (A, b) in cases
+            v = G._chamber_of(A, b, lib; method = :vertices)
+            c = G._chamber_of(A, b, lib; method = :basis_cones)
+            @test same(v, c)
+            # the default method is :vertices; BuildUAb (the type cone) is the chamber of b
+            @test same(G._chamber_of(A, b, lib), v)
+            @test same(G.BuildUAb(A, b, lib), v)
+            # BuildCleanUAb is the chamber the walk uses: the rays of the chamber of b whose
+            # polytope is not a point, without the lines
+            w = G.BuildCleanUAb(A, b, lib)
+            @test same(w, G._walk_chamber(A, b, lib))
+            @test isempty(collect(Polyhedra.lines(w)))
+            @test all(r -> Polyhedra.dim(G.BuildPolyhedraPolytope(A, collect(Polyhedra.coord(r)), lib)) > 0,
+                      Polyhedra.rays(w))
+        end
+        @test_throws ArgumentError G._chamber_of([1 0; 0 1; 1 1], [1, 1, 1], lib; method = :nosuch)
+    end
+
+    @testset "chamber_complex.jl does not use type_cones.jl or minkowski_decomposition.jl" begin
+        # the chamber complex is its own topic, loaded before the type cones: none of the
+        # functions defined in those two files is called in chamber_complex.jl
+        src = joinpath(pkgdir(alcyon), "src", "Geometry")
+        code = read(joinpath(src, "chamber_complex.jl"), String)
+        code = join([replace(l, r"#.*$" => "") for l in split(code, '\n')], '\n')   # no comments
+        code = replace(code, r"\"\"\".*?\"\"\""s => "")                                # no docstrings
+        function defined(f)
+            text = read(joinpath(src, f), String)
+            long = [m.captures[1] for m in eachmatch(r"^function\s+([A-Za-z_][A-Za-z_0-9!]*)"m, text)]
+            short = [m.captures[1] for m in eachmatch(r"^([A-Za-z_][A-Za-z_0-9!]*)\(.*\)\s*=[^=]"m, text)]
+            return unique(vcat(long, short))
+        end
+        for f in ("type_cones.jl", "minkowski_decomposition.jl")
+            used = [n for n in defined(f) if occursin(Regex("\\b" * n * "\\("), code)]
+            @test isempty(used) || (@info "chamber_complex.jl calls functions of $f" used; false)
+        end
     end
 
     @testset "helpers of ChamberComplex.jl (XLVII-47)" begin

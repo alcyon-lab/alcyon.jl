@@ -31,8 +31,10 @@ export CalculateSummands, VisualizeDecomposition,
 # BuildPolyhedraPolytope, BuildHyperPlanesAndHalfSpaces (from this file): Polyhedra.jl
 # polyhedra and hyperplanes from A x ≤ b, in polyhedra_backend.jl since the concept-placement
 # pass. The type cone U(A)_b (BuildUAb) and the cone U(A) (BuildUACone) with their helpers
-# (GetRaysOfKernel, BuildOrthantCone, GetAllFacesOfPolytope, GetEnclosingHyperPlaneIndices) are
-# in type_cones.jl since the same pass: the chamber complex uses them as well.
+# (GetRaysOfKernel, BuildOrthantCone, GetAllFacesOfPolytope, GetEnclosingHyperPlaneIndices) were
+# in type_cones.jl from the same pass; since the layout restructure of 2026 U(A), the helpers
+# and the algorithm of BuildUAb (the chamber of b) are in chamber_complex.jl, and BuildUAb in
+# type_cones.jl is defined through it.
 
 """
     CalculateLambdas(bs::Polyhedra.Vector{<:Polyhedra.Array{<:Real}}, b::Polyhedra.Vector{<:Real})
@@ -160,8 +162,9 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 - `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
 - `method::Symbol=:type_cone` (alcyon, clean-up of 2026): how the type cone ``U(A)_b`` is
   computed: `:type_cone` (İsmail Tapan's `BuildUAb`, from the vertices), `:normal_fan` or
-  `:chamber` (XLVII-47's alternatives; all three in type_cones.jl, `:chamber` through the
-  chamber complex, chamber_complex.jl); see [`minkowski_decomposition`](@ref).
+  `:chamber` (XLVII-47's alternatives; chosen in type_cones.jl; `:type_cone` and `:chamber`
+  compute the chamber of b in the chamber complex, chamber_complex.jl, from the vertices and
+  from the basis cones); see [`minkowski_decomposition`](@ref).
 
 Also (consolidation step 3): `CalculateSummands(p::Polyhedra.Polyhedron[, lib])` (a full-dimensional
 Polyhedra.jl polytope) and `CalculateSummands(P::Polytope; lib, ignoreScaling)` (alcyon's
