@@ -3,7 +3,9 @@
 # Written in consolidation step 2 (2026): the code of these modules now lives in
 # alcyon.Algebra.Polynomials (polynomials), alcyon.Algebra.Polynomials.RootIsolation (root
 # isolation) and alcyon.Arithmetic (algebraic numbers, intervals, continued fractions); these
-# modules only re-export it, so that existing code keeps working:
+# modules only re-export it, so that existing code keeps working (RootIsolationBranch also
+# defines PolynomialUtility, h sabri's names as thin wrappers, since the reorganization by
+# concept; it is bound as RootIsolation.PolynomialUtility at the end of this file):
 #   alcyon.Algebra.Polynomials.SLV                  the SLV port (original author not recorded)
 #   alcyon.Algebra.Polynomials.Milne                the Milne port (Zafeirakis Zafeirakopoulos)
 #   alcyon.Algebra.Polynomials.RootIsolationBranch  h sabri's code from the alcyon-lab

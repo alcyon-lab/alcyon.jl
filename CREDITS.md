@@ -170,7 +170,11 @@ each consolidated file lists the authors of its code in its header.
   Zafeirakis Zafeirakopoulos) as `Combinatorics.jl` and `complexes.jl`; the generating-function
   arithmetic of polyhedra and the LattE formats of GFPolyhedraArithmetic (see its section).
 - `packages/Algebra/Polynomials/multivariate.jl`: `mgcd`, `content(p, v)`, `normalize`, from
-  the PTOPO port (Christina Katsamaki's PTOPO; `mgcd` written for the port).
+  the PTOPO port (Christina Katsamaki's PTOPO; `mgcd` written for the port); since the
+  reorganization by concept also `normalize_fraction` and `mobius_substitution` (the port's
+  `_reduce`, `_homsubs`), `packages/Algebra/Polynomials/numerical_roots.jl` (`complex_roots`, the
+  port's `_complex_roots`) and `sort_algebraic` in `packages/Arithmetic/real_algebraic_numbers.jl`
+  (the port's `_sortalg`).
 - `packages/Geometry/Curves/` (`alcyon.Geometry.Curves`): the PTOPO port (parametric curve
   topology, Christina Katsamaki) and the curve code of step 3; see the PTOPO entry below.
 
@@ -224,7 +228,9 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   Maple original by Zafeirakis Zafeirakopoulos, https://github.com/zafeirakopoulos/milne.
   Formerly `packages/Algebra/Polynomials/Milne/`; since consolidation step 2
   `packages/Algebra/Polynomials/RootIsolation/milne.jl` (alias module
-  `alcyon.Algebra.Polynomials.Milne`).
+  `alcyon.Algebra.Polynomials.Milne`); its sign-permanence count `per` is in
+  `packages/Algebra/Polynomials/subresultants.jl` (module `PRS`) since the reorganization by
+  concept.
 - `alcyon.Geometry.Curves` (formerly `alcyon.Geometry.PTOPO`): port of **PTOPO**, parametric
   curve topology (the topology of parametric curves). Maple original by Christina Katsamaki,
   https://github.com/zafeirakopoulos/PTOPO. Its `Box2D` is in
@@ -233,7 +239,11 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   (curves and topology); the drawing (`draw`, `draw_svg`; `drawing.jl` there until step 5) is
   `packages/Visualization/curves.jl` and `svg.jl` (`alcyon.Visualization`, consolidation step 5);
   tests in `packages/Geometry/Curves/` (its README is now `doc/src/curves.md`); `mgcd` (written for the port), `content(p, v)`
-  and `normalize` are in `packages/Algebra/Polynomials/multivariate.jl`; `alcyon.Geometry.PTOPO`
+  and `normalize` are in `packages/Algebra/Polynomials/multivariate.jl` (since the
+  reorganization by concept also `normalize_fraction` and `mobius_substitution`, formerly
+  `_reduce` and `_homsubs`; `complex_roots`, formerly `_complex_roots`, in
+  `packages/Algebra/Polynomials/numerical_roots.jl`; `sort_algebraic`, formerly `_sortalg`, in
+  `packages/Arithmetic/real_algebraic_numbers.jl`); `alcyon.Geometry.PTOPO`
   is a deprecated alias module. Formerly `packages/Geometry/PTOPO/src/PTOPO.jl`, then (step 3)
   `packages/Geometry/curves.jl` and `packages/Geometry/ptopo.jl`.
 

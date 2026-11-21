@@ -102,7 +102,9 @@ output `[[-5/4,-3/8,-5/4,-3/8], [-3/8,1/2,-5/4,-3/8]]`. The Sylvester-Habicht se
 ### What was ported
 
 `solveMilne`, `computeVF`, `computeInitialBox`, `computePRS` (selector 1),
-`subdiv2`, `per`, and the local `MaxBoundRoots`. The variables `u, t, s` that
+`subdiv2`, `per` (since the reorganization by concept `PRS.per` of
+`alcyon.Algebra.Polynomials`, next to `PRS.Var`; re-exported here), and the local
+`MaxBoundRoots` (its `bound = :cauchy` is `cauchy_bound` of `alcyon.Algebra.Polynomials`). The variables `u, t, s` that
 Maple uses implicitly are generated internally, and renamed if they clash with
 the input variables.
 
