@@ -48,6 +48,10 @@ module Geometry
     # concept-placement pass: Brion's theorem and the lattice points of polytopes are here
     # (lattice_points.jl); their counting by sparse interpolation is alcyon.Algebra's
     using ..Algebra: nvars, count_monomials, evaluate   # evaluate: the RationalGeneratingFunction method
+    # deprecated: Geometry.mgcd, reachable since consolidation step 3 (the curve code was here,
+    # tested in Curves/test/runtests.jl) through the polynomial imports removed in the
+    # concept-placement pass; the multivariate gcd is alcyon.Algebra.Polynomials.mgcd
+    using ..Algebra.Polynomials: mgcd
     # used by minkowski_decomposition.jl, chamber_complex.jl and polyhedra_backend.jl (the code
     # of MinkowskiDecomposition, written with `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)

@@ -19,6 +19,7 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.ComputationGraphs.CompGraphEditor` | [`alcyon.ComputationGraphs`](computationgraphs.md) |
 | `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string` (bindings) | `count_lattice_points` of [`alcyon.Geometry`](geometry.md), `latte_string` of [`alcyon.Combinatorics`](combinatorics.md) |
 | `alcyon.Combinatorics.generating_function(P::Polytope)`, `tangent_cones`, `lattice_points`, `count_lattice_points`, `hypercube_*`, `count_monomials`, `laurent_polynomial`, `native_simplify_count` (re-exports) | [`alcyon.Geometry`](geometry.md) (Brion, lattice points), [`alcyon.Algebra`](algebra.md) (sparse interpolation) |
+| `alcyon.Geometry.mgcd` (binding of the curve code of consolidation step 3) | `mgcd` of [`alcyon.Algebra.Polynomials`](polynomials.md) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](linearalgebra.md)) |
 
 ## The alias modules

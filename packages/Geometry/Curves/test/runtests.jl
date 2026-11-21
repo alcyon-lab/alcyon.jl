@@ -147,7 +147,10 @@ end
 @testset "curves in alcyon.Geometry (consolidation step 3)" begin
     G = alcyon.Geometry
     @test PTOPO.Curve === G.Curve && PTOPO.parametrization === G.parametrization
+    # G.mgcd: a deprecated binding since the concept-placement pass (the polynomial imports of
+    # Geometry.jl were removed; mgcd is alcyon.Algebra.Polynomials')
     @test PTOPO.make_proper === G.make_proper && PTOPO.mgcd === G.mgcd
+    @test G.mgcd === alcyon.Algebra.Polynomials.mgcd
     @test PTOPO.is_proper === G.is_proper && PTOPO.example === G.example
     @test issubset([:Curve, :parametrization, :is_proper, :make_proper], names(G))
     c = G.parametrization([t^2 - 1, t^3 - t], [1, 1]; verbose = false)
