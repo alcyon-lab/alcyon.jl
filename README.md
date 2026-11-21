@@ -20,9 +20,9 @@ mathematical concept; the module path follows the folder (`packages/Algebra/Poly
 | `alcyon.Symbolic` | symbolic scalars, expression utilities, piecewise structures | [symbolic](doc/src/symbolic.md) |
 | `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](doc/src/algebra.md), [polynomials](doc/src/polynomials.md), [rootisolation](doc/src/rootisolation.md) |
 | `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals | [arithmetic](doc/src/arithmetic.md) |
-| `alcyon.LinearAlgebra` (+ `POGASymbolic`, `SmithNormalForm`) | linear systems, Polyhedral Omega, the vendored Smith normal form | [linearalgebra](doc/src/linearalgebra.md) |
-| `alcyon.Geometry` (+ `Curves`) | points, cones, polyhedra and polytopes (Polyhedra.jl backend), fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](doc/src/geometry.md), [curves](doc/src/curves.md) |
-| `alcyon.Combinatorics` | lattice points and generating functions of polyhedra, LattE formats | [combinatorics](doc/src/combinatorics.md) |
+| `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems, exact rational linear algebra, the vendored Smith normal form | [linearalgebra](doc/src/linearalgebra.md) |
+| `alcyon.Geometry` (+ `Curves`) | points, cones (MacMahon lifting, elimination, generating functions), polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function of polytopes, complexes, fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](doc/src/geometry.md), [curves](doc/src/curves.md) |
+| `alcyon.Combinatorics` | generating functions of polyhedra: Polyhedral Omega (POGA, with Symbolics.jl output), sums of cone terms; LattE formats | [combinatorics](doc/src/combinatorics.md) |
 | `alcyon.Visualization` | drawing data, SVG; GLMakie figures (package extension) | [visualization](doc/src/visualization.md) |
 | `alcyon.Optimization` | a skeleton | [optimization](doc/src/optimization.md) |
 | `alcyon.AI` | machine learning (Flux) | [ai](doc/src/ai.md) |
@@ -61,6 +61,12 @@ page has the details); new code should use the current names:
 | `alcyon.Geometry.PTOPO` | `alcyon.Geometry.Curves` (and `alcyon.Visualization` for `draw`, `draw_svg`) |
 | `alcyon.Geometry.MinkowskiDecomposition` (and `VisualizeDecomposition`) | `alcyon.Geometry` (`minkowski_decomposition`, `CalculateSummands`, `chamber_complex`); `alcyon.Visualization` (`decomposition_drawing`, `visualize`) |
 | `alcyon.Geometry.GFPolyhedraArithmetic` | `alcyon.Combinatorics`, `alcyon.Algebra.Polynomials` (sparse interpolation) |
-| `alcyon.LinearAlgebra.POGA` | `alcyon.LinearAlgebra` (`PolyhedralOmega`, `polyhedral_omega`), `alcyon.Geometry` (cones) |
+| `alcyon.LinearAlgebra.POGA` | `alcyon.Combinatorics` (`PolyhedralOmega`, `polyhedral_omega`), `alcyon.Geometry` (cones, `MacmahonLifting`) |
+| `alcyon.LinearAlgebra.POGASymbolic` | `alcyon.Combinatorics.PolyhedralOmega(A, b; output = :symbolics)`, `alcyon.Algebra.CallableRationalFunction` |
+| `alcyon.LinearAlgebra.PolyhedralOmega`, `.polyhedral_omega`, `.MacmahonLifting`; `alcyon.SmithNormalForm` | `alcyon.Combinatorics`, `alcyon.Geometry`; `alcyon.LinearAlgebra.SmithNormalForm` |
+| `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string`; Brion / lattice points / sparse-interpolation names re-exported by `alcyon.Combinatorics` | `alcyon.Geometry` (`count_lattice_points`, `generating_function(P)`, `tangent_cones`, `lattice_points`), `alcyon.Combinatorics.latte_string`, `alcyon.Algebra` (`count_monomials`, `laurent_polynomial`) |
+| `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`; `alcyon.Arithmetic.signCount`, `serializeVector` | the operations of `alcyon.Algebra.Polynomials` (`sign_variations`, root bounds, ...) |
+| `alcyon.Geometry.mgcd`, `alcyon.Geometry.PTOPO.QQ`; `alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` | `alcyon.Algebra.Polynomials.mgcd`, `alcyon.Algebra.QQRat`; `alcyon.Geometry` (`AbstractComplex`, `AbstractPolyhedralComplex`) |
+| `alcyon.Symbolic.createValue` | `alcyon.Symbolic.createCaseValue` |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` | `alcyon.Algebra.Polynomials`, `.RootIsolation`, `alcyon.Arithmetic` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | `alcyon.ComputationGraphs` |

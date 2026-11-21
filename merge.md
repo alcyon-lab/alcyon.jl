@@ -95,7 +95,8 @@ into `packages/SmithNormalForm/`.
 
 `git subtree add` of `master` and of `symbolic.jl`. The two branches are alternative
 implementations (AbstractAlgebra.jl vs Symbolics.jl) that diverge, so they sit side by
-side rather than being forced into one tree.
+side rather than being forced into one tree. (Consolidation removed the divergence; the
+concept-placement pass merged them into one Polyhedral Omega, see below.)
 
 ### 6. github.com/hsabri75/rootisolation → `modules/RootIsolation/` + `data/rootisolation/`
 
@@ -159,7 +160,8 @@ marked with `alcyon integration` comments. Also in this stage:
   readers for its data formats and a client for its server API.
 - **POGA and the PO prototype** were merged into one subpackage. The prototype script
   (`packages/LinearAlgebra/PolyhedralOmega.jl`, `types.jl`) was removed from the tree,
-  and its 30 test cases became tests. POGA's Symbolics.jl variant stays side by side.
+  and its 30 test cases became tests. POGA's Symbolics.jl variant stayed side by side
+  (until the concept-placement pass).
 
 ### Not merged
 
@@ -264,6 +266,7 @@ with a comment naming the step, so the "broken" count drops as the steps go.
 | 4 (`08cc9f30`–`03fb1d44`) | `mgcd`, `content(p, v)`, `normalize` moved to Polynomials; `alcyon.Geometry.Curves` (`ParametricCurves.jl` = PTOPO, `ImplicitCurves.jl` placeholder); one `RationalGeneratingFunction` type (Laurent exponents, exact evaluation with limits at single-term poles, conversions to POGA's fraction, POGASymbolic's expression and LattE strings) used by cones, Polyhedral Omega and the LattE parser; sparse interpolation (Berlekamp–Massey, Ben-Or–Tiwari, Hankel determinants) in Polynomials; `alcyon.Combinatorics` with Brion-style generating functions and lattice-point counting; GFPolyhedraArithmetic's historical code in `Combinatorics/archive/` | 2783 / 13 |
 | 5 (`3818fb8e`–`a343b427`) | `alcyon.Visualization` (backend-agnostic drawing data + SVG for curves, points, rays, cones, polytopes, fans and Minkowski decompositions; GLMakie as an extension); `alcyon.AI` out of `src/` (Autoencoder and jin Hussein's method-selection network ported to the current Flux API); `alcyon.Optimization` out of `src/`; Citation, MathData, ComputationGraphs (web assets in `assets/`) and SmithNormalForm (now under LinearAlgebra) on the standard layout; root-level leftovers removed or filed under `scripts/`; `test/layout.jl` enforces the layout | 3132 / 13 |
 | 6, docs (`e1d20641`–`6c33ea8e`) | documentation build fixed (`doc/make.jl`, `doc/Project.toml`, root `makeDocs.jl` as entry point); one Documenter page per concept, written from the subpackage READMEs, which were then removed (`test/layout.jl` forbids README files under `packages/`); docstrings for every exported name (`checkdocs = :exports`); citations: `cite("DBLP:…")` calls in the implementing functions (27 calls, 11 papers, each verified against its DBLP record), a scanner in `alcyon.Citation` that attributes citations to functions, a bibliography and a "citations by function" page through DocumenterCitations; `test/check_all.sh` | 3165 / 13 |
+| concept-placement pass (`b7629dba`–) | functions and files moved to the concept they belong to (see "Concept-placement pass" below): Polyhedral Omega split between Geometry (cone steps) and Combinatorics (the algorithm), POGASymbolic merged into it; Brion and lattice points in Geometry; polynomial, arithmetic, exact-linear-algebra and symbolic helpers deduplicated in their concepts; `test/core/` moved into the packages | 3310 / 14 |
 
 The five Polyhedral Omega prototype cases that do not match POGA's cone list (11, 12, 14,
 18, 21) turned out to be *equivalent* decompositions: their generating functions agree
@@ -294,17 +297,118 @@ anti-bot challenge, so the entries were fetched from DBLP's SPARQL endpoint inst
 `Citation.resolve_queries` (which uses the search API) will not work here until that
 changes.
 
+### Concept-placement pass
+
+After the documentation step, a read-only audit checked every function and file against the
+concept principle (a function lives with the concept it is about; files and tests are named
+by concept, not by origin). Its proposals (`reorg/placement-audit.json`: `clear`,
+`judgment_calls` with a recommended target, `rejected`) were applied in small commits
+(`snapshot-placement-start..`; pure `git mv` commits before content changes; every moved
+function carries a "from …, original author …" comment; CREDITS.md, section "Reorganized
+(concept-placement pass, 2026)", lists the moves).
+
+The user's decisions:
+
+1. **Polyhedral Omega split by concept**: `MacmahonLifting` (and the elimination, already
+   there) are functions on cones, in `Geometry/cones.jl`; the solving algorithm
+   (`PolyhedralOmega`, `polyhedral_omega`, the method `solve(::LinearSystem{ZZ,NN})`) is
+   `packages/Combinatorics/polyhedral_omega.jl` (with `LICENSE.POGA`, its scripts and tests).
+   `alcyon.LinearAlgebra` keeps `LinearSystem` and the generic `solve`; it no longer needs the
+   cones, so it now loads before Geometry and includes SmithNormalForm itself.
+2. **POGASymbolic merged** into the one Polyhedral Omega: `output = :fraction / :string /
+   :generating_function / :symbolics`; the Symbolics.jl output is a conversion of the
+   `RationalGeneratingFunction` (`CallableRationalFunction`, now in `Algebra/rational_functions.jl`);
+   the `Num` substitution is in `cones.jl`. Its tests run unchanged through the alias.
+3. **Brion and lattice points in Geometry**: `generating_function(P::Polytope)`,
+   `hypercube_*`, `lattice_points`, `count_lattice_points` (also of a generating function) in
+   `Geometry/lattice_points.jl`, `tangent_cones` in `Geometry/polytopes.jl`; the simplification
+   by sparse interpolation (`count_monomials`, `laurent_polynomial`, `native_simplify_count`,
+   `load_rat_blackbox`) in `Algebra/rational_function_simplification.jl`; LattE I/O stays in
+   `Combinatorics/latte.jl` (with `latte_string`). Combinatorics re-exports the moved names.
+4. All `clear` proposals and the `judgment_calls` with their recommended targets, except the
+   ones below. Also rejected by the user during the pass: splitting `MathData/MathData.jl` and
+   `ComputationGraphs/graphs.jl` into topic files.
+
+What moved, by area (one line each; details in the commit messages):
+
+- **Polynomials / root isolation**: `root_bounds.jl` (one copy of the Cauchy/Kioustelidis
+  bounds; `RootIsolation.PolynomialUtility` is a compatibility module); `normalize(::UnivariatePolynomial)`
+  for Arithmetic's `_uprim`; `PRS.Var` by `sign_variations`, `per` into PRS; square-free parts,
+  `reversal` from Polynomials; `bivariate.jl` → `real_solving.jl` (with `solve_1`);
+  `sparse_determinants.jl` → `determinants.jl` (with `bareiss_det`; MatrixBOT's interpolation
+  copies unified); `linear_recurrences.jl` (Berlekamp–Massey); `numerical_roots.jl`
+  (`complex_roots`); the PTOPO helpers `normalize_fraction`, `mobius_substitution`; `QQRat` in
+  `Algebra/symbols.jl`; `backend`/`base_ring` in `rings.jl`.
+- **Arithmetic**: one continued-fraction expansion of algebraic numbers; `sort_algebraic`,
+  `refine!(a; width)`; `primitive_integer_vector` (the primitive integer vector of Geometry and
+  Combinatorics).
+- **LinearAlgebra**: `exact_linear_algebra.jl` (`_exact`, `_exact_matrix`, `_rank` from cones.jl).
+- **Geometry**: `MacmahonLifting`, `cone_generating_functions` (the one cone loop of Polyhedral
+  Omega, four copies before), the Polyhedra.jl cone helpers in `cones.jl`; `type_cones.jl` (the
+  type cones of both Minkowski algorithms); the integral facet system and
+  `BuildPolyhedraPolytope` as polyhedra operations; one point concept in `points.jl`
+  (`AbstractPoint`, `Point`, `Vertex`); `complexes.jl` (`AbstractComplex`,
+  `AbstractPolyhedralComplex`, from Combinatorics and fans.jl); `box(lo, hi)`; stale imports
+  removed; Curves: `point_at(c, t)` public, `QQ` only in the PTOPO alias.
+- **Combinatorics**: Polyhedral Omega (above); `parse_rat`/`parse_monomial` into the
+  GFPolyhedraArithmetic alias module; `common_denominator` replaces the SolidPartitionsOnCube
+  script's hand-written evaluation and hard-coded denominator.
+- **Symbolic**: `gizem.jl`/`gizem_demo.jl` → `test/expressions.jl`, `test/piecewise.jl`,
+  `scripts/piecewise_demo.jl`; `putUniqElement` into `Piecewise.jl` (`Util.jl` removed);
+  `createCaseValue`; the expression arithmetic into `Expressions.jl`.
+- **Tools**: Citation split into `dblp.jl` (with the SPARQL client of `doc/citations.jl`) and
+  `sources.jl`; one module walk in `doc/citations.jl`; `draw_graph` (dead) removed from
+  ComputationGraphs; `AI/ml_optimal_method.jl` → `method_selection.jl`; Visualization's
+  `point_style` (one colour/marker table for SVG and GLMakie).
+- **Tests**: `test/core/` is gone: its concept tests are in `packages/<X>/test/`
+  (LinearAlgebra `matrices.jl`/`linear_systems.jl`, Algebra `structures.jl`/`backends.jl`,
+  Geometry `points.jl`/`lines.jl`/`compat.jl`, Symbolic `piecewise.jl`), `test/toplevel.jl` keeps
+  the top-level checks, and `test/layout.jl` now forbids concept tests in the root `test/`;
+  `gfpolyhedraarithmetic.jl` → `Combinatorics/test/compat.jl`; the duplicate
+  CombinationOfCones tests of POGA merged into `Geometry/test/cones.jl`; POGASymbolic's
+  `snf_errors.jl` became a `@test_broken` (SmithNormalForm on a Rational matrix) and a passing
+  test (the cone's fundamental parallelepiped, fixed in step 1).
+
+New deprecated bindings (each tested): `alcyon.LinearAlgebra.{PolyhedralOmega,
+polyhedral_omega, MacmahonLifting, POGA, POGASymbolic}`, `alcyon.SmithNormalForm`,
+`alcyon.Algebra.{count_lattice_points, latte_string}`, the Combinatorics re-exports of the
+Geometry/Algebra names, `RootIsolation.PolynomialUtility`, `Arithmetic.{signCount,
+serializeVector}`, `Geometry.mgcd`, `Geometry.PTOPO.QQ`, `Combinatorics.{AbstractComplex,
+PolyhedralComplex}`, `Symbolic.createValue`.
+
+Choices between conflicting proposals: the black-box simplification went to J3's own Algebra
+topic file (C28 proposed a section of `rational_functions.jl`, J36 Combinatorics); the exact
+rational linear algebra to LinearAlgebra (J15/J40; possible once LinearAlgebra loads before
+Geometry) rather than a Geometry-internal file (J12); the primitive integer vector to
+Arithmetic as a public function (J16/J40) rather than staying private in `cones.jl` (C27/C41);
+`count_lattice_points(f)` next to `count_lattice_points(P)` in Geometry (J43 proposed
+Combinatorics, where that function no longer is); `_homsubs` as `mobius_substitution` on
+multivariate polynomials with a univariate method (J25 with J42); `_phi_at` as `point_at` (J27,
+J48; not an `evaluate` method).
+
+Not applied: the split of `ParametricCurves.jl` into curve and topology files (the user's
+earlier layout stands); moving Polyhedral Omega and POGASymbolic as a whole into Combinatorics
+(J11, J41: replaced by decision 1); LattE "Option B" (J28: replaced by decision 3); moving
+`substitute_entry` to Symbolic (J19: contradicts decision 2); the MathData and
+ComputationGraphs splits (J37, J38: rejected by the user); the unification of Algebra's
+`_exact_entry` with the LinearAlgebra helpers (J15, item 1: Algebra loads first).
+
+Result (`test/check_all.sh`): integrity 465; root suite 3310 pass / 14 broken / 0 fail /
+0 error (from 3165 / 13: new tests for the moved and new functions; the one new broken test
+is SmithNormalForm on a Rational matrix, a bug of the vendored package kept as a record);
+alternatives 38 / 5; docs build 0 errors, 0 warnings.
+
 ### Result
 
 `src/` contains only `alcyon.jl`. `packages/` contains one folder per concept, each on the
 standard layout: AI, Algebra (with Polynomials and Polynomials/RootIsolation), Arithmetic,
 Citation, Combinatorics, ComputationGraphs, Geometry (with Curves, and `alternatives/` for
-code that needs Oscar), LinearAlgebra (with POGASymbolic and SmithNormalForm), MathData,
+code that needs Oscar), LinearAlgebra (with SmithNormalForm), MathData,
 Optimization, Symbolic, Visualization. `ext/` holds the GLMakie and Genie extensions.
 
 Old module paths keep working through deprecated alias modules (`alcyon.Polyhedra`,
 `alcyon.Symbolics`, `Geometry.PTOPO`, `Geometry.MinkowskiDecomposition`,
-`Geometry.GFPolyhedraArithmetic`, `LinearAlgebra.POGA`, `Polynomials.SLV`,
+`Geometry.GFPolyhedraArithmetic`, `LinearAlgebra.POGA`, `LinearAlgebra.POGASymbolic`, `Polynomials.SLV`,
 `Polynomials.Milne`, `Polynomials.RootIsolationBranch`); the root README lists them.
 
 From `merged-layout` to the end of step 5 the suite went from 2029 passing / 131 broken
