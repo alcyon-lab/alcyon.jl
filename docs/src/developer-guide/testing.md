@@ -34,7 +34,9 @@ failure:
 environment `test/Project.toml`. It runs
 
 - `test/toplevel.jl`, the tests of the root module `src/alcyon.jl` (loading, submodules,
-  deprecated aliases);
+  deprecated aliases), and a check that every path written in backticks in `CREDITS.md`,
+  `README.md`, `ToDo.md` and `docs/src/**/*.md` exists at HEAD (paths of earlier stages or of
+  upstream repositories, named as history, are listed in its `HISTORICAL_PATHS`);
 - `test/layout.jl`, the layout standard (below);
 - the tests of every module, `test/<M>/runtests.jl`, mirroring `src/<M>/` (for example
   `test/Algebra/Polynomials/RootIsolation/runtests.jl` for

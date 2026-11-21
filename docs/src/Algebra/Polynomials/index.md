@@ -132,7 +132,7 @@ https://github.com/zafeirakopoulos/PTOPO (2021-2024; it adds `solve_h_2`, raises
 on the PTOPO copy and so contains both versions. Ported on 2026-11-20. Where its parts are now:
 polynomials here; `solve_1`, `solve_2`, `solve_h_2` in `RootIsolation/`; `RootOf`, `compare`,
 `sign_at_1`, `sign_at_2`, `Interval` in `alcyon.Arithmetic`. `alcyon.Algebra.Polynomials.SLV`
-re-exports all of them. Its tests are `RootIsolation/test/slv.jl`.
+re-exports all of them. Its tests are `test/Algebra/Polynomials/RootIsolation/slv.jl`.
 
 ### What was ported
 
@@ -144,7 +144,7 @@ re-exports all of them. Its tests are `RootIsolation/test/slv.jl`.
 | `PRS:-Var`, `PRS:-StHa`, `PRS:-display` (subres.mpl) | `SLV.PRS.Var`, `SLV.PRS.StHa`, `SLV.PRS.display` |
 | `INTERVALs`/`IntervalPow` (`evalr` range arithmetic) | `Interval` with `+ - *` and exact `^`; `ieval` |
 
-Maple kernel functionality that SLV relies on was rewritten in `src/poly.jl` and
+Maple kernel functionality that SLV relies on was rewritten in the port's `src/poly.jl` and
 `src/upoly.jl` (since consolidation step 2: the polynomial types of this module, backed by
 Nemo): sparse multivariate polynomials (`MPoly`), `subs`, `coeff`, `prem`, exact `divide`,
 resultants (Bareiss determinant of the Sylvester matrix), determinantal subresultants,
