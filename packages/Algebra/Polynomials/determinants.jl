@@ -34,6 +34,8 @@
 #    signatures as adapters, packages/Combinatorics/compat.jl). benortiwari (Ben-Or–Tiwari
 #    with a known number of terms; nothing about determinants) is in sparse_interpolation.jl.
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
+
 # ---------------------------------------------------------------------------------------------
 # Fraction-free determinant (Bareiss) of a matrix of AbstractAlcyonPolynomials
 # from packages/Algebra/Polynomials/subresultants.jl (bareiss_det; the SLV port, src/poly.jl),
@@ -94,6 +96,7 @@ sparse interpolation: the exponent matrix (one row per monomial), the roots `mis
 coefficients. From GFPolyhedraArithmetic, Code/MatrixBOT.jl.
 """
 function find_det(G, R, t = 1, zero_ = 4)
+    cite("DBLP:conf/stoc/Ben-OrT88")   # the determinant as a black box, by sparse interpolation
     # extra= alexprocess(G,gens(R))
     # G = [[ e*extra for e in r] for r in G]
     vars = Nemo.gens(R)
@@ -116,6 +119,7 @@ numbers) as an element of `R`, by sparse interpolation ([`find_det`](@ref)).
 (consolidation step 4)
 """
 function sparse_determinant(G, R; zero_::Integer = 4)
+    cite("DBLP:conf/stoc/Ben-OrT88")   # the determinant as a black box, by sparse interpolation
     (exps, _), coeffs = find_det(G, R, 1, zero_)
     xs = Nemo.gens(R)
     r = zero(R)

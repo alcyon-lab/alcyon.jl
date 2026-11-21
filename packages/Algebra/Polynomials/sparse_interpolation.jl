@@ -35,6 +35,7 @@
 #   generating_coefficients(mis, values) the coefficients (transposed Vandermonde system)
 #   benortiwari(blackbox, vars, t)      Ben-Or–Tiwari with t known (Code/MatrixBOT.jl)
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
 
 ### Functions for binary search
 function binary_det(Mat,min_,max_)
@@ -70,6 +71,7 @@ end
 ###Find k:=exact number of monomials with DETERMINANT
 #Saves points U
 function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j]^i for i in 1:2*t-1,j in 1:nvars]
     #println("The points of interpolation are: ",U)
@@ -148,6 +150,7 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
     Values=Vector{Any}(undef,2*t-1)
@@ -238,6 +241,7 @@ end
 ###Find k:=exact number of monomials with RANK
 #Saves points U
 function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j]^i for i in 1:2*t-1,j in 1:nvars]
     #println("The points of interpolation are: ",U)
@@ -312,6 +316,7 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
 end 
 #Does not save points U
 function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[1 for i in 1:nvars]
     Values=Vector{Any}(undef,2*t-1)
@@ -396,6 +401,7 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
 end 
 
 function generating_monomials(Values,Q,A)
+    cite("DBLP:conf/stoc/Ben-OrT88")   # the monomials are the roots of the minimal polynomial
     nvars=length(A)
     t=floor(Int,length(Values)/2)
     is_poly=true
@@ -418,6 +424,7 @@ function generating_monomials(Values,Q,A)
 end
 
 function generating_coefficients(mis,Values)
+    cite("DBLP:conf/issac/KaltofenY88")   # the transposed Vandermonde system
     t=length(mis)
     M=[mis[j]^i for i in 1:t, j in 1:t]
     Helper=hcat(M,-Values[1:t])
@@ -439,6 +446,7 @@ returns the polynomial in `vars`. From GFPolyhedraArithmetic, Code/MatrixBOT.jl 
 consolidation step 4, see the header of this file).
 """
 function benortiwari(blackbox, vars, t=1)
+    cite("DBLP:conf/stoc/Ben-OrT88")
 
     nvars =length(vars)
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -477,6 +485,7 @@ end
 ###LIST VERSION
 #Saves points U
 function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
     #println("The points of interpolation are: ",U)
@@ -539,6 +548,7 @@ function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_bm_list2(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=A
     Values=[blackbox(U)]
@@ -600,6 +610,7 @@ end
 ###POLYNOMIAL VERSION
 #Saves points U
 function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
@@ -659,6 +670,7 @@ function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_bm_pol2(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
@@ -839,6 +851,7 @@ end
 ###POLYNOMIAL VERSION BREAK UP D_cur//D
 #Saves points U
 function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
@@ -901,6 +914,7 @@ function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
 end
 #Does not save points U
 function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
+    cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
     U=[A[j] for j in 1:nvars]
@@ -973,8 +987,6 @@ The base point `(p_1, …, p_n)` of the sparse interpolation: the first `n` prim
 box is evaluated at its powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`.
 """
 interpolation_points(n::Integer) = [BigInt(Primes.nextprime(1, i)) for i in 1:n]
-
-using ...Citation: cite      # the papers implemented here, cited inside the functions
 
 # (berlekamp_massey and minimal_polynomial, the shortest linear recurrence of a sequence, are in
 # linear_recurrences.jl since the reorganization by concept)

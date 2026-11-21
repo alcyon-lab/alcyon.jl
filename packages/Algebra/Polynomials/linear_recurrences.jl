@@ -63,4 +63,7 @@ end
 The coefficients `[1, Λ_1, …, Λ_L]` of the minimal polynomial `z^L + Λ_1 z^{L-1} + … + Λ_L`
 of the linearly recurrent sequence `s` (highest degree first), by [`berlekamp_massey`](@ref).
 """
-minimal_polynomial(s::AbstractVector) = berlekamp_massey(s)[2]
+function minimal_polynomial(s::AbstractVector)
+    cite("DBLP:journals/tit/Massey69")   # the Berlekamp–Massey algorithm
+    return berlekamp_massey(s)[2]
+end

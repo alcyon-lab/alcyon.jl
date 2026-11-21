@@ -12,6 +12,8 @@
 # defined, and `continued_fraction` / `ContinuedFraction(::RootOf)` (continued_fractions.jl)
 # convert to the continued-fraction representation of h sabri's AlgebraicNumber.
 
+using ..Citation: cite       # the papers implemented here, cited inside the functions
+
 """
     RootOf
 
@@ -348,6 +350,7 @@ Sign of the bivariate polynomial `f(XX, YY)` at the point `(alpha, beta)` of rea
 algebraic numbers.
 """
 function sign_at_2(f_in, alpha::AlgNum, beta::AlgNum, XX::Symbol = :x, YY::Symbol = :y)
+    cite("DBLP:journals/jsc/DiochnosET09")   # the sign of a bivariate polynomial at real algebraic numbers
     f = MPoly(f_in)
     vs = vars(f)
     isempty(vs) && return Int(sign(constant_value(f)))  # Maple raises an error here

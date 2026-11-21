@@ -12,6 +12,8 @@
 # univariate real-solving front end (square-free factorization, isolation, RootOf), moved back
 # here from descartes.jl, ahead of solve_2 and solve_h_2, which call it.
 
+using ....Citation: cite     # the papers implemented here, cited inside the functions
+
 # from packages/Algebra/Polynomials/RootIsolation/descartes.jl (solve_1; the SLV port)
 """
     solve_1(F) -> Vector{RootOf}
@@ -20,6 +22,7 @@ Real roots of the univariate polynomial `F` (with multiplicities stored in the
 `mult` field), sorted increasingly.  (SLV:-solve_1; the isolation is `isolate_real_roots`.)
 """
 function solve_1(F)
+    cite("DBLP:conf/issac/CollinsA76")   # real root isolation by Descartes' rule of signs
     F = MPoly(F)
     vs = vars(F)
     length(vs) > 1 && error("Not univariate polynomial")
@@ -47,6 +50,7 @@ Real solutions `[alpha, beta]` of the bivariate system `F = [f1, f2]`, sorted
 lexicographically.  The system must have finitely many complex solutions.
 """
 function solve_2(F::AbstractVector, XX::Symbol = :x, YY::Symbol = :y)
+    cite("DBLP:journals/jsc/DiochnosET09")   # bivariate real solving by resultant projection
     f1, f2 = MPoly(F[1]), MPoly(F[2])
     Rx = resultant(f1, f2, YY)
     Ry = resultant(f1, f2, XX)
@@ -71,6 +75,7 @@ in `(s, t)` (needed by PTOPO).  Returns `Tsol`, the real roots of
 `(t, s) = (Tsol[i], Tsol[j])` is a real solution.
 """
 function solve_h_2(h::AbstractVector, SS::Symbol = :s, TT::Symbol = :t)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23")   # PTOPO: the associated polynomials
     TSsols = solve_2(h, TT, SS)
     Rt = resultant(MPoly(h[1]), MPoly(h[2]), SS)
     Tsol = solve_1(Rt)

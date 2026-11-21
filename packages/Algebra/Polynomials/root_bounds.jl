@@ -15,6 +15,8 @@
 # Loaded in the first stage of alcyon.Algebra.Polynomials, so that alcyon.Arithmetic and
 # alcyon.Algebra.Polynomials.RootIsolation both see it.
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
+
 # the coefficients of u divided by its leading coefficient (exact)
 _monic_coefficients(u::UnivariatePolynomial) = (cs = coefficients(u); [c / cs[end] for c in cs])
 
@@ -80,6 +82,7 @@ Kioustelidis bound of `u` rounded up, `lower` the reciprocal of the Kioustelidis
 (or, if that is 0, of the second Cauchy bound) of `reversal(u)`, rounded down.
 """
 function positive_root_bounds(u::UnivariatePolynomial)
+    cite("DBLP:conf/casc/AkritasSV07")   # the bounds of the continued fractions (VAS) method
     rev = reversal(u)
     ub_rev = kioustelidis_bound(rev)
     ub_rev == 0 && (ub_rev = cauchy_bound_II(rev))

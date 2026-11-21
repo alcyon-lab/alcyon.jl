@@ -475,6 +475,7 @@ end
 Whether every ray of the cone is forward (its first non-zero entry is positive).
 """
 function isforward(cone::PolyhedralCone)
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: forward cones
     # from alcyon packages/Geometry/src/Cone.jl; consolidation step 1: fixed, it read the
     # never-initialized `properties` field (UndefRefError) and its test was inverted
     return _property!(cone, forward) do
@@ -490,6 +491,7 @@ openness and the sign. (Brion's / Lawrence–Varchenko flip; the cone's generati
 unchanged up to the sign.)
 """
 function flip(cone::PolyhedralCone{T}) where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the flip of the backward rays
     # from POGA (İsmail Tapan), src/Cone.jl (alcyon's flip(::Cone) was the same)
     sign::Bool = false
     openness = deepcopy(cone.openness)
@@ -513,6 +515,7 @@ end
 `flip` in place (alcyon's documented `flip!(cone)`; consolidation step 1: implemented).
 """
 function flip!(cone::PolyhedralCone)
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the flip of the backward rays
     f = flip(cone)
     cone.rays, cone.openness, cone.sign = f.rays, f.openness, f.sign
     cone.A = cone.b = cone.e = nothing
@@ -717,6 +720,7 @@ end
 Eliminate the last `k` coordinates of `cone` (`EliminateLastCoordinate` `k` times).
 """
 function EliminateCoordinates(cone::PolyhedralCone{T}, k::Int)::CombinationOfCones{T} where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the elimination of the λ coordinates
     combination = CombinationOfCones{T}()
     combination += cone
     for i = 1:k
@@ -753,6 +757,8 @@ function EnumerateFundamentalParallelepiped(cone::PolyhedralCone)
 end
 
 function EnumerateFundamentalParallelepiped(cone::PolyhedralCone{T}) where {T<:Number}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the fundamental parallelepiped
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
     cone.FP === nothing || return cone.FP     # consolidation step 1: cached
     vrep = Matrix{Int}(vrep_matrix(cone))
     # println("VREP:", vrep)
@@ -890,6 +896,8 @@ negated for a negative cone (`cone.sign == false`). From POGA (İsmail Tapan),
 src/ComputeRationalFunction.jl, as a RationalGeneratingFunction (consolidation step 4).
 """
 function generating_function(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the rational function of a cone
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
     n = length(cone.apex)
     c = cone.sign ? 1 : -1
     den = Vector{Int}[_int_vector(ray.direction) for ray in cone.rays]
@@ -962,6 +970,7 @@ PolyhedralOmega, İsmail Tapan, of which alcyon had four copies)
 """
 cone_generating_functions(combination::CombinationOfCones) = cone_generating_functions(combination.cones)
 function cone_generating_functions(cones::AbstractVector)
+    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")   # Polyhedral Omega, POGA
     map(cones) do (cone, count)
         c = _numeric_cone(cone)
         fpp = EnumerateFundamentalParallelepiped(c)

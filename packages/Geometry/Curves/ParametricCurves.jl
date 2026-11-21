@@ -35,6 +35,8 @@
 #
 # The functions are moved unchanged.
 
+using ...Citation: cite      # the papers implemented here, cited inside the functions
+
 # PTOPO's name QQ for the coefficient type QQRat (Rational{BigInt}) was `const QQ = QQRat` here;
 # since the concept-placement pass it is defined only in the deprecated alias module
 # alcyon.Geometry.PTOPO (Geometry.jl), and this file writes QQRat.
@@ -182,6 +184,7 @@ is_there_point_at_infinity(p::AbstractVector, q::AbstractVector, T::Symbol = :t)
 # alcyon.Algebra.Polynomials.mobius_substitution with (a, b, c, d) = (t0, 1, 1, -t0) since the
 # reorganization by concept
 function random_reparametrization(p::Vector{MPoly}, q::Vector{MPoly}, T::Symbol; t0 = nothing)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     t0 = t0 === nothing ? rand(1:15) : t0
     Tv = polyvar(T)
     P = MPoly[]; Q = MPoly[]
@@ -207,9 +210,11 @@ function _gcd_h(c::Curve)
 end
 
 """Properness test: the gcd of the associated polynomials is constant."""
-is_proper(c::Curve) = degree(_gcd_h(c)) <= 0
-
-using ...Citation: cite      # the papers implemented here, cited inside the functions
+function is_proper(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")
+    cite("DBLP:journals/cagd/Perez-Diaz06")   # properness: the gcd of the associated polynomials
+    return degree(_gcd_h(c)) <= 0
+end
 
 """
     make_proper(c) -> (Q, (Ck, Cl))
@@ -318,6 +323,7 @@ function compute_point_at_infinity(c::Curve)
 end
 
 function compute_double_points_and_cusps(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     _log(c, " * Computing cusps and double points... ")
     PP, c.Ht = solve_h_2(c.h[1:2], c.S, c.T)
     # Keep only one of [a, b] and [b, a]
@@ -360,6 +366,7 @@ function compute_double_points_and_cusps(c::Curve)
 end
 
 function compute_extreme_points(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     _log(c, " * Computing extreme points... ")
     Et = RootOf[]
     for hi in c.h
@@ -401,6 +408,7 @@ function compute_bounding_box(c::Curve)
 end
 
 function compute_intersections_with_box_2(c::Curve)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     compute_bounding_box(c)
     NP, DP, box = c.NP, c.DP, c.box
     ftop = NP[2] - box.top * DP[2]
@@ -435,6 +443,7 @@ end
 """Numerical computation of the isolated points: real points `phi(t)` reached by
 non-real parameters `t` (roots of `resultant(h1, h2, s)`)."""
 function compute_isolated_points(c::Curve; eps = 1e-10)
+    cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     R = resultant(c.h[1], c.h[2], c.S)
     c.IP_lst = Vector{Float64}[]
     (iszero(R) || isconstant(R)) && return c.IP_lst

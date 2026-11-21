@@ -16,6 +16,7 @@ using ....Citation: cite     # the papers implemented here, cited inside the fun
 
 """Descartes bound on the number of roots of p in the open interval (a, b)."""
 function descartes_count(p::UnivariatePolynomial, a, b)
+    cite("DBLP:conf/issac/CollinsA76")   # Descartes' rule of signs on (a, b)
     q = scale(taylor_shift(p, a), b - a)  # roots in (0,1)
     sign_variations(taylor_shift(reversal(q), one(QQRat)))
 end

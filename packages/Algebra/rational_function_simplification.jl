@@ -70,6 +70,7 @@ black-box sparse interpolation (`ben_or_tiwari` of alcyon.Algebra.Polynomials; L
 exponents are recovered from rational values). (consolidation step 4)
 """
 function laurent_polynomial(f::RationalGeneratingFunction; zero_::Integer = 4)
+    cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/tit/Massey69")   # sparse interpolation
     bb = load_rat_blackbox(f)
     terms = Polynomials.ben_or_tiwari(bb.honest, bb.nvars; zero_)
     C = all(isinteger, values(terms)) ? BigInt : Rational{BigInt}

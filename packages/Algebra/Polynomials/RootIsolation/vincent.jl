@@ -45,6 +45,7 @@ end
 CF (VAS) algorithm.
   """
 function findIntervals(polynom::UnivariatePolynomial, cf::Vector{<:Number}, intervals::Vector{Vector{Number}}, sign::Int)
+  cite("DBLP:conf/casc/AkritasSV07")   # the continued fractions (VAS) method
   count_sign_changes = sign_variations(polynom)
   if (count_sign_changes == 0)
     return
@@ -134,6 +135,8 @@ Vincent(polynom::AbstractAlcyonPolynomial) = Vincent(univariate(polynom))
 
 end # module VincentModule
 
+using ....Citation: cite     # the papers implemented here, cited inside the functions
+
 """
     vincent(p) -> Vector{Tuple{Rational{BigInt},Rational{BigInt}}}
 
@@ -143,6 +146,7 @@ an exact rational root, the open interval `(a, b)` otherwise (infinite endpoints
 root bound).
 """
 function vincent(p::AbstractAlcyonPolynomial)
+    cite("DBLP:conf/casc/AkritasSV07")   # the continued fractions (VAS) method
     u = UPoly(univariate(p))
     degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
     return _normalize_intervals(VincentModule.Vincent(u), u)

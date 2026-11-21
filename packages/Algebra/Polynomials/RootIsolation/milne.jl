@@ -84,6 +84,7 @@ Sylvester-Habicht sequence of `S0, S1` in `u`, evaluated at `u = 0`
 procedures that do not exist in the Maple PRS module and are not ported.
 """
 function computePRS(S0::AbstractAlcyonPolynomial, S1::AbstractAlcyonPolynomial, selector::Integer = 1; u::Symbol = :u)
+    cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
     if selector == 1
         return [subs(f, u => 0) for f in PRS.StHa(S0, S1, u)]
     end
@@ -99,6 +100,7 @@ sequence `M` evaluated at the corners of the box; boxes with `E == 0` are
 discarded, other boxes are split into four.
 """
 function subdiv2(M::AbstractVector{<:AbstractAlcyonPolynomial}, bbox; t::Symbol = :t, s::Symbol = :s, max_loops::Integer = 10^6)
+    cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
     sols = Vector{QQRat}[]
     lob = [QQRat.(collect(bbox))]
     loops = 0
