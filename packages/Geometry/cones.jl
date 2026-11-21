@@ -282,30 +282,9 @@ PolyhedralCone{T}(rays::AbstractVector, apex::AbstractPoint, args...) where {T} 
     PolyhedralCone{T}(rays, apex.coordinates, args...)
 
 # ---------------------------------------------------------------------------------------------
-# exact linear algebra helpers (consolidation step 1)
-_exact(x::Value) = _exact(convert(Number, x))
-_exact(x::Number) = Rational{BigInt}(x)
-_exact_matrix(M::AbstractMatrix) = Rational{BigInt}[_exact(x) for x in M]
-
-# rank by Gaussian elimination over the rationals
-function _rank(M::AbstractMatrix{Rational{BigInt}})
-    M = copy(M)
-    m, n = size(M)
-    r = 0
-    for c in 1:n
-        p = findfirst(i -> !iszero(M[i, c]), r+1:m)
-        p === nothing && continue
-        p += r
-        r += 1
-        M[r, :], M[p, :] = M[p, :], M[r, :]
-        for i in r+1:m
-            iszero(M[i, c]) && continue
-            M[i, :] -= (M[i, c] / M[r, c]) * M[r, :]
-        end
-        r == m && break
-    end
-    return r
-end
+# exact linear algebra helpers (consolidation step 1): `_exact`, `_exact_matrix`, `_rank` are
+# in alcyon.LinearAlgebra (packages/LinearAlgebra/exact_linear_algebra.jl) since the
+# concept-placement pass, imported by Geometry.jl
 
 # the positive multiple of a rational vector that is a primitive integer vector
 function _primitive_integer(v::AbstractVector{Rational{BigInt}})

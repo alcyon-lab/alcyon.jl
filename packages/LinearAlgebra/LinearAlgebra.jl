@@ -2,6 +2,8 @@
 #   matrix.jl            placeholder matrix/vector types of alcyon
 #   linear_system.jl     LinearSystem{coefficient domain, solution domain} and `solve`
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases)
+#   exact_linear_algebra.jl  exact conversion to Rational{BigInt} and rank over QQ (internal
+#                        helpers of alcyon.Geometry; from Geometry/cones.jl, concept-placement pass)
 #   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
 #                        (Art, MIT)
 # Concept-placement pass (2026): Polyhedral Omega (POGA, POGASymbolic; İsmail Tapan) computes
@@ -32,6 +34,7 @@ module LinearAlgebra
     include("matrix.jl")
     include("linear_system.jl")
     include("symbolic_matrix.jl")
+    include("exact_linear_algebra.jl")   # _exact, _exact_matrix, _rank (used by alcyon.Geometry)
 
     # vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm (nested
     # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was

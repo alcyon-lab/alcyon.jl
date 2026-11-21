@@ -4,13 +4,14 @@
 # (packages/Combinatorics/test/polyhedral_omega.jl).
 #   matrices.jl        matrix.jl, symbolic_matrix.jl
 #   linear_systems.jl  linear_system.jl
+#   exact_linear_algebra.jl  exact_linear_algebra.jl (conversion to Rational{BigInt}, rank over QQ)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
 
-for f in ("matrices.jl", "linear_systems.jl")
+for f in ("matrices.jl", "linear_systems.jl", "exact_linear_algebra.jl")
     m = Module(Symbol("LinearAlgebra_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "LinearAlgebra/test/$f" begin

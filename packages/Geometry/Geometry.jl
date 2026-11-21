@@ -29,6 +29,9 @@ module Geometry
     # since the concept-placement pass; `import ..LinearAlgebra: …` does not rebind the stdlib
     # LinearAlgebra imported above)
     import ..LinearAlgebra: SmithNormalForm
+    # exact linear algebra (conversion to Rational{BigInt}, rank over QQ): alcyon.LinearAlgebra's
+    # exact_linear_algebra.jl, from cones.jl since the concept-placement pass
+    import ..LinearAlgebra: _exact, _exact_matrix, _rank
     # Symbolics.jl (a dependency of alcyon): cone entries may be Symbolics `Num`s
     # (`substitute_entry`, cones.jl); imported, not `using`, so that its names do not clash
     import Symbolics

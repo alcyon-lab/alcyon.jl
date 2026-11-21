@@ -21,8 +21,9 @@ LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
 | `linear_system.jl` | [`LinearSystem`](@ref)`{C,S}(A, b, e)`: `A x ≥ b` (row `i` an equation when `e[i]`), coefficients in `C`, solutions in `S`; [`solve`](@ref): `solve(::LinearSystem{AbstractField,AbstractField})` is a stub, `solve(::LinearSystem{ZZ,NN})` runs Polyhedral Omega (defined in `alcyon.Combinatorics`) |
 | `matrix.jl` | placeholder types [`AbstractAlcyonMatrix`](@ref), [`AbstractAlcyonVector`](@ref), [`AlcyonMatrix`](@ref), [`AlcyonVector`](@ref), [`AbstractSparseMatrix`](@ref) (formerly `AbstractMatrix`, `Matrix`, ..., which shadowed Base's) |
 | `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases) |
+| `exact_linear_algebra.jl` | internal helpers of exact linear algebra used by [`alcyon.Geometry`](geometry.md): `_exact`, `_exact_matrix` (entries as `Rational{BigInt}`), `_rank` (rank by Gaussian elimination over QQ); in `Geometry/cones.jl` until the concept-placement pass |
 | `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art, MIT License; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
-| `test/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`) |
+| `test/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`), `exact_linear_algebra.jl` |
 
 ```julia
 using alcyon
