@@ -38,11 +38,11 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | Branch | Author(s) | What it contributed | Where it is now |
 |---|---|---|---|
 | `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; since the reorganization by concept `PolynomialUtility` is a compatibility module in `packages/Algebra/Polynomials/compat.jl` and its root bounds are in `packages/Algebra/Polynomials/root_bounds.jl`; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
-| `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`) |
+| `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`; since the concept-placement pass the module file `Citation.jl` holds the recording API, `dblp.jl` the DBLP lookups, `sources.jl` `cite_from_file`, `replace_queries`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `packages/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests and their environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `packages/AI/method_selection.jl` (a topic file of `alcyon.AI`, `ml_optimal_method.jl` until the concept-placement pass; tests in `packages/AI/test/method_selection.jl`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
-| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`) |
+| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`: `Expressions.jl`, `Piecewise.jl` (with `putUniqElement`, `Util.jl` until the concept-placement pass), the demo `scripts/piecewise_demo.jl`, tests `test/expressions.jl`, `test/piecewise.jl`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`; the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
 | `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/` |
 | `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
@@ -214,8 +214,9 @@ no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl
 - `packages/Optimization/` (`alcyon.Optimization`): `src/Optimization.jl` and
   `LinearOptimization.jl` (**Zafeirakis Zafeirakopoulos**'s skeleton) as `Optimization.jl`,
   `linear_optimization.jl`.
-- `packages/Citation/Citation.jl` (**Abdullah Küsgülü**), `packages/MathData/MathData.jl`:
-  flattened out of `src/`.
+- `packages/Citation/Citation.jl` (**Abdullah Küsgülü**; split into `Citation.jl`, `dblp.jl`,
+  `sources.jl` in the concept-placement pass), `packages/MathData/MathData.jl`: flattened out
+  of `src/`.
 - `packages/ComputationGraphs/` (**Haktan Bilgehan Dilber**): the subpackage `CompGraphEditor`
   became `graphs.jl`, `editor.jl`, `assets/` of `alcyon.ComputationGraphs`.
 - `packages/LinearAlgebra/SmithNormalForm/` (**Art**'s SmithNormalForm.jl, vendored): moved
@@ -271,6 +272,31 @@ unchanged, every moved function carries a "from …, original author …" commen
 - Curves (PTOPO port, **Christina Katsamaki**'s PTOPO): `_phi_at` is the public `point_at` of
   `packages/Geometry/Curves/ParametricCurves.jl` (replacing the test helper `coords` and
   Visualization's `_par`); PTOPO's `QQ` only in the alias module `alcyon.Geometry.PTOPO`.
+- Symbolic (**Gizem Sungu**'s `gizem` branch; **İsmail Tapan**'s POGA `Value`): the tests of
+  `packages/Symbolic/test/gizem.jl` split by topic into `test/expressions.jl` and
+  `test/piecewise.jl` (with the former `test/core/symbolics.jl`, **Zafeirakis
+  Zafeirakopoulos**), the `SymbolicMatrix` checks into
+  `packages/LinearAlgebra/test/matrices.jl`; `scripts/gizem_demo.jl` renamed
+  `scripts/piecewise_demo.jl`; `putUniqElement` from `Util.jl` (removed) into `Piecewise.jl`;
+  `createValue` renamed `createCaseValue` (`createValue` a deprecated alias); the arithmetic on
+  expressions (`_add`, `_sub`, `_mul`, ..., consolidation step 1) from `Value.jl` to
+  `Expressions.jl`.
+- Root tests (**Zafeirakis Zafeirakopoulos**): `test/core/geometry.jl` →
+  `packages/Geometry/test/{points,lines}.jl`, `test/core/polyhedra.jl` →
+  `packages/Geometry/test/compat.jl`, `test/core/algebra.jl` →
+  `packages/Algebra/test/{structures,backends}.jl`, `test/core/toplevel.jl` →
+  `test/toplevel.jl` (`test/core/` removed).
+- `packages/AI/ml_optimal_method.jl` (**jin Hussein**) renamed `method_selection.jl`, its test
+  likewise.
+- Citation (**Abdullah Küsgülü**): the DBLP lookups of `Citation.jl` and `dblp_key` (2026) in
+  the new `packages/Citation/dblp.jl`, with the SPARQL fallback of the documentation build
+  (`fetch_bibtex`, `sparql_record`, `bibtex_from_record`, 2026, from `doc/citations.jl`);
+  `cite_from_file`, `replace_queries` to `sources.jl`.
+- ComputationGraphs (**Haktan Bilgehan Dilber**): the dead `draw_graph` (GraphPlot) removed
+  from `graphs.jl`.
+- Visualization: the point-label colours of the PTOPO port's SVG writer (`POINT_COLORS` of
+  `svg.jl`, **Christina Katsamaki**'s Maple colours) and their copy in the GLMakie extension
+  (**İsmail Tapan**'s figure) are the one table `point_style` of `drawing.jl`.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
@@ -316,7 +342,9 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   former `README.md` files, removed in this step; every credit they held is on the pages),
   `doc/make.jl` and `doc/citations.jl` (the "Citations by function" page and the bibliography
   `doc/src/refs.bib`, built from the `cite("DBLP:…")` calls with `alcyon.Citation`), the
-  scanner `packages/Citation/sources.jl`, and docstrings for the exported names that had none.
+  scanner `packages/Citation/sources.jl`, the SPARQL fallback of the bibliography
+  (`fetch_bibtex`, `sparql_record`, `bibtex_from_record`; in `packages/Citation/dblp.jl` since
+  the concept-placement pass), and docstrings for the exported names that had none.
   The `credits.md` and `merge.md` pages are generated from `CREDITS.md` and `merge.md`.
 
 ### MathData: `packages/MathData/`
