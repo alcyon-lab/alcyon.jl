@@ -1,10 +1,14 @@
-# Citations in Julia source files: every `cite("…")` call of a file, with the function and the
-# module(s) that enclose it, found by parsing the code (not by the line regex of
-# `cite_from_file`, which is for any language). Part of alcyon.Citation (module file
-# packages/Citation/Citation.jl). Written for the documentation (2026): doc/make.jl scans
-# packages/ with it to generate the "Citations by function" page and the bibliography.
+# Citations in source files, two scanners:
+#  - in Julia source files: every `cite("…")` call of a file, with the function and the
+#    module(s) that enclose it, found by parsing the code. Written for the documentation (2026):
+#    doc/make.jl scans packages/ with it to generate the "Citations by function" page and the
+#    bibliography.
+#  - in a file of any language, by the line regex `__citation_regex`: `cite_from_file`,
+#    `replace_queries` (Abdullah Küsgülü; in the module file until the concept-placement pass,
+#    2026).
+# Part of alcyon.Citation (module file packages/Citation/Citation.jl).
 
-export SourceCitation, citations_in_file, citations_in_directory, citation_keys, dblp_key
+export SourceCitation, citations_in_file, citations_in_directory, citation_keys
 
 """
     SourceCitation
@@ -118,5 +122,62 @@ end
 """    citation_keys(citations) -> Vector{String}   the distinct keys of a list of `SourceCitation`s, sorted"""
 citation_keys(cs::AbstractVector{SourceCitation}) = sort!(unique([c.key for c in cs]))
 
-"""    dblp_key(key) -- the DBLP record key of a `"DBLP:…"` citation key (`"journals/cacm/Kernighan73"`), or `nothing` for a query"""
-dblp_key(key::AbstractString) = startswith(key, "DBLP:") ? String(key[6:end]) : nothing
+# ---------------------------------------------------------------------------------------------
+# from packages/Citation/Citation.jl (cite_from_file, replace_queries, __citation_regex;
+# concept-placement pass, 2026), original author Abdullah Küsgülü: citations in a source file
+# of any language, by line regex
+
+# `cite("...")` not preceded by an identifier character, so `recite("x")` is not a
+# citation (fixed 2026: the old pattern r"cite[(\"]+([^\"]*)[\")]*" had no boundary).
+const __citation_regex = r"(?<![A-Za-z0-9_!])cite\(\s*\"([^\"]*)\"\s*\)"
+
+""" Search the file in given path for `cite("key")` pattern. Record matched keys
+if the citations are enabled. """
+function cite_from_file(filename::String)
+    lines = readlines(filename)
+    for line in lines
+        # every cite(...) on the line, not only the first (fixed 2026, was `match`)
+        for m in eachmatch(__citation_regex, line)
+            cite(m.captures[1])
+        end
+    end
+end
+
+""" Replace queries with bibkeys in the given file. Save the replaced file in the 
+same directory with the name `filename_cited.ext` if `overwrite` isn't specified
+as true. 
+# Examples
+* Save without overwriting
+```julia
+@enable_citations
+cite_from_file(filepath)
+resolve_queries()
+replace_queries(filepath)
+```
+* Overwrite the file with replaced queries
+```julia
+@enable_citations
+cite_from_file(filepath)
+resolve_queries()
+replace_queries(filepath, true)
+```
+
+You can also use keys of previously recorded and resolved queries in the system to
+replace queries in the given file if there are any matches.  
+"""
+function replace_queries(filename::String, overwrite::Bool=false)
+    lines = readlines(filename)
+    split_name = splitext(filename)
+    output_file = overwrite ? filename : split_name[1] * "_cited" * split_name[2]
+    open(output_file, "w") do out
+        for line in lines
+            # replace each cite(...) by its own key (fixed 2026: previously every cite on
+            # a line was replaced by the key of the first one). Unknown queries throw KeyError.
+            line = replace(line, __citation_regex => function (c)
+                key = __citation_list[match(__citation_regex, c)[1]]
+                key == "" ? c : "cite(\"$key\")"
+            end)
+            println(out, line)
+        end
+    end
+end

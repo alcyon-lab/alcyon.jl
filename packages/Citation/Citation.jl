@@ -4,8 +4,14 @@
 # since the merge (packages/Citation/src/Citation.jl), on the standard layout
 # (packages/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
 # unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
-#   sources.jl   citations found by parsing Julia files, with the enclosing function (for the
-#                documentation, doc/make.jl; 2026)
+# This file keeps the recording API (cite, @enable_citations, @disable_citations,
+# resolve_queries, export_citations, find_citation); the topic files (split off in the
+# concept-placement pass, 2026):
+#   dblp.jl      the DBLP client (search, BibTeX records, the SPARQL fallback of the
+#                documentation build, the "DBLP:" keys)
+#   sources.jl   citations in source files: by line regex for any language (cite_from_file,
+#                replace_queries) and by parsing Julia files, with the enclosing function (for
+#                the documentation, doc/make.jl; 2026)
 """
 A module to help you cite your code `inside` your code. 
 Currently only uses DBLP as the citation source.
@@ -111,64 +117,7 @@ function export_citations(out::IO)
     end
 end
 
-""" Search the file in given path for `cite("key")` pattern. Record matched keys
-if the citations are enabled. """
-function cite_from_file(filename::String)
-    lines = readlines(filename)
-    for line in lines
-        # every cite(...) on the line, not only the first (fixed 2026, was `match`)
-        for m in eachmatch(__citation_regex, line)
-            cite(m.captures[1])
-        end
-    end
-end
-
-""" Replace queries with bibkeys in the given file. Save the replaced file in the 
-same directory with the name `filename_cited.ext` if `overwrite` isn't specified
-as true. 
-# Examples
-* Save without overwriting
-```julia
-@enable_citations
-cite_from_file(filepath)
-resolve_queries()
-replace_queries(filepath)
-```
-* Overwrite the file with replaced queries
-```julia
-@enable_citations
-cite_from_file(filepath)
-resolve_queries()
-replace_queries(filepath, true)
-```
-
-You can also use keys of previously recorded and resolved queries in the system to
-replace queries in the given file if there are any matches.  
-"""
-function replace_queries(filename::String, overwrite::Bool=false)
-    lines = readlines(filename)
-    split_name = splitext(filename)
-    output_file = overwrite ? filename : split_name[1] * "_cited" * split_name[2]
-    open(output_file, "w") do out
-        for line in lines
-            # replace each cite(...) by its own key (fixed 2026: previously every cite on
-            # a line was replaced by the key of the first one). Unknown queries throw KeyError.
-            line = replace(line, __citation_regex => function (c)
-                key = __citation_list[match(__citation_regex, c)[1]]
-                key == "" ? c : "cite(\"$key\")"
-            end)
-            println(out, line)
-        end
-    end
-end
-
 __citation_list = Dict{String,String}()
-const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
-const __DBLP_rec_link = "https://dblp.org/rec/"
-# `cite("...")` not preceded by an identifier character, so `recite("x")` is not a
-# citation (fixed 2026: the old pattern r"cite[(\"]+([^\"]*)[\")]*" had no boundary).
-const __citation_regex = r"(?<![A-Za-z0-9_!])cite\(\s*\"([^\"]*)\"\s*\)"
-const __page_size = 10
 
 function find_citation(citation::String)
     split_cit = split(citation, ":", limit=2)
@@ -182,60 +131,6 @@ function find_citation(citation::String)
     return bib
 end
 
-function json_get_bibkey(json_str, index::Int64)
-    return json_str["result"]["hits"]["hit"][index]["info"]["key"]
-end
-
-function dblp_query(query_key::String)
-    res = HTTP.get(__DBLP_query_link * replace(query_key, " " => "+"))
-    if res.status != 200
-        return nothing
-    end
-
-    json_str = JSON.parse(String(res.body))
-    bibkey = nothing
-    if dblp_get_hitcount(json_str) == "0"
-        @warn "No result found with key: $(citation)"
-    elseif dblp_get_hitcount(json_str) == "1"
-        bibkey = json_get_bibkey(json_str, 1)
-    else
-        println("Choose a publication for the query: ", query_key)
-        hitcount = Base.parse(Int64, dblp_get_hitcount(json_str))
-        dblp_print_titles(json_str, min(__page_size, hitcount))
-        choice = 0
-        while choice < 1 || choice > min(__page_size, hitcount)
-            print("> ")
-            input = readline()
-            choice = Base.parse(Int64, input)
-        end
-        bibkey = json_get_bibkey(json_str, choice)
-    end
-    return bibkey
-end
-
-function dblp_bib_record(record_key::Union{String,SubString{String}})
-    res = HTTP.get(__DBLP_rec_link * record_key * ".bib")
-    if res.status != 200
-        return nothing
-    end
-    return String(res.body)
-end
-
-function dblp_get_hitcount(json_str)
-    return json_str["result"]["hits"]["@total"]
-end
-
-function dblp_get_bibfile(json_str, index)
-    bib = HTTP.get(json_str["result"]["hits"]["hit"][index]["info"]["url"] * ".bib")
-    return String(bib.body)
-end
-
-function dblp_print_titles(json_str, range::Int)
-    for i = 1:range
-        hit = json_str["result"]["hits"]["hit"][i]
-        println(i, ": ", hit["info"]["title"])
-    end
-end
-
-include("sources.jl")   # citations in Julia source files, by function (documentation, 2026)
+include("dblp.jl")      # the DBLP client
+include("sources.jl")   # citations in source files: by line regex (any language), by parsing (Julia)
 end #end of module

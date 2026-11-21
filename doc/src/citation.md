@@ -14,8 +14,9 @@ the [References](references.md).
 
 | File | Contents |
 |---|---|
-| `Citation.jl` | [`cite`](@ref), [`@enable_citations`](@ref) / [`@disable_citations`](@ref), [`resolve_queries`](@ref), [`export_citations`](@ref), [`cite_from_file`](@ref), [`replace_queries`](@ref); the DBLP lookups |
-| `sources.jl` | citations in Julia source files, by function: [`citations_in_file`](@ref), [`citations_in_directory`](@ref), [`SourceCitation`](@ref), [`citation_keys`](@ref), [`dblp_key`](@ref) (2026, for the documentation) |
+| `Citation.jl` | the recording API: [`cite`](@ref), [`@enable_citations`](@ref) / [`@disable_citations`](@ref), [`resolve_queries`](@ref), [`export_citations`](@ref) |
+| `dblp.jl` | the DBLP client: `dblp_query`, `dblp_bib_record`, `dblp_get_bibfile`, ..., [`dblp_key`](@ref), and [`fetch_bibtex`](@ref) with its fallback to the dblp knowledge graph ([`sparql_record`](@ref), [`bibtex_from_record`](@ref); from `doc/citations.jl`, 2026) |
+| `sources.jl` | citations in source files: by line regex, any language ([`cite_from_file`](@ref), [`replace_queries`](@ref)); by parsing Julia files, with the enclosing function ([`citations_in_file`](@ref), [`citations_in_directory`](@ref), [`SourceCitation`](@ref), [`citation_keys`](@ref); 2026, for the documentation) |
 | `test/runtests.jl` | tests, offline (the DBLP calls are stubbed): `test/jl.sh --project=. packages/Citation/test/runtests.jl` |
 
 ## Usage
@@ -107,7 +108,10 @@ citation_keys(cs)                            # the distinct keys
 - **Abdullah Küsgülü** (also as akusgulu): the module (parser, DBLP lookup, bib file
   generation, CLI), 2021–2023. Three bugs were fixed at the merge (commit `badc784e`: the regex
   boundary, every `cite` on a line, per-cite replacement).
-- `sources.jl` (the scanner for the documentation): 2026.
+- The scanner of Julia files in `sources.jl`, `dblp_key` and the SPARQL fallback in `dblp.jl`
+  (`fetch_bibtex`, `sparql_record`, `bibtex_from_record`, formerly in `doc/citations.jl`):
+  2026, for the documentation. The concept-placement pass (2026) split the module file into
+  `dblp.jl` and `sources.jl` (`cite_from_file`, `replace_queries` are Küsgülü's).
 
 ## API
 

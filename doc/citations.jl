@@ -5,16 +5,16 @@
 #   1. scans packages/**/*.jl for those calls and associates each with its function and module
 #      (`alcyon.Citation.citations_in_directory`: the file is parsed, not grepped);
 #   2. keeps doc/src/refs.bib up to date: the BibTeX entry of every cited key is fetched once
-#      (`alcyon.Citation.dblp_bib_record`, DBLP's own .bib export; when dblp.org is not reachable
+#      (`alcyon.Citation.fetch_bibtex`: DBLP's own .bib export; when dblp.org is not reachable
 #      by a program, from DBLP's SPARQL endpoint, the dblp knowledge graph) and committed with the
-#      file, so the build works offline when every key is cached;
+#      file, so the build works offline when every key is cached. (The SPARQL client was in this
+#      file until the concept-placement pass, 2026; it is now packages/Citation/dblp.jl.)
 #   3. writes doc/src/citations.md, the "Citations by function" page, where every citing function
 #      is a cross-reference to its docstring and every key a DocumenterCitations `@cite` link.
 
 using alcyon
-using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citation_keys, dblp_key
-const HTTP = alcyon.Citation.HTTP
-const JSON = alcyon.Citation.JSON
+using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citation_keys, dblp_key,
+                       fetch_bibtex
 
 # ---------------------------------------------------------------------------------------------
 # 1. modules of the citing functions
@@ -77,116 +77,6 @@ end
 function bibtex_keys(path::AbstractString)
     isfile(path) || return String[]
     return [String(m.captures[1]) for m in eachmatch(r"^@\w+\s*\{\s*([^,\s]+)\s*,"m, read(path, String))]
-end
-
-const SPARQL_ENDPOINT = "https://sparql.dblp.org/sparql"
-
-"""
-    sparql_record(key) -> Dict{String,Any} or nothing
-
-The fields of the DBLP record `key` (`journals/corr/BreuerZ15`) from the dblp knowledge graph:
-`title`, `year`, `type` (the BibTeX type), `authors` (in order), and when present `journal`,
-`volume`, `number`, `pages`, `doi`, `booktitle`, `series`, `publisher`, `venue`.
-"""
-function sparql_record(key::AbstractString)
-    rec = "<https://dblp.org/rec/$key>"
-    q = """
-    PREFIX dblp: <https://dblp.org/rdf/schema#>
-    SELECT ?title ?year ?type ?venue ?journal ?volume ?issue ?pages ?doi ?book ?series ?publisher ?ord ?name WHERE {
-      $rec dblp:title ?title ; dblp:yearOfPublication ?year ; dblp:bibtexType ?type .
-      OPTIONAL { $rec dblp:publishedIn ?venue }
-      OPTIONAL { $rec dblp:publishedInJournal ?journal }
-      OPTIONAL { $rec dblp:publishedInJournalVolume ?volume }
-      OPTIONAL { $rec dblp:publishedInJournalVolumeIssue ?issue }
-      OPTIONAL { $rec dblp:pagination ?pages }
-      OPTIONAL { $rec dblp:doi ?doi }
-      OPTIONAL { $rec dblp:publishedInBook ?book }
-      OPTIONAL { $rec dblp:publishedInSeries ?series }
-      OPTIONAL { $rec dblp:publishedBy ?publisher }
-      $rec dblp:hasSignature ?s . ?s dblp:signatureOrdinal ?ord ; dblp:signatureDblpName ?name .
-    } ORDER BY ?ord
-    """
-    res = try
-        HTTP.get(SPARQL_ENDPOINT; query = ["query" => q],
-                 headers = ["Accept" => "application/sparql-results+json"])
-    catch err
-        @warn "DBLP SPARQL endpoint not reachable" key err
-        return nothing
-    end
-    res.status == 200 || return nothing
-    rows = JSON.parse(String(res.body))["results"]["bindings"]
-    isempty(rows) && return nothing
-    val(row, k) = haskey(row, k) ? String(row[k]["value"]) : nothing
-    d = Dict{String,Any}()
-    first_row = rows[1]
-    d["title"] = rstrip(val(first_row, "title"), '.')
-    d["year"] = val(first_row, "year")
-    d["type"] = lowercase(last(split(val(first_row, "type"), '#')))
-    for (k, f) in (("journal", "journal"), ("volume", "volume"), ("number", "issue"), ("pages", "pages"),
-                   ("booktitle", "book"), ("series", "series"), ("publisher", "publisher"), ("venue", "venue"))
-        v = val(first_row, f)
-        v === nothing || (d[k] = v)
-    end
-    doi = val(first_row, "doi")
-    doi === nothing || (d["doi"] = replace(doi, r"^https?://(dx\.)?doi\.org/" => ""))
-    authors = Dict{Int,String}()
-    for row in rows
-        authors[parse(Int, val(row, "ord"))] = val(row, "name")
-    end
-    d["authors"] = [authors[k] for k in sort!(collect(keys(authors)))]
-    return d
-end
-
-"a BibTeX entry from the fields of `sparql_record` (DBLP's key, type and field names)"
-function bibtex_from_record(key::AbstractString, d::Dict{String,Any})
-    fields = Pair{String,String}[]
-    push!(fields, "author" => join(d["authors"], " and "))
-    push!(fields, "title" => d["title"])
-    t = d["type"]
-    if t == "article"
-        haskey(d, "journal") && push!(fields, "journal" => d["journal"])
-        haskey(d, "volume") && push!(fields, "volume" => d["volume"])
-        haskey(d, "number") && push!(fields, "number" => d["number"])
-    else
-        bt = get(d, "booktitle", get(d, "venue", nothing))
-        bt === nothing || push!(fields, "booktitle" => bt)
-        haskey(d, "series") && push!(fields, "series" => d["series"])
-        haskey(d, "publisher") && push!(fields, "publisher" => d["publisher"])
-    end
-    haskey(d, "pages") && push!(fields, "pages" => replace(d["pages"], "-" => "--"))
-    push!(fields, "year" => d["year"])
-    haskey(d, "doi") && push!(fields, "doi" => d["doi"])
-    push!(fields, "url" => "https://dblp.org/rec/$key")
-    io = IOBuffer()
-    println(io, "@", t, "{DBLP:", key, ",")
-    for (k, v) in fields
-        println(io, "  ", rpad(k, 9), " = {", v, "},")
-    end
-    println(io, "  bibsource = {dblp computer science bibliography, https://dblp.org; entry built from the dblp knowledge graph (sparql.dblp.org)}")
-    println(io, "}")
-    return String(take!(io))
-end
-
-"""
-    fetch_bibtex(key) -> String or nothing
-
-The BibTeX entry of the DBLP record `key`: DBLP's own export through
-`alcyon.Citation.dblp_bib_record`, or, when dblp.org does not serve it to a program, an entry
-built from the dblp knowledge graph (`sparql_record`).
-"""
-function fetch_bibtex(key::AbstractString)
-    bib = try
-        Citation.dblp_bib_record(key)
-    catch err
-        @warn "dblp.org not reachable" key err
-        nothing
-    end
-    if bib isa AbstractString && startswith(lstrip(bib), "@") && occursin(key, bib)
-        return String(bib)
-    end
-    d = sparql_record(key)
-    d === nothing && return nothing
-    return bibtex_from_record(key, d)
 end
 
 """
