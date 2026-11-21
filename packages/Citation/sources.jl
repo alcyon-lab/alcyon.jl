@@ -13,10 +13,11 @@ export SourceCitation, citations_in_file, citations_in_directory, citation_keys
 """
     SourceCitation
 
-A `cite("key")` call found in a Julia source file: the `key` (a query or a `DBLP:…` bib key),
-the `file`, the `line`, the name of the enclosing function (`func`; `nothing` when the call is
-not inside a function) and the names of the `module`s declared in the file around it, outermost
-first (empty for a topic file whose module is declared elsewhere).
+A `cite("key")` call found in a Julia source file: the `key` (a query, or a `DBLP:…` or
+`arXiv:…` bib key), the `file`, the `line`, the name of the enclosing function (`func`;
+`nothing` when the call is not inside a function) and the names of the `module`s declared in
+the file around it, outermost first (empty for a topic file whose module is declared
+elsewhere).
 """
 struct SourceCitation
     key::String

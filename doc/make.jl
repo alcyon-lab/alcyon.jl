@@ -6,8 +6,8 @@
 # DocumenterCitations. Before `makedocs` the script generates three pages into doc/src (they
 # are gitignored, not duplicated in git): credits.md and merge.md, copies of CREDITS.md and
 # merge.md of the repository root, and citations.md, the "Citations by function" page built from
-# the `cite("DBLP:…")` calls in packages/ (doc/citations.jl; the bibliography doc/src/refs.bib is
-# committed and only missing keys are fetched, so the build works offline).
+# the `cite("DBLP:…")` / `cite("arXiv:…")` calls in packages/ (doc/citations.jl; the bibliography
+# doc/src/refs.bib is committed and only missing keys are fetched, so the build works offline).
 using Documenter, DocumenterCitations
 using alcyon
 

@@ -1,20 +1,23 @@
-# alcyon.Citation (packages/Citation): cite your code inside your code (DBLP). Module file.
+# alcyon.Citation (packages/Citation): cite your code inside your code (DBLP, arXiv). Module file.
 # Author: Abdullah Küsgülü (also as akusgulu), the `citation-project` branch of
 # https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023; src/Citation.jl). Subpackage of alcyon
 # since the merge (packages/Citation/src/Citation.jl), on the standard layout
 # (packages/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
 # unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
 # This file keeps the recording API (cite, @enable_citations, @disable_citations,
-# resolve_queries, export_citations, find_citation); the topic files (split off in the
-# concept-placement pass, 2026):
+# resolve_queries, export_citations, find_citation) and the sources of bib keys
+# (citation_source, bibtex_entry; 2026); the topic files (split off in the concept-placement
+# pass, 2026):
 #   dblp.jl      the DBLP client (search, BibTeX records, the SPARQL fallback of the
 #                documentation build, the "DBLP:" keys)
+#   arxiv.jl     the arXiv client (the "arXiv:" keys, BibTeX entries from arXiv's API; 2026)
 #   sources.jl   citations in source files: by line regex for any language (cite_from_file,
 #                replace_queries) and by parsing Julia files, with the enclosing function (for
 #                the documentation, doc/make.jl; 2026)
 """
 A module to help you cite your code `inside` your code. 
-Currently only uses DBLP as the citation source.
+A citation is a query, resolved through DBLP, or a bib key of one of the citation sources:
+`"DBLP:…"` (a DBLP record key) or `"arXiv:…"` (an arXiv identifier).
 
 # Examples
 * Citing a program written in Julia
@@ -31,6 +34,10 @@ function g()
     cite("DBLP:journals/cacm/Kernighan73")
     
     # Implementation ctd.
+end
+
+function h()
+    cite("arXiv:1501.07773")      # a preprint, by its arXiv identifier
 end
 
 julia > using alcyon
@@ -123,13 +130,51 @@ __citation_list = Dict{String,String}()
 _is_query(citation::AbstractString) = !occursin(':', citation)
 
 # the bib entry of a recorded citation: a query through the key it was resolved to, a "DBLP:"
-# key from DBLP (dblp_key, dblp.jl); `nothing` for keys of other sources
+# key from DBLP (dblp_key, dblp.jl), an "arXiv:" key from arXiv (arxiv_key, arxiv.jl; 2026);
+# `nothing` for keys of other sources
 function find_citation(citation::String)
     _is_query(citation) && return find_citation(__citation_list[citation])
     key = dblp_key(citation)
-    return key === nothing ? nothing : dblp_bib_record(key)
+    key === nothing || return dblp_bib_record(key)
+    id = arxiv_key(citation)
+    return id === nothing ? nothing : arxiv_bib_record(id)
+end
+
+# ---------------------------------------------------------------------------------------------
+# the citation sources, by the prefix of the bib key (2026, for the documentation build,
+# doc/citations.jl; Zafeirakis Zafeirakopoulos)
+
+"""
+    citation_source(key) -> Symbol or nothing
+
+The source of a citation key, by its prefix: `:DBLP` for `"DBLP:…"` ([`dblp_key`](@ref)),
+`:arXiv` for `"arXiv:…"` with a well-formed arXiv identifier ([`arxiv_key`](@ref)); `nothing`
+for a query or a key of another source.
+"""
+function citation_source(key::AbstractString)
+    dblp_key(key) === nothing || return :DBLP
+    arxiv_key(key) === nothing || return :arXiv
+    return nothing
+end
+
+"""
+    bibtex_entry(key) -> String or nothing
+
+The BibTeX entry, under the citation key `key` itself, of a bib key of any source: a `"DBLP:…"`
+key through [`fetch_bibtex`](@ref) (DBLP's export, or the dblp knowledge graph), an
+`"arXiv:…"` key through [`arxiv_bib_record`](@ref) (arXiv's API). `nothing` for a query, a key
+of another source, or when the source is not reachable. Used by the documentation build to
+keep `doc/src/refs.bib` up to date.
+"""
+function bibtex_entry(key::AbstractString)
+    rec = dblp_key(key)
+    rec === nothing || return fetch_bibtex(rec)
+    id = arxiv_key(key)
+    id === nothing || return arxiv_bib_record(id)
+    return nothing
 end
 
 include("dblp.jl")      # the DBLP client
+include("arxiv.jl")     # the arXiv client
 include("sources.jl")   # citations in source files: by line regex (any language), by parsing (Julia)
 end #end of module

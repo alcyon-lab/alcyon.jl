@@ -1,22 +1,24 @@
 # Citations in the documentation of alcyon (included by doc/make.jl).
 #
-# The authors cite inside their functions with `cite("DBLP:…")` (alcyon.Citation). At build
-# time this file
+# The authors cite inside their functions with `cite("DBLP:…")` or `cite("arXiv:…")`
+# (alcyon.Citation). At build time this file
 #   1. scans packages/**/*.jl for those calls and associates each with its function and module
 #      (`alcyon.Citation.citations_in_directory`: the file is parsed, not grepped);
 #   2. keeps doc/src/refs.bib up to date: the BibTeX entry of every cited key is fetched once
-#      (`alcyon.Citation.fetch_bibtex`: DBLP's own .bib export; when dblp.org is not reachable
-#      by a program, from DBLP's SPARQL endpoint, the dblp knowledge graph) and committed with the
-#      file, so the build works offline when every key is cached. (The SPARQL client was in this
-#      file until the concept-placement pass, 2026; it is now packages/Citation/dblp.jl.)
+#      (`alcyon.Citation.bibtex_entry`, by the prefix of the key: for "DBLP:" keys
+#      `fetch_bibtex`, DBLP's own .bib export or, when dblp.org is not reachable by a program,
+#      DBLP's SPARQL endpoint, the dblp knowledge graph; for "arXiv:" keys `arxiv_bib_record`,
+#      arXiv's API) and committed with the file, so the build works offline when every key is
+#      cached. (The SPARQL client was in this file until the concept-placement pass, 2026; it is
+#      now packages/Citation/dblp.jl; the arXiv client is packages/Citation/arxiv.jl, 2026.)
 #   3. writes doc/src/citations.md, the "Citations by function" page, where every citing function
 #      is a cross-reference to its docstring and every key a DocumenterCitations `@cite` link;
 #   4. appends a "References" section with those `@cite` links to the docstring of every citing
 #      function (in memory, for this build), so the papers appear in the API entries.
 
 using alcyon
-using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citation_keys, dblp_key,
-                       fetch_bibtex
+using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citation_keys,
+                       citation_source, bibtex_entry
 
 # ---------------------------------------------------------------------------------------------
 # 1. modules of the citing functions
@@ -84,24 +86,26 @@ function bibtex_keys(path::AbstractString)
 end
 
 """
-    update_bibliography!(path, keys) -> (resolved, unresolved)
+    update_bibliography!(path, keys; fetch = bibtex_entry) -> (resolved, unresolved)
 
-Make sure the BibTeX file `path` holds an entry for every DBLP key of `keys` (citation keys
-`"DBLP:…"`; other keys are unresolved): the missing ones are fetched (`fetch_bibtex`) and
-appended. Returns the citation keys that have an entry and those that could not be resolved.
+Make sure the BibTeX file `path` holds an entry for every bib key of `keys` (citation keys
+`"DBLP:…"` and `"arXiv:…"`, `citation_source`; queries and keys of other sources are
+unresolved): the missing ones are fetched (`fetch(key)`, the entry under the key itself; by
+default `bibtex_entry`, from DBLP or arXiv by the prefix of the key) and appended. Returns the
+citation keys that have an entry and those that could not be resolved.
 """
-function update_bibliography!(path::AbstractString, keys::AbstractVector{<:AbstractString})
+function update_bibliography!(path::AbstractString, keys::AbstractVector{<:AbstractString};
+                              fetch = bibtex_entry)
     present = Set(bibtex_keys(path))
     resolved, unresolved = String[], String[]
     new_entries = String[]
     for key in keys
-        rec = dblp_key(key)
-        if rec === nothing
+        if citation_source(key) === nothing
             push!(unresolved, key)        # a query, not a bib key: resolve it in the code first
         elseif key in present
             push!(resolved, key)
         else
-            entry = fetch_bibtex(rec)
+            entry = fetch(key)
             if entry === nothing
                 push!(unresolved, key)
             else
@@ -140,11 +144,13 @@ function write_citations_page(path::AbstractString, cs::AbstractVector{SourceCit
     # Citations by function
 
     The papers that the functions of alcyon implement or use, as cited by their authors inside
-    the code with `cite("DBLP:…")` ([Citation](citation.md)). This page is generated at build
-    time by `doc/make.jl`: it parses the Julia files of `packages/` (`citations_in_directory`),
-    associates every citation with its enclosing function and module, and links the keys to the
-    [References](references.md). Add a citation by adding a `cite("DBLP:…")` call to the function
-    (and the function's docstring, if it refers to the paper, with `[DBLP:…](@cite)`).
+    the code with `cite("DBLP:…")` (a DBLP record) or `cite("arXiv:…")` (an arXiv preprint)
+    ([Citation](citation.md)). This page is generated at build time by `doc/make.jl`: it parses
+    the Julia files of `packages/` (`citations_in_directory`), associates every citation with its
+    enclosing function and module, and links the keys to the [References](references.md), whose
+    entries are fetched once from DBLP or arXiv. Add a citation by adding a `cite("DBLP:…")` or
+    `cite("arXiv:…")` call to the function (and the function's docstring, if it refers to the
+    paper, with `[DBLP:…](@cite)` or `[arXiv:…](@cite)`).
     """)
     files = unique([c.file for c in cs])
     for file in files
@@ -226,7 +232,7 @@ function build_citations!(root::AbstractString)
     cs = citations_in_directory(joinpath(root, "packages"))
     bib = joinpath(root, "doc", "src", "refs.bib")
     resolved, unresolved = update_bibliography!(bib, citation_keys(cs))
-    isempty(unresolved) || @warn "citations without a bibliography entry (query keys, or DBLP not reachable)" unresolved
+    isempty(unresolved) || @warn "citations without a bibliography entry (queries, keys of unknown sources, or DBLP/arXiv not reachable)" unresolved
     write_citations_page(joinpath(root, "doc", "src", "citations.md"), cs, resolved, root)
     n = add_references_to_docstrings!(cs, resolved, root)
     @info "citations: $(length(cs)) calls in $(length(unique(c.file for c in cs))) files, $(length(resolved)) keys in refs.bib, references added to $n docstrings"

@@ -1,10 +1,11 @@
-# Tests for the Citation subpackage (packages/Citation, submodule alcyon.Citation): cite your code inside your code (DBLP backend).
+# Tests for the Citation subpackage (packages/Citation, submodule alcyon.Citation): cite your code inside your code (DBLP and arXiv sources).
 # Original author: Abdullah Küsgülü
 #
 # Run from the repository root:   test/jl.sh --project=. packages/Citation/test/runtests.jl
 #
-# OFFLINE ONLY. Nothing here contacts dblp.org:
+# OFFLINE ONLY. Nothing here contacts dblp.org or arxiv.org:
 #  * dblp_query, dblp_bib_record and dblp_get_bibfile do HTTP requests; they are not called.
+#    Nor is arxiv_atom (arXiv's API): the arXiv tests read canned Atom feeds (saved below).
 #    To exercise resolve_queries / export_citations, dblp_query and dblp_bib_record are
 #    replaced at run time (in this Julia session only; the source file is untouched) by stubs
 #    returning canned data. The real network functions are listed at the end as @test_skip.
@@ -181,8 +182,9 @@ reset_citations!() = empty!(C.__citation_list)
         @test occursin("@article{DBLP:conf/stub/zp,}", s)
         @test count("@article", s) == 2
 
-        # non-DBLP bib keys are not supported: find_citation returns nothing
-        @test C.find_citation("arXiv:1234.5678") === nothing
+        # bib keys of other sources than DBLP and arXiv are not supported: find_citation returns nothing
+        @test C.find_citation("MR:1234567") === nothing
+        @test C.find_citation("arXiv:not-an-id") === nothing
         # query or bib key (concept-placement pass: one test for resolve_queries and find_citation)
         @test C._is_query("zafeirakis polyhedral") && !C._is_query("DBLP:conf/stub/zp")
         # an unresolved query cannot be exported (resolve_queries must be called first)
@@ -217,6 +219,222 @@ reset_citations!() = empty!(C.__citation_list)
         @test Base.invokelatest(C.fetch_bibtex, "journals/stub/none") === nothing
     end
 
+    # canned responses of arXiv's API (https://export.arxiv.org/api/query?id_list=…, fetched
+    # 2026-11): a preprint with a DOI and a journal reference, an old-style identifier; a preprint
+    # without; an unknown identifier (a feed without entry)
+    atom_maldacena = raw"""
+    <?xml version='1.0' encoding='UTF-8'?>
+    <feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+      <id>https://arxiv.org/api/T2gNOq6l0vN2lWVu3b5Wl2ufmVM</id>
+      <title>arXiv Query: search_query=&amp;id_list=hep-th/9711200v3&amp;start=0&amp;max_results=1</title>
+      <updated>2026-11-21T16:41:02Z</updated>
+      <opensearch:itemsPerPage>1</opensearch:itemsPerPage>
+      <opensearch:totalResults>1</opensearch:totalResults>
+      <opensearch:startIndex>0</opensearch:startIndex>
+      <entry>
+        <id>http://arxiv.org/abs/hep-th/9711200v3</id>
+        <title>The Large N Limit of Superconformal Field Theories and
+      Supergravity</title>
+        <updated>1998-01-22T15:42:41Z</updated>
+        <link href="https://arxiv.org/abs/hep-th/9711200v3" rel="alternate" type="text/html"/>
+        <link href="https://arxiv.org/pdf/hep-th/9711200v3" rel="related" type="application/pdf" title="pdf"/>
+        <summary>We show that the large $N$ limit of certain conformal field theories in various dimensions include in their Hilbert space a sector describing supergravity on the product of Anti-deSitter spacetimes, spheres and other compact manifolds.</summary>
+        <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+        <published>1997-11-27T23:53:13Z</published>
+        <arxiv:comment>20 pages, harvmac, v2: section on AdS_2 corrected, references added</arxiv:comment>
+        <arxiv:primary_category term="hep-th"/>
+        <arxiv:journal_ref>Adv.Theor.Math.Phys.2:231-252,1998</arxiv:journal_ref>
+        <author>
+          <name>Juan M. Maldacena</name>
+        </author>
+        <arxiv:doi>10.1023/A:1026654312961</arxiv:doi>
+        <link rel="related" href="https://doi.org/10.1023/A:1026654312961" title="doi"/>
+      </entry>
+    </feed>
+    """
+    atom_breuer = raw"""
+    <?xml version='1.0' encoding='UTF-8'?>
+    <feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+      <id>https://arxiv.org/api/QJ8R5RuXLv1e15cGJiEvOUOp6oo</id>
+      <title>arXiv Query: search_query=&amp;id_list=1501.07773&amp;start=0&amp;max_results=1</title>
+      <updated>2026-11-21T16:40:25Z</updated>
+      <entry>
+        <id>http://arxiv.org/abs/1501.07773v1</id>
+        <title>Polyhedral Omega: A New Algorithm for Solving Linear Diophantine Systems</title>
+        <updated>2015-01-30T13:50:31Z</updated>
+        <link href="https://arxiv.org/abs/1501.07773v1" rel="alternate" type="text/html"/>
+        <summary>Polyhedral Omega is a new algorithm for solving linear Diophantine systems (LDS) &amp; more.</summary>
+        <category term="math.CO" scheme="http://arxiv.org/schemas/atom"/>
+        <category term="cs.SC" scheme="http://arxiv.org/schemas/atom"/>
+        <category term="math.NT" scheme="http://arxiv.org/schemas/atom"/>
+        <published>2015-01-30T13:50:31Z</published>
+        <arxiv:comment>49 pages, 17 figures</arxiv:comment>
+        <arxiv:primary_category term="math.CO"/>
+        <author>
+          <name>Felix Breuer</name>
+        </author>
+        <author>
+          <name>Zafeirakis Zafeirakopoulos</name>
+          <arxiv:affiliation>Gebze Technical University</arxiv:affiliation>
+        </author>
+      </entry>
+    </feed>
+    """
+    atom_unknown = raw"""
+    <?xml version='1.0' encoding='UTF-8'?>
+    <feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+      <id>https://arxiv.org/api/x</id>
+      <title>arXiv Query: search_query=&amp;id_list=2301.99999&amp;start=0&amp;max_results=1</title>
+      <opensearch:totalResults>0</opensearch:totalResults>
+    </feed>
+    """
+    atom_error = raw"""
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <id>http://arxiv.org/api/errors#incorrect_id_format_for_1234</id>
+        <title>Error</title>
+        <summary>incorrect id format for 1234</summary>
+        <updated>2026-11-21T00:00:00-05:00</updated>
+        <published>2026-11-21T00:00:00-05:00</published>
+      </entry>
+    </feed>
+    """
+
+    @testset "arXiv keys (arxiv.jl)" begin
+        @test :arxiv_key in names(C)
+        @test C.arxiv_key("arXiv:2301.12345") == "2301.12345"
+        @test C.arxiv_key("arXiv:2301.12345v2") == "2301.12345v2"
+        @test C.arxiv_key("arXiv:0704.0001") == "0704.0001"            # 4-digit numbers, 2007–2014
+        @test C.arxiv_key("arXiv:1501.07773") == "1501.07773"
+        @test C.arxiv_key("arXiv:math/0601001") == "math/0601001"      # old style
+        @test C.arxiv_key("arXiv:math/0601001v2") == "math/0601001v2"
+        @test C.arxiv_key("arXiv:math.AG/0601001") == "math.AG/0601001"
+        @test C.arxiv_key("arXiv:hep-th/9711200v3") == "hep-th/9711200v3"
+        @test C.arxiv_key(SubString("xx arXiv:1501.07773", 4)) == "1501.07773"
+        for bad in ("arXiv:", "arXiv:2301.123", "arXiv:2301.123456", "arXiv:23011.2345",
+                    "arXiv:2301.12345v", "arXiv:2301.12345 ", "arXiv:2301.12345\n", "arXiv:math/060100",
+                    "arXiv:Math/0601001", "arXiv:math.ag/0601001", "arXiv:https://arxiv.org/abs/2301.12345",
+                    "arxiv:2301.12345", "2301.12345", "DBLP:journals/corr/BreuerZ15", "a query")
+            @test C.arxiv_key(bad) === nothing
+        end
+        # the source of a key, by its prefix
+        @test C.citation_source("DBLP:journals/cacm/Kernighan73") === :DBLP
+        @test C.citation_source("arXiv:2301.12345v2") === :arXiv
+        @test C.citation_source("arXiv:math/0601001") === :arXiv
+        @test C.citation_source("arXiv:bad") === nothing
+        @test C.citation_source("zafeirakis polyhedral") === nothing
+        @test C.citation_source("MR:1234567") === nothing
+        @test C.ARXIV_API == "https://export.arxiv.org/api/query"
+        @test C.ARXIV_DELAY >= 3
+        @test !occursin('@', C.ARXIV_USER_AGENT)                       # generic, no contact data
+    end
+
+    @testset "arXiv BibTeX entries from canned Atom feeds" begin
+        d = C.arxiv_record(atom_maldacena)
+        @test d["id"] == "hep-th/9711200v3"
+        @test d["title"] == "The Large N Limit of Superconformal Field Theories and Supergravity"
+        @test d["authors"] == ["Juan M. Maldacena"]
+        @test d["year"] == "1997"                                       # <published>, not <updated>
+        @test d["primary_category"] == "hep-th"
+        @test d["doi"] == "10.1023/A:1026654312961"
+        @test d["journal_ref"] == "Adv.Theor.Math.Phys.2:231-252,1998"
+        bib = C.bibtex_from_arxiv("hep-th/9711200", d)
+        @test startswith(bib, "@article{arXiv:hep-th/9711200,\n")       # journal reference: @article
+        @test occursin("  author        = {Juan M. Maldacena},\n", bib)
+        @test occursin("  journal       = {Adv.Theor.Math.Phys.2:231-252,1998},\n", bib)
+        @test occursin("  year          = {1997},\n", bib)
+        @test occursin("  eprint        = {hep-th/9711200},\n", bib)
+        @test occursin("  archivePrefix = {arXiv},\n", bib)
+        @test occursin("  primaryClass  = {hep-th},\n", bib)
+        @test occursin("  doi           = {10.1023/A:1026654312961},\n", bib)
+        @test occursin("  url           = {https://arxiv.org/abs/hep-th/9711200},\n", bib)
+        @test endswith(bib, "}\n")
+
+        b = C.arxiv_record(atom_breuer)
+        @test b["authors"] == ["Felix Breuer", "Zafeirakis Zafeirakopoulos"]   # affiliation ignored
+        @test b["primary_category"] == "math.CO" && b["year"] == "2015"
+        @test !haskey(b, "doi") && !haskey(b, "journal_ref") && b["comment"] == "49 pages, 17 figures"
+        bib2 = Base.invokelatest(C.arxiv_bib_record, "1501.07773v1"; atom = id -> atom_breuer)
+        @test bib2 == C.bibtex_from_arxiv("1501.07773v1", b)
+        @test startswith(bib2, "@misc{arXiv:1501.07773v1,\n")            # no journal reference: @misc
+        @test occursin("  author        = {Felix Breuer and Zafeirakis Zafeirakopoulos},\n", bib2)
+        @test occursin("  title         = {Polyhedral Omega: A New Algorithm for Solving Linear Diophantine Systems},\n", bib2)
+        @test occursin("  eprint        = {1501.07773v1},\n", bib2) && !occursin("journal", bib2)
+        @test occursin("  url           = {https://arxiv.org/abs/1501.07773v1},\n", bib2)
+        # the key of the entry is the citation key, as the regex of doc/citations.jl reads it
+        @test match(r"^@\w+\s*\{\s*([^,\s]+)\s*,"m, bib2)[1] == "arXiv:1501.07773v1"
+
+        # unknown identifiers, error entries, no answer
+        @test C.arxiv_record(atom_unknown) === nothing
+        @test C.arxiv_record(atom_error) === nothing
+        @test C.arxiv_bib_record("2301.99999"; atom = id -> atom_unknown) === nothing
+        @test C.arxiv_bib_record("2301.99999"; atom = id -> nothing) === nothing
+
+        # XML entities, TeX special characters, unbalanced braces
+        @test C._xml_text("  A &amp; B &lt;C&gt; &#233;t&#xE9;\n   x ") == "A & B <C> été x"
+        @test C._bibtex_value("A & B, 50% #1") == "A \\& B, 50\\% \\#1"
+        @test C._bibtex_value("already \\& escaped") == "already \\& escaped"
+        @test C._bibtex_value("The {SL}(2) case of \$x^{2}\$") == "The {SL}(2) case of \$x^{2}\$"
+        @test C._bibtex_value("unbalanced } brace {") == "unbalanced  brace "
+    end
+
+    @testset "arXiv keys in find_citation, bibtex_entry (lookups stubbed)" begin
+        # session-local stub of the network request: a canned feed for every identifier
+        Core.eval(C, :(arxiv_atom(id::AbstractString) = $atom_breuer))
+        @test Base.invokelatest(C.find_citation, "arXiv:1501.07773") ==
+              C.bibtex_from_arxiv("1501.07773", C.arxiv_record(atom_breuer))
+        reset_citations!()
+        C.__citation_list["arXiv:1501.07773"] = ""
+        C.__citation_list["DBLP:journals/cacm/Kernighan73"] = ""
+        Core.eval(C, :(dblp_bib_record(k::Union{String,SubString{String}}) = "@article{DBLP:" * k * ",}\n"))
+        io = IOBuffer()
+        Base.invokelatest(C.export_citations, io)
+        s = String(take!(io))
+        @test occursin("@misc{arXiv:1501.07773,", s) && occursin("@article{DBLP:journals/cacm/Kernighan73,}", s)
+        reset_citations!()
+        # bibtex_entry: by the prefix of the key; DBLP keys through fetch_bibtex as before
+        @test Base.invokelatest(C.bibtex_entry, "arXiv:1501.07773") ==
+              C.bibtex_from_arxiv("1501.07773", C.arxiv_record(atom_breuer))
+        @test Base.invokelatest(C.bibtex_entry, "DBLP:journals/cacm/Kernighan73") ==
+              Base.invokelatest(C.fetch_bibtex, "journals/cacm/Kernighan73") ==
+              "@article{DBLP:journals/cacm/Kernighan73,}\n"
+        @test C.bibtex_entry("a query") === nothing && C.bibtex_entry("MR:1234567") === nothing
+        Core.eval(C, :(arxiv_atom(id::AbstractString) = nothing))         # arXiv not reachable
+        @test Base.invokelatest(C.bibtex_entry, "arXiv:1501.07773") === nothing
+    end
+
+    @testset "the documentation's bibliography: DBLP and arXiv keys (doc/citations.jl, canned fetcher)" begin
+        doc_citations = normpath(joinpath(@__DIR__, "..", "..", "..", "doc", "citations.jl"))
+        if !isfile(doc_citations)
+            @test_skip isfile(doc_citations)
+        else
+            D = Module(:DocCitations)
+            Core.eval(D, :(include(x) = Base.include($D, x)))
+            Base.include(D, doc_citations)        # update_bibliography! needs no Documenter
+            mktempdir(@__DIR__; prefix = "tmp_citation_") do dir
+                bib = joinpath(dir, "refs.bib")
+                write(bib, "@article{DBLP:journals/cacm/Kernighan73,\n  title = {T},\n}\n")
+                fetched = String[]
+                canned(key) = (push!(fetched, key);
+                               key == "arXiv:1501.07773" ? C.bibtex_from_arxiv("1501.07773", C.arxiv_record(atom_breuer)) :
+                               key == "DBLP:conf/stub/X20" ? "@inproceedings{DBLP:conf/stub/X20,\n  title = {X},\n}\n" :
+                               nothing)
+                keys = ["DBLP:journals/cacm/Kernighan73", "DBLP:conf/stub/X20", "arXiv:1501.07773",
+                        "arXiv:2301.99999", "arXiv:bad", "a query"]
+                resolved, unresolved = Base.invokelatest(D.update_bibliography!, bib, keys; fetch = canned)
+                @test resolved == ["DBLP:journals/cacm/Kernighan73", "DBLP:conf/stub/X20", "arXiv:1501.07773"]
+                @test unresolved == ["arXiv:2301.99999", "arXiv:bad", "a query"]
+                @test fetched == ["DBLP:conf/stub/X20", "arXiv:1501.07773", "arXiv:2301.99999"]   # only the missing bib keys
+                @test Base.invokelatest(D.bibtex_keys, bib) ==
+                      ["DBLP:journals/cacm/Kernighan73", "DBLP:conf/stub/X20", "arXiv:1501.07773"]
+                # a second run fetches nothing: every bib key is cached in the file
+                empty!(fetched)
+                r2, u2 = Base.invokelatest(D.update_bibliography!, bib, keys[1:3]; fetch = canned)
+                @test r2 == keys[1:3] && isempty(u2) && isempty(fetched)
+            end
+        end
+    end
+
     @testset "network functions (skipped: need dblp.org)" begin
         # dblp_query(q)          : HTTP GET dblp search API (+ interactive readline when >1 hit).
         #                          On 0 hits it warned with the undefined variable `citation`
@@ -226,6 +444,10 @@ reset_citations!() = empty!(C.__citation_list)
         @test_skip C.dblp_query("zafeirakis polyhedral") isa String
         @test_skip C.dblp_bib_record("journals/cacm/Kernighan73") isa String
         @test_skip C.dblp_get_bibfile(Dict(), 1) isa String
+        # arxiv_atom(id)         : HTTP GET https://export.arxiv.org/api/query?id_list=<id>
+        #                          (requests at least ARXIV_DELAY seconds apart)
+        @test_skip C.arxiv_atom("1501.07773") isa String
+        @test_skip startswith(C.arxiv_bib_record("1501.07773"), "@misc{arXiv:1501.07773,")
     end
 
     @testset "citations in Julia sources, by function (sources.jl)" begin
