@@ -5,7 +5,12 @@
 #   generating_functions.jl  Brion's theorem, sums of cone generating functions, simplification
 #                            and counting by black-box sparse interpolation
 #   lattice_points.jl        lattice_points, count_lattice_points of polytopes
-#   compat.jl                alcyon.Geometry.GFPolyhedraArithmetic (deprecated alias module)
+#   polyhedral_omega.jl      Polyhedral Omega (POGA, İsmail Tapan; moved here from
+#                            alcyon.LinearAlgebra in the concept-placement pass, 2026), and the
+#                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra
+#   POGASymbolic/            Polyhedral Omega with Symbolics.jl output (merged next)
+#   compat.jl                deprecated alias modules: alcyon.Geometry.GFPolyhedraArithmetic,
+#                            alcyon.LinearAlgebra.POGA
 #   benchmarks/, scripts/    standalone (not loaded); archive/: historical code, not loaded
 # Authors: Zafeirakis Zafeirakopoulos and Sena Erdoğan (the module skeleton, src/Combinatorics.jl
 # and src/Combinatorics/Complex.jl, which first appear in Sena Erdoğan's commit c74b82c, 2022;
@@ -25,7 +30,9 @@ theorem), `count_lattice_points`, `lattice_points`, `hypercube_brion`, `cone_sum
 `count_monomials` / `laurent_polynomial` (simplification by black-box sparse interpolation);
 the LattE formats (`read_latte_rat`, `write_latte_rat`, `read_latte_hrep`, `latte_polytope`);
 the abstract complexes `AbstractComplex`, `PolyhedralComplex`. The generating functions are
-`alcyon.Algebra.RationalGeneratingFunction`s.
+`alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega (`PolyhedralOmega`,
+`polyhedral_omega`; also the method `solve(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra`):
+the generating function of the non-negative integer solutions of `A x ≥ b`.
 """
 module Combinatorics
 
@@ -45,6 +52,8 @@ module Combinatorics
     include("latte.jl")
     include("lattice_points.jl")
     include("generating_functions.jl")
+    include("polyhedral_omega.jl")
+    include("POGASymbolic/POGASymbolic.jl")   # module POGASymbolic
     include("compat.jl")      # module GFPolyhedraArithmetic (deprecated alias)
 
     println("Using package Combinatorics.")

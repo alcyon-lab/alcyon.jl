@@ -6,8 +6,9 @@
 # into alcyon with the PO branch (packages/SmithNormalForm/src/) and was moved to
 # packages/LinearAlgebra/SmithNormalForm/ (integer linear algebra) in consolidation step 5
 # (2026) with git mv, unchanged apart from this header. Nested module of alcyon.LinearAlgebra
-# (alcyon.LinearAlgebra.SmithNormalForm); included by src/alcyon.jl before alcyon.Geometry,
-# whose cones use it (so it is also alcyon.SmithNormalForm, its load-order binding).
+# (alcyon.LinearAlgebra.SmithNormalForm), included by packages/LinearAlgebra/LinearAlgebra.jl
+# (until the concept-placement pass, 2026, by src/alcyon.jl before alcyon.Geometry, whose cones
+# use it; `alcyon.SmithNormalForm` stays as a deprecated binding).
 """
     alcyon.LinearAlgebra.SmithNormalForm
 

@@ -23,8 +23,7 @@ function include_isolated(path)
 end
 
 @testset "alcyon" begin
-    for f in ("toplevel.jl", "symbolics.jl", "algebra.jl", "linearalgebra.jl",
-              "geometry.jl", "polyhedra.jl")
+    for f in ("toplevel.jl", "symbolics.jl", "algebra.jl", "geometry.jl", "polyhedra.jl")
         include(joinpath(@__DIR__, "core", f))
     end
     include(joinpath(@__DIR__, "layout.jl"))
@@ -41,10 +40,10 @@ end
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
             ("Arithmetic", "Arithmetic"),
             ("Geometry (cones, polyhedra, fans, Minkowski decomposition, Curves (PTOPO))", "Geometry"),
-            ("LinearAlgebra (Polyhedral Omega)", "LinearAlgebra"),
-            ("LinearAlgebra.POGASymbolic", "LinearAlgebra/POGASymbolic"),
+            ("LinearAlgebra (matrices, linear systems)", "LinearAlgebra"),
             ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),
-            ("Combinatorics (generating functions, LattE, GFPolyhedraArithmetic)", "Combinatorics"),
+            ("Combinatorics (generating functions, LattE, Polyhedral Omega, GFPolyhedraArithmetic)", "Combinatorics"),
+            ("Combinatorics.POGASymbolic", "Combinatorics/POGASymbolic"),
             ("Visualization (drawing data, SVG, curves, polytopes, cones, fans, decompositions)", "Visualization"),
             ("Optimization (skeleton)", "Optimization"),
             ("ComputationGraphs (computation graph editor)", "ComputationGraphs"),

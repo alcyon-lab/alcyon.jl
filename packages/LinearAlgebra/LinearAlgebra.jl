@@ -1,23 +1,27 @@
-# alcyon.LinearAlgebra (packages/LinearAlgebra): matrices, linear systems and Polyhedral Omega.
+# alcyon.LinearAlgebra (packages/LinearAlgebra): matrices, linear systems, Smith normal form.
 #   matrix.jl            placeholder matrix/vector types of alcyon
 #   linear_system.jl     LinearSystem{coefficient domain, solution domain} and `solve`
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases)
-#   polyhedral_omega.jl  Polyhedral Omega (POGA, İsmail Tapan)
-#   POGASymbolic/        alcyon.LinearAlgebra.POGASymbolic
 #   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
-#                        (Art, MIT); included by src/alcyon.jl before Geometry (step 5)
-#   scripts/             polyhedral_omega_example.jl (POGA), README-po-expr.md (İsmail
-#                        Tapan's run notes for the po-expr prototype)
+#                        (Art, MIT)
+# Concept-placement pass (2026): Polyhedral Omega (POGA, POGASymbolic; İsmail Tapan) computes
+# the generating function of the lattice points of a polyhedron and is in alcyon.Combinatorics
+# (packages/Combinatorics/polyhedral_omega.jl), the MacMahon lifting and the elimination are in
+# alcyon.Geometry (cones.jl); `solve(::LinearSystem{ZZ,NN})` is a method added by
+# Combinatorics. The old paths alcyon.LinearAlgebra.PolyhedralOmega, polyhedral_omega,
+# MacmahonLifting, POGA and POGASymbolic are deprecated bindings made by src/alcyon.jl. So this
+# module no longer needs alcyon.Geometry and is loaded before it (with SmithNormalForm, which
+# the cones use).
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra.jl and
 # src/LinearAlgebra/*.jl, moved here with git mv in consolidation step 2), Gizem Sungu
-# (SymbolicMatrix), İsmail Tapan (POGA, POGASymbolic). See doc/src/linearalgebra.md (the documentation).
+# (SymbolicMatrix), Art (SmithNormalForm.jl). See doc/src/linearalgebra.md (the documentation).
 
 """
     alcyon.LinearAlgebra
 
 Linear systems (`LinearSystem`, `solve`), the placeholder matrix types of alcyon,
-`SymbolicMatrix`, Polyhedral Omega (`PolyhedralOmega`, `MacmahonLifting`) and the subpackage
-`POGASymbolic`.
+`SymbolicMatrix` and the Smith normal form (`SmithNormalForm`). Polyhedral Omega, which solves
+`LinearSystem{ZZ,NN}`, is in `alcyon.Combinatorics`.
 """
 module LinearAlgebra
 
@@ -29,14 +33,10 @@ module LinearAlgebra
     include("linear_system.jl")
     include("symbolic_matrix.jl")
 
-    # alcyon integration: subpackages in packages/ (alcyon.LinearAlgebra.<X>)
-    # vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm; included by
-    # src/alcyon.jl before Geometry (whose cones use it), bound here as its documented path
-    import ..SmithNormalForm
-    # Polyhedral Omega (POGA): uses the cones of alcyon.Geometry, which is loaded before this
-    # module. Defines PolyhedralOmega, MacmahonLifting and the deprecated alias module POGA.
-    include("polyhedral_omega.jl")
-    include("POGASymbolic/POGASymbolic.jl")   # module POGASymbolic
+    # vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm (nested
+    # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was
+    # included by src/alcyon.jl before Geometry)
+    include("SmithNormalForm/SmithNormalForm.jl")
 
     println("Using package Linear Algebra.")
 end # module

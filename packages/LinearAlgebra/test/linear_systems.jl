@@ -1,29 +1,15 @@
-# Tests for alcyon.LinearAlgebra (packages/LinearAlgebra/LinearAlgebra.jl, matrix.jl,
-# linear_system.jl, symbolic_matrix.jl; formerly src/LinearAlgebra.jl, src/LinearAlgebra/*.jl).
-# Original author: Zafeirakis Zafeirakopoulos (alcyon.jl)
-#
-# Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. test/core/linearalgebra.jl
+# Tests for the linear systems of alcyon.LinearAlgebra (packages/LinearAlgebra/linear_system.jl;
+# formerly src/LinearAlgebra/LinearSystem.jl). Original author: Zafeirakis Zafeirakopoulos
+# (alcyon.jl). Until the concept-placement pass (2026) this was test/core/linearalgebra.jl
+# (moved with git mv; its matrix tests are in matrices.jl). solve(::LinearSystem{ZZ,NN}) is
+# Polyhedral Omega, a method added by alcyon.Combinatorics.
 
 using Test
 using alcyon
 
-@testset "alcyon.LinearAlgebra" begin
+@testset "alcyon.LinearAlgebra: linear systems" begin
     L = alcyon.LinearAlgebra
     Al = alcyon.Algebra
-
-    @testset "matrix / vector placeholders and SymbolicMatrix" begin
-        # fixed in consolidation step 2: the module's own (empty) types were called Matrix and
-        # Vector and shadowed Base.Matrix / Base.Vector inside the module; renamed.
-        @test L.Matrix === Base.Matrix
-        @test L.Vector === Base.Vector
-        @test L.AlcyonMatrix{Int}() isa L.AbstractAlcyonMatrix
-        @test L.AlcyonVector{Int}() isa L.AbstractAlcyonVector
-        @test isabstracttype(L.AbstractSparseMatrix)
-        sm = L.SymbolicMatrix(alcyon.Symbolics.Case[], 2, 3)
-        @test sm isa L.AbstractAlcyonMatrix
-        @test (sm.m, sm.n) == (2, 3)
-    end
 
     @testset "LinearSystem" begin
         # fixed in consolidation step 2: a LinearSystem holds Julia (Base) matrices
@@ -50,7 +36,7 @@ using alcyon
         @test (try L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true])) isa Tuple catch; false end)
         # x1 + x2 = 2, x >= 0: the solutions (0,2), (1,1), (2,0)
         cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
-        _, _, r2 = L.PolyhedralOmega([1 1; -1 -1], [2, -2])
+        _, _, r2 = alcyon.Combinatorics.PolyhedralOmega([1 1; -1 -1], [2, -2])
         @test r == r2
         # x1 + x2 >= 2 has infinitely many solutions; a generating function is still returned
         @test L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2])) isa Tuple

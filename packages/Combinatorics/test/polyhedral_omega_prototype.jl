@@ -1,42 +1,17 @@
-# Tests of Polyhedral Omega (POGA, İsmail Tapan): packages/LinearAlgebra/polyhedral_omega.jl and
-# the cones it uses (packages/Geometry/cones.jl).
+# Tests of Polyhedral Omega (POGA, İsmail Tapan): packages/Combinatorics/polyhedral_omega.jl
+# (packages/LinearAlgebra/polyhedral_omega.jl until the concept-placement pass; this file was
+# packages/LinearAlgebra/test/polyhedral_omega.jl) and the cones it uses (packages/Geometry/cones.jl).
 # Consolidation step 1: moved from packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the
 # names come from their new homes (alcyon.Geometry: PolyhedralCone (was POGA.Cone),
 # CombinationOfCones, EliminateCoordinates; alcyon.Symbolic: Value; alcyon.LinearAlgebra:
-# MacmahonLifting, PolyhedralOmega).
+# MacmahonLifting, PolyhedralOmega; since the concept-placement pass alcyon.Geometry and
+# alcyon.Combinatorics).
 using alcyon
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones
 using Test
 
-@testset "POGA.jl" begin
-    @testset "CombinationOfCones" begin
-        conepos = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], true)
-        coneneg = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], false)
-        coneother = PolyhedralCone([[5, 2], [1, 3]], [4, 3], [true, false], true)
-        combination = CombinationOfCones{Int}()
-        @test size(combination.cones, 1) == 0
-        combination += conepos
-        @test size(combination.cones, 1) == 1
-        @test combination.cones[1][2] == 1
-        combination += conepos
-        @test size(combination.cones, 1) == 1
-        @test combination.cones[1][2] == 2
-        combination += coneneg
-        @test size(combination.cones, 1) == 1
-        @test combination.cones[1][2] == 1
-        combination += coneneg
-        @test size(combination.cones, 1) == 0
-        combination += coneneg
-        @test size(combination.cones, 1) == 1
-        @test combination.cones[1][2] == 1
-        combination += coneneg
-        @test size(combination.cones, 1) == 1
-        @test combination.cones[1][2] == 2
-        combination += coneother
-        @test size(combination.cones, 1) == 2
-        @test combination.cones[1][2] == 2
-    end
-end
+# (the "CombinationOfCones" testset of POGA's tests is in packages/Geometry/test/cones.jl since
+# the concept-placement pass: it tests only the cones)
 
 # alcyon integration: test cases of the removed Polyhedral Omega prototype
 # (packages/LinearAlgebra/PolyhedralOmega.jl, Zafeirakis Zafeirakopoulos and İsmail Tapan); see

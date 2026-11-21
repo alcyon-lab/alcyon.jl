@@ -35,7 +35,7 @@ import ...Geometry
 using ...Geometry: Ray, PolyhedralCone, CombinationOfCones, ComputeRationalFunction,
     ComputeRationalFunctionStr, EliminateLastCoordinate, EliminateCoordinates,
     EnumerateFundamentalParallelepiped, substitute_cone
-using ...LinearAlgebra: MacmahonLifting
+using ...Geometry: MacmahonLifting
 import ...Algebra
 using ...Algebra: RationalGeneratingFunction, to_expression, poga_string
 using ...Geometry: generating_function
@@ -45,7 +45,6 @@ using ...Citation: cite      # the papers implemented here, cited inside the fun
 const Cone = PolyhedralCone   # deprecated name
 
 include("CallableRationalFunction.jl")
-include("SymbolicUtils.jl")
 
 """
     POGASymbolic.PolyhedralOmega(A, b; rf_as_string = false) -> (cones, fpps, rf)

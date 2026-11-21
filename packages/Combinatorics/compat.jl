@@ -59,3 +59,38 @@ module GFPolyhedraArithmetic
             (r = Polynomials.generating_monomials(Values, _ -> 1, Polynomials.interpolation_points(nvars)); (r[1], r[3]))
     end
 end
+
+# alcyon.LinearAlgebra.POGA: deprecated alias module (consolidation step 1), moved here from the
+# end of packages/LinearAlgebra/polyhedral_omega.jl with that file (concept-placement pass,
+# 2026); src/alcyon.jl binds it as alcyon.LinearAlgebra.POGA, its documented path.
+"""
+    alcyon.LinearAlgebra.POGA
+
+Deprecated: the former module of POGA (İsmail Tapan; packages/LinearAlgebra/PolyhedralOmega).
+Its names now live in alcyon.Combinatorics (PolyhedralOmega), alcyon.Geometry (the cones,
+MacmahonLifting; `Cone` is `PolyhedralCone`) and alcyon.Symbolic (`Value`). This module only
+re-exports them.
+"""
+module POGA
+    using ...Symbolic: Value
+    using ...Geometry: Ray, PolyhedralCone, CombinationOfCones, ComputeRationalFunction,
+        ComputeRationalFunctionStr, MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
+        EnumerateFundamentalParallelepiped, substitute_cone, flip, isforward, primitive, vrep_matrix
+    using ..Combinatorics: PolyhedralOmega
+    "Deprecated name of `alcyon.Geometry.PolyhedralCone` (POGA's `Cone`)."
+    const Cone = PolyhedralCone   # deprecated name
+    export
+        # Types
+        Value,
+        Ray,
+        Cone,
+        CombinationOfCones,
+        # Functions
+        ComputeRationalFunction,
+        ComputeRationalFunctionStr,
+        MacmahonLifting,
+        EliminateLastCoordinate,
+        EliminateCoordinates,
+        EnumerateFundamentalParallelepiped,
+        PolyhedralOmega
+end

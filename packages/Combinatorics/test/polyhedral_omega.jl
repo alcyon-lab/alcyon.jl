@@ -1,16 +1,15 @@
-# Tests of the code in packages/LinearAlgebra (alcyon.LinearAlgebra): Polyhedral Omega
-# (polyhedral_omega.jl). POGASymbolic has its own tests (POGASymbolic/test/runtests.jl); the
-# core alcyon.LinearAlgebra placeholders are tested in test/core/linearalgebra.jl.
-#
-# Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
+# Tests of Polyhedral Omega (packages/Combinatorics/polyhedral_omega.jl). Until the
+# concept-placement pass (2026) this was packages/LinearAlgebra/test/runtests.jl (moved with
+# git mv): Polyhedral Omega was alcyon.LinearAlgebra.PolyhedralOmega, which is now a deprecated
+# binding (tested below); MacmahonLifting is in alcyon.Geometry.
 
 using Test
 using alcyon
 const AbstractAlgebra = alcyon.Geometry.AbstractAlgebra   # (not in the test environment)
 
-include("polyhedral_omega.jl")
+include("polyhedral_omega_prototype.jl")
 
-const LA = alcyon.LinearAlgebra
+const LA = alcyon.Combinatorics   # Polyhedral Omega (was alcyon.LinearAlgebra)
 const G = alcyon.Geometry
 
 # the polynomial ring the generating functions live in (AbstractAlgebra caches it)
@@ -20,13 +19,13 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
     @testset "MacmahonLifting" begin
         A = alcyon.Symbolic.Value[1 1]
         b = alcyon.Symbolic.Value[3]
-        c = LA.MacmahonLifting(A, b)
+        c = G.MacmahonLifting(A, b)
         @test c isa G.PolyhedralCone{alcyon.Symbolic.Value}
         @test [r.direction for r in c.rays] == [[0, 1, 1], [1, 0, 1]]
         @test c.apex == [0, 0, -3]
         @test c.openness == [false, false]
         # with an objective: a symbolic apex entry
-        cf = LA.MacmahonLifting(A, b, alcyon.Symbolic.Value[2, 5]; symbol = :t)
+        cf = G.MacmahonLifting(A, b, alcyon.Symbolic.Value[2, 5]; symbol = :t)
         @test cf.apex[3] == alcyon.Symbolic.Value(:t) && cf.apex[3].free == Set([:t])
         @test [r.direction for r in cf.rays] == [[0, 1, 5, 1], [1, 0, 2, 1]]
     end
@@ -46,6 +45,13 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
               AbstractAlgebra.evaluate(AbstractAlgebra.denominator(r), [1, 1]) == 4
         # the same through the deprecated alias module
         @test alcyon.LinearAlgebra.POGA.PolyhedralOmega === LA.PolyhedralOmega
+        # the deprecated alcyon.LinearAlgebra paths (concept-placement pass)
+        @test alcyon.LinearAlgebra.PolyhedralOmega === LA.PolyhedralOmega
+        @test alcyon.LinearAlgebra.polyhedral_omega === LA.polyhedral_omega
+        @test alcyon.LinearAlgebra.MacmahonLifting === G.MacmahonLifting
+        @test alcyon.LinearAlgebra.POGA === LA.POGA
+        @test alcyon.LinearAlgebra.POGA.MacmahonLifting === G.MacmahonLifting
+        @test alcyon.LinearAlgebra.PolyhedralOmega(A, b)[3] == r
         @test alcyon.LinearAlgebra.POGA.Cone === G.PolyhedralCone
         _, _, r2 = alcyon.LinearAlgebra.POGA.PolyhedralOmega(Matrix{alcyon.Symbolic.Value}(A), Vector{alcyon.Symbolic.Value}(b))
         @test r2 == r

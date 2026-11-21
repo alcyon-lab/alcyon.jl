@@ -188,6 +188,63 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
         @test (both + (neg => 0)).cones == both.cones
     end
 
+    # from packages/LinearAlgebra/test/polyhedral_omega.jl (POGA's test/runtests.jl, İsmail Tapan;
+    # concept-placement pass: it tests only cones.jl): the sequence with the negative cone kept
+    # (count 1, then 2) after the cancellation
+    @testset "CombinationOfCones (POGA.jl)" begin
+        conepos = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], true)
+        coneneg = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], false)
+        coneother = PolyhedralCone([[5, 2], [1, 3]], [4, 3], [true, false], true)
+        combination = CombinationOfCones{Int}()
+        @test size(combination.cones, 1) == 0
+        combination += conepos
+        @test size(combination.cones, 1) == 1
+        @test combination.cones[1][2] == 1
+        combination += conepos
+        @test size(combination.cones, 1) == 1
+        @test combination.cones[1][2] == 2
+        combination += coneneg
+        @test size(combination.cones, 1) == 1
+        @test combination.cones[1][2] == 1
+        combination += coneneg
+        @test size(combination.cones, 1) == 0
+        combination += coneneg
+        @test size(combination.cones, 1) == 1
+        @test combination.cones[1][2] == 1
+        combination += coneneg
+        @test size(combination.cones, 1) == 1
+        @test combination.cones[1][2] == 2
+        combination += coneother
+        @test size(combination.cones, 1) == 2
+        @test combination.cones[1][2] == 2
+    end
+
+    @testset "generating function of a combination (concept-placement pass)" begin
+        pos = PolyhedralCone([[1, 0], [0, 1]], [0, 0])
+        neg = PolyhedralCone([[1, 0], [0, 1]], [1, 0], [false, false], false)
+        comb = CombinationOfCones{Int}() + pos + neg       # the strip x1 = 0, x2 ≥ 0
+        gf = G.generating_function(comb)
+        items = G.cone_generating_functions(comb)
+        @test length(items) == 2 && all(it -> it.fpp == G.EnumerateFundamentalParallelepiped(it.cone), items)
+        @test gf == sum(it.count * it.gf for it in items)
+        @test alcyon.Algebra.evaluate(gf, [1 // 2, 1 // 3]) == 3 // 2       # Σ x2^k at x2 = 1/3
+        @test G.generating_function(comb; as_string = true) isa String
+        # the zero function keeps the requested number of variables
+        @test alcyon.Algebra.nvars(G.generating_function(CombinationOfCones{Int}(); nvars = 3)) == 3
+        @test alcyon.Algebra.nvars(G.generating_function(CombinationOfCones{Int}())) == 0
+    end
+
+    @testset "MacmahonLifting (concept-placement pass: moved from alcyon.LinearAlgebra)" begin
+        A = Sy.Value[1 1]
+        b = Sy.Value[3]
+        c = G.MacmahonLifting(A, b)
+        @test c isa PolyhedralCone{Sy.Value}
+        @test [r.direction for r in c.rays] == [[0, 1, 1], [1, 0, 1]]
+        @test c.apex == [0, 0, -3]
+        # the deprecated path
+        @test alcyon.LinearAlgebra.MacmahonLifting === G.MacmahonLifting
+    end
+
     @testset "symbolic apex and substitution" begin
         c = PolyhedralCone{Sy.Value}([[1, 0], [0, 1]], Sy.Value[:a, 0])
         @test c.apex[1].free == Set([:a])

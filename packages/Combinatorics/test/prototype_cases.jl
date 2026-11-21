@@ -1,4 +1,5 @@
-# Tests of Polyhedral Omega (packages/LinearAlgebra/polyhedral_omega.jl; formerly
+# Tests of Polyhedral Omega (packages/Combinatorics/polyhedral_omega.jl; until the
+# concept-placement pass packages/LinearAlgebra/polyhedral_omega.jl; formerly
 # alcyon.LinearAlgebra.POGA, packages/LinearAlgebra/PolyhedralOmega) on the test cases of
 # the Polyhedral Omega prototype packages/LinearAlgebra/PolyhedralOmega.jl (alcyon-lab branch PO,
 # Zafeirakis Zafeirakopoulos 2023-05; Expr support by İsmail Tapan 2023-10, poga po-expr). The
@@ -56,7 +57,7 @@ const PROTOTYPE_CASES = [
     PrototypeCase([[1 -3 7 5]; [-4 9 -6 7]; [-9 -8 8 -4]; [-4 6 3 -3]], [-7, 8, 0, 7], [[[0, 1, -23, -21], [0, 1, 4, 6], [0, 8, 5, -6], [324, 149, 893, 759]], [[0, 0, 1, 1], [0, 0, 7, 6], [0, 1, -23, -21], [3, 0, 40, 36]], [[0, 1, 1, 0], [0, 2, 3, 0], [0, 8, 5, -6], [24, 86, 113, 0]]], [[0, 80 / 81, 131 / 81, 34 / 27], [0, 0, 73 / 3, 22], [0, 8 / 3, 8 / 3, 0]], [[true, false, false, false], [false, false, false, false], [false, false, true, false]]),
 ]
 
-const PO = alcyon.LinearAlgebra          # MacmahonLifting (consolidation step 1: was POGA)
+const PO = alcyon.Geometry              # MacmahonLifting (consolidation step 1: was POGA; LinearAlgebra until the concept-placement pass)
 const PG = alcyon.Geometry               # EliminateCoordinates
 const PV = alcyon.Symbolic               # Value
 

@@ -35,18 +35,18 @@ using .Algebra: ZZ, QQ, Group, Ring, Field
 include("../packages/Arithmetic/Arithmetic.jl")
 Algebra.Polynomials._load_root_isolation()
 
-# vendored SmithNormalForm.jl (MIT, Art), packages/LinearAlgebra/SmithNormalForm (consolidation
-# step 5; it is integer linear algebra). Included here, before Geometry, because the cones of
-# Geometry use it and Geometry is loaded before alcyon.LinearAlgebra (whose Polyhedral Omega
-# uses the cones); its documented path is alcyon.LinearAlgebra.SmithNormalForm (bound there).
-include("../packages/LinearAlgebra/SmithNormalForm/SmithNormalForm.jl")
-
-# Geometry (cones) is loaded before LinearAlgebra, whose Polyhedral Omega algorithm uses it
-include("../packages/Geometry/Geometry.jl")
-using .Geometry
-
+# alcyon.LinearAlgebra (packages/LinearAlgebra): matrices, linear systems and the vendored
+# SmithNormalForm. Loaded before Geometry, whose cones use the Smith normal form (since the
+# concept-placement pass, 2026: Polyhedral Omega, which needs the cones, is in alcyon.Combinatorics,
+# so LinearAlgebra no longer depends on Geometry).
 include("../packages/LinearAlgebra/LinearAlgebra.jl")   # subpackage packages/LinearAlgebra
 using .LinearAlgebra
+# alcyon.SmithNormalForm: deprecated binding of alcyon.LinearAlgebra.SmithNormalForm (until the
+# concept-placement pass it was included here, before Geometry, for the load order)
+const SmithNormalForm = LinearAlgebra.SmithNormalForm
+
+include("../packages/Geometry/Geometry.jl")
+using .Geometry
 
 # alcyon.Polyhedra: deprecated alias module of the polyhedra of alcyon.Geometry (formerly
 # src/Polyhedra.jl; consolidation step 3)
@@ -54,12 +54,24 @@ include("../packages/Geometry/compat.jl")
 using .Polyhedra
 
 # alcyon.Combinatorics (packages/Combinatorics; formerly src/Combinatorics.jl): lattice points
-# and generating functions of polyhedra, LattE formats (consolidation step 4). It needs
-# Geometry and LinearAlgebra. GFPolyhedraArithmetic's deprecated alias module is defined there
-# and bound as alcyon.Geometry.GFPolyhedraArithmetic, its former path.
+# and generating functions of polyhedra, LattE formats (consolidation step 4), Polyhedral Omega
+# (concept-placement pass). It needs Geometry and LinearAlgebra. GFPolyhedraArithmetic's
+# deprecated alias module is defined there and bound as alcyon.Geometry.GFPolyhedraArithmetic,
+# its former path.
 include("../packages/Combinatorics/Combinatorics.jl")
 using .Combinatorics
 Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
+# Deprecated bindings of the former alcyon.LinearAlgebra paths of Polyhedral Omega (moved to
+# alcyon.Combinatorics, MacmahonLifting to alcyon.Geometry, in the concept-placement pass);
+# they stay exported by alcyon.LinearAlgebra as before.
+Core.eval(LinearAlgebra, quote
+    const PolyhedralOmega = $(Combinatorics.PolyhedralOmega)
+    const polyhedral_omega = $(Combinatorics.polyhedral_omega)
+    const MacmahonLifting = $(Geometry.MacmahonLifting)
+    const POGA = $(Combinatorics.POGA)
+    const POGASymbolic = $(Combinatorics.POGASymbolic)
+    export PolyhedralOmega, MacmahonLifting, polyhedral_omega
+end)
 
 # alcyon.Visualization (packages/Visualization; consolidation step 5): drawing data, SVG output
 # and the plotting backends (package extensions) for the objects of alcyon.Geometry (curves,

@@ -24,7 +24,13 @@ module Geometry
     import CDDLib
     import Polyhedra                         # the Polyhedra.jl package (not alcyon.Polyhedra)
     const JuliaPolyhedra = Polyhedra         # the name used in cones.jl
-    import ..SmithNormalForm                 # vendored, packages/SmithNormalForm
+    # the vendored SmithNormalForm.jl, nested in alcyon.LinearAlgebra (loaded before Geometry
+    # since the concept-placement pass; `import ..LinearAlgebra: …` does not rebind the stdlib
+    # LinearAlgebra imported above)
+    import ..LinearAlgebra: SmithNormalForm
+    # Symbolics.jl (a dependency of alcyon): cone entries may be Symbolics `Num`s
+    # (`substitute_entry`, cones.jl); imported, not `using`, so that its names do not clash
+    import Symbolics
     import ..Symbolic
     using ..Symbolic: Value
     # consolidation step 3: `backend` of alcyon.Algebra, extended to polyhedra

@@ -2,8 +2,9 @@
 # Author: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra/LinearSystem.jl).
 # Consolidation step 2 (2026): the constructors (which called `new` outside an inner
 # constructor) are an inner constructor; the fields hold Julia arrays (the module's Matrix/Vector
-# no longer shadow Base's); solve(::LinearSystem{ZZ,NN}) calls Polyhedral Omega
-# (polyhedral_omega.jl) instead of an unfinished MacMahon lifting.
+# no longer shadow Base's); solve(::LinearSystem{ZZ,NN}) calls Polyhedral Omega instead of an
+# unfinished MacMahon lifting (since the concept-placement pass that method is defined in
+# packages/Combinatorics/polyhedral_omega.jl).
 
 const ZZ = Algebra.ZZ    # alcyon's symbol (public, not exported by alcyon.Algebra)
 
@@ -42,30 +43,5 @@ function solve(S::LinearSystem{AbstractField,AbstractField})
 end
 
 
-###############################################################################
-#########                  Polyhedral Omega                           #########
-###############################################################################
-
-"""
-    solve(S::LinearSystem{ZZ,NN}) -> (cones, fpps, r)
-
-The non-negative integer solutions of the linear Diophantine system `S`, by Polyhedral Omega
-(see [`PolyhedralOmega`](@ref)): `r` is their generating function, a rational function in
-`x1, …, x_(n+m)` whose first `n` variables mark the solution. Equations (`e[i]` true) are
-given to Polyhedral Omega as two inequalities.
-"""
-function solve(S::LinearSystem{ZZ,NN})
-    rows = Base.Vector{Int}[]
-    A = Base.Matrix{Int}(S.A)
-    b = Base.Vector{Int}(S.b)
-    Arows = [A[i, :] for i in axes(A, 1)]
-    bs = Int[]
-    for i in eachindex(b)
-        push!(rows, Arows[i]); push!(bs, b[i])
-        if S.e[i]
-            push!(rows, -Arows[i]); push!(bs, -b[i])
-        end
-    end
-    M = isempty(rows) ? zeros(Int, 0, size(A, 2)) : permutedims(reduce(hcat, rows))
-    return PolyhedralOmega(M, bs)
-end
+# solve(::LinearSystem{ZZ,NN}) (Polyhedral Omega) is a method added by alcyon.Combinatorics
+# (packages/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026).

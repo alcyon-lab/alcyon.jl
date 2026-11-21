@@ -36,8 +36,9 @@
 export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
     flip, flip!, isforward, primitive, vrep_matrix, hrepresentation,
     issimplicial, ispointed, isfulldimensional, ambient_dimension,
-    EliminateLastCoordinate, EliminateCoordinates, EnumerateFundamentalParallelepiped,
-    ComputeRationalFunction, ComputeRationalFunctionStr, generating_function, substitute_cone
+    MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
+    EnumerateFundamentalParallelepiped, ComputeRationalFunction, ComputeRationalFunctionStr,
+    generating_function, cone_generating_functions, substitute_cone
 
 # =============================================================================================
 # Ray
@@ -600,6 +601,57 @@ function Base.show(io::IO, c::CombinationOfCones{T}) where {T}
 end
 
 # =============================================================================================
+# MacMahon lifting (the cone of a linear system A x ≥ b, x ≥ 0)
+# from packages/LinearAlgebra/polyhedral_omega.jl (concept-placement pass, 2026: the MacMahon
+# lifting and the elimination are functions on cones; the solving algorithm Polyhedral Omega is
+# in packages/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, POGA
+# src/MacmahonLifting.jl; the positional objective form from POGASymbolic (İsmail Tapan)
+# =============================================================================================
+
+_identity_matrix(::Type{T}, n::Int) where {T} = T[i == j ? one(T) : zero(T) for i in 1:n, j in 1:n]
+
+"""
+    MacmahonLifting(A, b)
+
+The MacMahon lifting of the system `A x ≥ b`: the cone in `R^(n+m)` with apex `(0, -b)` and
+rays the columns of `[I; A]`. From POGA (İsmail Tapan), src/MacmahonLifting.jl (POGA required
+`T<:Value`, POGASymbolic `T<:Number`; consolidation step 1: any entry type).
+"""
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T})::PolyhedralCone{T} where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the MacMahon lifting
+    size_a = size(A)
+    Id = _identity_matrix(T, size_a[2])
+    new_matrix = vcat(Id, A)
+    apex = append!(zeros(T, size_a[2]), -b)
+    openness = zeros(Bool, size_a[2])
+    rays = [Base.Vector{T}(c) for c in eachcol(new_matrix)]
+    return PolyhedralCone{T}(rays, apex, openness)
+end
+
+"""
+    MacmahonLifting(A, b, f, sym)
+    MacmahonLifting(A, b, f; symbol = :a)
+
+The MacMahon lifting with an objective row `f`: an extra coordinate between the variables and
+the constraints, with the symbolic apex entry `sym` (a `Value` symbol, or e.g. a Symbolics.jl
+variable). From POGASymbolic (positional `sym`) and POGA (keyword `symbol`; consolidation
+step 1: the apex entry is `Value(symbol)` instead of POGA's `Expr(symbol)`).
+"""
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, sym)::PolyhedralCone{T} where {T}
+    size_a = size(A)
+    Id = _identity_matrix(T, size_a[2])
+    new_matrix = vcat(Id, transpose(f), A)
+    apex = append!(zeros(T, size_a[2]), T[sym], -b)
+    openness = zeros(Bool, size_a[2])
+    rays = [Base.Vector{T}(c) for c in eachcol(new_matrix)]
+    return PolyhedralCone{T}(rays, apex, openness)
+end
+
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}; symbol::Symbol=Symbol('a'))::PolyhedralCone{T} where {T<:Value}
+    return MacmahonLifting(A, b, f, Value(symbol))
+end
+
+# =============================================================================================
 # Elimination of coordinates (projection of a cone, as a combination of cones)
 # from POGA (İsmail Tapan), src/EliminateCoordinates.jl; POGA required T<:Value and
 # POGASymbolic T<:Number (same code otherwise), merged into one generic version
@@ -682,8 +734,8 @@ end
 # =============================================================================================
 # Lattice points of the fundamental parallelepiped
 # from POGA (İsmail Tapan), src/EnumerateFundamentalParallelepiped.jl (identical in
-# POGASymbolic apart from comments); uses the vendored SmithNormalForm (alcyon.SmithNormalForm,
-# packages/SmithNormalForm, SmithNormalForm.jl by Art, MIT)
+# POGASymbolic apart from comments); uses the vendored SmithNormalForm (alcyon.LinearAlgebra.SmithNormalForm,
+# packages/LinearAlgebra/SmithNormalForm, SmithNormalForm.jl by Art, MIT)
 # =============================================================================================
 
 """
@@ -898,27 +950,76 @@ end
 generating_function(cone::PolyhedralCone, X) = to_expression(generating_function(cone), X)
 
 """
-    generating_function(combination::CombinationOfCones) -> RationalGeneratingFunction
+    cone_generating_functions(combination) -> Vector of (cone, count, fpp, gf)
+
+For each `cone => count` of a `CombinationOfCones` (or of a vector of such pairs): the cone
+with numeric entries, its count, its fundamental parallelepiped
+(`EnumerateFundamentalParallelepiped`) and its generating function. The signed sum of the
+generating functions is [`generating_function`](@ref)`(combination)`; Polyhedral Omega also
+returns the parallelepipeds. (concept-placement pass, 2026: the cone loop of POGA's
+PolyhedralOmega, İsmail Tapan, of which alcyon had four copies)
+"""
+cone_generating_functions(combination::CombinationOfCones) = cone_generating_functions(combination.cones)
+function cone_generating_functions(cones::AbstractVector)
+    map(cones) do (cone, count)
+        c = _numeric_cone(cone)
+        fpp = EnumerateFundamentalParallelepiped(c)
+        (cone = c, count = count, fpp = fpp, gf = generating_function(c, fpp))
+    end
+end
+
+# the signed sum of the generating functions of `cone_generating_functions` (in `n` variables:
+# the zero function keeps its variables)
+function _signed_sum(items, n::Integer)
+    gf = RationalGeneratingFunction{Int}(n)
+    for it in items
+        gf += it.count * it.gf
+    end
+    return gf
+end
+
+# the same sum as POGA's string: "(count*(...))" for a count other than 1, joined by " + "
+# (from POGA's PolyhedralOmega, İsmail Tapan)
+function _signed_sum_string(items)
+    parts = String[]
+    for it in items
+        s = poga_string(it.gf)
+        it.count != 1 && (s = "($(it.count)*($(s)))")
+        push!(parts, s)
+    end
+    return join(parts, " + ")
+end
+
+"""
+    generating_function(combination::CombinationOfCones; nvars = nothing, as_string = false)
 
 The signed sum `Σ count · generating_function(cone)` of the cones of a combination (e.g. the
-output of `EliminateCoordinates`). (consolidation step 4)
+output of `EliminateCoordinates`), a `RationalGeneratingFunction` in `nvars` variables (by
+default the ambient dimension of the cones; 0 for an empty combination), or POGA's string with
+`as_string`. (consolidation step 4; `nvars` and `as_string` in the concept-placement pass)
 """
-function generating_function(combination::CombinationOfCones)
-    gfs = [count * generating_function(cone) for (cone, count) in combination.cones]
-    isempty(gfs) && return RationalGeneratingFunction{Int}(0)
-    return sum(gfs)
+function generating_function(combination::CombinationOfCones; nvars::Union{Nothing,Integer} = nothing,
+                             as_string::Bool = false)
+    items = cone_generating_functions(combination)
+    as_string && return _signed_sum_string(items)
+    n = nvars !== nothing ? nvars :
+        isempty(combination.cones) ? 0 : ambient_dimension(first(combination.cones[1]))
+    return _signed_sum(items, n)
 end
 
 # =============================================================================================
 # Evaluation / substitution of symbolic entries
 # from POGA (İsmail Tapan), src/SubstituteUtils.jl, and POGASymbolic, src/SymbolicUtils.jl
-# (merged: the entry substitution is the extensible function `substitute_entry`; POGASymbolic
-# adds its method for Symbolics.Num)
+# (merged: the entry substitution is the extensible function `substitute_entry`, with methods
+# for alcyon's `Value` and for Symbolics.jl's `Num`)
 # =============================================================================================
 
 "the value of one cone entry after the substitution `subs` (entries without symbols: unchanged)"
 substitute_entry(x, subs) = x
 substitute_entry(x::Value, subs) = Symbolic.evaluate(Symbolic.substitute(x, subs))
+# from packages/LinearAlgebra/POGASymbolic/SymbolicUtils.jl (concept-placement pass, 2026),
+# original author İsmail Tapan, POGASymbolic src/SymbolicUtils.jl
+substitute_entry(x::Symbolics.Num, subs) = Symbolics.value(Symbolics.substitute(x, subs))
 
 _substituted_eltype(::Type{T}) where {T} = T
 _substituted_eltype(::Type{Value}) = Number

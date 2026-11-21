@@ -5,13 +5,16 @@
 #   latte.jl                  the LattE `.rat` parser (signed coefficients) and H-representations
 #   gfpolyhedraarithmetic.jl  the deprecated alias module alcyon.Geometry.GFPolyhedraArithmetic
 #                             (the former tests of GFPolyhedraArithmetic)
+#   polyhedral_omega.jl       Polyhedral Omega (with polyhedral_omega_prototype.jl and
+#                             prototype_cases.jl; in packages/LinearAlgebra/test until the
+#                             concept-placement pass)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
 
-for f in ("generating_functions.jl", "latte.jl", "gfpolyhedraarithmetic.jl")
+for f in ("generating_functions.jl", "latte.jl", "gfpolyhedraarithmetic.jl", "polyhedral_omega.jl")
     m = Module(Symbol("Combinatorics_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "Combinatorics/test/$f" begin
