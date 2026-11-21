@@ -7,7 +7,7 @@
 
 using ...Citation: cite      # the papers implemented here, cited inside the functions
 
-# from packages/Algebra/Polynomials/sparse_interpolation.jl (berlekamp_massey,
+# from src/Algebra/Polynomials/sparse_interpolation.jl (berlekamp_massey,
 # minimal_polynomial; consolidation step 4)
 """
     berlekamp_massey(s) -> (L, Λ)

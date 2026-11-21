@@ -48,7 +48,7 @@ function toIntegerCoefficients(cfs)
     return map(r -> BigInt(r * lcmi), cfs)
 end
 
-# from packages/Geometry/cones.jl (_primitive_integer) and packages/Combinatorics/generating_functions.jl
+# from src/Geometry/cones.jl (_primitive_integer) and src/Combinatorics/generating_functions.jl
 # (_primitive, removed earlier in the concept-placement pass), unified in the concept-placement
 # pass (2026); original author Zafeirakis Zafeirakopoulos (consolidation steps 1 and 4)
 """
@@ -94,7 +94,7 @@ end
 # serializeVector (a coefficient vector as a string) and signCount (h sabri's name for
 # Polynomials.sign_variations) were here from consolidation step 2 until the reorganization by
 # concept: they are not number helpers. Both are in RootIsolation.PolynomialUtility again (h
-# sabri's API, packages/Algebra/Polynomials/compat.jl). Deprecated aliases (not exported):
+# sabri's API, src/Algebra/Polynomials/compat.jl). Deprecated aliases (not exported):
 # Arithmetic.signCount below, Arithmetic.serializeVector bound by Polynomials/compat.jl.
 
 # deprecated alias of Polynomials.sign_variations (formerly alcyon.Arithmetic.signCount)

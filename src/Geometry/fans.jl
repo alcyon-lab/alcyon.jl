@@ -1,6 +1,6 @@
 # Polyhedral fans and the normal fan of a polytope.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
 #  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/Fan.jl
 #    (this file is that one, moved with git mv; the empty struct PolyhedralFan, "a polyhedral
 #    complex consisting exclusively of cones"), packages/Geometry/AbstractPolyhedralComplex.jl

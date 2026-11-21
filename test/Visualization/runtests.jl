@@ -1,9 +1,9 @@
-# Tests of alcyon.Visualization (packages/Visualization): drawing data of curves, points,
+# Tests of alcyon.Visualization (src/Visualization): drawing data of curves, points,
 # rays, cones, polytopes, polyhedra, fans and Minkowski decompositions; the SVG writer; the
 # backend registry; the API consistency of the GLMakie extension (GLMakie is not installed on
 # the test machine, so the extension is only parsed and checked against the names it uses).
 # Consolidation step 5 (2026). The curve-topology tests themselves are in
-# packages/Geometry/Curves/test/runtests.jl.
+# test/Geometry/Curves/runtests.jl.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
@@ -305,7 +305,7 @@ end
     end
     @test isempty(methods(V.makie_plot!)) && isempty(methods(V.makie_figure))
     # the GUI script calls alcyon.Visualization
-    gui = read(joinpath(pkgdir(alcyon), "packages", "Visualization", "scripts", "minkowski_decomposition_gui.jl"), String)
+    gui = read(joinpath(pkgdir(alcyon), "scripts", "Visualization", "minkowski_decomposition_gui.jl"), String)
     @test !haserror(Meta.parseall(gui))
     @test occursin("alcyon.Visualization", gui) && occursin("decomposition_drawing", gui)
 end

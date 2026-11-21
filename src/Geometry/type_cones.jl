@@ -13,12 +13,12 @@
 # face persists, from the cones of the normal fan) and `:chamber` (`_chamber_of`, the chamber
 # of b in the chamber complex, chamber_complex.jl).
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition):
 #    GetRaysOfKernel, BuildOrthantCone,
 #    BuildUACone, GetAllFacesOfPolytope, GetEnclosingHyperPlaneIndices, BuildUAb from
-#    src/MinkowskiDecompositionPolyhedra.jl (via packages/Geometry/minkowski_decomposition.jl)
-#    and BuildCleanUAb from src/ChamberComplex.jl (via packages/Geometry/chamber_complex.jl),
+#    src/MinkowskiDecompositionPolyhedra.jl (via src/Geometry/minkowski_decomposition.jl)
+#    and BuildCleanUAb from src/ChamberComplex.jl (via src/Geometry/chamber_complex.jl),
 #    gathered here in the concept-placement pass (2026); the `tol` fix of
 #    GetEnclosingHyperPlaneIndices is from consolidation step 3.
 #  - XLVII-47 (git name; email mucahitucer), alcyon-lab branch minkDecomp (2022; commit
@@ -46,7 +46,7 @@
 #    unused intersection `NP = P ∩ U(A)` of createCone (the relations already imply U(A): those
 #    of a vertex include the conditions of U(A)).
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
@@ -60,7 +60,7 @@ function GetRaysOfKernel(At::Polyhedra.Matrix{<:Real})
     return convert(Array{Array{Rational}}, collect(eachcol(nullspacex(At))))
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     BuildOrthantCone(dim::Int, [lib::Polyhedra.Library=DefaultLib])
@@ -81,7 +81,7 @@ function BuildOrthantCone(dim::Int, lib::Polyhedra.Library=DefaultLib)
     return Polyhedra.polyhedron(conichull(cones...), lib)
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     BuildUACone(A::Polyhedra.Matrix{<:Real}, [lib::Polyhedra.Library=DefaultLib])
@@ -118,7 +118,7 @@ function BuildUACone(A::Polyhedra.Matrix{<:Real}, lib::Polyhedra.Library=Default
 end
 
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
@@ -137,7 +137,7 @@ function GetAllFacesOfPolytope(polytope::Polyhedra.Polyhedron)
     return Polyhedra.points(polytope) #, map(hs -> HyperPlane(hs.a, hs.β), halfspaces(hrep(polytope)))))
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vector{<:Real})
@@ -172,7 +172,7 @@ function GetEnclosingHyperPlaneIndices(hyperplanes::Array{HyperPlane}, face::Vec
     return I, count
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     MinkowskiSummandsPolyhedra(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
@@ -240,7 +240,7 @@ function BuildUAb(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, lib:
     return UAb
 end
 
-# from packages/Geometry/chamber_complex.jl (concept-placement pass, 2026), original author
+# from src/Geometry/chamber_complex.jl (concept-placement pass, 2026), original author
 # İsmail Tapan (MinkowskiDecomposition, src/ChamberComplex.jl)
 # The type cone U(A)_b of `BuildUAb` without the rays whose polytope {x : A x ≤ r} is a point
 # (they only produce translations): the cones of the chamber complex.

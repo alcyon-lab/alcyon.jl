@@ -1,14 +1,14 @@
 # The methods of the Minkowski decomposition and of the chamber complex on the larger examples
 # that the root test suite leaves out (they take too long there): every method of
 # `minkowski_decomposition` on the 10-dimensional polytope "10d12m" of
-# packages/Geometry/test/minkowski_decomposition.jl (its summands are compared with the default
+# test/Geometry/minkowski_decomposition.jl (its summands are compared with the default
 # method's, up to translation, and their sum with P), and `chamber_complex(A; method = :subsets)`
 # (XLVII-47; it visits up to 2^C(m, d) subsets of basis cones) against the default walk on a
 # pentagon. Prints the times. Standalone script, not loaded by alcyon (clean-up of 2026, with the
 # port of XLVII-47's alternatives, then packages/Geometry/minkowski_alternatives.jl, since folded
 # into type_cones.jl and chamber_complex.jl). Run in alcyon's environment, from the repository
 # root:
-#   test/jl.sh --project=. packages/Geometry/benchmarks/minkowski_methods.jl
+#   test/jl.sh --project=. benchmarks/Geometry/minkowski_methods.jl
 using alcyon
 const G = alcyon.Geometry
 

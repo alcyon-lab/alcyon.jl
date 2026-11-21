@@ -1,14 +1,14 @@
 # Drawing of the topology graph of a parametric plane curve: `draw` (the graph as a Drawing),
 # `drawing_data(::Curve)`.
 #
-# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl).
+# Part of alcyon.Visualization (module file src/Visualization/Visualization.jl).
 # Authors and origin: Christina Katsamaki, PTOPO (Maple; `draw`, which returns a Maple plot),
 # https://github.com/zafeirakopoulos/PTOPO; the Julia port (2026-11-20), where `draw` returns
 # data. Moved unchanged from packages/Geometry/ptopo.jl (consolidation step 4) to
 # packages/Geometry/Curves/drawing.jl, and from there to this file in consolidation step 5
 # (git mv); `draw` now returns a `Drawing` (same points and segments) and `draw_svg` is the
 # generic SVG writer of svg.jl (the Maple colours are kept there). The curve itself is
-# alcyon.Geometry.Curves.Curve (packages/Geometry/Curves/ParametricCurves.jl); the points are
+# alcyon.Geometry.Curves.Curve (src/Geometry/Curves/ParametricCurves.jl); the points are
 # `Curves.point_at` (concept-placement pass; the helpers `_par` and the private `_phi_at` before).
 
 _label(t::RootOf) = t.other

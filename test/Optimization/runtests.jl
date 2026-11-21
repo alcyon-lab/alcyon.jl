@@ -1,4 +1,4 @@
-# Tests of alcyon.Optimization (packages/Optimization): the skeleton loads and is empty.
+# Tests of alcyon.Optimization (src/Optimization): the skeleton loads and is empty.
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 using Test
 using alcyon

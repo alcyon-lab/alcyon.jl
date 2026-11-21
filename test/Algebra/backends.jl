@@ -1,10 +1,10 @@
-# Tests for the Nemo wrappers of alcyon.Algebra (packages/Algebra/backends.jl): backend, Ring,
+# Tests for the Nemo wrappers of alcyon.Algebra (src/Algebra/backends.jl): backend, Ring,
 # Field, characteristic.
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). From test/core/algebra.jl
 # (concept-placement pass, 2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. packages/Algebra/test/backends.jl
+# or on its own:                   test/jl.sh --project=. test/Algebra/backends.jl
 
 using Test
 using alcyon

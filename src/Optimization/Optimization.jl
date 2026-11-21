@@ -1,4 +1,4 @@
-# alcyon.Optimization (packages/Optimization): optimization in alcyon. A skeleton.
+# alcyon.Optimization (src/Optimization): optimization in alcyon. A skeleton.
 #   linear_optimization.jl   linear optimization (empty)
 # Origin: src/Optimization.jl of alcyon (Zafeirakis Zafeirakopoulos; first in Sena Erdoğan's
 # commit c74b82c, 2022, see CREDITS.md), which included src/Optimization/LinearOptimization.jl;

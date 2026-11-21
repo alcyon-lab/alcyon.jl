@@ -297,7 +297,7 @@ function _msort(v::Vector, lt)
     r
 end
 
-# from packages/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
+# from src/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
 # Katsamaki's Maple package), moved here in the reorganization by concept: it is about real
 # algebraic numbers, not curves
 """
@@ -325,7 +325,7 @@ function sign_at_1(f_in, alpha::AlgNum)
     vs = vars(f_in)
     length(vs) == 1 || error("sign_at_1: $f_in is not univariate")
     f = UPoly(univariate(f_in, vs[1]))
-    c = content(f_in)          # positive content (see "The SLV port" in doc/src/polynomials.md)
+    c = content(f_in)          # positive content (see "The SLV port" in docs/src/Algebra/Polynomials/index.md)
     sign_at_1_internal(f / c, alpha)
 end
 
@@ -375,7 +375,7 @@ function sign_at_2(f_in, alpha::AlgNum, beta::AlgNum, XX::Symbol = :x, YY::Symbo
         (is_rational(alpha) || is_rational(beta)) && return sign_at_2(f, alpha, beta, XX, YY)
     end
     # Exact zero test (replaces the subresultant / Cauchy-index evaluation of
-    # the Maple code, see "The SLV port" in doc/src/polynomials.md), then refine until the sign is certified.
+    # the Maple code, see "The SLV port" in docs/src/Algebra/Polynomials/index.md), then refine until the sign is certified.
     _is_zero_at_2(f, alpha, beta, XX, YY) && return 0
     while true
         r = _isign2(f, alpha, beta, XX, YY)

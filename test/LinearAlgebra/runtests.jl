@@ -1,7 +1,7 @@
-# Tests of alcyon.LinearAlgebra (packages/LinearAlgebra), one file per topic, each run in its own
+# Tests of alcyon.LinearAlgebra (src/LinearAlgebra), one file per topic, each run in its own
 # module. SmithNormalForm has its own suite (SmithNormalForm/test/runtests.jl). Polyhedral Omega,
 # tested here until the concept-placement pass (2026), is in alcyon.Combinatorics
-# (packages/Combinatorics/test/polyhedral_omega.jl).
+# (test/Combinatorics/polyhedral_omega.jl).
 #   matrices.jl        matrix.jl, symbolic_matrix.jl
 #   linear_systems.jl  linear_system.jl
 #   exact_linear_algebra.jl  exact_linear_algebra.jl (conversion to Rational{BigInt}, rank over QQ)

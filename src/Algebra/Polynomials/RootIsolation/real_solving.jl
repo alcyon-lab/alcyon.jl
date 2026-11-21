@@ -14,7 +14,7 @@
 
 using ....Citation: cite     # the papers implemented here, cited inside the functions
 
-# from packages/Algebra/Polynomials/RootIsolation/descartes.jl (solve_1; the SLV port)
+# from src/Algebra/Polynomials/RootIsolation/descartes.jl (solve_1; the SLV port)
 """
     solve_1(F) -> Vector{RootOf}
 
@@ -94,7 +94,7 @@ end
 
 # ---------------------------------------------------------------------------------------
 # the continued fraction of the largest positive root of a polynomial
-# from packages/Arithmetic/continued_fractions.jl (ContinuedFraction(p::UnivariatePolynomial)
+# from src/Arithmetic/continued_fractions.jl (ContinuedFraction(p::UnivariatePolynomial)
 # and ContinuedFraction(p::Polynomials.AbstractPolynomial); h sabri, RootIsolation,
 # AlgebraicNumber.jl), moved here in the reorganization by concept: h sabri's expansion of the
 # polynomial (integer bisection between root bounds, then x -> 1/(x - a0)) repeated the

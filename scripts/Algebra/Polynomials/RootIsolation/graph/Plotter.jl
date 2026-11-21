@@ -1,5 +1,5 @@
 # consolidation step 2: the data of these plots is in data/rootisolation/graph/data
-const GRAPHDATA = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "..", "data", "rootisolation", "graph", "data"))
+const GRAPHDATA = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation", "graph", "data"))
 using BenchmarkTools
 using Plots
 using JSON

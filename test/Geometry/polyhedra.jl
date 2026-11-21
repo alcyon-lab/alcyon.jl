@@ -1,4 +1,4 @@
-# Tests of packages/Geometry/polyhedra.jl, polytopes.jl, polyhedra_backend.jl and fans.jl:
+# Tests of src/Geometry/polyhedra.jl, polytopes.jl, polyhedra_backend.jl and fans.jl:
 # alcyon's Polyhedron / Polytope (H/V-representations, Polyhedra.jl backend), faces,
 # containment, intersection, Minkowski sum, cones as polyhedra, normal fans
 # (consolidation step 3).

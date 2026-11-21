@@ -1,4 +1,4 @@
-# Tests of the chamber complex of a matrix, packages/Geometry/chamber_complex.jl:
+# Tests of the chamber complex of a matrix, src/Geometry/chamber_complex.jl:
 # chamber_complex(A; method = :walk) (MinkowskiDecomposition, İsmail Tapan) and
 # chamber_complex(A; method = :subsets) with its helpers (XLVII-47, alcyon-lab branch
 # minkDecomp), and the generic helpers on Polyhedra.jl polyhedra of cones.jl that :subsets uses.
@@ -11,7 +11,7 @@
 # environment, with 5 @test_broken: Base.issubset on two Polyhedra.jl polyhedra (ambiguous with
 # Polyhedra's own method), `last` (the same), ChamberComplex(A) (removed AbstractAlgebra API),
 # ChamberComplex of a rank-deficient A (`printf`), and the Oscar part. They are real tests now.
-# See packages/Geometry/benchmarks/minkowski_methods.jl for larger chamber complexes.
+# See benchmarks/Geometry/minkowski_methods.jl for larger chamber complexes.
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 

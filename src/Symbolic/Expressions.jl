@@ -244,7 +244,7 @@ end
 
 # ---------------------------------------------------------------------------------------------
 # Arithmetic on expressions: the builders of the call Exprs that `evaluate` interprets.
-# From packages/Symbolic/Value.jl (concept-placement pass, 2026), original author Zafeirakis
+# From src/Symbolic/Value.jl (concept-placement pass, 2026), original author Zafeirakis
 # Zafeirakopoulos (consolidation step 1), replacing İsmail Tapan's POGA methods.
 # Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
 # types (consolidation step 1; replaces POGA's Base.:+(::Expr, ::Number) etc.).

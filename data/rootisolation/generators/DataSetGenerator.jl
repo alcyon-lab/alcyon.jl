@@ -2,8 +2,8 @@ using JSON
 using Oscar
 using Polynomials
 
-include("../benchmarks/FileUtility.jl")
-const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation"))   # consolidation step 2
+include("../../../benchmarks/Algebra/Polynomials/RootIsolation/FileUtility.jl")
+const DATADIR = normpath(joinpath(@__DIR__, ".."))   # consolidation step 2
 include("PolynomialWithRoots.jl")
 include("RootGenerator.jl")
 import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../../src/PolynomialUtility/PolynomialUtility.jl")

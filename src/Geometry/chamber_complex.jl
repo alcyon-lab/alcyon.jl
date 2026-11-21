@@ -14,7 +14,7 @@
 # chamber as a type cone (`BuildCleanUAb`, type_cones.jl, loaded after this file): that is its
 # one use of the type-cone code; `:subsets` does not use it.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition):
 #    src/ChamberComplex.jl (this file is that
 #    one, moved with git mv): the walk. Uses the type cones (BuildCleanUAb, which was here, and BuildUAb;

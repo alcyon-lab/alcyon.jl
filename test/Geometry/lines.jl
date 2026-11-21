@@ -1,10 +1,10 @@
-# Tests for the lines of alcyon.Geometry (packages/Geometry/lines.jl; the file was Line.jl until
+# Tests for the lines of alcyon.Geometry (src/Geometry/lines.jl; the file was Line.jl until
 # consolidation step 5): Line, AbstractLine.
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). From test/core/geometry.jl
 # (concept-placement pass, 2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. packages/Geometry/test/lines.jl
+# or on its own:                   test/jl.sh --project=. test/Geometry/lines.jl
 
 using Test
 using alcyon

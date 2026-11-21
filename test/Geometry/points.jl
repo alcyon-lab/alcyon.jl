@@ -1,10 +1,10 @@
-# Tests for the points of alcyon.Geometry (packages/Geometry/points.jl; the file was Point.jl
+# Tests for the points of alcyon.Geometry (src/Geometry/points.jl; the file was Point.jl
 # until consolidation step 5): Point, Vertex, AbstractPoint.
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/geometry.jl (with the
 # lines, now in lines.jl) until the concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. packages/Geometry/test/points.jl
+# or on its own:                   test/jl.sh --project=. test/Geometry/points.jl
 
 using Test
 using alcyon

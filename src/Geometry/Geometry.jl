@@ -91,7 +91,7 @@ module Geometry
     include("type_cones.jl")         # U(A), the type cone U(A)_b (method = :type_cone / :normal_fan / :chamber)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
 
-    # consolidation step 4: alcyon.Geometry.Curves (packages/Geometry/Curves): parametric
+    # consolidation step 4: alcyon.Geometry.Curves (src/Geometry/Curves): parametric
     # curves and their topology (PTOPO), implicit curves. The step-3 names of alcyon.Geometry
     # (curves.jl) are re-exported, `example` stays reachable as Geometry.example.
     include("Curves/Curves.jl")
@@ -119,15 +119,15 @@ module Geometry
     end
 
     # alcyon.Geometry.GFPolyhedraArithmetic: since consolidation step 4 a deprecated alias module
-    # defined in packages/Combinatorics/compat.jl and bound here by src/alcyon.jl
+    # defined in src/Combinatorics/compat.jl and bound here by src/alcyon.jl
 
     """
         alcyon.Geometry.PTOPO
 
     Deprecated alias module (consolidation step 4): the PTOPO port (parametric curve topology;
     Christina Katsamaki's Maple package, Julia port 2026) is now alcyon.Geometry.Curves
-    (packages/Geometry/Curves/ParametricCurves.jl); its drawing (`draw`, `draw_svg`) is in
-    alcyon.Visualization since consolidation step 5 (packages/Visualization/curves.jl; the two
+    (src/Geometry/Curves/ParametricCurves.jl); its drawing (`draw`, `draw_svg`) is in
+    alcyon.Visualization since consolidation step 5 (src/Visualization/curves.jl; the two
     names are bound here by src/alcyon.jl, after Visualization is loaded). This module
     re-exports its old API.
     """

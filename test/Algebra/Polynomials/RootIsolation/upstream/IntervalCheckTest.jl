@@ -3,9 +3,9 @@ using Polynomials
 using Oscar
 
 import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../src/PolynomialUtility/PolynomialUtility.jl")
-include("../../benchmarks/correctness/OscarIntervalCheck.jl")
-include("../../data_generators/DataSet.jl")
-include("../../data_generators/PolynomialWithRoots.jl")
+include("../../../../../benchmarks/Algebra/Polynomials/RootIsolation/correctness/OscarIntervalCheck.jl")
+include("../../../../../data/rootisolation/generators/DataSet.jl")
+include("../../../../../data/rootisolation/generators/PolynomialWithRoots.jl")
 import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../src/Vincent/Vincent.jl")
 import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../src/Sturm/Sturm.jl")
 

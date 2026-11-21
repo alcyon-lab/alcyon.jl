@@ -3,7 +3,7 @@
 # Holds the Genie web server of alcyon.ComputationGraphs (Haktan Bilgehan Dilber,
 # alcyon-lab/alcyon.jl branch ComputationGraphs): the body of `startEditor()`, moved here
 # from packages/ComputationGraphs/CompGraphEditor/src/CompGraphEditor.jl (since consolidation
-# step 5 packages/ComputationGraphs/editor.jl holds the stub) so that alcyon itself does not
+# step 5 src/ComputationGraphs/editor.jl holds the stub) so that alcyon itself does not
 # depend on Genie. Paths to the editor's own files (assets/editor.html, assets/empty.json,
 # assets/loaded/; they were src/editor.html, src/empty.json, loaded/ of the subpackage) are
 # relative to the assets folder instead of the working directory; uploaded files and

@@ -1,4 +1,4 @@
-# Tests for packages/AI/method_selection.jl (method selection: a neural network that predicts the
+# Tests for src/AI/method_selection.jl (method selection: a neural network that predicts the
 # best method, Flux). Original author: jin Hussein (src/ml_optimal_method/combined.jl). The file
 # was test/ml_optimal_method.jl until the concept-placement pass (2026).
 #

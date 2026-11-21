@@ -6,7 +6,7 @@ using JSON
 
 import alcyon; const VincentModule = alcyon.Algebra.Polynomials.RootIsolation.VincentModule  # consolidation step 2: was include("../src/Vincent/Vincent.jl")
 import alcyon; const SturmModule = alcyon.Algebra.Polynomials.RootIsolation.SturmModule  # consolidation step 2: was include("../src/Sturm/Sturm.jl")
-include("../data_generators/DataSet.jl")
+include("../../../../data/rootisolation/generators/DataSet.jl")
 include("FileUtility.jl")
 import alcyon; const PolynomialUtility = alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility  # consolidation step 2: was include("../src/PolynomialUtility/PolynomialUtility.jl")
 

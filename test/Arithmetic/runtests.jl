@@ -1,4 +1,4 @@
-# Tests for alcyon.Arithmetic (packages/Arithmetic): real algebraic numbers (RootOf), continued
+# Tests for alcyon.Arithmetic (src/Arithmetic): real algebraic numbers (RootOf), continued
 # fractions, exact intervals and the number helpers.
 # Authors of the tested code: the SLV port (original Maple author not recorded), h sabri
 # (RootIsolation: continued fractions, number helpers), Christina Katsamaki (PTOPO: Box2D).

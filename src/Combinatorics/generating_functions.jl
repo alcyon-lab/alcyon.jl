@@ -1,7 +1,7 @@
 # Generating functions of polyhedra given as sums of simplicial cone terms (a Brion / Barvinok
 # decomposition), as alcyon.Algebra.RationalGeneratingFunctions.
 #
-# Part of alcyon.Combinatorics (module file packages/Combinatorics/Combinatorics.jl).
+# Part of alcyon.Combinatorics (module file src/Combinatorics/Combinatorics.jl).
 # Authors and origin:
 #  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic):

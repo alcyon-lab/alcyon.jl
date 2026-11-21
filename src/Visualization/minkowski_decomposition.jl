@@ -2,7 +2,7 @@
 # (`DecompositionDrawing`, `decomposition_drawing`), and the deprecated forwarding method of
 # alcyon.Geometry.VisualizeDecomposition.
 #
-# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl).
+# Part of alcyon.Visualization (module file src/Visualization/Visualization.jl).
 # Authors and origin: İsmail Tapan, MinkowskiDecomposition
 # (https://gitlab.com/ismltpn/minkowski-decomposition): the data preparation of
 # `VisualizeDecomposition` (src/MinkowskiDecomposition.jl) -- the polytope from (A, b)
@@ -89,7 +89,7 @@ drawing_data(dd::DecompositionDrawing; kw...) = merge(dd.polytope, dd.summands..
 
 # ---------------------------------------------------------------------------------------------
 # alcyon.Geometry.VisualizeDecomposition: deprecated, forwards here (consolidation step 5). Its
-# docstring is with the stub in packages/Geometry/minkowski_decomposition.jl.
+# docstring is with the stub in src/Geometry/minkowski_decomposition.jl.
 
 function Geometry.VisualizeDecomposition(A::AbstractMatrix{<:Real}, b::AbstractVector{<:Real},
                                          lib::JuliaPolyhedra.Library = DefaultLib; ignoreScaling::Bool = false)

@@ -1,6 +1,6 @@
 # Implicit curves (placeholder; consolidation step 4).
 #
-# Part of alcyon.Geometry.Curves (module file packages/Geometry/Curves/Curves.jl). To be
+# Part of alcyon.Geometry.Curves (module file src/Geometry/Curves/Curves.jl). To be
 # populated later with:
 #  - implicit plane and space curves, given by polynomial equations f(x, y) = 0 or
 #    f_1 = ... = f_k = 0 in (x, y, z, ...);
@@ -52,4 +52,4 @@ The implicit equation(s) of a parametric curve. Not implemented yet (placeholder
 consolidation step 4): it throws an error.
 """
 implicitize(c::Curve) = error("implicitize: not implemented yet (implicitization of parametric " *
-    "curves is planned for alcyon.Geometry.Curves, see packages/Geometry/Curves/ImplicitCurves.jl)")
+    "curves is planned for alcyon.Geometry.Curves, see src/Geometry/Curves/ImplicitCurves.jl)")

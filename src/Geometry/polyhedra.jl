@@ -1,7 +1,7 @@
 # Polyhedra: alcyon's Polyhedron type and the operations shared with Polytope (polytopes.jl).
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
-#  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
+#  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): src/Geometry/
 #    Polyhedron.jl (this file is that one, moved with git mv), the `Polyhedron` skeleton with
 #    the fields vertices, rays, lines, inequalities, equations; and the AbstractPolyhedron
 #    hierarchy (AbstractPolyhedron.jl, since consolidation step 5 abstract_polyhedra.jl).
@@ -139,7 +139,7 @@ end
 Polytope(vertices::AbstractVector{<:AbstractVector}; lib::Polyhedra.Library = DefaultLib) =
     _from_v(Polytope, vertices, Vector{Int}[], Vector{Int}[], lib)
 
-# from packages/Visualization/polyhedra.jl (_box_polytope, the box to which unbounded objects
+# from src/Visualization/polyhedra.jl (_box_polytope, the box to which unbounded objects
 # are clipped for drawing; concept-placement pass, 2026), written in consolidation step 5
 # (Zafeirakis Zafeirakopoulos)
 """
@@ -330,7 +330,7 @@ end
 """    nfacets(P)  the number of facets"""
 nfacets(P::HVPolyhedron) = size(inequalities(P)[1], 1)
 
-# from packages/Geometry/minkowski_decomposition.jl (_integral_facet_system, its polyhedral
+# from src/Geometry/minkowski_decomposition.jl (_integral_facet_system, its polyhedral
 # part; concept-placement pass, 2026), original author Zafeirakis Zafeirakopoulos
 # (consolidation step 3)
 # The integral facet system (A, b) of P: its facets a x ≤ β with each row a scaled to a
@@ -343,7 +343,7 @@ function _integral_facet_system(P::HVPolyhedron)
     return A, Rational{BigInt}[f[2] for f in fs]
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (`_type_cone_input`; clean-up of 2026, moved
+# from src/Geometry/minkowski_decomposition.jl (`_type_cone_input`; clean-up of 2026, moved
 # here because the chamber complex uses it as well), original author Zafeirakis Zafeirakopoulos
 # (consolidation step 3)
 # The input (A, b) of the algorithms on A x ≤ b (the Minkowski decomposition, CalculateSummands;

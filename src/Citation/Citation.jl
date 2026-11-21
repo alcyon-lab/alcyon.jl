@@ -1,8 +1,8 @@
-# alcyon.Citation (packages/Citation): cite your code inside your code (DBLP, arXiv). Module file.
+# alcyon.Citation (src/Citation): cite your code inside your code (DBLP, arXiv). Module file.
 # Author: Abdullah Küsgülü (also as akusgulu), the `citation-project` branch of
 # https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023; src/Citation.jl). Subpackage of alcyon
 # since the merge (packages/Citation/src/Citation.jl), on the standard layout
-# (packages/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
+# (src/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
 # unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
 # This file keeps the recording API (cite, @enable_citations, @disable_citations,
 # resolve_queries, export_citations, find_citation) and the sources of bib keys
@@ -13,7 +13,7 @@
 #   arxiv.jl     the arXiv client (the "arXiv:" keys, BibTeX entries from arXiv's API; 2026)
 #   sources.jl   citations in source files: by line regex for any language (cite_from_file,
 #                replace_queries) and by parsing Julia files, with the enclosing function (for
-#                the documentation, doc/make.jl; 2026)
+#                the documentation, docs/make.jl; 2026)
 """
 A module to help you cite your code `inside` your code. 
 A citation is a query, resolved through DBLP, or a bib key of one of the citation sources:
@@ -142,7 +142,7 @@ end
 
 # ---------------------------------------------------------------------------------------------
 # the citation sources, by the prefix of the bib key (2026, for the documentation build,
-# doc/citations.jl; Zafeirakis Zafeirakopoulos)
+# docs/citations.jl; Zafeirakis Zafeirakopoulos)
 
 """
     citation_source(key) -> Symbol or nothing
@@ -164,7 +164,7 @@ The BibTeX entry, under the citation key `key` itself, of a bib key of any sourc
 key through [`fetch_bibtex`](@ref) (DBLP's export, or the dblp knowledge graph), an
 `"arXiv:…"` key through [`arxiv_bib_record`](@ref) (arXiv's API). `nothing` for a query, a key
 of another source, or when the source is not reachable. Used by the documentation build to
-keep `doc/src/refs.bib` up to date.
+keep `docs/src/refs.bib` up to date.
 """
 function bibtex_entry(key::AbstractString)
     rec = dblp_key(key)

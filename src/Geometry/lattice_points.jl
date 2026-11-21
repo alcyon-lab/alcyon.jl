@@ -1,7 +1,7 @@
 # Lattice points of polytopes: their generating function (Brion's theorem), enumeration and
 # counting.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Until the
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Until the
 # concept-placement pass (2026) this file was packages/Combinatorics/lattice_points.jl (moved
 # with git mv; the user's decision: the generating function and the lattice points of a
 # polytope are Geometry, next to the generating functions of cones in cones.jl);
@@ -24,7 +24,7 @@
 
 export lattice_points, count_lattice_points, hypercube_generating_function, hypercube_brion
 
-# from packages/Combinatorics/generating_functions.jl (concept-placement pass, 2026):
+# from src/Combinatorics/generating_functions.jl (concept-placement pass, 2026):
 # generating_function(P) (consolidation step 4), hypercube_generating_function and
 # hypercube_brion (Betsani and Zafeirakis Zafeirakopoulos, GFPolyhedraArithmetic)
 """
@@ -77,7 +77,7 @@ function hypercube_brion(Ns::AbstractVector{<:Integer})
     return RationalGeneratingFunction(terms)
 end
 
-# from packages/Algebra/rational_functions.jl (concept-placement pass, 2026: the lattice-point
+# from src/Algebra/rational_functions.jl (concept-placement pass, 2026: the lattice-point
 # count of a generating function goes with the count of a polytope), consolidation step 4
 """
     count_lattice_points(f::RationalGeneratingFunction)

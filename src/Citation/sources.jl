@@ -1,12 +1,12 @@
 # Citations in source files, two scanners:
 #  - in Julia source files: every `cite("…")` call of a file, with the function and the
 #    module(s) that enclose it, found by parsing the code. Written for the documentation (2026):
-#    doc/make.jl scans packages/ with it to generate the "Citations by function" page and the
+#    docs/make.jl scans src/ with it to generate the "Citations by function" page and the
 #    bibliography.
 #  - in a file of any language, by the line regex `__citation_regex`: `cite_from_file`,
 #    `replace_queries` (Abdullah Küsgülü; in the module file until the concept-placement pass,
 #    2026).
-# Part of alcyon.Citation (module file packages/Citation/Citation.jl).
+# Part of alcyon.Citation (module file src/Citation/Citation.jl).
 
 export SourceCitation, citations_in_file, citations_in_directory, citation_keys
 
@@ -104,8 +104,10 @@ end
     citations_in_directory(dir; exclude = ("test", "scripts", "benchmarks", "data_generators", "archive"))
 
 [`citations_in_file`](@ref) of every `*.jl` file under `dir` (sorted by path), skipping the
-folders named in `exclude` (by default the folders of the alcyon layout whose code is never
-loaded, and the tests).
+folders named in `exclude` (by default folders of code that is never loaded, and tests). The
+documentation of alcyon scans `src/` (the layout restructure of 2026 moved tests, scripts and
+benchmarks out of the module folders into test/, scripts/, benchmarks/; the default `exclude`
+still skips such folders in other trees).
 """
 function citations_in_directory(dir::AbstractString;
                                 exclude = ("test", "scripts", "benchmarks", "data_generators", "archive"))
@@ -124,7 +126,7 @@ end
 citation_keys(cs::AbstractVector{SourceCitation}) = sort!(unique([c.key for c in cs]))
 
 # ---------------------------------------------------------------------------------------------
-# from packages/Citation/Citation.jl (cite_from_file, replace_queries, __citation_regex;
+# from src/Citation/Citation.jl (cite_from_file, replace_queries, __citation_regex;
 # concept-placement pass, 2026), original author Abdullah Küsgülü: citations in a source file
 # of any language, by line regex
 

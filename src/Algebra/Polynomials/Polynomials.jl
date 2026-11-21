@@ -1,4 +1,4 @@
-# alcyon.Algebra.Polynomials (packages/Algebra/Polynomials): the polynomial types of alcyon.
+# alcyon.Algebra.Polynomials (src/Algebra/Polynomials): the polynomial types of alcyon.
 #   rings.jl          coefficient rings and the per-ring variable sets (cached polynomial rings)
 #   multivariate.jl   MultivariatePolynomial (sparse, backed by Nemo / AbstractAlgebra)
 #   univariate.jl     UnivariatePolynomial (dense, backed by Nemo / AbstractAlgebra)
@@ -25,7 +25,7 @@
 # algorithms of multivariate.jl and subresultants.jl; h sabri (RootIsolation) for the
 # polynomial transformations; consolidation step 2 (2026) for the types and the Nemo backend;
 # Betsani and Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic) for the sparse interpolation.
-# See doc/src/polynomials.md (the documentation).
+# See docs/src/Algebra/Polynomials/index.md (the documentation).
 #
 # This submodule has the same name as the Polynomials.jl package. That is not a clash: an
 # absolute `import Polynomials` always goes through the package loader and gets the external
@@ -70,7 +70,7 @@ import LinearAlgebra: normalize          # extended for polynomials (multivariat
 using Printf
 
 const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
-import ..Algebra: backend, QQRat     # QQRat: packages/Algebra/symbols.jl
+import ..Algebra: backend, QQRat     # QQRat: src/Algebra/symbols.jl
 
 export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
        PolynomialRing, polynomial_ring, polyvar, polyvars, gens

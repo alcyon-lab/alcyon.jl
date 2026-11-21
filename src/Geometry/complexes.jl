@@ -2,7 +2,7 @@
 # polyhedral complexes) and `AbstractPolyhedralComplex` (collections of polyhedra closed under
 # faces and meeting in common faces; `PolyhedralFan`, fans.jl, is one).
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin: the
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin: the
 # alcyon skeleton (src/Combinatorics.jl: `AbstractComplex`; src/Combinatorics/Complex.jl, this
 # file, moved with git mv in consolidation step 4: `abstract type PolyhedralComplex end`, which
 # was never included); both first appear in Sena Erdoğan's commit c74b82c (2022) of alcyon
@@ -17,7 +17,7 @@
 # (git mv) with `AbstractComplex`, and `AbstractPolyhedralComplex` moved in from fans.jl, so that
 # `AbstractPolyhedralComplex <: AbstractComplex`. alcyon.Combinatorics re-exports
 # `AbstractComplex` and keeps `PolyhedralComplex` (its compat.jl). There is no complex type in
-# alcyon.Optimization (packages/Optimization/linear_optimization.jl).
+# alcyon.Optimization (src/Optimization/linear_optimization.jl).
 
 export AbstractComplex, AbstractPolyhedralComplex
 
@@ -30,7 +30,7 @@ skeleton: its only subtype so far is [`AbstractPolyhedralComplex`](@ref).
 """
 abstract type AbstractComplex end
 
-# from packages/Geometry/fans.jl (concept-placement pass, 2026), originally alcyon
+# from src/Geometry/fans.jl (concept-placement pass, 2026), originally alcyon
 # packages/Geometry/AbstractPolyhedralComplex.jl (Zafeirakis Zafeirakopoulos)
 """
     AbstractPolyhedralComplex <: AbstractComplex

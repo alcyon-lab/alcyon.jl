@@ -1,4 +1,4 @@
-# Tests of Polyhedral Omega (packages/Combinatorics/polyhedral_omega.jl; until the
+# Tests of Polyhedral Omega (src/Combinatorics/polyhedral_omega.jl; until the
 # concept-placement pass packages/LinearAlgebra/polyhedral_omega.jl; formerly
 # alcyon.LinearAlgebra.POGA, packages/LinearAlgebra/PolyhedralOmega) on the test cases of
 # the Polyhedral Omega prototype packages/LinearAlgebra/PolyhedralOmega.jl (alcyon-lab branch PO,

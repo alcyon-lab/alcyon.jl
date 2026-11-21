@@ -1,4 +1,4 @@
-# Tests of alcyon.Symbolic (packages/Symbolic), added in consolidation step 1: the symbolic
+# Tests of alcyon.Symbolic (src/Symbolic), added in consolidation step 1: the symbolic
 # scalar Value (below) and, included at the end, one file per topic:
 #   expressions.jl  Expressions.jl (gizem's expression utilities)
 #   piecewise.jl    Piecewise.jl (piecewise structures, their constructors, the demo script

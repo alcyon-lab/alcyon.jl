@@ -1,9 +1,9 @@
-# Tests of packages/Algebra/Polynomials/sparse_interpolation.jl and determinants.jl (formerly
+# Tests of src/Algebra/Polynomials/sparse_interpolation.jl and determinants.jl (formerly
 # sparse_determinants.jl)
 # (consolidation step 4): Berlekamp–Massey and Ben-Or–Tiwari recovering small sparse
 # polynomials. The GFPolyhedraArithmetic functions themselves (number_of_monomials_*,
 # generating_monomials, ...) are also tested through the alias module in
-# packages/Combinatorics/test/compat.jl.
+# test/Combinatorics/compat.jl.
 
 using Test
 using alcyon

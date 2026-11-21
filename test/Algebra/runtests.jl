@@ -1,4 +1,4 @@
-# Tests of packages/Algebra (alcyon.Algebra), one file per topic, each run in its own module;
+# Tests of src/Algebra (alcyon.Algebra), one file per topic, each run in its own module;
 # the nested modules have their own tests (Polynomials/test, RootIsolation/test):
 #   structures.jl           algebraic structures, number symbols (structures.jl, symbols.jl)
 #   backends.jl             the Nemo wrappers (backends.jl)

@@ -1,4 +1,4 @@
-# Tests of alcyon.Algebra.RationalGeneratingFunction (packages/Algebra/rational_functions.jl,
+# Tests of alcyon.Algebra.RationalGeneratingFunction (src/Algebra/rational_functions.jl,
 # consolidation step 4): construction, sums and cancellation, products, exact evaluation (also
 # at poles of single terms), lattice-point counts, conversions and their round trips.
 

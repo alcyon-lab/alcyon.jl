@@ -1,10 +1,10 @@
-# Tests for the algebraic structures of alcyon.Algebra (packages/Algebra/structures.jl,
+# Tests for the algebraic structures of alcyon.Algebra (src/Algebra/structures.jl,
 # symbols.jl; formerly src/Algebra.jl, src/Algebra/Structures.jl, src/Algebra/Symbols.jl).
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/algebra.jl (with the
 # Nemo wrappers, now in backends.jl) until the concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. packages/Algebra/test/structures.jl
+# or on its own:                   test/jl.sh --project=. test/Algebra/structures.jl
 
 using Test
 using alcyon

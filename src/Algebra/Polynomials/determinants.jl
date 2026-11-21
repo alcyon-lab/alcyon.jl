@@ -4,7 +4,7 @@
 # evaluate the entries and take the determinant over QQ, interpolated with the Hankel-rank
 # monomial count of sparse_interpolation.jl).
 #
-# Part of alcyon.Algebra.Polynomials (module file packages/Algebra/Polynomials/Polynomials.jl).
+# Part of alcyon.Algebra.Polynomials (module file src/Algebra/Polynomials/Polynomials.jl).
 # Authors and origin:
 #  - the SLV port (Julia port of the Maple library SLV; original author not recorded in its
 #    source files), src/poly.jl: bareiss_det (in subresultants.jl from consolidation step 2
@@ -31,14 +31,14 @@
 #    _matrix_generating_monomials were line-for-line copies of number_of_monomials_rank and
 #    generating_monomials of sparse_interpolation.jl (with the black box called as
 #    `f(data, vars, point)`); find_det calls those (the MatrixBOT alias keeps the old
-#    signatures as adapters, packages/Combinatorics/compat.jl). benortiwari (Ben-Or–Tiwari
+#    signatures as adapters, src/Combinatorics/compat.jl). benortiwari (Ben-Or–Tiwari
 #    with a known number of terms; nothing about determinants) is in sparse_interpolation.jl.
 
 using ...Citation: cite      # the papers implemented here, cited inside the functions
 
 # ---------------------------------------------------------------------------------------------
 # Fraction-free determinant (Bareiss) of a matrix of AbstractAlcyonPolynomials
-# from packages/Algebra/Polynomials/subresultants.jl (bareiss_det; the SLV port, src/poly.jl),
+# from src/Algebra/Polynomials/subresultants.jl (bareiss_det; the SLV port, src/poly.jl),
 # moved here in the reorganization by concept
 
 """    bareiss_det(M) -- determinant of a square matrix of polynomials (fraction free)"""

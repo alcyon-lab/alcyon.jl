@@ -1,4 +1,4 @@
-# alcyon.ComputationGraphs (packages/ComputationGraphs): computation graphs and their editor.
+# alcyon.ComputationGraphs (src/ComputationGraphs): computation graphs and their editor.
 #   graphs.jl   CompGraph (a computation graph: nodes with types, operations, annotations and
 #               argument order), reading from / writing to the editor's JSON files, Python
 #               code generation; was CompGraphEditor/src/json_to_graph.jl
@@ -9,7 +9,7 @@
 # Author: Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs, GTU graduation
 # project, 2023). Consolidation step 5 (2026): the subpackage CompGraphEditor
 # (alcyon.ComputationGraphs.CompGraphEditor) became the topic files of this module; the old
-# module name is kept as a deprecated alias module at the end of this file. See doc/src/computationgraphs.md (the documentation).
+# module name is kept as a deprecated alias module at the end of this file. See docs/src/ComputationGraphs/index.md (the documentation).
 
 """
     alcyon.ComputationGraphs

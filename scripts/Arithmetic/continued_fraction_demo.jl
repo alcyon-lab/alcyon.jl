@@ -3,7 +3,7 @@
 # RootIsolation branch; CFRationalOperationDemo in the newer hsabri75/rootisolation version),
 # which ran when the file was loaded. Moved here in consolidation step 2 (2026).
 #
-#   test/jl.sh --project=. packages/Arithmetic/scripts/continued_fraction_demo.jl
+#   test/jl.sh --project=. scripts/Arithmetic/continued_fraction_demo.jl
 
 using alcyon
 const AlgebraicNumber = alcyon.Arithmetic

@@ -1,9 +1,9 @@
-# Tests of packages/Geometry/lattice_points.jl and the tangent cones of polytopes.jl
+# Tests of src/Geometry/lattice_points.jl and the tangent cones of polytopes.jl
 # (consolidation step 4): generating functions of polytopes by Brion's theorem (tangent cones of
 # alcyon's PolyhedralCone, POGA's fundamental parallelepipeds), the cube [0,k]^d with (k+1)^d
 # lattice points, and the counting by black-box sparse interpolation of GFPolyhedraArithmetic
 # (Betsani, Zafeirakis Zafeirakopoulos). Until the concept-placement pass (2026) this was
-# packages/Combinatorics/test/generating_functions.jl (moved with git mv); its LattE testset is
+# test/Combinatorics/generating_functions.jl (moved with git mv); its LattE testset is
 # in Combinatorics/test/latte.jl, its cone_sum testset in Combinatorics/test/generating_functions.jl.
 
 using Test
@@ -11,7 +11,7 @@ using alcyon
 const A = alcyon.Algebra
 const C = alcyon.Combinatorics
 const G = alcyon.Geometry
-const CUBES = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic",
+const CUBES = normpath(joinpath(@__DIR__, "..", "..", "data", "GFPolyhedraArithmetic",
                                 "Benchmarks", "instances", "cubes"))
 
 box(ks) = G.Polytope(vec([collect(v) for v in Iterators.product([[0, k] for k in ks]...)]))

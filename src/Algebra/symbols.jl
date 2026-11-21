@@ -11,7 +11,7 @@
 # `using alcyon.Algebra: ZZ, QQ` when Nemo is not used in the same scope.
 #
 # QQRat (= Rational{BigInt}, the Julia type of the exact rationals, i.e. of the values of QQ)
-# was defined in packages/Algebra/Polynomials/rings.jl (consolidation step 2) and is defined
+# was defined in src/Algebra/Polynomials/rings.jl (consolidation step 2) and is defined
 # here, beside QQ, since the reorganization by concept (it is a number type, not a polynomial
 # concept). It does not clash with Nemo and is exported.
 

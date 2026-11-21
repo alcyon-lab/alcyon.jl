@@ -1,7 +1,7 @@
-# Tests for the MathData subpackage (packages/MathData, submodule alcyon.MathData):
+# Tests for the MathData subpackage (src/MathData, submodule alcyon.MathData):
 # the programming interface from Alcyon to math-data.
 #
-# Run from the repository root:   test/jl.sh --project=. packages/MathData/test/runtests.jl
+# Run from the repository root:   test/jl.sh --project=. test/MathData/runtests.jl
 #
 # Local part: checked against the math-data data gathered in data/math-data/
 # (DIMACS .col files and their math-data JSON conversions must agree).
@@ -14,7 +14,7 @@ using alcyon
 import HTTP, JSON
 
 const MD = alcyon.MathData
-const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
+const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const TP = joinpath(ROOT, "data", "math-data", "local", "third_party")
 
 # --------------------------------------------------------------------------

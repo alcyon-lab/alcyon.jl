@@ -1,4 +1,4 @@
-# alcyon.Combinatorics (packages/Combinatorics): lattice points and generating functions of
+# alcyon.Combinatorics (src/Combinatorics): lattice points and generating functions of
 # polyhedra, LattE file formats, Polyhedral Omega.
 #   latte.jl                 LattE `.rat` generating functions (reader, writer `latte_string`)
 #                            and H-representation files
@@ -20,7 +20,7 @@
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos
 # (GFPolyhedraArithmetic); İsmail Tapan (POGA: the generating functions of cones, in
 # alcyon.Geometry; POGA and POGASymbolic, Polyhedral Omega, polyhedral_omega.jl). See
-# doc/src/combinatorics.md (the documentation).
+# docs/src/Combinatorics/index.md (the documentation).
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (the
 # alternative Minkowski decomposition of XLVII-47 used it until its port in the clean-up of 2026,

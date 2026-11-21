@@ -1,4 +1,4 @@
-# alcyon.LinearAlgebra (packages/LinearAlgebra): matrices, linear systems, Smith normal form.
+# alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems, Smith normal form.
 #   matrix.jl            placeholder matrix/vector types of alcyon
 #   linear_system.jl     LinearSystem{coefficient domain, solution domain} and `solve`
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases)
@@ -8,7 +8,7 @@
 #                        (Art)
 # Concept-placement pass (2026): Polyhedral Omega (POGA, POGASymbolic; İsmail Tapan) computes
 # the generating function of the lattice points of a polyhedron and is in alcyon.Combinatorics
-# (packages/Combinatorics/polyhedral_omega.jl), the MacMahon lifting and the elimination are in
+# (src/Combinatorics/polyhedral_omega.jl), the MacMahon lifting and the elimination are in
 # alcyon.Geometry (cones.jl); `solve(::LinearSystem{ZZ,NN})` is a method added by
 # Combinatorics. The old paths alcyon.LinearAlgebra.PolyhedralOmega, polyhedral_omega,
 # MacmahonLifting, POGA and POGASymbolic are deprecated bindings made by src/alcyon.jl. So this
@@ -16,7 +16,7 @@
 # the cones use).
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra.jl and
 # src/LinearAlgebra/*.jl, moved here with git mv in consolidation step 2), Gizem Sungu
-# (SymbolicMatrix), Art (SmithNormalForm.jl). See doc/src/linearalgebra.md (the documentation).
+# (SymbolicMatrix), Art (SmithNormalForm.jl). See docs/src/LinearAlgebra/index.md (the documentation).
 
 """
     alcyon.LinearAlgebra
@@ -36,7 +36,7 @@ module LinearAlgebra
     include("symbolic_matrix.jl")
     include("exact_linear_algebra.jl")   # _exact, _exact_matrix, _rank (used by alcyon.Geometry)
 
-    # vendored SmithNormalForm.jl (Art), packages/LinearAlgebra/SmithNormalForm (nested
+    # vendored SmithNormalForm.jl (Art), src/LinearAlgebra/SmithNormalForm (nested
     # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was
     # included by src/alcyon.jl before Geometry)
     include("SmithNormalForm/SmithNormalForm.jl")

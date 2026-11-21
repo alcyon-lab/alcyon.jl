@@ -1,8 +1,8 @@
 # Run notes of the po-expr prototype (İsmail Tapan, 2023)
 
 Notes by **İsmail Tapan** (branch `po-expr` of https://github.com/zafeirakopoulos/poga, 2023)
-on running the Polyhedral Omega prototype of the PO branch (`packages/LinearAlgebra/
-PolyhedralOmega.jl`, `types.jl`, and the `packages/LinearAlgebra/{Vertex,Point,Ray,
+on running the Polyhedral Omega prototype of the PO branch (`src/LinearAlgebra/
+PolyhedralOmega.jl`, `types.jl`, and the `src/LinearAlgebra/{Vertex,Point,Ray,
 AbstractPolyhedron,Cone}.jl` of that time). Those files were superseded by POGA
 (`polyhedral_omega.jl`, the cones of `alcyon.Geometry`) and are kept in the git history only;
 the notes are kept for the record. This was the root file `README-ismail.md` until

@@ -1,15 +1,15 @@
 # Polytopes: the face lattice of alcyon's Polytope and its local structure at the vertices (the
 # tangent cones); the type itself and the operations shared with Polyhedron are in polyhedra.jl.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
-#  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
+#  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): src/Geometry/
 #    Polytope.jl (this file is that one, moved with git mv): the `Polytope` skeleton (fields
 #    vertices, inequalities, equations; now in polyhedra.jl, next to Polyhedron) and the stub
 #    `normal_fan(P::Polytope)::PolyhedralFan` (now implemented in fans.jl).
 #  - Consolidation step 3 (2026): faces and f-vector, from the vertex-facet incidences
 #    computed with the Polyhedra.jl backend.
 #  - Consolidation step 4 (2026): tangent_cones, written for Brion's theorem in
-#    packages/Combinatorics/generating_functions.jl; moved here in the concept-placement pass
+#    src/Combinatorics/generating_functions.jl; moved here in the concept-placement pass
 #    (2026; its helper `_primitive` replaced by `primitive_integer_vector` of alcyon.Arithmetic).
 
 """
@@ -90,7 +90,7 @@ f_vector(P::Polyhedron) = f_vector(Polytope(P))
 
 # =============================================================================================
 # Tangent cones at the vertices
-# from packages/Combinatorics/generating_functions.jl (concept-placement pass, 2026), written
+# from src/Combinatorics/generating_functions.jl (concept-placement pass, 2026), written
 # in consolidation step 4 (alcyon)
 # =============================================================================================
 

@@ -1,6 +1,6 @@
 # Polyhedral cones: rays, the PolyhedralCone type and everything about cones.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Consolidation step 1
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Consolidation step 1
 # (reorganization by mathematical concept) gathered here the cone code that was spread over
 # the tree. Authors and origin of the code in this file:
 #
@@ -294,14 +294,14 @@ PolyhedralCone{T}(rays::AbstractVector, apex::AbstractPoint, args...) where {T} 
 
 # ---------------------------------------------------------------------------------------------
 # exact linear algebra helpers (consolidation step 1): `_exact`, `_exact_matrix`, `_rank` are
-# in alcyon.LinearAlgebra (packages/LinearAlgebra/exact_linear_algebra.jl) since the
+# in alcyon.LinearAlgebra (src/LinearAlgebra/exact_linear_algebra.jl) since the
 # concept-placement pass, imported by Geometry.jl
 
 # the positive multiple of a rational vector that is a primitive integer vector:
 # `primitive_integer_vector` of alcyon.Arithmetic (numbers.jl; here as `_primitive_integer`
 # until the concept-placement pass), imported by Geometry.jl
 
-# from packages/Geometry/cones.jl (hrepresentation) and minkowski_decomposition.jl
+# from src/Geometry/cones.jl (hrepresentation) and minkowski_decomposition.jl
 # (_integral_facet_system), where the same row scaling was inlined twice; concept-placement
 # pass (2026), original author Zafeirakis Zafeirakopoulos (consolidation steps 1 and 3)
 # The inequality a x (≤ or ≥) β scaled so that its row is a primitive integer vector:
@@ -608,7 +608,7 @@ end
 # MacMahon lifting (the cone of a linear system A x ≥ b, x ≥ 0)
 # from packages/LinearAlgebra/polyhedral_omega.jl (concept-placement pass, 2026: the MacMahon
 # lifting and the elimination are functions on cones; the solving algorithm Polyhedral Omega is
-# in packages/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, POGA
+# in src/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, POGA
 # src/MacmahonLifting.jl; the positional objective form from POGASymbolic (İsmail Tapan)
 # =============================================================================================
 
@@ -740,7 +740,7 @@ end
 # Lattice points of the fundamental parallelepiped
 # from POGA (İsmail Tapan), src/EnumerateFundamentalParallelepiped.jl (identical in
 # POGASymbolic apart from comments); uses the vendored SmithNormalForm (alcyon.LinearAlgebra.SmithNormalForm,
-# packages/LinearAlgebra/SmithNormalForm, SmithNormalForm.jl by Art)
+# src/LinearAlgebra/SmithNormalForm, SmithNormalForm.jl by Art)
 # =============================================================================================
 
 """
@@ -879,7 +879,7 @@ end
 # =============================================================================================
 # Rational generating function of a cone
 # Consolidation step 4: `generating_function(cone)` returns an
-# alcyon.Algebra.RationalGeneratingFunction (packages/Algebra/rational_functions.jl), the one
+# alcyon.Algebra.RationalGeneratingFunction (src/Algebra/rational_functions.jl), the one
 # exact type of alcyon for sums of terms c x^a / Π (1 - x^b). POGA's ComputeRationalFunction
 # and ComputeRationalFunctionStr, and POGASymbolic's ComputeRationalFunction in given
 # variables, are compatibility wrappers producing their old outputs from it.
@@ -1086,7 +1086,7 @@ end
 # Cones given as Polyhedra.jl polyhedra: helpers from MinkowskiDecomposition (İsmail Tapan),
 # src/Helpers.jl. Used by the chamber complex (chamber_complex.jl). The general versions for alcyon's
 # types are `facets`, `issubset` and `==` in polyhedra.jl.
-# From packages/Geometry/polyhedra_backend.jl (which is src/Helpers.jl, moved with git mv in
+# From src/Geometry/polyhedra_backend.jl (which is src/Helpers.jl, moved with git mv in
 # consolidation step 3; concept-placement pass, 2026), original author İsmail Tapan.
 # =============================================================================================
 

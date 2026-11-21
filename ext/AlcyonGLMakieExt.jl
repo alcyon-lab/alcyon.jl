@@ -1,6 +1,6 @@
 # Package extension of alcyon, loaded when GLMakie is loaded next to alcyon (`using alcyon, GLMakie`).
 #
-# The GLMakie backend of alcyon.Visualization (packages/Visualization): it registers itself as
+# The GLMakie backend of alcyon.Visualization (src/Visualization): it registers itself as
 # the `:glmakie` backend, so that `alcyon.Visualization.visualize(x)` opens an interactive 2D /
 # 3D figure of any drawable object (curves, points, rays, cones, polytopes, polyhedra, fans,
 # Minkowski decompositions) instead of returning the drawing data. The methods it defines:
@@ -17,12 +17,12 @@
 # is kept in `makie_figure(::DecompositionDrawing)` and `makie_plot!`. It was moved here
 # unchanged at the merge (alcyon does not depend on GLMakie) as the method of
 # `VisualizeDecomposition`; consolidation step 5 (2026) made it the backend of
-# alcyon.Visualization (the data preparation is packages/Visualization/
+# alcyon.Visualization (the data preparation is src/Visualization/
 # minkowski_decomposition.jl, the deprecated VisualizeDecomposition forwards there).
-# The interactive GUI script packages/Visualization/scripts/minkowski_decomposition_gui.jl
+# The interactive GUI script scripts/Visualization/minkowski_decomposition_gui.jl
 # (İsmail Tapan) uses this extension (it also needs LRSLib and GLPK).
 #
-# GLMakie is not installed on the test machine (too heavy): packages/Visualization/test
+# GLMakie is not installed on the test machine (too heavy): test/Visualization
 # checks that this file parses and only refers to names that exist in alcyon.Visualization.
 module AlcyonGLMakieExt
 

@@ -1,11 +1,11 @@
-# Tests for alcyon.Polyhedra (formerly src/Polyhedra.jl, which included packages/Geometry/
+# Tests for alcyon.Polyhedra (formerly src/Polyhedra.jl, which included src/Geometry/
 # Polyhedron.jl, Polytope.jl, Fan.jl, AbstractPolyhedralComplex.jl, and re-exported Vertex, Ray
 # and the cones of alcyon.Geometry). Consolidation step 3: all these types are in
 # alcyon.Geometry (polyhedra.jl, polytopes.jl, fans.jl); alcyon.Polyhedra is a deprecated alias
-# module (packages/Geometry/compat.jl) and the tests below go through it.
+# module (src/Geometry/compat.jl) and the tests below go through it.
 #
 # Consolidation step 1: alcyon's Ray (Point/Vertex fields) and Cone were merged with POGA's into
-# alcyon.Geometry.Ray (plain vectors) and alcyon.Geometry.PolyhedralCone (packages/Geometry/
+# alcyon.Geometry.Ray (plain vectors) and alcyon.Geometry.PolyhedralCone (src/Geometry/
 # cones.jl); `Polyhedra.Cone` is a deprecated alias of PolyhedralCone. The tests below were
 # adapted: ray coordinates are `r.direction` (was `r.direction.coordinates`), apices are
 # vectors (was a Vertex), `openness` (was the misspelled `openess`), and the rays of a cone are
@@ -14,7 +14,7 @@
 # concept-placement pass (2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# or on its own:                   test/jl.sh --project=. packages/Geometry/test/compat.jl
+# or on its own:                   test/jl.sh --project=. test/Geometry/compat.jl
 
 using Test
 using alcyon
@@ -36,7 +36,7 @@ coords(r::P.Ray) = r.direction
         # consolidation step 3: Polyhedron and Polytope are no longer empty skeletons built from
         # `nothing`s (Polyhedron(nothing, ...), Polytope(nothing, nothing, nothing)); they are
         # built from an H- or V-representation, and their fields vertices, inequalities, ...
-        # are caches that stay `nothing` until computed (tested in packages/Geometry/test/).
+        # are caches that stay `nothing` until computed (tested in test/Geometry/).
         @test P.Polyhedron([[0, 0]]) isa P.Polyhedron
         @test P.Polytope(reshape([1, -1], 2, 1), [1, 0]; check = false).vertices === nothing
         @test P.Polytope <: P.AbstractPolyhedron && P.Polyhedron{Int} <: P.AbstractPolyhedron

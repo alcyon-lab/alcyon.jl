@@ -1,4 +1,4 @@
-# alcyon.Algebra (packages/Algebra): algebraic structures and polynomials.
+# alcyon.Algebra (src/Algebra): algebraic structures and polynomials.
 #   structures.jl   Operation, Semigroup, Monoid, Group, Ring, Field
 #   symbols.jl      the number symbols NN, ZZ, QQ, RR, CC; QQRat = Rational{BigInt}
 #   backends.jl     delegation of the structures to Nemo / AbstractAlgebra (`backend`)
@@ -11,7 +11,7 @@
 #                   alcyon.Combinatorics in the concept-placement pass)
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra.jl, moved here with git mv),
 # Sena Erdoğan (docstrings, 2022); consolidation step 2 (2026): the wrappers of backends.jl.
-# See doc/src/algebra.md and doc/src/polynomials.md (the documentation) for the credits of the polynomial code.
+# See docs/src/Algebra/index.md and docs/src/Algebra/Polynomials/index.md (the documentation) for the credits of the polynomial code.
 
 """
     alcyon.Algebra
@@ -34,7 +34,7 @@ module Algebra
     include("symbols.jl")
     include("backends.jl")
 
-    # alcyon.Algebra.Polynomials (packages/Algebra/Polynomials)
+    # alcyon.Algebra.Polynomials (src/Algebra/Polynomials)
     include("Polynomials/Polynomials.jl")
 
     # consolidation step 4: rational generating functions (sums of c x^a / Π (1 - x^b))

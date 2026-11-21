@@ -291,7 +291,7 @@ discriminant(u::UnivariatePolynomial) = _tojulia(AA.discriminant(u.p))
 content(u::UnivariatePolynomial) = content(multivariate(u))
 """    primitive_part(u) -- u / content(u): integer coefficients, gcd 1 (sign kept)"""
 primitive_part(u::UnivariatePolynomial) = iszero(u) ? u : u / content(u)
-# from packages/Arithmetic/real_algebraic_numbers.jl (_uprim, the SLV port's `uprim`; original
+# from src/Arithmetic/real_algebraic_numbers.jl (_uprim, the SLV port's `uprim`; original
 # Maple author not recorded), moved here in the reorganization by concept
 """
     normalize(u::UnivariatePolynomial)

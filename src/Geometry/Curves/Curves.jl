@@ -1,4 +1,4 @@
-# alcyon.Geometry.Curves (packages/Geometry/Curves): curves.
+# alcyon.Geometry.Curves (src/Geometry/Curves): curves.
 #   ParametricCurves.jl  rational parametric curves and their topology (PTOPO: parametric
 #                        curve topology; Christina Katsamaki's Maple package, Julia port 2026)
 #   ImplicitCurves.jl    implicit curves, implicitization (placeholder)
@@ -6,7 +6,7 @@
 # in alcyon.Geometry) and packages/Geometry/ptopo.jl (module alcyon.Geometry.PTOPO, now a
 # deprecated alias module defined in Geometry.jl). Consolidation step 5: the drawing of the
 # topology graph (drawing.jl: draw, draw_svg) moved to alcyon.Visualization
-# (packages/Visualization/curves.jl). See doc/src/curves.md (the documentation) for the credits.
+# (src/Visualization/curves.jl). See docs/src/Geometry/Curves/index.md (the documentation) for the credits.
 
 """
     alcyon.Geometry.Curves

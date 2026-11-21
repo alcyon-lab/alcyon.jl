@@ -1,7 +1,7 @@
 # Points: the abstract type `AbstractPoint` and its two coordinate types, `Point{T}` and
 # `Vertex{T}` (a vertex of a polyhedron), with + and - of points and vectors.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Author: Zafeirakis
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Author: Zafeirakis
 # Zafeirakopoulos (alcyon, 2021: src/Geometry/Point.jl and src/Polyhedra/Vertex.jl; PO
 # restructuring 2023: packages/Geometry/src/Point.jl, Vertex.jl), docstrings by Sena Erdoğan
 # (2022), edits to Vertex by İsmail Tapan (po-expr, 2023). The file was
@@ -9,7 +9,7 @@
 # concept-placement pass (2026) `AbstractPoint` moved here from the module file Geometry.jl,
 # and `Vertex` from vertices.jl (removed): one point concept, both types `<: AbstractPoint`.
 
-# from packages/Geometry/Geometry.jl (concept-placement pass), original author Zafeirakis Zafeirakopoulos
+# from src/Geometry/Geometry.jl (concept-placement pass), original author Zafeirakis Zafeirakopoulos
 """
     AbstractPoint
 

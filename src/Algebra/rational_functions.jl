@@ -7,11 +7,11 @@
 # cone is Σ_{p ∈ fundamental parallelepiped} x^p / Π_j (1 − x^{ray_j}), and that of a polyhedron
 # a signed sum of such terms.
 #
-# Part of alcyon.Algebra (module file packages/Algebra/Algebra.jl). Consolidation step 4 (2026)
+# Part of alcyon.Algebra (module file src/Algebra/Algebra.jl). Consolidation step 4 (2026)
 # unifies here the rational-function representations that existed in alcyon:
 #  - POGA (İsmail Tapan, https://github.com/ismltpn/POGA): ComputeRationalFunction
 #    (an AbstractAlgebra fraction over QQ in x1, …, xn), ComputeRationalFunctionStr (a String);
-#    now in packages/Geometry/cones.jl as compatibility wrappers of `generating_function`
+#    now in src/Geometry/cones.jl as compatibility wrappers of `generating_function`
 #    (see `to_fraction`, `poga_string`).
 #  - POGASymbolic (İsmail Tapan): ComputeRationalFunction in given (Symbolics.jl) variables and
 #    CallableRationalFunction (packages/LinearAlgebra/POGASymbolic; since the concept-placement
@@ -19,7 +19,7 @@
 #  - GFPolyhedraArithmetic (Betsani and Zafeirakis Zafeirakopoulos): the LattE `.rat` parsers
 #    RatTerm/RatFunction (Benchmarks/RatParser.jl: coefficient 1; Code/becnhmarks/methods/BoT.jl
 #    and BoTNemo.jl: signed coefficients), their exact `evaluate`, and their printing
-#    (`monomial_str`, `join_signed`, `show`, from BoT.jl); see packages/Combinatorics/latte.jl
+#    (`monomial_str`, `join_signed`, `show`, from BoT.jl); see src/Combinatorics/latte.jl
 #    for the parser and the writer `latte_string` (there since the concept-placement pass).
 # The type, the arithmetic, the evaluation at poles by Laurent expansion and the lattice-point
 # count are new (consolidation step 4).
@@ -94,7 +94,7 @@ variables), [`CallableRationalFunction`](@ref), `alcyon.Combinatorics.latte_stri
 `.rat` syntax), [`poga_string`](@ref) (POGA's string), `string`/`show`; simplification by
 sparse interpolation: [`laurent_polynomial`](@ref), [`count_monomials`](@ref).
 
-Consolidation step 4 (2026); see the header of packages/Algebra/rational_functions.jl.
+Consolidation step 4 (2026); see the header of src/Algebra/rational_functions.jl.
 """
 struct RationalGeneratingFunction{C}
     vars::Vector{Symbol}
@@ -366,7 +366,7 @@ function _evaluate_limit(f::RationalGeneratingFunction, x::AbstractVector)
 end
 
 # count_lattice_points(f::RationalGeneratingFunction) (the value at 1) is a function of
-# alcyon.Geometry since the concept-placement pass (packages/Geometry/lattice_points.jl, next to
+# alcyon.Geometry since the concept-placement pass (src/Geometry/lattice_points.jl, next to
 # count_lattice_points(P::Polytope)); alcyon.Algebra.count_lattice_points is a deprecated binding
 # (src/alcyon.jl).
 
@@ -549,7 +549,7 @@ function _term_str(t::RationalTerm, var)
     return numstr * "/(" * denstr * ")"
 end
 
-# latte_string(f) (LattE's `.rat` syntax) is in packages/Combinatorics/latte.jl since the
+# latte_string(f) (LattE's `.rat` syntax) is in src/Combinatorics/latte.jl since the
 # concept-placement pass, next to the LattE parser; it uses `_term_str` above.
 
 function Base.show(io::IO, f::RationalGeneratingFunction)

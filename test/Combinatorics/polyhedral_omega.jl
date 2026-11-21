@@ -1,5 +1,5 @@
-# Tests of Polyhedral Omega (packages/Combinatorics/polyhedral_omega.jl). Until the
-# concept-placement pass (2026) this was packages/LinearAlgebra/test/runtests.jl (moved with
+# Tests of Polyhedral Omega (src/Combinatorics/polyhedral_omega.jl). Until the
+# concept-placement pass (2026) this was test/LinearAlgebra/runtests.jl (moved with
 # git mv): Polyhedral Omega was alcyon.LinearAlgebra.PolyhedralOmega, which is now a deprecated
 # binding (tested below); MacmahonLifting is in alcyon.Geometry.
 

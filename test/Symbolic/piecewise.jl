@@ -1,23 +1,23 @@
-# Tests for the piecewise structures of alcyon.Symbolic (packages/Symbolic/Piecewise.jl):
+# Tests for the piecewise structures of alcyon.Symbolic (src/Symbolic/Piecewise.jl):
 # Constraint, CaseCondition, CaseValue, IndexSet, Case, their constructors createConstraint,
 # createCondition, createIndexSet, createCaseValue (alias createValue), and putUniqElement; and the demo
-# packages/Symbolic/scripts/piecewise_demo.jl.
+# scripts/Symbolic/piecewise_demo.jl.
 # Original authors: Zafeirakis Zafeirakopoulos (alcyon.jl; the piecewise structures, formerly
 # alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl; this file was
 # test/core/symbolics.jl until the concept-placement pass, 2026); Gizem Sungu (gizemsungu),
 # `gizem` branch of alcyon-lab/alcyon.jl, 2021 (src/Init.jl, src/Structures.jl, src/Util.jl and
 # the demo src/Test.jl; these tests were in packages/Symbolic/test/gizem.jl).
 #
-# Included by packages/Symbolic/test/runtests.jl (which defines `S` and `quietly`).
+# Included by test/Symbolic/runtests.jl (which defines `S` and `quietly`).
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
 
-const SYMBOLIC_DIR = normpath(joinpath(@__DIR__, ".."))
+const SCRIPTS_DIR = normpath(joinpath(@__DIR__, "..", "..", "scripts", "Symbolic"))
 
 module PiecewiseDemoSandbox
-    # packages/Symbolic/scripts/piecewise_demo.jl is Gizem Sungu's demo script (module SymbolicDemo)
+    # scripts/Symbolic/piecewise_demo.jl is Gizem Sungu's demo script (module SymbolicDemo)
 end
 
 @testset "piecewise structures" begin
@@ -114,7 +114,7 @@ end
         case = S.Case(v, is)
         @test case.value === v
         @test case.indices === is
-        # (the SymbolicMatrix of this case is tested in packages/LinearAlgebra/test/matrices.jl)
+        # (the SymbolicMatrix of this case is tested in test/LinearAlgebra/matrices.jl)
     end
 
     @testset "putUniqElement" begin
@@ -133,10 +133,10 @@ end
         @test S.putUniqElement(Any[1], Any[2, 1, 3]) == Any[1, 2, 3]
     end
 
-    @testset "demo script (packages/Symbolic/scripts/piecewise_demo.jl) runs" begin
+    @testset "demo script (scripts/Symbolic/piecewise_demo.jl) runs" begin
         ok = quietly() do
             try
-                Core.eval(PiecewiseDemoSandbox, :(include($(joinpath(SYMBOLIC_DIR, "scripts", "piecewise_demo.jl")))))
+                Core.eval(PiecewiseDemoSandbox, :(include($(joinpath(SCRIPTS_DIR, "piecewise_demo.jl")))))
                 true
             catch e
                 @error "piecewise_demo.jl failed" exception = e

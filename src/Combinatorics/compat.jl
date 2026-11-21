@@ -1,12 +1,12 @@
 # Compatibility names of the complexes (concept-placement pass, 2026). The complexes topic of
 # this module, complexes.jl (the alcyon skeleton: AbstractComplex; `PolyhedralComplex`, since
 # consolidation step 4 the name of Geometry's AbstractPolyhedralComplex), moved to alcyon.Geometry
-# (packages/Geometry/complexes.jl), where AbstractPolyhedralComplex <: AbstractComplex; the two
+# (src/Geometry/complexes.jl), where AbstractPolyhedralComplex <: AbstractComplex; the two
 # names stay available here (the same bindings).
 using ..Geometry: AbstractComplex, AbstractPolyhedralComplex
 export AbstractComplex, PolyhedralComplex
 
-# from packages/Combinatorics/complexes.jl (now packages/Geometry/complexes.jl; concept-placement
+# from packages/Combinatorics/complexes.jl (now src/Geometry/complexes.jl; concept-placement
 # pass), alcyon skeleton (Sena Erdoğan, Zafeirakis Zafeirakopoulos)
 """    PolyhedralComplex  -- alcyon.Geometry.AbstractPolyhedralComplex (consolidation step 4; a compatibility name since the concept-placement pass)"""
 const PolyhedralComplex = AbstractPolyhedralComplex
@@ -19,17 +19,17 @@ const PolyhedralComplex = AbstractPolyhedralComplex
 # packages/Geometry/GFPolyhedraArithmetic/src/GFPolyhedraArithmetic.jl, moved with git mv).
 # Its code is now in:
 #   * Benchmarks/RatParser.jl (and the signed parser of Code/becnhmarks/methods/BoT.jl) ->
-#     packages/Combinatorics/latte.jl (one parser, producing alcyon.Algebra's
+#     src/Combinatorics/latte.jl (one parser, producing alcyon.Algebra's
 #     RationalGeneratingFunction; `evaluate` is alcyon.Algebra.evaluate);
-#   * Code/Functions.jl -> packages/Algebra/Polynomials/sparse_interpolation.jl;
-#   * Code/MatrixBOT.jl -> packages/Algebra/Polynomials/determinants.jl (formerly
+#   * Code/Functions.jl -> src/Algebra/Polynomials/sparse_interpolation.jl;
+#   * Code/MatrixBOT.jl -> src/Algebra/Polynomials/determinants.jl (formerly
 #     sparse_determinants.jl; its `benortiwari` is in sparse_interpolation.jl). Its versions of
 #     number_of_monomials_rank / generating_monomials / generating_coefficients were copies of
 #     the sparse_interpolation.jl functions with another black-box convention; since the
 #     reorganization by concept the library functions are used, and this alias module's
 #     MatrixBOT keeps the old signatures as adapters;
-#   * deprecated/Blackboxes.jl hypercube_brion, cone_sum -> packages/Combinatorics/generating_functions.jl.
-# Benchmarks -> packages/Combinatorics/benchmarks/, Applications -> scripts/, deprecated/,
+#   * deprecated/Blackboxes.jl hypercube_brion, cone_sum -> src/Combinatorics/generating_functions.jl.
+# Benchmarks -> benchmarks/Combinatorics/, Applications -> scripts/, deprecated/,
 # Purgatory/, Code/G4.jl, Code/becnhmarks/ -> archive/ (not loaded; removed in the clean-up of
 # 2026, they remain in the history). Data:
 # data/GFPolyhedraArithmetic/. src/alcyon.jl binds this module as
@@ -57,7 +57,7 @@ module GFPolyhedraArithmetic
     const RatFunction = RationalGeneratingFunction
 
     # GFPolyhedraArithmetic's names, defined here (concept-placement pass, 2026: moved from
-    # packages/Combinatorics/latte.jl, where they were compatibility names; original authors
+    # src/Combinatorics/latte.jl, where they were compatibility names; original authors
     # Betsani and Zafeirakis Zafeirakopoulos, Benchmarks/RatParser.jl)
     """
         parse_monomial(s, nvars) -> exponents

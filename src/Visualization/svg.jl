@@ -1,7 +1,7 @@
 # The SVG writer of alcyon.Visualization: `svg` (the SVG document as a string) and `draw_svg`
 # (written to a file), for plane drawings; no plotting dependency.
 #
-# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl).
+# Part of alcyon.Visualization (module file src/Visualization/Visualization.jl).
 # Authors and origin: the Julia port of PTOPO (Christina Katsamaki's PTOPO, Maple; port
 # 2026-11-20): `draw_svg` of packages/Geometry/Curves/drawing.jl (moved here in consolidation
 # step 5, git mv as curves.jl), "a minimal drawing without plotting dependencies" of the

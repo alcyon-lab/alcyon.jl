@@ -7,7 +7,7 @@
 # points, extreme points, isolated points, intersections with a bounding box, and the graph
 # (segments) describing the topology.
 #
-# Part of alcyon.Geometry.Curves (module file packages/Geometry/Curves/Curves.jl). Authors and
+# Part of alcyon.Geometry.Curves (module file src/Geometry/Curves/Curves.jl). Authors and
 # origin:
 #  - Christina Katsamaki, PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO (the
 #    algorithms, the Maple module's state variables, the examples).
@@ -26,7 +26,7 @@
 #    module wrapper of PTOPO is gone, the functions are part of alcyon.Geometry.Curves;
 #    mgcd, content(p, v) and normalize are in alcyon.Algebra.Polynomials; draw and draw_svg
 #    were in drawing.jl, since consolidation step 5 in alcyon.Visualization
-#    (packages/Visualization/curves.jl).
+#    (src/Visualization/curves.jl).
 #    alcyon.Geometry.PTOPO remains as a deprecated alias module (Geometry.jl).
 #  - Reorganization by concept: the helpers that are not about curves moved out:
 #    _reduce -> Polynomials.normalize_fraction, _homsubs -> Polynomials.mobius_substitution,
@@ -90,7 +90,7 @@ _log(c::Curve, args...) = c.verbose && print(args...)
 # ---------------------------------------------------------------------------
 # Multivariate gcd (needed for properness): `mgcd`, and the helpers `_content(p, v)` and
 # `_normalize(p)`, were written here for the PTOPO port; since consolidation step 4 they are
-# alcyon.Algebra.Polynomials.mgcd, content(p, v) and normalize (packages/Algebra/Polynomials/
+# alcyon.Algebra.Polynomials.mgcd, content(p, v) and normalize (src/Algebra/Polynomials/
 # multivariate.jl).
 
 # ---------------------------------------------------------------------------

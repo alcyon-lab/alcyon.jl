@@ -1,10 +1,11 @@
 # h sabri, RootIsolation. Consolidation step 2 (2026): moved from julia/benchmark/dataset/DataSet.jl; include paths and data
-# paths updated (the data is in data/rootisolation).
+# paths updated (the data is in data/rootisolation). Layout restructure of 2026: moved here, next to the
+# data, from the data_generators/ folder of the RootIsolation module (git mv).
 module DataSet
 using JSON
 
-include("../benchmarks/FileUtility.jl")
-const DATADIR = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "..", "data", "rootisolation"))
+include("../../../benchmarks/Algebra/Polynomials/RootIsolation/FileUtility.jl")
+const DATADIR = normpath(joinpath(@__DIR__, ".."))
 
 
 T = BigInt

@@ -1,6 +1,6 @@
 
 # Algebraic structures of alcyon: operations with properties, group-like and ring-like
-# structures. Part of alcyon.Algebra (packages/Algebra/Algebra.jl).
+# structures. Part of alcyon.Algebra (src/Algebra/Algebra.jl).
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra/Structures.jl, moved here
 # with git mv), Sena Erdoğan (docstrings, 2022).
 # Consolidation step 2 (2026): `is` and `OperationError` defined at module level, Operation

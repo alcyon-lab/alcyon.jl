@@ -2,7 +2,7 @@
 # polyhedral cones (clipped to a box), polytopes and polyhedra (polygons in the plane, faces in
 # space), polyhedral fans.
 #
-# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl). Written
+# Part of alcyon.Visualization (module file src/Visualization/Visualization.jl). Written
 # for consolidation step 5 (2026). The faces come from alcyon.Geometry's `faces` (the
 # vertex-facet incidences of the Polyhedra.jl backend, polytopes.jl); the clipping of cones
 # and unbounded polyhedra is the intersection with a box polytope (alcyon.Geometry's `box`)

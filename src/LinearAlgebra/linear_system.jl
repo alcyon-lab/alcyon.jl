@@ -4,7 +4,7 @@
 # constructor) are an inner constructor; the fields hold Julia arrays (the module's Matrix/Vector
 # no longer shadow Base's); solve(::LinearSystem{ZZ,NN}) calls Polyhedral Omega instead of an
 # unfinished MacMahon lifting (since the concept-placement pass that method is defined in
-# packages/Combinatorics/polyhedral_omega.jl).
+# src/Combinatorics/polyhedral_omega.jl).
 
 const ZZ = Algebra.ZZ    # alcyon's symbol (public, not exported by alcyon.Algebra)
 
@@ -44,4 +44,4 @@ end
 
 
 # solve(::LinearSystem{ZZ,NN}) (Polyhedral Omega) is a method added by alcyon.Combinatorics
-# (packages/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026).
+# (src/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026).

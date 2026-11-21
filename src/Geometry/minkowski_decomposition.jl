@@ -1,7 +1,7 @@
 # Minkowski decomposition of polytopes: all Minkowski summands of an integral polytope
 # P = {x : A x ≤ b}, from the rays of its type cone U(A)_b.
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition;
 #    the report, presentations and standalone docs remain in the history of the merged
 #    repository, tag merged-layout): src/MinkowskiDecompositionPolyhedra.jl (this file is that one, moved with
@@ -197,7 +197,7 @@ The result figure is contains the input polytope, summand polytopes and the sum 
 function VisualizeDecomposition end
 # alcyon integration: the method was the Makie plotting of ext/AlcyonGLMakieExt.jl (available
 # after `using GLMakie`); since consolidation step 5 it is the deprecated forwarding method
-# defined in packages/Visualization/minkowski_decomposition.jl. (The comment is below the
+# defined in src/Visualization/minkowski_decomposition.jl. (The comment is below the
 # definition: a comment between a docstring and its definition detaches the docstring.)
 
 # =============================================================================================

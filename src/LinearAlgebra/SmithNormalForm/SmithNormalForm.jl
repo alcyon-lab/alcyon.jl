@@ -2,11 +2,11 @@
 # bezout.jl (extended gcd) and snf.jl (the elimination).
 #
 # Vendored copy of SmithNormalForm.jl by Art (wildart), https://github.com/wildart/SmithNormalForm.jl,
-# © 2017 (the upstream README is in doc/src/linearalgebra.md). It came
+# © 2017 (the upstream README is in docs/src/LinearAlgebra/index.md). It came
 # into alcyon with the PO branch (packages/SmithNormalForm/src/) and was moved to
-# packages/LinearAlgebra/SmithNormalForm/ (integer linear algebra) in consolidation step 5
+# src/LinearAlgebra/SmithNormalForm/ (integer linear algebra) in consolidation step 5
 # (2026) with git mv, unchanged apart from this header. Nested module of alcyon.LinearAlgebra
-# (alcyon.LinearAlgebra.SmithNormalForm), included by packages/LinearAlgebra/LinearAlgebra.jl
+# (alcyon.LinearAlgebra.SmithNormalForm), included by src/LinearAlgebra/LinearAlgebra.jl
 # (until the concept-placement pass, 2026, by src/alcyon.jl before alcyon.Geometry, whose cones
 # use it; `alcyon.SmithNormalForm` stays as a deprecated binding).
 """

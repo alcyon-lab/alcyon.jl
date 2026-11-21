@@ -3,7 +3,7 @@
 # Polyhedra.jl objects. (The helpers on Polyhedra.jl cones that were here are in cones.jl since
 # the concept-placement pass.)
 #
-# Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
+# Part of alcyon.Geometry (module file src/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition):
 #    src/Helpers.jl (this file
 #    is that one, moved with git mv; its helpers on Polyhedra.jl cones, which were at the end of
@@ -99,7 +99,7 @@ end
 # Polyhedra.jl polyhedra from an H-representation A x ≤ b with mixed coefficient types (the
 # helpers of the MinkowskiDecomposition algorithms; `_backend_hrep` above needs one type T)
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib])
@@ -120,7 +120,7 @@ function BuildPolyhedraPolytope(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector
     return Polyhedra.polyhedron(intersect(halfspaces...), lib)
 end
 
-# from packages/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
+# from src/Geometry/minkowski_decomposition.jl (concept-placement pass, 2026), original
 # author İsmail Tapan (MinkowskiDecomposition, src/MinkowskiDecompositionPolyhedra.jl)
 """
     BuildHyperPlanesAndHalfSpaces(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real})

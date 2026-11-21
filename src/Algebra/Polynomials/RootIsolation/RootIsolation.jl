@@ -1,4 +1,4 @@
-# alcyon.Algebra.Polynomials.RootIsolation (packages/Algebra/Polynomials/RootIsolation): real root
+# alcyon.Algebra.Polynomials.RootIsolation (src/Algebra/Polynomials/RootIsolation): real root
 # isolation of univariate polynomials and real solving of bivariate systems.
 #   descartes.jl           Descartes' rule of signs with bisection (SLV port)
 #   sturm.jl               Sturm sequences (h sabri; module SturmModule)
@@ -12,7 +12,7 @@
 # SLV port (original Maple author not recorded); Zafeirakis Zafeirakopoulos (Milne, Maple
 # original); consolidation step 2 (2026): one module on the polynomial types of
 # alcyon.Algebra.Polynomials, the common interval format and `real_root_intervals`.
-# See doc/src/rootisolation.md (the documentation).
+# See docs/src/Algebra/Polynomials/RootIsolation/index.md (the documentation).
 #
 # Loaded by Polynomials._load_root_isolation(), after alcyon.Arithmetic (the solvers return its
 # real algebraic numbers, RootOf).
@@ -78,7 +78,7 @@ end
 
 # the legacy interval lists of Sturm / Vincent ([a, b], ±1//0) in the common format defined
 # above (sorted; infinite endpoints replaced by the root bound)
-# from packages/Algebra/Polynomials/RootIsolation/sturm.jl (_normalize_intervals; consolidation
+# from src/Algebra/Polynomials/RootIsolation/sturm.jl (_normalize_intervals; consolidation
 # step 2), moved here in the reorganization by concept: `sturm` and `vincent` both use it
 function _normalize_intervals(ivs, u::UnivariatePolynomial)
     B = root_bound(u)

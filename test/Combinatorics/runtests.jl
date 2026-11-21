@@ -1,4 +1,4 @@
-# Tests of alcyon.Combinatorics (packages/Combinatorics), one file per topic, each run in its own
+# Tests of alcyon.Combinatorics (src/Combinatorics), one file per topic, each run in its own
 # module (they define top-level helpers):
 #   generating_functions.jl   cone_sum (Brion's theorem for polytopes, the lattice points and the
 #                             simplification by sparse interpolation are tested in Geometry and
@@ -9,7 +9,7 @@
 #                             (the former tests of GFPolyhedraArithmetic; gfpolyhedraarithmetic.jl
 #                             until the concept-placement pass)
 #   polyhedral_omega.jl       Polyhedral Omega (with polyhedral_omega_prototype.jl and
-#                             prototype_cases.jl; in packages/LinearAlgebra/test until the
+#                             prototype_cases.jl; in test/LinearAlgebra until the
 #                             concept-placement pass)
 #   polyhedral_omega_symbolics.jl  Symbolics.jl output (`output = :symbolics`) and the
 #                             deprecated alias module alcyon.LinearAlgebra.POGASymbolic (the

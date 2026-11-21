@@ -23,7 +23,7 @@ using alcyon
 
 const G = alcyon.Geometry.GFPolyhedraArithmetic
 const Nemo = G.Nemo
-const CUBES = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic",
+const CUBES = normpath(joinpath(@__DIR__, "..", "..", "data", "GFPolyhedraArithmetic",
                                 "Benchmarks", "instances", "cubes"))
 
 # f = 3 x^2 y + 5 y^3 + 7: 3 monomials. The black boxes are evaluated at powers of the

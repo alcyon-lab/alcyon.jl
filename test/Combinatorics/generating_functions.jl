@@ -1,6 +1,6 @@
-# Tests of packages/Combinatorics/generating_functions.jl: cone_sum (GFPolyhedraArithmetic's
+# Tests of src/Combinatorics/generating_functions.jl: cone_sum (GFPolyhedraArithmetic's
 # sum of simplicial cone terms). From the former generating_functions.jl tests, now
-# packages/Geometry/test/lattice_points.jl (concept-placement pass, 2026).
+# test/Geometry/lattice_points.jl (concept-placement pass, 2026).
 
 using Test
 using alcyon

@@ -6,10 +6,10 @@
 # -- the point of GFPolyhedraArithmetic. Also the baseline: reduction in Nemo's rational
 # function field.
 #
-# Part of alcyon.Algebra (module file packages/Algebra/Algebra.jl), on RationalGeneratingFunction
+# Part of alcyon.Algebra (module file src/Algebra/Algebra.jl), on RationalGeneratingFunction
 # (rational_functions.jl). Concept-placement pass (2026): moved here from
-# packages/Combinatorics/generating_functions.jl (count_monomials, laurent_polynomial,
-# native_simplify_count) and packages/Combinatorics/latte.jl (load_rat_blackbox of a
+# src/Combinatorics/generating_functions.jl (count_monomials, laurent_polynomial,
+# native_simplify_count) and src/Combinatorics/latte.jl (load_rat_blackbox of a
 # RationalGeneratingFunction); alcyon.Combinatorics re-exports them. Authors and origin:
 #  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic):
@@ -23,7 +23,7 @@ export count_monomials, laurent_polynomial, native_simplify_count, load_rat_blac
 
 using ..Citation: cite       # the papers implemented here, cited inside the functions
 
-# from packages/Combinatorics/latte.jl (load_rat_blackbox(f)), original authors Betsani and
+# from src/Combinatorics/latte.jl (load_rat_blackbox(f)), original authors Betsani and
 # Zafeirakis Zafeirakopoulos (GFPolyhedraArithmetic, RatParser.jl)
 """
     load_rat_blackbox(f::RationalGeneratingFunction) -> (; honest, nvars)
@@ -40,7 +40,7 @@ function load_rat_blackbox(f::RationalGeneratingFunction)
     return (; honest, nvars = nvars(f))
 end
 
-# from packages/Combinatorics/generating_functions.jl (count_monomials, laurent_polynomial:
+# from src/Combinatorics/generating_functions.jl (count_monomials, laurent_polynomial:
 # consolidation step 4; native_simplify_count: Betsani and Zafeirakis Zafeirakopoulos,
 # GFPolyhedraArithmetic, Benchmarks/CubeBenchmarks.jl)
 """

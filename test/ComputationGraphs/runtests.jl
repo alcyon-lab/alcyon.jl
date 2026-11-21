@@ -1,4 +1,4 @@
-# Tests for alcyon.ComputationGraphs (packages/ComputationGraphs): computation graphs and their
+# Tests for alcyon.ComputationGraphs (src/ComputationGraphs): computation graphs and their
 # editor, by Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs). Upstream
 # has no tests; these were written for the alcyon integration (as
 # packages/ComputationGraphs/CompGraphEditor/test/runtests.jl, moved here in consolidation

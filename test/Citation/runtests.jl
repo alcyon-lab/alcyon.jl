@@ -1,7 +1,7 @@
-# Tests for the Citation subpackage (packages/Citation, submodule alcyon.Citation): cite your code inside your code (DBLP and arXiv sources).
+# Tests for the Citation subpackage (src/Citation, submodule alcyon.Citation): cite your code inside your code (DBLP and arXiv sources).
 # Original author: Abdullah Küsgülü
 #
-# Run from the repository root:   test/jl.sh --project=. packages/Citation/test/runtests.jl
+# Run from the repository root:   test/jl.sh --project=. test/Citation/runtests.jl
 #
 # OFFLINE ONLY. Nothing here contacts dblp.org or arxiv.org:
 #  * dblp_query, dblp_bib_record and dblp_get_bibfile do HTTP requests; they are not called.
@@ -195,7 +195,7 @@ reset_citations!() = empty!(C.__citation_list)
     end
 
     @testset "fetch_bibtex, bibtex_from_record (record lookups stubbed)" begin
-        # from doc/citations.jl (concept-placement pass): a BibTeX entry from the dblp
+        # from docs/citations.jl (concept-placement pass): a BibTeX entry from the dblp
         # knowledge graph when dblp.org does not serve its .bib export
         rec = Dict{String,Any}("title" => "A Title", "year" => "2015", "type" => "article",
                                "authors" => ["A. One", "B. Two"], "journal" => "J. Stub",
@@ -361,7 +361,7 @@ reset_citations!() = empty!(C.__citation_list)
         @test occursin("  title         = {Polyhedral Omega: A New Algorithm for Solving Linear Diophantine Systems},\n", bib2)
         @test occursin("  eprint        = {1501.07773v1},\n", bib2) && !occursin("journal", bib2)
         @test occursin("  url           = {https://arxiv.org/abs/1501.07773v1},\n", bib2)
-        # the key of the entry is the citation key, as the regex of doc/citations.jl reads it
+        # the key of the entry is the citation key, as the regex of docs/citations.jl reads it
         @test match(r"^@\w+\s*\{\s*([^,\s]+)\s*,"m, bib2)[1] == "arXiv:1501.07773v1"
 
         # unknown identifiers, error entries, no answer
@@ -403,8 +403,8 @@ reset_citations!() = empty!(C.__citation_list)
         @test Base.invokelatest(C.bibtex_entry, "arXiv:1501.07773") === nothing
     end
 
-    @testset "the documentation's bibliography: DBLP and arXiv keys (doc/citations.jl, canned fetcher)" begin
-        doc_citations = normpath(joinpath(@__DIR__, "..", "..", "..", "doc", "citations.jl"))
+    @testset "the documentation's bibliography: DBLP and arXiv keys (docs/citations.jl, canned fetcher)" begin
+        doc_citations = normpath(joinpath(@__DIR__, "..", "..", "docs", "citations.jl"))
         if !isfile(doc_citations)
             @test_skip isfile(doc_citations)
         else

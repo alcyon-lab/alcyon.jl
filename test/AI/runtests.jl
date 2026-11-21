@@ -1,4 +1,4 @@
-# Tests of alcyon.AI (packages/AI), one file per topic, each run in its own module:
+# Tests of alcyon.AI (src/AI), one file per topic, each run in its own module:
 #   autoencoders.jl        Autoencoder2 (was test/core/ai.jl)
 #   method_selection.jl    jin Hussein's method selection ("ML optimal method"; was
 #                          test/ml_optimal_method/runtests.jl, in its own environment; since

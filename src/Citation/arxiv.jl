@@ -3,13 +3,13 @@
 # `arxiv_record` and written as BibTeX by `bibtex_from_arxiv`). The counterpart of dblp.jl for
 # preprints: `cite("arXiv:2301.12345")` (also old-style identifiers, `arXiv:math/0601001`, and
 # versions, `arXiv:2301.12345v2`) is a bib key like `cite("DBLP:…")`, and the documentation
-# build keeps its entry in doc/src/refs.bib under that very key (`bibtex_entry`, Citation.jl).
+# build keeps its entry in docs/src/refs.bib under that very key (`bibtex_entry`, Citation.jl).
 #
 # Source: arXiv's API, https://export.arxiv.org/api/query?id_list=<id> (an Atom feed; see
 # https://info.arxiv.org/help/api/). Etiquette of that API: one request at a time, at least
 # three seconds apart (`ARXIV_DELAY`), with a generic User-Agent.
 #
-# Part of alcyon.Citation (module file packages/Citation/Citation.jl). Written for the
+# Part of alcyon.Citation (module file src/Citation/Citation.jl). Written for the
 # documentation (2026), Zafeirakis Zafeirakopoulos.
 
 export arxiv_key

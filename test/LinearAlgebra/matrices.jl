@@ -1,4 +1,4 @@
-# Tests for the matrix types of alcyon.LinearAlgebra (packages/LinearAlgebra/matrix.jl,
+# Tests for the matrix types of alcyon.LinearAlgebra (src/LinearAlgebra/matrix.jl,
 # symbolic_matrix.jl; formerly src/LinearAlgebra/*.jl). Original authors: Zafeirakis
 # Zafeirakopoulos (alcyon.jl), Gizem Sungu (SymbolicMatrix). From test/core/linearalgebra.jl
 # (concept-placement pass, 2026).

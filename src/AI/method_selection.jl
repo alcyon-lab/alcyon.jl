@@ -8,7 +8,7 @@
 #   accuracy(model, X, y)        the percentage of instances whose best method is predicted
 #   run_experiment(X, y, Xt, yt) trains dense models with several optimizers and losses
 #
-# Part of alcyon.AI (module file packages/AI/AI.jl, which loads Flux and JSON).
+# Part of alcyon.AI (module file src/AI/AI.jl, which loads Flux and JSON).
 # Author: jin Hussein (alcyon-lab/alcyon.jl branch ML-optimal-method, 2022:
 # src/ml_optimal_method/combined.jl). Moved here with git mv in consolidation step 5 (2026) as
 # ml_optimal_method.jl (renamed method_selection.jl in the concept-placement pass, 2026)

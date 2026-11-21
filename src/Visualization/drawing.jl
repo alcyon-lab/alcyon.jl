@@ -1,7 +1,7 @@
 # The backend-agnostic drawing data of alcyon.Visualization: `Drawing`, `drawing_data`,
 # `visualize` and the registry of plotting backends.
 #
-# Part of alcyon.Visualization (module file packages/Visualization/Visualization.jl). Written
+# Part of alcyon.Visualization (module file src/Visualization/Visualization.jl). Written
 # for consolidation step 5 (2026). The design follows the PTOPO port's `draw`, which already
 # returned the topology graph as data (points with labels and segments) instead of a plot
 # (Christina Katsamaki's Maple `draw` returns a plot).

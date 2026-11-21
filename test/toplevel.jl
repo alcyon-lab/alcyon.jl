@@ -1,7 +1,7 @@
 # Tests for the core package `alcyon` (src/alcyon.jl): loading, submodules and exported names.
 # Original author: Zafeirakis Zafeirakopoulos (alcyon.jl). Was test/core/toplevel.jl until the
 # concept-placement pass (2026), when the concept tests of test/core/ moved to
-# packages/<Concept>/test/.
+# packages/<Concept>/test/ (test/<Module>/ since the layout restructure of 2026).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 # or on its own:                   test/jl.sh --project=. test/toplevel.jl
@@ -34,7 +34,7 @@ using alcyon
               alcyon.ComputationGraphs, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))
     end
-    # consolidation step 5: the vendored SmithNormalForm.jl lives in packages/LinearAlgebra
+    # consolidation step 5: the vendored SmithNormalForm.jl lives in src/LinearAlgebra
     @test alcyon.LinearAlgebra.SmithNormalForm === alcyon.SmithNormalForm
     @test isdefined(alcyon.LinearAlgebra.SmithNormalForm, :smith)
     # Polyhedra exported `Fan`, but the type defined in Fan.jl was `PolyhedralFan`; `Fan` is now
@@ -65,9 +65,16 @@ using alcyon
     @test alcyon.b == [1, 2, 3]
     @test alcyon.e == [true, true, true]
 
-    # (the contents of Combinatorics and Optimization are tested in their packages' test/)
-    # the source tree: src/ holds only the entry point (consolidation step 5)
-    @test readdir(joinpath(pkgdir(alcyon), "src")) == ["alcyon.jl"]
+    # (the contents of Combinatorics and Optimization are tested in test/Combinatorics/ and
+    # test/Optimization/)
+    # the source tree: src/ holds the entry point and one folder per submodule, src/<M>/<M>.jl
+    # (layout restructure of 2026; until then src/ held only alcyon.jl and the submodules were
+    # in packages/)
+    srcdir = joinpath(pkgdir(alcyon), "src")
+    @test isfile(joinpath(srcdir, "alcyon.jl"))
+    for e in filter(!=("alcyon.jl"), readdir(srcdir))
+        @test isfile(joinpath(srcdir, e, e * ".jl")) && isdefined(alcyon, Symbol(e))
+    end
 
     # every deprecated alias module says so in its docstring (listed in the root README)
     for (m, name) in [(alcyon, :Symbolics), (alcyon, :Polyhedra), (alcyon.Geometry, :PTOPO),

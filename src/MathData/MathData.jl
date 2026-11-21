@@ -1,4 +1,4 @@
-# alcyon.MathData (packages/MathData): the programming interface from alcyon to math-data
+# alcyon.MathData (src/MathData): the programming interface from alcyon to math-data
 # (https://github.com/zafeirakopoulos/math-data). Module file. Written for alcyon in 2026
 # (with Claude) against the math-data API and data formats; math-data itself is by Zafeirakis
 # Zafeirakopoulos and contributors (see CREDITS.md). Was packages/MathData/src/MathData.jl
@@ -20,7 +20,7 @@ Two parts:
   [`instances`](@ref), [`instance`](@ref), [`datastructures`](@ref),
   [`definitions`](@ref), [`definition`](@ref), [`pendings`](@ref) and [`validate`](@ref).
 
-Part of Alcyon (subpackage `packages/MathData`). Written for Alcyon in 2026 against
+Part of Alcyon (subpackage `src/MathData`). Written for Alcyon in 2026 against
 the math-data API and data formats. math-data itself was developed by Zafeirakis
 Zafeirakopoulos and contributors (see CREDITS.md).
 """

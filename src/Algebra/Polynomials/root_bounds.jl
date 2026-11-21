@@ -4,12 +4,12 @@
 #  - h sabri, RootIsolation (julia/src/PolynomialUtility/PolynomialUtility.jl, later
 #    packages/Algebra/Polynomials/RootIsolation/polynomial_utility.jl): the Kioustelidis bound
 #    (Kioustelidis_Float), the Cauchy bounds (cauchyI_Float, cauchyII_Float) and the bounds of
-#    the positive roots (PLB, PUB). Their copies in packages/Arithmetic/continued_fractions.jl
+#    the positive roots (PLB, PUB). Their copies in src/Arithmetic/continued_fractions.jl
 #    (_kioustelidis, _cauchyII, _cf_bounds; consolidation step 2) are removed; the names of
 #    PolynomialUtility remain as wrappers (alias module RootIsolationBranch.PolynomialUtility,
 #    compat.jl), which also accept Polynomials.jl polynomials.
 #  - the SLV port (original Maple author not recorded), src/upoly.jl, later
-#    packages/Algebra/Polynomials/RootIsolation/descartes.jl: root_bound (the Cauchy bound
+#    src/Algebra/Polynomials/RootIsolation/descartes.jl: root_bound (the Cauchy bound
 #    rounded up to a power of 2), here built on cauchy_bound. The Cauchy bound of the Milne
 #    port's MaxBoundRoots(p; bound = :cauchy) (RootIsolation/milne.jl) is cauchy_bound too.
 # Loaded in the first stage of alcyon.Algebra.Polynomials, so that alcyon.Arithmetic and
@@ -97,7 +97,7 @@ strictly bigger than the absolute value of every root (the initial interval
 `(-root_bound(p), root_bound(p))` of the Descartes and Sturm isolation; SLV port).
 """
 function root_bound(p::UnivariatePolynomial)
-    # from packages/Algebra/Polynomials/RootIsolation/descartes.jl (root_bound, the SLV port),
+    # from src/Algebra/Polynomials/RootIsolation/descartes.jl (root_bound, the SLV port),
     # moved here in the reorganization by concept; the Cauchy bound is cauchy_bound
     B = cauchy_bound(p)
     k = 0

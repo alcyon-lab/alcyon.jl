@@ -2,7 +2,7 @@
 # Diophantine system A x ≥ b, by MacMahon lifting, elimination of coordinates (a signed
 # combination of simplicial cones) and enumeration of fundamental parallelepipeds.
 #
-# Part of alcyon.Combinatorics (included by packages/Combinatorics/Combinatorics.jl). The
+# Part of alcyon.Combinatorics (included by src/Combinatorics/Combinatorics.jl). The
 # algorithm computes the generating function of the lattice points of the polyhedron
 # {x ≥ 0 : A x ≥ b}, the subject of alcyon.Combinatorics; its steps on cones (MacmahonLifting,
 # EliminateCoordinates, EnumerateFundamentalParallelepiped, generating_function) are functions of
@@ -19,7 +19,7 @@
 #    alcyon.LinearAlgebra.POGASymbolic is a deprecated alias module, compat.jl).
 #  - Consolidation step 1 (2026): the cone code (PolyhedralCone, CombinationOfCones,
 #    EliminateCoordinates, EnumerateFundamentalParallelepiped, ComputeRationalFunction,
-#    substitute_cone) moved to alcyon.Geometry (packages/Geometry/cones.jl) and the symbolic
+#    substitute_cone) moved to alcyon.Geometry (src/Geometry/cones.jl) and the symbolic
 #    scalar Value to alcyon.Symbolic; this file only keeps the algorithm. It was a file of
 #    alcyon.LinearAlgebra (not a module named POGA any more), so the function
 #    `alcyon.LinearAlgebra.PolyhedralOmega` existed.
@@ -27,10 +27,10 @@
 #    alcyon.Algebra.RationalGeneratingFunction (the signed sum of the generating functions of
 #    the cones); `polyhedral_omega` returns it, PolyhedralOmega converts it to its old outputs
 #    (an AbstractAlgebra fraction, or POGA's string).
-#  - Concept-placement pass (2026): moved with git mv from packages/LinearAlgebra/ to
-#    packages/Combinatorics/; MacmahonLifting moved to alcyon.Geometry (cones.jl), the cone loop
+#  - Concept-placement pass (2026): moved with git mv from src/LinearAlgebra/ to
+#    src/Combinatorics/; MacmahonLifting moved to alcyon.Geometry (cones.jl), the cone loop
 #    is Geometry's `cone_generating_functions`; `solve(::LinearSystem{ZZ,NN})` moved here from
-#    packages/LinearAlgebra/linear_system.jl (Zafeirakis Zafeirakopoulos, consolidation step 2).
+#    src/LinearAlgebra/linear_system.jl (Zafeirakis Zafeirakopoulos, consolidation step 2).
 #    The deprecated alias modules POGA and POGASymbolic are in compat.jl; src/alcyon.jl binds
 #    the old paths alcyon.LinearAlgebra.{PolyhedralOmega, polyhedral_omega, MacmahonLifting,
 #    POGA, POGASymbolic}.
@@ -171,7 +171,7 @@ PolyhedralOmega(A::Base.Matrix{<:Number}, b::Base.Vector{<:Number}, f::Base.Vect
 
 # -------------------------------------------------------------------------------------------
 # solve(::LinearSystem{ZZ,NN}): a method of alcyon.LinearAlgebra.solve
-# from packages/LinearAlgebra/linear_system.jl (concept-placement pass, 2026), original author
+# from src/LinearAlgebra/linear_system.jl (concept-placement pass, 2026), original author
 # Zafeirakis Zafeirakopoulos (alcyon core, src/LinearAlgebra/LinearSystem.jl; consolidation
 # step 2: it calls Polyhedral Omega)
 

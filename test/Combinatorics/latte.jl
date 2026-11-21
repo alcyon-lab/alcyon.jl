@@ -1,4 +1,4 @@
-# Tests of packages/Combinatorics/latte.jl (consolidation step 4): the one LattE `.rat` parser,
+# Tests of src/Combinatorics/latte.jl (consolidation step 4): the one LattE `.rat` parser,
 # merged from GFPolyhedraArithmetic's RatParser.jl (coefficient 1) and BoT.jl (signed
 # coefficients), producing alcyon.Algebra.RationalGeneratingFunction; LattE H-representations.
 
@@ -7,7 +7,7 @@ using alcyon
 const A = alcyon.Algebra
 const C = alcyon.Combinatorics
 const G = alcyon.Geometry
-const DATA = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic"))
+const DATA = normpath(joinpath(@__DIR__, "..", "..", "data", "GFPolyhedraArithmetic"))
 
 @testset "LattE .rat parser" begin
     @testset "signed coefficients: knapsackbaby1.equ.rat" begin
@@ -71,7 +71,7 @@ const DATA = normpath(joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraA
     end
 end
 
-# from packages/Combinatorics/test/generating_functions.jl (concept-placement pass: Brion is in
+# from test/Combinatorics/generating_functions.jl (concept-placement pass: Brion is in
 # alcyon.Geometry, this testset compares it with LattE's files)
 @testset "LattE and Brion" begin
     CUBES = joinpath(DATA, "Benchmarks", "instances", "cubes")
@@ -94,7 +94,7 @@ end
     end
 end
 
-# from packages/Algebra/test/rational_functions.jl (concept-placement pass: latte_string, the
+# from test/Algebra/rational_functions.jl (concept-placement pass: latte_string, the
 # writer of the `.rat` syntax, moved from alcyon.Algebra to latte.jl)
 @testset "latte_string" begin
     RGF, RT = A.RationalGeneratingFunction, A.RationalTerm

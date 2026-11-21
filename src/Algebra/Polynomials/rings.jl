@@ -4,7 +4,7 @@
 # own variable set; the rings are created on demand and cached by (coefficient ring,
 # variable names). Results never depend on the order in which rings were created.
 
-# QQRat (= Rational{BigInt}) is defined in packages/Algebra/symbols.jl (alcyon.Algebra) and
+# QQRat (= Rational{BigInt}) is defined in src/Algebra/symbols.jl (alcyon.Algebra) and
 # imported by Polynomials.jl (it was defined here until the reorganization by concept).
 
 # ---------------------------------------------------------------------------------------

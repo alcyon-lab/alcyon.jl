@@ -3,7 +3,7 @@
 # Consolidation step 3: moved from packages/Geometry/MinkowskiDecomposition/ (git mv; gui.jl); the
 # package MinkowskiDecomposition is now part of alcyon.Geometry and reached through the
 # deprecated alias module alcyon.Geometry.MinkowskiDecomposition. Consolidation step 5: moved
-# to packages/Visualization/scripts/ (git mv) and made to call alcyon.Visualization: the
+# to scripts/Visualization/ (git mv) and made to call alcyon.Visualization: the
 # decomposition is computed as a DecompositionDrawing (`decomposition_drawing`) and plotted with
 # the GLMakie backend (`makie_plot!` of the package extension AlcyonGLMakieExt, loaded by
 # `using GLMakie`); the model / view / controller structure, the polytopes, the libraries and the

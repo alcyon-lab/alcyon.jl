@@ -1,7 +1,7 @@
 # LattE file formats: the `.rat` generating functions (from `latte-count
 # --multivariate-generating-function`) and the H-representation input files.
 #
-# Part of alcyon.Combinatorics (module file packages/Combinatorics/Combinatorics.jl). (A future
+# Part of alcyon.Combinatorics (module file src/Combinatorics/Combinatorics.jl). (A future
 # alcyon IO concept for file formats may take this file over.) Authors and origin:
 #  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic):
@@ -22,7 +22,7 @@
 #    coefficients, terms without a denominator, the zero function); it produces alcyon's
 #    RationalGeneratingFunction (alcyon.Algebra), whose `evaluate` replaces RatParser's and
 #    BoT's; read_latte_rat / parse_latte_rat / write_latte_rat and latte_polytope are new;
-#    latte_string, the writer, was in packages/Algebra/rational_functions.jl until the
+#    latte_string, the writer, was in src/Algebra/rational_functions.jl until the
 #    concept-placement pass.
 #
 # The `.rat` format: an UNSIMPLIFIED sum of rational functions (one per cone of the
@@ -162,7 +162,7 @@ Read a LattE `.rat` file ([`parse_latte_rat`](@ref)). (GFPolyhedraArithmetic's n
 read_latte_rat(io::IO; kw...) = parse_latte_rat(read(io, String); kw...)
 read_latte_rat(path::AbstractString; kw...) = parse_latte_rat(read(path, String); kw...)
 
-# from packages/Algebra/rational_functions.jl (concept-placement pass, 2026: the writer of the
+# from src/Algebra/rational_functions.jl (concept-placement pass, 2026: the writer of the
 # `.rat` syntax goes with its parser), consolidation step 4; the term printer `_term_str` is
 # that of RationalGeneratingFunction's `show` (from GFPolyhedraArithmetic's BoT.jl, Betsani)
 """

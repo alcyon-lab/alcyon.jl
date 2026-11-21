@@ -1,17 +1,17 @@
-# Citations in the documentation of alcyon (included by doc/make.jl).
+# Citations in the documentation of alcyon (included by docs/make.jl).
 #
 # The authors cite inside their functions with `cite("DBLP:…")` or `cite("arXiv:…")`
 # (alcyon.Citation). At build time this file
-#   1. scans packages/**/*.jl for those calls and associates each with its function and module
+#   1. scans src/**/*.jl for those calls and associates each with its function and module
 #      (`alcyon.Citation.citations_in_directory`: the file is parsed, not grepped);
-#   2. keeps doc/src/refs.bib up to date: the BibTeX entry of every cited key is fetched once
+#   2. keeps docs/src/refs.bib up to date: the BibTeX entry of every cited key is fetched once
 #      (`alcyon.Citation.bibtex_entry`, by the prefix of the key: for "DBLP:" keys
 #      `fetch_bibtex`, DBLP's own .bib export or, when dblp.org is not reachable by a program,
 #      DBLP's SPARQL endpoint, the dblp knowledge graph; for "arXiv:" keys `arxiv_bib_record`,
 #      arXiv's API) and committed with the file, so the build works offline when every key is
 #      cached. (The SPARQL client was in this file until the concept-placement pass, 2026; it is
-#      now packages/Citation/dblp.jl; the arXiv client is packages/Citation/arxiv.jl, 2026.)
-#   3. writes doc/src/citations.md, the "Citations by function" page, where every citing function
+#      now src/Citation/dblp.jl; the arXiv client is src/Citation/arxiv.jl, 2026.)
+#   3. writes docs/src/citations.md, the "Citations by function" page, where every citing function
 #      is a cross-reference to its docstring and every key a DocumenterCitations `@cite` link;
 #   4. appends a "References" section with those `@cite` links to the docstring of every citing
 #      function (in memory, for this build), so the papers appear in the API entries.
@@ -26,12 +26,13 @@ using alcyon.Citation: Citation, SourceCitation, citations_in_directory, citatio
 """
     module_path(file, root) -> String
 
-The module of a file of `packages/`, from its folder (the layout rule of alcyon: the folder
-`packages/A/B` is the module `alcyon.A.B`; the module files `B/B.jl` and the topic files of a
-folder belong to the folder's module).
+The module of a file of `src/`, from its folder (the layout rule of alcyon: the folder
+`src/A/B` is the module `alcyon.A.B`, and `src/alcyon.jl` is `alcyon` itself; the module files
+`B/B.jl` and the topic files of a folder belong to the folder's module). Until the layout
+restructure of 2026 the module folders were `packages/A/B`.
 """
 function module_path(file::AbstractString, root::AbstractString)
-    rel = replace(relpath(file, joinpath(root, "packages")), '\\' => '/')
+    rel = replace(relpath(file, joinpath(root, "src")), '\\' => '/')
     return join(["alcyon"; split(dirname(rel), '/'; keepempty = false)], ".")
 end
 
@@ -39,14 +40,16 @@ end
     full_module_path(file, modules, root) -> String
 
 The module of a citation: the folder's module (`module_path`) followed by the modules declared
-in the file around the call, except that the `module X` of the module file `X/X.jl` is the
-folder's module itself.
+in the file around the call, except that the `module X` of the module file `X/X.jl` (and the
+`module alcyon` of `src/alcyon.jl`) is the folder's module itself.
 """
 function full_module_path(file::AbstractString, mods::AbstractVector{<:AbstractString}, root::AbstractString)
     folder = module_path(file, root)
     if !isempty(mods) && mods[1] == basename(dirname(file)) &&
        basename(file) == basename(dirname(file)) * ".jl"
         mods = mods[2:end]
+    elseif !isempty(mods) && mods[1] == "alcyon" && folder == "alcyon" && basename(file) == "alcyon.jl"
+        mods = mods[2:end]          # src/alcyon.jl: the module alcyon itself
     end
     return join([folder; mods], ".")
 end
@@ -145,8 +148,8 @@ function write_citations_page(path::AbstractString, cs::AbstractVector{SourceCit
 
     The papers that the functions of alcyon implement or use, as cited by their authors inside
     the code with `cite("DBLP:…")` (a DBLP record) or `cite("arXiv:…")` (an arXiv preprint)
-    ([Citation](citation.md)). This page is generated at build time by `doc/make.jl`: it parses
-    the Julia files of `packages/` (`citations_in_directory`), associates every citation with its
+    ([Citation](Citation/index.md)). This page is generated at build time by `docs/make.jl`: it parses
+    the Julia files of `src/` (`citations_in_directory`), associates every citation with its
     enclosing function and module, and links the keys to the [References](references.md), whose
     entries are fetched once from DBLP or arXiv. Add a citation by adding a `cite("DBLP:…")` or
     `cite("arXiv:…")` call to the function (and the function's docstring, if it refers to the
@@ -225,15 +228,15 @@ end
 """
     build_citations!(root) -> (citations, resolved, unresolved)
 
-Steps 1–3 for the repository at `root`: scan `packages/`, update `doc/src/refs.bib`, write
-`doc/src/citations.md`.
+Steps 1–3 for the repository at `root`: scan `src/`, update `docs/src/refs.bib`, write
+`docs/src/citations.md`.
 """
 function build_citations!(root::AbstractString)
-    cs = citations_in_directory(joinpath(root, "packages"))
-    bib = joinpath(root, "doc", "src", "refs.bib")
+    cs = citations_in_directory(joinpath(root, "src"))
+    bib = joinpath(root, "docs", "src", "refs.bib")
     resolved, unresolved = update_bibliography!(bib, citation_keys(cs))
     isempty(unresolved) || @warn "citations without a bibliography entry (queries, keys of unknown sources, or DBLP/arXiv not reachable)" unresolved
-    write_citations_page(joinpath(root, "doc", "src", "citations.md"), cs, resolved, root)
+    write_citations_page(joinpath(root, "docs", "src", "citations.md"), cs, resolved, root)
     n = add_references_to_docstrings!(cs, resolved, root)
     @info "citations: $(length(cs)) calls in $(length(unique(c.file for c in cs))) files, $(length(resolved)) keys in refs.bib, references added to $n docstrings"
     return cs, resolved, unresolved

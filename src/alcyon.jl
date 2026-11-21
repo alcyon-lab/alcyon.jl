@@ -2,18 +2,20 @@ module alcyon
 
 greet() = print("alcyon: a computational platform for algebra, combinatorics, geometry, number theory and optimization.")
 
-# Submodules of alcyon. Every subpackage is a folder packages/<Concept>/ with its module file
-# <Concept>.jl (consolidation steps 1-5, 2026); the load order below follows the dependencies.
+# Submodules of alcyon. Every submodule is a folder src/<Module>/ with its module file
+# <Module>.jl (consolidation steps 1-5, 2026; in packages/<Module>/ until the layout
+# restructure of 2026, which replicated the module tree in src/, test/, docs/src/,
+# benchmarks/ and scripts/); the load order below follows the dependencies.
 
-# alcyon.Citation (packages/Citation) is loaded first: it has no dependency inside alcyon, and
+# alcyon.Citation (src/Citation) is loaded first: it has no dependency inside alcyon, and
 # every subpackage may `using ..Citation: cite` to cite the papers it implements inside its
 # functions (`cite("DBLP:…")`, a no-op unless citations are enabled; the documentation lists
 # them by function).
-include("../packages/Citation/Citation.jl")   # subpackage packages/Citation
+include("Citation/Citation.jl")   # submodule src/Citation
 using .Citation
 export Citation
 
-include("../packages/Symbolic/Symbolic.jl")   # subpackage packages/Symbolic (alcyon.Symbolic)
+include("Symbolic/Symbolic.jl")   # submodule src/Symbolic (alcyon.Symbolic)
 using .Symbolic
 """
     alcyon.Symbolics
@@ -22,43 +24,43 @@ Deprecated alias of `alcyon.Symbolic` (the old name of the module, src/Symbolics
 """
 const Symbolics = Symbolic
 
-include("../packages/Algebra/Algebra.jl")   # subpackage packages/Algebra (alcyon.Algebra)
+include("Algebra/Algebra.jl")   # submodule src/Algebra (alcyon.Algebra)
 using .Algebra
 # public but not exported by alcyon.Algebra (Nemo exports the same names): alcyon.ZZ etc.
 using .Algebra: ZZ, QQ, Group, Ring, Field
 
-# alcyon.Arithmetic (packages/Arithmetic): real algebraic numbers, continued fractions, exact
+# alcyon.Arithmetic (src/Arithmetic): real algebraic numbers, continued fractions, exact
 # intervals. It needs the polynomials of alcyon.Algebra; the root-isolation algorithms of
 # alcyon.Algebra.Polynomials.RootIsolation return its algebraic numbers, so they are loaded
 # after it (second loading stage of alcyon.Algebra.Polynomials, also the aliases SLV, Milne,
 # RootIsolationBranch).
-include("../packages/Arithmetic/Arithmetic.jl")
+include("Arithmetic/Arithmetic.jl")
 Algebra.Polynomials._load_root_isolation()
 
-# alcyon.LinearAlgebra (packages/LinearAlgebra): matrices, linear systems and the vendored
+# alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems and the vendored
 # SmithNormalForm. Loaded before Geometry, whose cones use the Smith normal form (since the
 # concept-placement pass, 2026: Polyhedral Omega, which needs the cones, is in alcyon.Combinatorics,
 # so LinearAlgebra no longer depends on Geometry).
-include("../packages/LinearAlgebra/LinearAlgebra.jl")   # subpackage packages/LinearAlgebra
+include("LinearAlgebra/LinearAlgebra.jl")   # submodule src/LinearAlgebra
 using .LinearAlgebra
 # alcyon.SmithNormalForm: deprecated binding of alcyon.LinearAlgebra.SmithNormalForm (until the
 # concept-placement pass it was included here, before Geometry, for the load order)
 const SmithNormalForm = LinearAlgebra.SmithNormalForm
 
-include("../packages/Geometry/Geometry.jl")
+include("Geometry/Geometry.jl")
 using .Geometry
 
 # alcyon.Polyhedra: deprecated alias module of the polyhedra of alcyon.Geometry (formerly
 # src/Polyhedra.jl; consolidation step 3)
-include("../packages/Geometry/compat.jl")
+include("Geometry/compat.jl")
 using .Polyhedra
 
-# alcyon.Combinatorics (packages/Combinatorics; formerly src/Combinatorics.jl): lattice points
+# alcyon.Combinatorics (src/Combinatorics; formerly src/Combinatorics.jl): lattice points
 # and generating functions of polyhedra, LattE formats (consolidation step 4), Polyhedral Omega
 # (concept-placement pass). It needs Geometry and LinearAlgebra. GFPolyhedraArithmetic's
 # deprecated alias module is defined there and bound as alcyon.Geometry.GFPolyhedraArithmetic,
 # its former path.
-include("../packages/Combinatorics/Combinatorics.jl")
+include("Combinatorics/Combinatorics.jl")
 using .Combinatorics
 Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
 # Deprecated bindings of the former alcyon.LinearAlgebra paths of Polyhedral Omega (moved to
@@ -80,26 +82,26 @@ Core.eval(Algebra, quote
     const latte_string = $(Combinatorics.latte_string)
 end)
 
-# alcyon.Visualization (packages/Visualization; consolidation step 5): drawing data, SVG output
+# alcyon.Visualization (src/Visualization; consolidation step 5): drawing data, SVG output
 # and the plotting backends (package extensions) for the objects of alcyon.Geometry (curves,
 # polytopes, cones, fans, Minkowski decompositions). Loaded after Geometry, which it draws.
 # The deprecated alias module alcyon.Geometry.PTOPO exported `draw` and `draw_svg` (the
 # drawing of the PTOPO port, now in Visualization); they are bound here.
-include("../packages/Visualization/Visualization.jl")
+include("Visualization/Visualization.jl")
 using .Visualization
 Core.eval(Geometry.PTOPO, :(const draw = $(Visualization.draw)))
 Core.eval(Geometry.PTOPO, :(const draw_svg = $(Visualization.draw_svg)))
 
-include("../packages/Optimization/Optimization.jl")   # subpackage packages/Optimization
+include("Optimization/Optimization.jl")   # submodule src/Optimization
 using .Optimization
 
-include("../packages/MathData/MathData.jl")   # subpackage packages/MathData
+include("MathData/MathData.jl")   # submodule src/MathData
 export MathData
 
-include("../packages/ComputationGraphs/ComputationGraphs.jl")   # subpackage packages/ComputationGraphs
+include("ComputationGraphs/ComputationGraphs.jl")   # submodule src/ComputationGraphs
 export ComputationGraphs
 
-include("../packages/AI/AI.jl")   # subpackage packages/AI (alcyon.AI)
+include("AI/AI.jl")   # submodule src/AI (alcyon.AI)
 using .AI
 
 #function tet(n)

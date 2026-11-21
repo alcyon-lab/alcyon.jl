@@ -1,7 +1,7 @@
 # Sparse interpolation of black-box polynomials (Ben-Or–Tiwari): the number of monomials by
 # Hankel determinants / ranks and by Berlekamp–Massey, the monomials and the coefficients.
 #
-# Part of alcyon.Algebra.Polynomials (module file packages/Algebra/Polynomials/Polynomials.jl).
+# Part of alcyon.Algebra.Polynomials (module file src/Algebra/Polynomials/Polynomials.jl).
 # Authors and origin:
 #  - Betsani (git name; the email suggests Eugenia Betsani) and Zafeirakis Zafeirakopoulos,
 #    GFPolyhedraArithmetic (https://github.com/zafeirakopoulos/GeneratingFunctionsOfPolyhedraArithmetic),

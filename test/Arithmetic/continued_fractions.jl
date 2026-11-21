@@ -2,7 +2,7 @@
 # This file was the test file of the former subpackage alcyon.Algebra.Polynomials.RootIsolationBranch
 # (moved with git mv in consolidation step 2, 2026). Its tests of Sturm, Vincent, PolynomialUtility
 # and of h sabri's test scripts were duplicates of those of RootIsolation (the code was
-# byte-identical) and are now in packages/Algebra/Polynomials/RootIsolation/test/runtests.jl,
+# byte-identical) and are now in test/Algebra/Polynomials/RootIsolation/runtests.jl,
 # which also runs the scripts against the branch's dataset generators. What remains is the
 # "AlgebraicNumbers (continued fraction arithmetic)" testset, run both through the former module
 # path RootIsolationBranch.AlgebraicNumber (an alias) and through alcyon.Arithmetic.

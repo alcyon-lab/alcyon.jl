@@ -1,6 +1,6 @@
 # Autoencoders: `Autoencoder2`, a recurrent layer (Flux.RNN) wrapped as an autoencoder.
 #
-# Part of alcyon.AI (module file packages/AI/AI.jl, which loads Flux). Origin: src/AI/
+# Part of alcyon.AI (module file src/AI/AI.jl, which loads Flux). Origin: src/AI/
 # Autoencoders.jl of alcyon, first in Sena Erdoğan's commit c74b82c (2022; the docstring is
 # hers; the original author of the code is not certain from git alone, see CREDITS.md).
 # Moved here with git mv in consolidation step 5 (2026). Still a skeleton.

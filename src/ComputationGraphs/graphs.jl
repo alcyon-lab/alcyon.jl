@@ -3,7 +3,7 @@
 # `graph_to_edges`, `graph_to_op`, `graph_to_str`), the graph library (`loaded_graphs`) and
 # Python code generation (`graph_to_code`, `operation`, `recursive_traverse`).
 #
-# Part of alcyon.ComputationGraphs (module file packages/ComputationGraphs/ComputationGraphs.jl).
+# Part of alcyon.ComputationGraphs (module file src/ComputationGraphs/ComputationGraphs.jl).
 # Author: Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs, 2023:
 # src/json_to_graph.jl). The file was packages/ComputationGraphs/CompGraphEditor/src/
 # json_to_graph.jl until consolidation step 5 (2026), moved with git mv; the graph library

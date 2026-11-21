@@ -2,14 +2,14 @@
 # monomial counts alcyon.Algebra.Polynomials; formerly it included RatParser.jl and
 # Code/Functions.jl). BenchmarkTools, DataFrames and Primes are dependencies of alcyon, so it
 # runs in alcyon's environment, from the repository root:
-#   test/jl.sh --project=. packages/Combinatorics/benchmarks/run_rational_arithmetic_bench.jl
+#   test/jl.sh --project=. benchmarks/Combinatorics/run_rational_arithmetic_bench.jl
 using alcyon
 using alcyon.Algebra.Polynomials: number_of_monomials_det, number_of_monomials_det2,
     number_of_monomials_rank, number_of_monomials_rank2, number_of_monomials_bm_list,
     number_of_monomials_bm_list2, number_of_monomials_bm_pol, number_of_monomials_bm_pol2,
     number_of_monomials_bm_pol3, number_of_monomials_bm_pol4
 using alcyon.Combinatorics: read_latte_rat, load_rat_blackbox, native_simplify_count   # parse_rat is read_latte_rat
-const DATA_DIR = joinpath(@__DIR__, "..", "..", "..", "data", "GFPolyhedraArithmetic")
+const DATA_DIR = joinpath(@__DIR__, "..", "..", "data", "GFPolyhedraArithmetic")
 
 using Primes
 

@@ -1,4 +1,4 @@
-# Tests of alcyon.Geometry.Curves (packages/Geometry/Curves): parametric curves and their
+# Tests of alcyon.Geometry.Curves (src/Geometry/Curves): parametric curves and their
 # topology, the Julia port of PTOPO (parametric curve topology; Maple) by Christina Katsamaki,
 # https://github.com/zafeirakopoulos/PTOPO; implicit curves (placeholder).
 # Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv) to
@@ -6,7 +6,7 @@
 # the nested module alcyon.Geometry.Curves (ParametricCurves.jl, ImplicitCurves.jl),
 # alcyon.Geometry.PTOPO is a deprecated alias module; tests of the aliases at the end.
 # Consolidation step 5: the drawing (draw, draw_svg) is in alcyon.Visualization
-# (packages/Visualization/curves.jl, svg.jl; more drawing tests in packages/Visualization/test).
+# (src/Visualization/curves.jl, svg.jl; more drawing tests in test/Visualization).
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 using Test

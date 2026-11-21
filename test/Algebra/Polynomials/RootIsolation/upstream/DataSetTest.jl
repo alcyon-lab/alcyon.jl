@@ -1,7 +1,7 @@
 using Test
 using Polynomials
 
-include("../../data_generators/DataSet.jl")
+include("../../../../../data/rootisolation/generators/DataSet.jl")
 
 # isRational
 @test DataSet.isRational("1") == false

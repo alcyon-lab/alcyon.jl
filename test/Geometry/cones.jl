@@ -1,4 +1,4 @@
-# Tests of packages/Geometry/cones.jl: Ray, PolyhedralCone, CombinationOfCones, elimination,
+# Tests of src/Geometry/cones.jl: Ray, PolyhedralCone, CombinationOfCones, elimination,
 # fundamental parallelepipeds, generating functions, substitution (consolidation step 1).
 
 using Test

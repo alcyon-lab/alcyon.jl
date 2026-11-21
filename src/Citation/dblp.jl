@@ -2,17 +2,17 @@
 # (`dblp_bib_record`, `dblp_get_bibfile`; `fetch_bibtex` with the fallback to the dblp knowledge
 # graph, `sparql_record`, `bibtex_from_record`) and the "DBLP:" citation keys (`dblp_key`).
 #
-# Part of alcyon.Citation (module file packages/Citation/Citation.jl). Split off the module file
+# Part of alcyon.Citation (module file src/Citation/Citation.jl). Split off the module file
 # in the concept-placement pass (2026):
 #  - the DBLP lookups: Abdullah Küsgülü (the `citation-project` branch of
 #    https://gitlab.com/alcyon-lab/alcyon.jl, 2021–2023; src/Citation.jl);
-#  - `dblp_key`: from packages/Citation/sources.jl; `SPARQL_ENDPOINT`, `sparql_record`,
-#    `bibtex_from_record`, `fetch_bibtex`: from doc/citations.jl (the documentation build). Written
+#  - `dblp_key`: from src/Citation/sources.jl; `SPARQL_ENDPOINT`, `sparql_record`,
+#    `bibtex_from_record`, `fetch_bibtex`: from docs/citations.jl (the documentation build). Written
 #    for the documentation (2026), Zafeirakis Zafeirakopoulos.
 
 export dblp_key
 
-# from packages/Citation/Citation.jl (concept-placement pass), original author Abdullah Küsgülü
+# from src/Citation/Citation.jl (concept-placement pass), original author Abdullah Küsgülü
 const __DBLP_query_link = "https://dblp.org/search/publ/api?format=json&q="
 const __DBLP_rec_link = "https://dblp.org/rec/"
 const __page_size = 10
@@ -72,13 +72,13 @@ function dblp_print_titles(json_str, range::Int)
     end
 end
 
-# from packages/Citation/sources.jl (dblp_key; concept-placement pass), original author
+# from src/Citation/sources.jl (dblp_key; concept-placement pass), original author
 # Zafeirakis Zafeirakopoulos (2026)
 """    dblp_key(key) -- the DBLP record key of a `"DBLP:…"` citation key (`"journals/cacm/Kernighan73"`), or `nothing` for a query"""
 dblp_key(key::AbstractString) = startswith(key, "DBLP:") ? String(key[6:end]) : nothing
 
 # ---------------------------------------------------------------------------------------------
-# from doc/citations.jl (SPARQL_ENDPOINT, sparql_record, bibtex_from_record, fetch_bibtex;
+# from docs/citations.jl (SPARQL_ENDPOINT, sparql_record, bibtex_from_record, fetch_bibtex;
 # concept-placement pass), original author Zafeirakis Zafeirakopoulos (2026): the BibTeX entry
 # of a DBLP record from the dblp knowledge graph, for when dblp.org does not serve its .bib
 # export to a program

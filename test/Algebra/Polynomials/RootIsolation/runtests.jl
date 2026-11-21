@@ -1,4 +1,4 @@
-# Tests for alcyon.Algebra.Polynomials.RootIsolation (packages/Algebra/Polynomials/RootIsolation).
+# Tests for alcyon.Algebra.Polynomials.RootIsolation (src/Algebra/Polynomials/RootIsolation).
 # Authors of the tested code: h sabri (RootIsolation: Sturm, Vincent, PolynomialUtility, the
 # dataset generators), the SLV port (original Maple author not recorded), Zafeirakis
 # Zafeirakopoulos (Milne, Maple original).
@@ -74,8 +74,12 @@ function run_script(path; skip = nothing, pathmap = identity)
     end
     return skipped
 end
-const GENERATORS = normpath(joinpath(@__DIR__, "..", "data_generators"))
-to_branch(p) = startswith(p, GENERATORS * "/") ? joinpath(GENERATORS, "branch", relpath(p, GENERATORS)) : p
+# the dataset generators: data/rootisolation/generators/ (h sabri) and the RootIsolation branch
+# versions, data/alcyon-lab-RootIsolation/generators/ (next to the data they produce, since the
+# layout restructure of 2026; data_generators/ and data_generators/branch/ before)
+const GENERATORS = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "data", "rootisolation", "generators"))
+const BRANCH_GENERATORS = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "data", "alcyon-lab-RootIsolation", "generators"))
+to_branch(p) = startswith(p, GENERATORS * "/") ? joinpath(BRANCH_GENERATORS, relpath(p, GENERATORS)) : p
 ratpoly(roots) = Polynomial(Rational{BigInt}.(coeffs(fromroots(roots))))
 
 const RI = alcyon.Algebra.Polynomials.RootIsolation

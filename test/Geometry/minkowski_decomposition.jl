@@ -1,5 +1,5 @@
 # Tests of the Minkowski decomposition (MinkowskiDecomposition, İsmail Tapan):
-# packages/Geometry/minkowski_decomposition.jl, type_cones.jl, polyhedra_backend.jl.
+# src/Geometry/minkowski_decomposition.jl, type_cones.jl, polyhedra_backend.jl.
 # This file was MinkowskiDecomposition's test/runtests.jl (moved with git mv in consolidation
 # step 3); the old API is still reached through the deprecated alias module
 # alcyon.Geometry.MinkowskiDecomposition. New tests (alcyon's Polytope, known decompositions;
@@ -210,7 +210,7 @@ end
 # on the test machine (too heavy). Consolidation step 5: all visualization is in
 # alcyon.Visualization; VisualizeDecomposition is a deprecated method that forwards to
 # Visualization.visualize(decomposition_drawing(A, b)), which returns the drawing data when
-# no plotting backend is loaded (the extension, tested in packages/Visualization/test, draws it).
+# no plotting backend is loaded (the extension, tested in test/Visualization, draws it).
 @testset "VisualizeDecomposition (deprecated, forwards to alcyon.Visualization)" begin
     @test !isdefined(MinkowskiDecomposition, :GLMakie)
     @test Base.get_extension(alcyon, :AlcyonGLMakieExt) === nothing
@@ -281,7 +281,7 @@ end
 # the type cone (`_type_cone_by`, type_cones.jl): from test/minkowski_alternatives.jl (now
 # test/chamber_complex.jl). They are cross-checked with the default method on the test
 # polytopes above (except the 10-dimensional one: see
-# packages/Geometry/benchmarks/minkowski_methods.jl for it).
+# benchmarks/Geometry/minkowski_methods.jl for it).
 # a summand up to translation: its vertices, moved so that the smallest one is at the origin
 canon(S) = (V = G.vertices(S); m = minimum(V); sort([v - m for v in V]))
 @testset "minkowski_decomposition(P; method = :normal_fan / :chamber) (XLVII-47)" begin

@@ -1,7 +1,7 @@
 # The computation graph editor: `startEditor()`, a Genie web server serving the editor page
 # (assets/editor.html) on port 8008.
 #
-# Part of alcyon.ComputationGraphs (module file packages/ComputationGraphs/ComputationGraphs.jl).
+# Part of alcyon.ComputationGraphs (module file src/ComputationGraphs/ComputationGraphs.jl).
 # Author: Haktan Bilgehan Dilber (alcyon-lab/alcyon.jl branch ComputationGraphs, 2023:
 # src/CompGraphEditor.jl, the module file of the editor package). The file was
 # packages/ComputationGraphs/CompGraphEditor/src/CompGraphEditor.jl until consolidation step 5

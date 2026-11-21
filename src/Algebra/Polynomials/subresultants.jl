@@ -123,7 +123,7 @@ loop, in univariate.jl; the port's own loop was the same).
 """
 Var(L) = sign_variations(map(_lc_sgn, L))
 
-# from packages/Algebra/Polynomials/RootIsolation/milne.jl (per; the Milne port, Maple original
+# from src/Algebra/Polynomials/RootIsolation/milne.jl (per; the Milne port, Maple original
 # by Zafeirakis Zafeirakopoulos), moved here beside Var in the reorganization by concept
 """
     per(L) -> Int

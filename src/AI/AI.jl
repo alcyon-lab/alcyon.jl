@@ -1,4 +1,4 @@
-# alcyon.AI (packages/AI): machine learning in alcyon (Flux).
+# alcyon.AI (src/AI): machine learning in alcyon (Flux).
 #   autoencoders.jl       Autoencoder2 (a recurrent layer wrapped as an autoencoder; skeleton)
 #   method_selection.jl   method (algorithm) selection: a dense network that predicts the best
 #                         method for a problem instance (prepare_data, dense_model, accuracy,
@@ -7,9 +7,9 @@
 # c74b82c (2022) of alcyon (Zafeirakis Zafeirakopoulos; the docstrings are Sena Erdoğan's);
 # method_selection.jl is jin Hussein's (alcyon-lab/alcyon.jl branch ML-optimal-method, 2022:
 # src/ml_optimal_method/combined.jl). Consolidation step 5 (2026): src/AI.jl and
-# src/AI/Autoencoders.jl became packages/AI/AI.jl and autoencoders.jl, combined.jl became the
+# src/AI/Autoencoders.jl became src/AI/AI.jl and autoencoders.jl, combined.jl became the
 # loadable ml_optimal_method.jl (git mv, then the top-level script part removed), renamed
-# method_selection.jl in the concept-placement pass (2026). See doc/src/ai.md (the documentation).
+# method_selection.jl in the concept-placement pass (2026). See docs/src/AI/index.md (the documentation).
 
 """
     alcyon.AI

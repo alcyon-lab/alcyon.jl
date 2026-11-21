@@ -1,4 +1,4 @@
-# Tests for the linear systems of alcyon.LinearAlgebra (packages/LinearAlgebra/linear_system.jl;
+# Tests for the linear systems of alcyon.LinearAlgebra (src/LinearAlgebra/linear_system.jl;
 # formerly src/LinearAlgebra/LinearSystem.jl). Original author: Zafeirakis Zafeirakopoulos
 # (alcyon.jl). Until the concept-placement pass (2026) this was test/core/linearalgebra.jl
 # (moved with git mv; its matrix tests are in matrices.jl). solve(::LinearSystem{ZZ,NN}) is

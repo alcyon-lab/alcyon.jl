@@ -1,4 +1,4 @@
-# alcyon.Arithmetic (packages/Arithmetic): exact real arithmetic.
+# alcyon.Arithmetic (src/Arithmetic): exact real arithmetic.
 #   intervals.jl               exact rational intervals (Interval) and boxes (Box2D)
 #   numbers.jl                 integer / rational helpers (gcdNumber, lcmNumber, bit sizes,
 #                              primitive_integer_vector, ...)
@@ -10,7 +10,7 @@
 # ported 2026 for alcyon): Interval, RootOf, compare, sign_at_1/2, simplest_rational_between;
 # h sabri (RootIsolation): ContinuedFraction (AlgebraicNumber), convergents, number helpers;
 # Christina Katsamaki (PTOPO): Box2D. Gathered here in consolidation step 2 (2026).
-# See doc/src/arithmetic.md (the documentation).
+# See docs/src/Arithmetic/index.md (the documentation).
 #
 # Arithmetic depends on alcyon.Algebra.Polynomials (the defining polynomials), so it is loaded
 # after alcyon.Algebra; the root-isolation algorithms, which return RootOf numbers, are loaded
@@ -34,7 +34,7 @@ const AA = AbstractAlgebra
 using ..Algebra.Polynomials
 import ..Algebra.Polynomials
 using ..Algebra.Polynomials: MPoly, UPoly, evaluate
-using ..Algebra: QQRat                      # the exact rationals (packages/Algebra/symbols.jl)
+using ..Algebra: QQRat                      # the exact rationals (src/Algebra/symbols.jl)
 
 export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates

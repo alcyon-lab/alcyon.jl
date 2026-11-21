@@ -1,4 +1,4 @@
-# Tests for the polynomial types of alcyon.Algebra.Polynomials (packages/Algebra/Polynomials):
+# Tests for the polynomial types of alcyon.Algebra.Polynomials (src/Algebra/Polynomials):
 # UnivariatePolynomial, MultivariatePolynomial, their rings, operations and conversions.
 # Written in consolidation step 2 (2026); the expected values of the SLV-derived operations
 # (prem, resultant, subresultants, StHa) are those of the SLV port's tests.

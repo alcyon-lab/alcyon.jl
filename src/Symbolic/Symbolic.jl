@@ -1,4 +1,4 @@
-# alcyon.Symbolic: symbolic expressions (packages/Symbolic, module file packages/Symbolic/Symbolic.jl).
+# alcyon.Symbolic: symbolic expressions (src/Symbolic, module file src/Symbolic/Symbolic.jl).
 #
 # Reorganized by mathematical concept (consolidation step 1). This module brings together the
 # symbolic-expression code that was spread over the tree:
@@ -25,7 +25,7 @@
 Symbolic expressions: the symbolic scalar [`Value`](@ref) (an expression with free and bound
 symbols, used e.g. for parametric cone apices), expression utilities (`symbols`, `substitute`,
 `evaluate`, `getSymbols`, `getIndices`, ...) and piecewise structures (`Constraint`,
-`CaseCondition`, `CaseValue`, `IndexSet`, `Case`). See doc/src/symbolic.md (the documentation).
+`CaseCondition`, `CaseValue`, `IndexSet`, `Case`). See docs/src/Symbolic/index.md (the documentation).
 """
 module Symbolic
 
