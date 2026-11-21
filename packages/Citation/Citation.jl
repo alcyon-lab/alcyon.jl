@@ -99,8 +99,7 @@ end
 bibkeys chosen from a list of publications."""
 function resolve_queries()
     for (key, v) in __citation_list
-        split_cit = split(key, ":", limit=2)
-        if length(split_cit) == 1
+        if _is_query(key)
             bibkey = dblp_query(key)
             __citation_list[key] = "DBLP:" * bibkey
         end
@@ -119,16 +118,16 @@ end
 
 __citation_list = Dict{String,String}()
 
+# a citation is a query (to be resolved) or a bib key "SOURCE:key" (concept-placement pass,
+# 2026: the test shared by resolve_queries and find_citation, which split on ":" each)
+_is_query(citation::AbstractString) = !occursin(':', citation)
+
+# the bib entry of a recorded citation: a query through the key it was resolved to, a "DBLP:"
+# key from DBLP (dblp_key, dblp.jl); `nothing` for keys of other sources
 function find_citation(citation::String)
-    split_cit = split(citation, ":", limit=2)
-    bib = nothing
-    if length(split_cit) == 1
-        return find_citation(__citation_list[citation])
-    elseif split_cit[1] == "DBLP"
-        bib = dblp_bib_record(String(split_cit[2]))
-    else
-    end
-    return bib
+    _is_query(citation) && return find_citation(__citation_list[citation])
+    key = dblp_key(citation)
+    return key === nothing ? nothing : dblp_bib_record(key)
 end
 
 include("dblp.jl")      # the DBLP client

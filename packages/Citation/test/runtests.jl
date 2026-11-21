@@ -183,6 +183,8 @@ reset_citations!() = empty!(C.__citation_list)
 
         # non-DBLP bib keys are not supported: find_citation returns nothing
         @test C.find_citation("arXiv:1234.5678") === nothing
+        # query or bib key (concept-placement pass: one test for resolve_queries and find_citation)
+        @test C._is_query("zafeirakis polyhedral") && !C._is_query("DBLP:conf/stub/zp")
         # an unresolved query cannot be exported (resolve_queries must be called first)
         reset_citations!()
         C.__citation_list["unresolved query"] = ""
@@ -190,10 +192,35 @@ reset_citations!() = empty!(C.__citation_list)
         reset_citations!()
     end
 
+    @testset "fetch_bibtex, bibtex_from_record (record lookups stubbed)" begin
+        # from doc/citations.jl (concept-placement pass): a BibTeX entry from the dblp
+        # knowledge graph when dblp.org does not serve its .bib export
+        rec = Dict{String,Any}("title" => "A Title", "year" => "2015", "type" => "article",
+                               "authors" => ["A. One", "B. Two"], "journal" => "J. Stub",
+                               "volume" => "7", "pages" => "1-10", "doi" => "10.1/x")
+        bib = C.bibtex_from_record("journals/stub/OneT15", rec)
+        @test startswith(bib, "@article{DBLP:journals/stub/OneT15,")
+        @test occursin("author    = {A. One and B. Two},", bib)
+        @test occursin("journal   = {J. Stub},", bib) && occursin("pages     = {1--10},", bib)
+        @test occursin("url       = {https://dblp.org/rec/journals/stub/OneT15},", bib)
+        @test endswith(bib, "}\n")
+        conf = C.bibtex_from_record("conf/stub/X20", Dict{String,Any}("title" => "T", "year" => "2020",
+                                    "type" => "inproceedings", "authors" => ["C"], "venue" => "ISSAC"))
+        @test startswith(conf, "@inproceedings{DBLP:conf/stub/X20,") && occursin("booktitle = {ISSAC},", conf)
+        @test C.SPARQL_ENDPOINT == "https://sparql.dblp.org/sparql"
+        # DBLP's own export first (dblp_bib_record is stubbed above), the knowledge graph otherwise
+        @test Base.invokelatest(C.fetch_bibtex, "journals/cacm/Kernighan73") == "@article{DBLP:journals/cacm/Kernighan73,}\n"
+        Core.eval(C, :(dblp_bib_record(k::Union{String,SubString{String}}) = "<html>challenge</html>"))
+        Core.eval(C, :(sparql_record(k::AbstractString) = $rec))
+        @test Base.invokelatest(C.fetch_bibtex, "journals/stub/OneT15") == bib
+        Core.eval(C, :(sparql_record(k::AbstractString) = nothing))
+        @test Base.invokelatest(C.fetch_bibtex, "journals/stub/none") === nothing
+    end
+
     @testset "network functions (skipped: need dblp.org)" begin
         # dblp_query(q)          : HTTP GET dblp search API (+ interactive readline when >1 hit).
-        #                          From reading the code: on 0 hits it does
-        #                          `@warn "... $(citation)"` with an undefined variable `citation`.
+        #                          On 0 hits it warned with the undefined variable `citation`
+        #                          (fixed in the concept-placement pass: `query_key`).
         # dblp_bib_record(key)   : HTTP GET https://dblp.org/rec/<key>.bib
         # dblp_get_bibfile(j, i) : HTTP GET <hit url>.bib
         @test_skip C.dblp_query("zafeirakis polyhedral") isa String

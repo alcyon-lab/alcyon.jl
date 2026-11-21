@@ -30,7 +30,7 @@ function dblp_query(query_key::String)
     json_str = JSON.parse(String(res.body))
     bibkey = nothing
     if dblp_get_hitcount(json_str) == "0"
-        @warn "No result found with key: $(citation)"
+        @warn "No result found with key: $(query_key)"   # fixed 2026: was the undefined `citation`
     elseif dblp_get_hitcount(json_str) == "1"
         bibkey = json_get_bibkey(json_str, 1)
     else
