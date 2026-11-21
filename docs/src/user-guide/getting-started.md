@@ -47,8 +47,10 @@ sq = G.Polytope([[0, 0], [1, 0], [0, 1], [1, 1]])
 G.f_vector(sq)                      # [4, 4]
 G.count_lattice_points(sq)          # 4
 
-# its Minkowski decomposition (the unit square is the sum of two segments)
+# its Minkowski decomposition: polytopes whose sum is the square, and its indecomposable
+# summands up to translation and dilation (two segments)
 G.minkowski_decomposition(sq)
+G.indecomposable_summands(sq)
 
 # real roots of a polynomial, by Descartes' rule of signs
 P = alcyon.Algebra.Polynomials

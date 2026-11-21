@@ -27,8 +27,12 @@ Who wrote what is recorded in [CREDITS.md](CREDITS.md).
 2. **Integration into `packages/`** (step 10): every import became a subpackage of
    `alcyon` under `packages/` (submodules, not standalone packages). This state is tagged
    **`merged-layout`**; the merge-integrity test checks file contents against that tag.
-3. **Reorganization by mathematical concept** (in progress, see the last section): code
-   is regrouped by concept (cones, polynomials, algebraic numbers, …) instead of by origin.
+3. **Reorganization by mathematical concept** (see "Reorganization by mathematical
+   concept"): code is regrouped by concept (cones, polynomials, algebraic numbers, …)
+   instead of by origin.
+4. **One module tree** (see the last section): `packages/` is dissolved; the module tree is
+   replicated in `src/`, `test/`, `docs/src/`, `benchmarks/` and `scripts/`. The paths in the
+   sections on the earlier stages are the paths of their time.
 
 ## Layout at `merged-layout`
 
@@ -182,9 +186,12 @@ and the package depot inside the repository (`.julia-depot/`, gitignored):
 ```sh
 test/jl.sh test/integrity/runtests.jl                  # the merge itself
 test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # all functional tests
-test/jl.sh --project=doc doc/make.jl                   # the documentation (Documenter + citations)
+test/jl.sh --project=docs docs/make.jl                 # the documentation (Documenter + citations)
 test/check_all.sh                                      # all of the above, stopping at the first failure
 ```
+
+(Until the layout restructure of 2026 the documentation was `doc/`, built with
+`test/jl.sh --project=doc doc/make.jl`.)
 
 **Merge integrity** (`test/integrity/runtests.jl`, using only git and Test) checks that:
 
@@ -482,3 +489,55 @@ for the consolidated APIs. The remaining 13 broken tests are documented limitati
 (e.g. `isforward` of the zero ray, `primitive` of non-integral rational rays, parts of
 the alternative implementations that need Oscar).
 
+
+## One module tree: src/, test/, docs/, benchmarks/, scripts/
+
+The last restructure (2026, the user's decision) dissolved `packages/`. Until then every
+module was a folder `packages/<Concept>/` with its module file, topic files, nested modules,
+`test/`, `scripts/`, `benchmarks/` (and `data_generators/` for RootIsolation), and `src/` held
+only `src/alcyon.jl`. Now the module tree is replicated in top-level folders, each holding one
+kind of file:
+
+| Was | Now |
+|---|---|
+| `packages/<M>/<M>.jl`, topic files, nested `<Sub>/<Sub>.jl` | `src/<M>/...` (module path = folder: `src/A/B` is `alcyon.A.B`) |
+| `packages/<M>/test/*` (nested modules likewise) | `test/<M>/*`, e.g. `test/Algebra/Polynomials/RootIsolation/` |
+| `packages/<M>/benchmarks/*`, `packages/<M>/scripts/*` | `benchmarks/<M>/*`, `scripts/<M>/*` |
+| RootIsolation's `data_generators/`, `data_generators/branch/` | `data/rootisolation/generators/`, `data/alcyon-lab-RootIsolation/generators/` (next to the data they produce) |
+| `doc/`, `doc/src/<concept>.md` | `docs/`, `docs/src/<M>/index.md` (e.g. `docs/src/Geometry/Curves/index.md`), plus `docs/src/user-guide/` and `docs/src/developer-guide/` |
+| `scripts/SolidPartitionsOnCube/` (Combinatorics) | `scripts/Combinatorics/solid_partitions_on_cube/` (only module folders are CamelCase) |
+
+Commits:
+
+1. `aecdb5cf`: the moves, pure `git mv` (201 files, no content change), so that
+   `git log --follow` and `git blame` keep the history of every file.
+2. `b46ef6a8`: the paths: `src/alcyon.jl` includes `src/<M>/<M>.jl`; `test/runtests.jl` runs
+   `test/<M>/runtests.jl`, each in a fresh module; `test/layout.jl` checks the new standard
+   (`test/`, `docs/src/`, `benchmarks/`, `scripts/` mirror `src/`: a CamelCase folder there is
+   a module folder of `src/`, lowercase folders are auxiliary folders inside module folders;
+   every module has `test/<M>/runtests.jl`; no `packages/` or `doc/`; the bans on package,
+   editor and licence files below `src/` and `ext/` kept); the relative paths of tests,
+   benchmarks, scripts and dataset generators; `docs/citations.jl` scans `src/`; path mentions
+   in comments and docstrings (mentions of paths that no longer existed are history and stay).
+3. `af2151a6`: the chamber complex defines the chamber of b itself. Its walk used to compute
+   each chamber with `BuildCleanUAb` of `type_cones.jl`; now `chamber_complex.jl` holds U(A)
+   (`BuildUACone` and its helpers), the chamber of b (`_chamber_of`, from the vertices of
+   `{x : A x ≤ b}`, İsmail Tapan's algorithm of `BuildUAb`, or as the intersection of the basis
+   cones containing b, XLVII-47's, which give the same cone: tested on 7 polytopes) and the walk,
+   and `type_cones.jl` defines `BuildUAb` and `BuildCleanUAb` through it (same public names; a
+   test checks that `chamber_complex.jl` calls nothing of `type_cones.jl` or
+   `minkowski_decomposition.jl`).
+4. `2c81e705`: docstrings for the 16 citing functions that had none (the sparse interpolation
+   of GFPolyhedraArithmetic, four functions of the PTOPO port), so that their references appear
+   in the API.
+5. `f0c1cfb2`: the documentation: a user guide (getting started, the modules, the deprecated
+   aliases) and a developer guide (contributor guidelines, testing, documentation and
+   citations, credits, this page, the ToDo list, generated from `ToDo.md` like the credits),
+   one page per module under `docs/src/<M>/`.
+6. `6505e5df` and the commit of this section: README, CREDITS, ToDo and this file.
+
+`test/check_all.sh` after the restructure: integrity 465 pass (unchanged: it compares with the
+`merged-layout` tag, not with HEAD, and the data manifest checks only the listed upstream files);
+root suite **3564 pass, 16 broken, 0 fail** (before: 3510 / 16; +9 from the rewritten layout
+test and the check of `src/` in `toplevel.jl`, +45 from the tests of the chamber of b);
+documentation 0 errors, 0 warnings.
