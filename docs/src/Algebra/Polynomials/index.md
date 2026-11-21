@@ -4,7 +4,7 @@
 CurrentModule = alcyon.Algebra.Polynomials
 ```
 
-`alcyon.Algebra.Polynomials` (`packages/Algebra/Polynomials/`) holds the polynomial types of
+`alcyon.Algebra.Polynomials` (`src/Algebra/Polynomials/`) holds the polynomial types of
 alcyon, used by all alcyon code.
 
 | File / folder | Contents |
@@ -20,9 +20,9 @@ alcyon, used by all alcyon code.
 | `linear_recurrences.jl` | the shortest linear recurrence of a sequence: [`berlekamp_massey`](@ref), [`minimal_polynomial`](@ref) (consolidation step 4; in `sparse_interpolation.jl` until the reorganization by concept) |
 | `sparse_interpolation.jl` | sparse interpolation of black boxes (consolidation step 4, from GFPolyhedraArithmetic): [`ben_or_tiwari`](@ref), [`sparse_interpolation`](@ref), [`interpolation_points`](@ref); GFPolyhedraArithmetic's `number_of_monomials_det`/`_det2`/`_rank`/`_rank2` (Hankel determinants and ranks), `number_of_monomials_bm_list`/`_list2`/`_pol`…`_pol4` (Berlekamp–Massey), `generating_monomials`, `generating_coefficients`, `binary_det`, `benortiwari` (MatrixBOT's Ben-Or–Tiwari with a known number of terms) (public, not exported) |
 | `determinants.jl` | determinants of polynomial matrices: [`bareiss_det`](@ref) (fraction free, of a matrix of alcyon polynomials; SLV port) and by sparse interpolation (of a matrix of Nemo / AbstractAlgebra polynomials; GFPolyhedraArithmetic's MatrixBOT): [`sparse_determinant`](@ref), `find_det`, `SymDet`, `alexprocess` (formerly `sparse_determinants.jl`) |
-| `RootIsolation/` | [`alcyon.Algebra.Polynomials.RootIsolation`](rootisolation.md): Descartes, Sturm, Vincent, bivariate solving, Milne |
-| `compat.jl` | deprecated alias modules `SLV`, `Milne`, `RootIsolationBranch` (the former module paths, see [Deprecated aliases](deprecated.md)) |
-| `test/` | tests of the types (`runtests.jl`) and of the sparse interpolation (`sparse_interpolation.jl`) |
+| `RootIsolation/` | [`alcyon.Algebra.Polynomials.RootIsolation`](RootIsolation/index.md): Descartes, Sturm, Vincent, bivariate solving, Milne |
+| `compat.jl` | deprecated alias modules `SLV`, `Milne`, `RootIsolationBranch` (the former module paths, see [Deprecated aliases](../../user-guide/deprecated.md)) |
+| `test/Algebra/Polynomials/` | tests of the types (`runtests.jl`) and of the sparse interpolation (`sparse_interpolation.jl`) |
 
 ## Design
 
@@ -76,7 +76,7 @@ to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsa
 package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
 consolidation step 4. The method of `normalize` for `UnivariatePolynomial` is the SLV port's `uprim`
 (formerly `alcyon.Arithmetic._uprim`, moved in the reorganization by concept). Also from the
-PTOPO port, moved from `packages/Geometry/Curves/ParametricCurves.jl` in the reorganization by
+PTOPO port, moved from `src/Geometry/Curves/ParametricCurves.jl` in the reorganization by
 concept: `normalize_fraction` (was `_reduce`), `mobius_substitution` (was `_homsubs`, now for
 any linear fractional map; `taylor_shift`, `scale`, `reversal`, `reflection` are its special
 cases) and `complex_roots` (was `_complex_roots`). Root bounds: `cauchy_bound`,
@@ -90,7 +90,7 @@ monomials by Berlekamp–Massey (or Hankel determinants), the monomials as the r
 minimal polynomial (prime factorizations give the exponents; rational roots give negative
 exponents), the coefficients from a transposed Vandermonde system
 ([DBLP:conf/stoc/Ben-OrT88](@cite), [DBLP:journals/tit/Massey69](@cite)).
-`sparse_interpolation(blackbox, vars)` returns an `MPoly`. [`alcyon.Algebra`](algebra.md)
+`sparse_interpolation(blackbox, vars)` returns an `MPoly`. [`alcyon.Algebra`](../index.md)
 uses it to simplify generating functions of polytopes (`count_monomials`, `laurent_polynomial`,
 `rational_function_simplification.jl`).
 The functions of GFPolyhedraArithmetic are unchanged apart from qualified Nemo calls (and, since
@@ -120,7 +120,7 @@ MatrixBOT's bugs were fixed (see the header of `determinants.jl`), and its copie
   `PLB`/`PUB`), now in `root_bounds.jl`.
 - Consolidation step 2 (2026): the types, the Nemo / AbstractAlgebra backend, the ring cache,
   conversions. The SLV port itself (`solve_1`, `solve_2`, `RootOf`, ...) is now split between
-  [`RootIsolation`](rootisolation.md) and [`alcyon.Arithmetic`](arithmetic.md); its notes follow.
+  [`RootIsolation`](RootIsolation/index.md) and [`alcyon.Arithmetic`](../../Arithmetic/index.md); its notes follow.
 
 ## The SLV port (notes of its README)
 

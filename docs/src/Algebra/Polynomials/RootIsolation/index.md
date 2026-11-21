@@ -4,10 +4,10 @@
 CurrentModule = alcyon.Algebra.Polynomials.RootIsolation
 ```
 
-`alcyon.Algebra.Polynomials.RootIsolation` (`packages/Algebra/Polynomials/RootIsolation/`) is
+`alcyon.Algebra.Polynomials.RootIsolation` (`src/Algebra/Polynomials/RootIsolation/`) is
 real root isolation of univariate polynomials and real solving of bivariate systems, all on the
-polynomial types of [`alcyon.Algebra.Polynomials`](polynomials.md). It is loaded after
-[`alcyon.Arithmetic`](arithmetic.md), whose real algebraic numbers `RootOf` the solvers return.
+polynomial types of [`alcyon.Algebra.Polynomials`](../index.md). It is loaded after
+[`alcyon.Arithmetic`](../../../Arithmetic/index.md), whose real algebraic numbers `RootOf` the solvers return.
 
 | File / folder | Contents |
 |---|---|
@@ -16,11 +16,11 @@ polynomial types of [`alcyon.Algebra.Polynomials`](polynomials.md). It is loaded
 | `vincent.jl` | continued fractions (VAS): [`vincent`](@ref); module [`VincentModule`](@ref) (`Vincent`, `findIntervals`, `sortIntervals`) — h sabri |
 | `real_solving.jl` | real solving into real algebraic numbers (`RootOf`): [`solve_1`](@ref) (the real roots of a univariate polynomial), [`solve_2`](@ref), [`solve_h_2`](@ref) (bivariate systems by resultant projection) — SLV port (formerly `bivariate.jl`, with `solve_1` in `descartes.jl`) |
 | `milne.jl` | [`solveMilne`](@ref) and its steps (Milne's volume function) — Milne port (its sign-permanence count `per` is `PRS.per` of `alcyon.Algebra.Polynomials`, re-exported here) |
-| `benchmarks/` | h sabri's benchmarks against Oscar / MPSolve (`Performance.jl`, `correctness/`, `reports/`); `benchmarks/branch/` the versions of the alcyon-lab RootIsolation branch. Not loaded; they need Oscar, BenchmarkTools, ... |
-| `data_generators/` | h sabri's dataset generators (`DataSetGenerator.jl`, `RootGenerator.jl`, `PolynomialWithRoots.jl`, `FloatGenerator.jl`, the reader `DataSet.jl`); `branch/` the branch versions. The data is in `data/rootisolation/` (`data/alcyon-lab-RootIsolation/results/` for the branch) |
-| `scripts/` | `graph/` (plots of the benchmark results, data in `data/rootisolation/graph/data`), `mpsolve/` (MPSolve runs) |
+| `benchmarks/Algebra/Polynomials/RootIsolation/` | h sabri's benchmarks against Oscar / MPSolve (`Performance.jl`, `correctness/`, `reports/`); `branch/` the versions of the alcyon-lab RootIsolation branch. Not loaded; they need Oscar, BenchmarkTools, ... |
+| `data/rootisolation/generators/` | h sabri's dataset generators (`DataSetGenerator.jl`, `RootGenerator.jl`, `PolynomialWithRoots.jl`, `FloatGenerator.jl`, the reader `DataSet.jl`), next to the data they produce, `data/rootisolation/`; the branch versions are in `data/alcyon-lab-RootIsolation/generators/`, next to `data/alcyon-lab-RootIsolation/results/` (`data_generators/` and `data_generators/branch/` of the module folder until the layout restructure of 2026) |
+| `scripts/Algebra/Polynomials/RootIsolation/` | `graph/` (plots of the benchmark results, data in `data/rootisolation/graph/data`), `mpsolve/` (MPSolve runs) |
 
-h sabri's module [`PolynomialUtility`](deprecated.md) (synthetic division, transformations, root bounds
+h sabri's module [`PolynomialUtility`](../../../user-guide/deprecated.md) (synthetic division, transformations, root bounds
 of Kioustelidis / Cauchy, the number helpers, ...; on alcyon's and on Polynomials.jl
 polynomials) was the file `polynomial_utility.jl` of this folder. Since the reorganization by
 concept every one of its functions is h sabri's name for an operation of
@@ -32,7 +32,7 @@ helpers), so it is a compatibility module defined with the deprecated aliases (`
 `VincentModule` call the operations directly. Its `signCount` and `serializeVector` were
 `alcyon.Arithmetic.signCount` / `serializeVector` from consolidation step 2 on (now deprecated
 aliases there).
-| `test/` | `runtests.jl` (h sabri's tests and scripts `upstream/`, `polynomial_utility.jl`), `slv.jl`, `milne.jl`, `agreement.jl` |
+| `test/Algebra/Polynomials/RootIsolation/` | `runtests.jl` (h sabri's tests and scripts `upstream/`, `polynomial_utility.jl`), `slv.jl`, `milne.jl`, `agreement.jl` |
 
 ## One format for isolating intervals
 
@@ -59,8 +59,8 @@ Akritas and Strzeboński [DBLP:conf/casc/AkritasSV07](@cite); Milne's volume fun
 subject of [DBLP:journals/jsc/BriandR09](@cite).
 
 Former module paths: `alcyon.Algebra.Polynomials.SLV`, `.Milne` and `.RootIsolationBranch`
-are deprecated alias modules (`packages/Algebra/Polynomials/compat.jl`, see
-[Deprecated aliases](deprecated.md)).
+are deprecated alias modules (`src/Algebra/Polynomials/compat.jl`, see
+[Deprecated aliases](../../../user-guide/deprecated.md)).
 
 ## Bugs fixed in consolidation step 2
 

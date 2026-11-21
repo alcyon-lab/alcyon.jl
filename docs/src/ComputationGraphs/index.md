@@ -4,7 +4,7 @@
 CurrentModule = alcyon.ComputationGraphs
 ```
 
-`alcyon.ComputationGraphs` (`packages/ComputationGraphs/`) holds computation graphs and their
+`alcyon.ComputationGraphs` (`src/ComputationGraphs/`) holds computation graphs and their
 web editor, by **Haktan Bilgehan Dilber** (GTU graduation project, Fall 2022; the
 `ComputationGraphs` branch of https://gitlab.com/alcyon-lab/alcyon.jl, 2023).
 
@@ -13,12 +13,12 @@ web editor, by **Haktan Bilgehan Dilber** (GTU graduation project, Fall 2022; th
 | `graphs.jl` | [`CompGraph`](@ref); reading the editor's JSON graph files ([`generate_graph`](@ref), `update_graph`, `add_to_graph`), writing them ([`graph_to_file`](@ref), [`graph_to_json`](@ref), [`graph_to_edges`](@ref), [`graph_to_op`](@ref)), the graph library ([`loaded_graphs`](@ref)), Python code generation ([`graph_to_code`](@ref)) |
 | `editor.jl` | [`startEditor`](@ref)`()`: the web editor (Genie web server on port 8008). The body is the package extension `ext/AlcyonGenieExt.jl`, loaded with `using alcyon, Genie` (Genie is not a dependency of alcyon) |
 | `assets/` | `editor.html` (the editor page), `empty.json` (a new graph), `loaded/` (the graph library, e.g. `sqroot.json`); `ASSETS_DIR` |
-| `test/runtests.jl` | tests of the graph code and of the extension (run by the root `test/runtests.jl`) |
+| `test/ComputationGraphs/runtests.jl` | tests of the graph code and of the extension (run by the root `test/runtests.jl`) |
 
 Until consolidation step 5 (2026) this was the subpackage `CompGraphEditor`
 (`packages/ComputationGraphs/CompGraphEditor/{src,loaded,test}`, module
 `alcyon.ComputationGraphs.CompGraphEditor`); `alcyon.ComputationGraphs.CompGraphEditor` is now a
-[deprecated alias module](deprecated.md) of `alcyon.ComputationGraphs`.
+[deprecated alias module](../user-guide/deprecated.md) of `alcyon.ComputationGraphs`.
 
 ## The computational graph editor
 

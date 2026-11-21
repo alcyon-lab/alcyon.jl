@@ -4,8 +4,8 @@
 CurrentModule = alcyon.Visualization
 ```
 
-`alcyon.Visualization` (`packages/Visualization/`) holds all visualization facilities of
-alcyon. It is loaded after [`alcyon.Geometry`](geometry.md), whose objects it draws. Created in
+`alcyon.Visualization` (`src/Visualization/`) holds all visualization facilities of
+alcyon. It is loaded after [`alcyon.Geometry`](../Geometry/index.md), whose objects it draws. Created in
 consolidation step 5 (2026) on the request that every visualization facility (curves,
 polyhedra, ...) live in one module.
 
@@ -19,8 +19,8 @@ drawable object into drawing data, plus **heavy backends as package extensions**
 | `polyhedra.jl` | `drawing_data` of points (`Vector`, `Point`, `Vertex`, lists), `Ray`s (to `apex + direction`, or to the boundary of a `box`), `PolyhedralCone`s (clipped to a `box`, default `apex ± 1`: polygon / faces, the rays as segments, the apex `"a"`), `Polytope`s and `Polyhedron`s (vertices `"v"`, edges, the polygon in the plane / the facets in space as polygons in cyclic order; unbounded ones clipped to a `box`), `PolyhedralFan`s (each cone clipped to the `box`, default `[-1, 1]^n`, labelled `"cone i"`), lists of drawables |
 | `minkowski_decomposition.jl` | [`DecompositionDrawing`](@ref) (polytope, summands, sum), [`decomposition_drawing`](@ref)`(P)`, `decomposition_drawing(A, b[, lib]; ignoreScaling)`, `decomposition_drawing(summands)`; the deprecated forwarding method `alcyon.Geometry.VisualizeDecomposition(A, b)` |
 | `svg.jl` | [`svg`](@ref)`(d)` (the SVG document of a plane drawing; a `DecompositionDrawing` side by side), [`draw_svg`](@ref)`(x, filename; kw...)` |
-| `scripts/minkowski_decomposition_gui.jl` | İsmail Tapan's interactive GUI of the Minkowski decomposition (GLMakie, LRSLib, GLPK; standalone) |
-| `test/runtests.jl` | tests of the drawing data (e.g. the unit square gives 4 segments, a 2D fan gives its cones clipped to the box, the cube 6 faces), of the SVG output (well-formed, expected numbers of elements), of the backend registry and of the API consistency of the GLMakie extension |
+| `scripts/Visualization/minkowski_decomposition_gui.jl` | İsmail Tapan's interactive GUI of the Minkowski decomposition (GLMakie, LRSLib, GLPK; standalone) |
+| `test/Visualization/runtests.jl` | tests of the drawing data (e.g. the unit square gives 4 segments, a 2D fan gives its cones clipped to the box, the cube 6 faces), of the SVG output (well-formed, expected numbers of elements), of the backend registry and of the API consistency of the GLMakie extension |
 | `ext/AlcyonGLMakieExt.jl` | the GLMakie backend, see below |
 
 ## API
@@ -66,7 +66,7 @@ decompositions) instead of returning the drawing data. The methods it defines:
 The extension is not tested (GLMakie is not installed on the test machine); the tests parse it
 and check that every name it imports from or qualifies with `alcyon.Visualization` /
 `alcyon.Geometry` exists, and that it only adds methods to the hooks `makie_plot!`,
-`makie_figure`. The interactive GUI script `scripts/minkowski_decomposition_gui.jl` (İsmail
+`makie_figure`. The interactive GUI script `scripts/Visualization/minkowski_decomposition_gui.jl` (İsmail
 Tapan) uses this extension (it also needs LRSLib and GLPK).
 
 ## Credits
@@ -78,7 +78,7 @@ Tapan) uses this extension (it also needs LRSLib and GLPK).
   `svg.jl`).
 - **İsmail Tapan**: MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition): `VisualizeDecomposition` (the
   data preparation in `minkowski_decomposition.jl`, the GLMakie figure in
-  `ext/AlcyonGLMakieExt.jl`) and the GUI `scripts/minkowski_decomposition_gui.jl` (was `gui.jl`,
+  `ext/AlcyonGLMakieExt.jl`) and the GUI `scripts/Visualization/minkowski_decomposition_gui.jl` (was `gui.jl`,
   then `packages/Geometry/scripts/minkowski_decomposition_gui.jl`).
 - Consolidation step 5 (2026): `Drawing`, the drawing data of points, rays, cones, polytopes,
   polyhedra and fans, the SVG writer, the backend registry, the tests.

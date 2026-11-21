@@ -4,9 +4,9 @@
 CurrentModule = alcyon.Arithmetic
 ```
 
-`alcyon.Arithmetic` (`packages/Arithmetic/`) is exact real arithmetic. It uses the polynomials
-of [`alcyon.Algebra.Polynomials`](polynomials.md); the root-isolation algorithms of
-[`alcyon.Algebra.Polynomials.RootIsolation`](rootisolation.md) return its algebraic numbers.
+`alcyon.Arithmetic` (`src/Arithmetic/`) is exact real arithmetic. It uses the polynomials
+of [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md); the root-isolation algorithms of
+[`alcyon.Algebra.Polynomials.RootIsolation`](../Algebra/Polynomials/RootIsolation/index.md) return its algebraic numbers.
 
 | File | Contents |
 |---|---|
@@ -14,8 +14,8 @@ of [`alcyon.Algebra.Polynomials`](polynomials.md); the root-isolation algorithms
 | `continued_fractions.jl` | [`ContinuedFraction`](@ref) (lazy; from integers, rationals, term lists, a generator function, a `RootOf`, and the largest positive root of a polynomial: the `RootOf` of that root, found by `solve_1`, a method defined in `RootIsolation/real_solving.jl`) with Gosper's arithmetic `+ - * /`, [`to_rational`](@ref), [`compute_next_convergent`](@ref), iteration; [`continued_fraction`](@ref) of a rational or of a `RootOf`; [`convergents`](@ref), `getConvergents` (the last two convergents, by `convergents`), `getInterval`, `recursiveFraction`; [`simplest_rational_between`](@ref) |
 | `intervals.jl` | [`Interval`](@ref) (exact rational, `+ - *`, exact powers), [`ieval`](@ref) / `evaluate(p, I)` (interval evaluation of polynomials), `sgn_intvl`; [`Box2D`](@ref) (with `Box2D([a, b, c, d])` for Milne's boxes) |
 | `numbers.jl` | `gcdNumber`, `lcmNumber`, `toIntegerCoefficients`, [`primitive_integer_vector`](@ref) (the primitive integer vector on the ray of a rational vector; unifies Geometry's `_primitive_integer` and Combinatorics' `_primitive`, concept-placement pass), `getBitSizeOfCoefficient`, `getBitSizeOfVector` (`serializeVector` and `signCount`, here from consolidation step 2 on, are h sabri's names in `RootIsolation.PolynomialUtility` again; deprecated aliases here) |
-| `scripts/continued_fraction_demo.jl` | h sabri's demo of the continued-fraction arithmetic |
-| `test/` | `runtests.jl`, `continued_fractions.jl` |
+| `scripts/Arithmetic/continued_fraction_demo.jl` | h sabri's demo of the continued-fraction arithmetic |
+| `test/Arithmetic/` | `runtests.jl`, `continued_fractions.jl` |
 
 ## Two representations of real algebraic numbers
 

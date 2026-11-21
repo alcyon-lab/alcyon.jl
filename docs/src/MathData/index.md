@@ -4,11 +4,11 @@
 CurrentModule = alcyon.MathData
 ```
 
-`alcyon.MathData` (`packages/MathData/`) is the programming interface from alcyon to
+`alcyon.MathData` (`src/MathData/`) is the programming interface from alcyon to
 [math-data](https://github.com/zafeirakopoulos/math-data), the repository of mathematical data
 written in the *Mathdata Language*: readers for its data formats and a client for its server
-API. Module file `MathData.jl`, tests in `test/runtests.jl`
-(`test/jl.sh --project=. packages/MathData/test/runtests.jl` from the repository root).
+API. Module file `src/MathData/MathData.jl`, tests in `test/MathData/runtests.jl`
+(`test/jl.sh --project=. test/MathData/runtests.jl` from the repository root).
 
 ```julia
 using alcyon
@@ -44,7 +44,7 @@ their JSON conversions, the data-type schema definitions, sample graph files).
 ## Credits
 
 - Written for alcyon in 2026 (with Claude) as the interface to math-data. math-data itself is
-  by Zafeirakis Zafeirakopoulos and contributors; see [Credits](credits.md).
+  by Zafeirakis Zafeirakopoulos and contributors; see [Credits](../developer-guide/credits.md).
 
 ## API
 

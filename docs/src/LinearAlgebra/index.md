@@ -4,16 +4,16 @@
 CurrentModule = alcyon.LinearAlgebra
 ```
 
-`alcyon.LinearAlgebra` (`packages/LinearAlgebra/`) holds matrices, linear systems and the
+`alcyon.LinearAlgebra` (`src/LinearAlgebra/`) holds matrices, linear systems and the
 vendored `SmithNormalForm`. Polyhedral Omega, the algorithm that solves linear Diophantine
 systems `LinearSystem{ZZ,NN}` by computing the generating function of their non-negative
 integer solutions, was here until the concept-placement pass (2026); it is in
-[`alcyon.Combinatorics`](combinatorics.md#Polyhedral-Omega) (the generating function of the
+[`alcyon.Combinatorics`](../Combinatorics/index.md#Polyhedral-Omega) (the generating function of the
 lattice points of a polyhedron), and its steps on cones (`MacmahonLifting`, the elimination)
-in [`alcyon.Geometry`](geometry.md). `solve(::LinearSystem{ZZ,NN})` is a method that
+in [`alcyon.Geometry`](../Geometry/index.md). `solve(::LinearSystem{ZZ,NN})` is a method that
 `alcyon.Combinatorics` adds to [`solve`](@ref). The old paths
 `alcyon.LinearAlgebra.PolyhedralOmega`, `polyhedral_omega`, `MacmahonLifting`, `POGA` and
-`POGASymbolic` are deprecated bindings (see [Deprecated aliases](deprecated.md)). Since
+`POGASymbolic` are deprecated bindings (see [Deprecated aliases](../user-guide/deprecated.md)). Since
 LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
 
 | File / folder | Contents |
@@ -21,9 +21,9 @@ LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
 | `linear_system.jl` | [`LinearSystem`](@ref)`{C,S}(A, b, e)`: `A x ≥ b` (row `i` an equation when `e[i]`), coefficients in `C`, solutions in `S`; [`solve`](@ref): `solve(::LinearSystem{AbstractField,AbstractField})` is a stub, `solve(::LinearSystem{ZZ,NN})` runs Polyhedral Omega (defined in `alcyon.Combinatorics`) |
 | `matrix.jl` | placeholder types [`AbstractAlcyonMatrix`](@ref), [`AbstractAlcyonVector`](@ref), [`AlcyonMatrix`](@ref), [`AlcyonVector`](@ref), [`AbstractSparseMatrix`](@ref) (formerly `AbstractMatrix`, `Matrix`, ..., which shadowed Base's) |
 | `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases) |
-| `exact_linear_algebra.jl` | internal helpers of exact linear algebra used by [`alcyon.Geometry`](geometry.md): `_exact`, `_exact_matrix` (entries as `Rational{BigInt}`), `_rank` (rank by Gaussian elimination over QQ); in `Geometry/cones.jl` until the concept-placement pass |
+| `exact_linear_algebra.jl` | internal helpers of exact linear algebra used by [`alcyon.Geometry`](../Geometry/index.md): `_exact`, `_exact_matrix` (entries as `Rational{BigInt}`), `_rank` (rank by Gaussian elimination over QQ); in `Geometry/cones.jl` until the concept-placement pass |
 | `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
-| `test/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`), `exact_linear_algebra.jl` |
+| `test/LinearAlgebra/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`), `exact_linear_algebra.jl` |
 
 ```julia
 using alcyon
@@ -40,7 +40,7 @@ cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
 
 `alcyon.LinearAlgebra.SmithNormalForm` is a vendored copy of **SmithNormalForm.jl** by **Art**
 (wildart), https://github.com/wildart/SmithNormalForm.jl, © 2017. It is a nested module (`SmithNormalForm.jl`, `bezout.jl`, `snf.jl`; tests in
-`test/`, the upstream benchmark in `benchmarks/`), used by the cones of `alcyon.Geometry`
+`test/LinearAlgebra/SmithNormalForm/`, the upstream benchmark in `benchmarks/LinearAlgebra/SmithNormalForm/`), used by the cones of `alcyon.Geometry`
 (fundamental parallelepipeds) and by Polyhedral Omega. It came with the PO branch as
 `packages/SmithNormalForm/` and moved here in consolidation step 5 (2026); the upstream
 `Project.toml`, `.travis.yml` and `.gitignore` were dropped (it is not a package here).
@@ -68,7 +68,7 @@ F.S * SNF.diagm(F) * F.T == M
   constructible, `solve(::LinearSystem{ZZ,NN})` through Polyhedral Omega.
 - Polyhedral Omega (İsmail Tapan's POGA and POGASymbolic; the prototype by Zafeirakis
   Zafeirakopoulos) was a file of this module from consolidation step 1 to the
-  concept-placement pass; see [Combinatorics](combinatorics.md#Polyhedral-Omega) for its
+  concept-placement pass; see [Combinatorics](../Combinatorics/index.md#Polyhedral-Omega) for its
   credits.
 - **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`), vendored.
 

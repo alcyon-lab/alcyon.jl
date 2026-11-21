@@ -4,11 +4,11 @@
 CurrentModule = alcyon.Geometry
 ```
 
-`alcyon.Geometry` (`packages/Geometry/`) holds the polyhedral geometry of alcyon: points,
+`alcyon.Geometry` (`src/Geometry/`) holds the polyhedral geometry of alcyon: points,
 vertices, polyhedral cones, polyhedra and polytopes (on a Polyhedra.jl backend), the lattice
 points of polytopes and their generating function (Brion's theorem), complexes and fans,
 chamber complexes of matrices, type cones and Minkowski decompositions of polytopes. Curves are the nested module
-[`alcyon.Geometry.Curves`](curves.md).
+[`alcyon.Geometry.Curves`](Curves/index.md).
 
 | File / folder | Contents |
 |---|---|
@@ -21,22 +21,22 @@ chamber complexes of matrices, type cones and Minkowski decompositions of polyto
 | `lattice_points.jl` | the generating function [`generating_function`](@ref)`(P::Polytope)` (Brion's theorem: the sum of the generating functions of the tangent cones), [`hypercube_generating_function`](@ref), [`hypercube_brion`](@ref); [`lattice_points`](@ref)`(P)` (enumeration), [`count_lattice_points`](@ref)`(P; method = :brion / :interpolation / :enumeration)` and `count_lattice_points(f)` of a generating function (its value at 1). Until the concept-placement pass `packages/Combinatorics/lattice_points.jl` and `generating_functions.jl` (`count_lattice_points(f)`: alcyon.Algebra); alcyon.Combinatorics re-exports these names |
 | `complexes.jl` | [`AbstractComplex`](@ref) and [`AbstractPolyhedralComplex`](@ref)` <: AbstractComplex` (moved here in the concept-placement pass from `packages/Combinatorics/complexes.jl` and `fans.jl`; `alcyon.Combinatorics` keeps the names `AbstractComplex` and `PolyhedralComplex`) |
 | `fans.jl` | [`PolyhedralFan`](@ref)` <: AbstractPolyhedralComplex`, [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
-| `chamber_complex.jl` | the chamber complex of a matrix A (its own topic, loaded before the type cones): [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) with `method = :walk` (MinkowskiDecomposition, the default) and `method = :subsets` (XLVII-47); U(A), the basis cones and the chamber of b (XLVII-47; the chamber is the `:chamber` method of the Minkowski decomposition) |
-| `type_cones.jl` | cones in the space of right-hand sides b of `A x ≤ b` (MinkowskiDecomposition; gathered in the concept-placement pass from `minkowski_decomposition.jl` and `chamber_complex.jl`): `BuildUACone` (U(A), the cone of the feasible b), `BuildUAb` (the type cone U(A)_b of the polytope `{x : A x ≤ b}`), `BuildCleanUAb` (without the rays that only translate), with `GetRaysOfKernel`, `BuildOrthantCone`, `GetAllFacesOfPolytope`, `GetEnclosingHyperPlaneIndices`; the type cone from the normal fan (XLVII-47) and the choice among the ways to compute the type cone (`method = :type_cone / :normal_fan / :chamber`) |
-| `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
-| `Curves/` | nested module [`alcyon.Geometry.Curves`](curves.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
-| `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
-| `test/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `chamber_complex.jl`, `minkowski_decomposition.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
-| `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`); `minkowski_methods.jl` (the methods of `minkowski_decomposition` and `chamber_complex` on examples too large for the test suite: the 10-dimensional test polytope, a pentagon's chamber complex) |
+| `chamber_complex.jl` | the chamber complex of a matrix A (its own topic, loaded before the type cones, which are built on it): U(A) (`BuildUACone`, with `GetRaysOfKernel`, `BuildOrthantCone`; XLVII-47's `createU`), the basis cones and the chamber of b (`_chamber_of`: from the vertices of `{x : A x ≤ b}`, İsmail Tapan's algorithm of `BuildUAb`, with `GetAllFacesOfPolytope`, `GetEnclosingHyperPlaneIndices`; or as the intersection of the basis cones containing b, XLVII-47); [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) with `method = :walk` (MinkowskiDecomposition, the default) and `method = :subsets` (XLVII-47) |
+| `type_cones.jl` | the type cone U(A)_b of the polytope `{x : A x ≤ b}`, a cone in the space of right-hand sides b, defined through the chamber of b of `chamber_complex.jl` (MinkowskiDecomposition; gathered in the concept-placement pass from `minkowski_decomposition.jl` and `chamber_complex.jl`, whose U(A) and helpers went back to `chamber_complex.jl` in the layout restructure of 2026): `BuildUAb` (the type cone), `BuildCleanUAb` (without the rays that only translate); the type cone from the normal fan (XLVII-47) and the choice among the ways to compute the type cone (`method = :type_cone / :normal_fan / :chamber`) |
+| `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](../Visualization/index.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
+| `Curves/` | nested module [`alcyon.Geometry.Curves`](Curves/index.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
+| `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](../user-guide/deprecated.md) |
+| `test/Geometry/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `chamber_complex.jl`, `minkowski_decomposition.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
+| `benchmarks/Geometry/` | `minkowski_decomposition.jl` (and its output `.out`); `minkowski_methods.jl` (the methods of `minkowski_decomposition` and `chamber_complex` on examples too large for the test suite: the 10-dimensional test polytope, a pentagon's chamber complex) |
 
 Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski
-decompositions; SVG output, GLMakie figures) is [`alcyon.Visualization`](visualization.md)
-(`packages/Visualization`, consolidation step 5); İsmail Tapan's GLMakie GUI of the Minkowski
-decomposition is `packages/Visualization/scripts/minkowski_decomposition_gui.jl`.
+decompositions; SVG output, GLMakie figures) is [`alcyon.Visualization`](../Visualization/index.md)
+(`src/Visualization`, consolidation step 5); İsmail Tapan's GLMakie GUI of the Minkowski
+decomposition is `scripts/Visualization/minkowski_decomposition_gui.jl`.
 
 `alcyon.Geometry.GFPolyhedraArithmetic` is, since consolidation step 4, a deprecated alias module
-of GFPolyhedraArithmetic, whose code moved to [`alcyon.Combinatorics`](combinatorics.md) and
-[`alcyon.Algebra.Polynomials`](polynomials.md) (sparse interpolation); it is bound here by
+of GFPolyhedraArithmetic, whose code moved to [`alcyon.Combinatorics`](../Combinatorics/index.md) and
+[`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) (sparse interpolation); it is bound here by
 `src/alcyon.jl`. `alcyon.Geometry.MinkowskiDecomposition` is a deprecated alias module that
 re-exports the old API of the MinkowskiDecomposition package (`CalculateSummands`,
 `ChamberComplex`, `VisualizeDecomposition`, `BuildPolyhedraPolytope`, `DefaultLib`, ...).
@@ -54,7 +54,7 @@ full-dimensional simplicial cones, with the Polyhedra.jl backend for the other c
 `alcyon.Polyhedra.Cone` is a deprecated alias of `PolyhedralCone`. The MacMahon lifting of a
 linear system, the elimination of coordinates and the enumeration of fundamental
 parallelepipeds are the steps of Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) on
-cones; the algorithm itself is in [Combinatorics](combinatorics.md#Polyhedral-Omega). Symbolic
+cones; the algorithm itself is in [Combinatorics](../Combinatorics/index.md#Polyhedral-Omega). Symbolic
 entries (`Value` or Symbolics.jl `Num`) are evaluated with `substitute_cone`.
 
 ```julia
@@ -99,7 +99,7 @@ of the generating functions of its tangent cones (Brion's theorem; the poles can
 sum), an `alcyon.Algebra.RationalGeneratingFunction`; its value at 1 is the number of lattice
 points. Counting can also go through black-box sparse interpolation (the method of
 GFPolyhedraArithmetic, `alcyon.Algebra.count_monomials`) or enumeration. These functions were
-in [`alcyon.Combinatorics`](combinatorics.md) until the concept-placement pass (2026), which
+in [`alcyon.Combinatorics`](../Combinatorics/index.md) until the concept-placement pass (2026), which
 still re-exports them.
 
 ```julia
@@ -126,13 +126,19 @@ The keyword `method` chooses the algorithm:
 
 | Call | Algorithm |
 |---|---|
-| `chamber_complex(A; method = :walk)` | the default: İsmail Tapan's walk from chamber to chamber across facets, each chamber computed as a type cone; top-dimensional chambers in R^m (one representative of each ray modulo the translations `A t`) |
+| `chamber_complex(A; method = :walk)` | the default: İsmail Tapan's walk from chamber to chamber across facets, each chamber computed from a point b of it as the chamber of b (from the vertices of `{x : A x ≤ b}`); top-dimensional chambers in R^m (one representative of each ray modulo the translations `A t`) |
 | `chamber_complex(A; method = :subsets)` | XLVII-47: the intersections of all subsets of the basis cones, cut with ker(Aᵀ), keeping those whose rays give polytopes of positive dimension, and of each dimension the minimal ones: cells of every dimension, in ker(Aᵀ); up to 2^C(m, d) subsets, for small A only |
 
 The top-dimensional cells of `:subsets` are the chambers of `:walk` projected onto ker(Aᵀ) along
-the translations (checked in the tests for a square and a triangle). The Minkowski
-decomposition uses the chamber complex: `method = :chamber` below computes the type cone of b as
-the chamber of b.
+the translations (checked in the tests for a square and a triangle).
+
+The chamber of b (the chamber that has b in its relative interior) is the type cone U(A)_b of
+the polytope `{x : A x ≤ b}`. `chamber_complex.jl` computes it in two ways, which give the same
+cone (checked in the tests): from the vertices of the polytope (İsmail Tapan's algorithm: U(A)
+cut by the conditions under which each vertex persists) and as the intersection of U(A) with
+the basis cones containing b (XLVII-47). The chamber complex is its own topic: the type cones
+of the Minkowski decomposition below are built on the chamber of b (`BuildUAb`, the default
+`method = :type_cone`, and `method = :chamber`), not the other way round.
 
 ```julia
 using alcyon; G = alcyon.Geometry
@@ -153,11 +159,11 @@ P, `indecomposable_summands(P)` the indecomposable summands up to translation an
 The keyword `method` chooses how the type cone is computed (all methods of
 `minkowski_decomposition`, `indecomposable_summands`, `isdecomposable` and `CalculateSummands`
 give the same summands: they compute the same type cone, whose rays are turned into summands in
-the same way; the three constructions of the type cone are in `type_cones.jl`):
+the same way; the choice among the three constructions of the type cone is in `type_cones.jl`):
 
 | Call | Algorithm |
 |---|---|
-| `minkowski_decomposition(P; method = :type_cone)` | the default: İsmail Tapan's `BuildUAb`, U(A) cut by the conditions under which each vertex of P persists |
+| `minkowski_decomposition(P; method = :type_cone)` | the default: İsmail Tapan's `BuildUAb`, the chamber of b computed from the vertices: U(A) cut by the conditions under which each vertex of P persists |
 | `minkowski_decomposition(P; method = :normal_fan)` | XLVII-47: the linear relations among b_1, …, b_m under which each face of P persists, one set per cone of the normal fan of P ([`normal_fan`](@ref)) |
 | `minkowski_decomposition(P; method = :chamber)` | XLVII-47: the chamber of b in the [chamber complex](#Chamber-complex), U(A) ∩ the basis cones `{A t + s : s ≥ 0, s_i = 0 for i ∈ S}` (`\|S\| = d`) containing b; it goes through all C(m, d) subsets |
 
@@ -175,7 +181,7 @@ report's LaTeX uses the Gebze Technical University thesis template, © 2021 U. I
 https://github.com/zafeirakopoulos/gtu-presentation). The report cites
 the EuroCG 2016 paper "On the space of Minkowski summands of a convex polytope" (Emiris,
 Karasoulou, Tzanaki, Zafeirakopoulos), which DBLP does not index, so it does not appear in the
-[References](references.md).
+[References](../references.md).
 
 ```julia
 using alcyon
@@ -202,12 +208,12 @@ Where the code of the standalone package is now:
 
 | Was | Now |
 |---|---|
-| `src/MinkowskiDecompositionPolyhedra.jl`, `src/MinkowskiDecomposition.jl` | `packages/Geometry/minkowski_decomposition.jl` (since the concept-placement pass: the type cones in `type_cones.jl`, `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in `polyhedra_backend.jl`) |
-| `src/ChamberComplex.jl` | `packages/Geometry/chamber_complex.jl` (`BuildCleanUAb` in `type_cones.jl` since the concept-placement pass) |
-| `src/Helpers.jl` | `packages/Geometry/polyhedra_backend.jl` (the file, with the Polyhedra.jl backend of alcyon's polyhedra); its helpers on Polyhedra.jl cones are the last section of `packages/Geometry/cones.jl` since the concept-placement pass |
-| `test/runtests.jl` | `packages/Geometry/test/minkowski_decomposition.jl` |
-| `gui.jl` | `packages/Visualization/scripts/minkowski_decomposition_gui.jl` |
-| `benchmarks.jl`, `benchmark.out` | `packages/Geometry/benchmarks/minkowski_decomposition.{jl,out}` |
+| `src/MinkowskiDecompositionPolyhedra.jl`, `src/MinkowskiDecomposition.jl` | `src/Geometry/minkowski_decomposition.jl` (since the concept-placement pass: the type cones in `type_cones.jl`, `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in `polyhedra_backend.jl`; since the layout restructure of 2026 U(A), its helpers and the algorithm of `BuildUAb` in `chamber_complex.jl`) |
+| `src/ChamberComplex.jl` | `src/Geometry/chamber_complex.jl` (`BuildCleanUAb` in `type_cones.jl` since the concept-placement pass; its code is `_walk_chamber` of `chamber_complex.jl` since the layout restructure of 2026) |
+| `src/Helpers.jl` | `src/Geometry/polyhedra_backend.jl` (the file, with the Polyhedra.jl backend of alcyon's polyhedra); its helpers on Polyhedra.jl cones are the last section of `src/Geometry/cones.jl` since the concept-placement pass |
+| `test/runtests.jl` | `test/Geometry/minkowski_decomposition.jl` |
+| `gui.jl` | `scripts/Visualization/minkowski_decomposition_gui.jl` |
+| `benchmarks.jl`, `benchmark.out` | `benchmarks/Geometry/minkowski_decomposition.{jl,out}` |
 | `VisualizeDecomposition` method (GLMakie) | `ext/AlcyonGLMakieExt.jl` (loaded with `using GLMakie`) |
 | `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, then removed (in the history) |
 
@@ -225,7 +231,7 @@ alcyon.Geometry as the alternative methods above (clean-up of 2026: first in
 | `MinkowskiDecomposition.jl` (`createU`, `getFaces`, `getRelationForFace`, `createCone`, `computeSummand`, …) | `minkowski_decomposition(P; method = :normal_fan)`: `type_cones.jl` (`createU` in `chamber_complex.jl`) |
 | `MinDecompChamber.jl` (`Chamber`, `find_Is`, …) | `minkowski_decomposition(P; method = :chamber)`: the chamber of b in `chamber_complex.jl`, chosen in `type_cones.jl` |
 | `ChamberComplex.jl` (`ChamberComplex(A)`, `powerset_f`, `CheckR`, `last`, `issubseth`, `issubsetv`) | `chamber_complex(A; method = :subsets)`: `chamber_complex.jl` (`issubseth`, `issubsetv` in `cones.jl`) |
-| `test/runtests.jl` (own environment `test/Project.toml`) | `packages/Geometry/test/chamber_complex.jl` (its Minkowski decomposition tests in `test/minkowski_decomposition.jl`), in the root suite (`test/minkowski_alternatives.jl` after the port) |
+| `test/runtests.jl` (own environment `test/Project.toml`) | `test/Geometry/chamber_complex.jl` (its Minkowski decomposition tests in `test/Geometry/minkowski_decomposition.jl`), in the root suite (`test/minkowski_alternatives.jl` of the Geometry module folder after the port) |
 
 Until then the files were in `packages/Geometry/alternatives/` and **not loaded by alcyon**:
 `MinkowskiDecomposition.jl` and `MinDecompChamber.jl` needed Oscar (`normal_fan` of an Oscar
@@ -278,7 +284,8 @@ the commit that folded it into the concept files and removed it).
   renamed to lowercase topic files.
 - Concept-placement pass (2026): `Vertex` in `points.jl` with `Point` (both `<: AbstractPoint`);
   the complexes in `complexes.jl` (from alcyon.Combinatorics); the type cones of
-  MinkowskiDecomposition in `type_cones.jl`; its helpers on Polyhedra.jl cones in `cones.jl`;
+  MinkowskiDecomposition in `type_cones.jl` (U(A), the chamber of b and their helpers in
+  `chamber_complex.jl` since the layout restructure of 2026); its helpers on Polyhedra.jl cones in `cones.jl`;
   `box` (from alcyon.Visualization); the exact rank and conversions in alcyon.LinearAlgebra
   (`exact_linear_algebra.jl`), the primitive integer vector in alcyon.Arithmetic
   (`primitive_integer_vector`).

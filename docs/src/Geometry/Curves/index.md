@@ -4,24 +4,24 @@
 CurrentModule = alcyon.Geometry.Curves
 ```
 
-`alcyon.Geometry.Curves` (`packages/Geometry/Curves/`) holds the curves of alcyon: rational
+`alcyon.Geometry.Curves` (`src/Geometry/Curves/`) holds the curves of alcyon: rational
 parametric curves and their topology (the PTOPO port), and a placeholder for implicit curves.
 
 | File | Contents |
 |---|---|
 | `ParametricCurves.jl` | rational parametric curves `t -> (p_i(t)/q_i(t))_i`: [`Curve`](@ref) (= `ParametricCurve`), [`parametrization`](@ref), [`is_there_point_at_infinity`](@ref), [`is_proper`](@ref), [`make_proper`](@ref), [`get_phi`](@ref), [`get_assoc`](@ref), [`point_at`](@ref) (the point φ(t): exact at a rational `t`, approximate at a `RootOf`; formerly the private `_phi_at`, public since the concept-placement pass), [`curve_example`](@ref) (= `Curves.example`); the topology of plane curves (PTOPO): [`compute_points`](@ref), [`topology`](@ref), [`poles`](@ref), [`point_at_infinity`](@ref), [`cusps`](@ref), [`double_points`](@ref), [`extreme_points`](@ref), [`isolated_points`](@ref), [`boundary_points`](@ref), [`point_summary`](@ref), [`get_box`](@ref) |
 | `ImplicitCurves.jl` | implicit curves (placeholder): [`ImplicitCurve`](@ref) (defining polynomials and variables); [`implicitize`](@ref) (not implemented yet). To be populated with implicit plane/space curves, implicitization of parametric curves and conversion between the implicit and parametric forms |
-| `test/runtests.jl` | the tests (run by `packages/Geometry/test/runtests.jl`) |
+| `test/Geometry/Curves/runtests.jl` | the tests (run by `test/Geometry/runtests.jl`) |
 
 The drawing of the topology graph (`draw`, the graph as data; `draw_svg`, an SVG file) was
-`drawing.jl` here until consolidation step 5; it is [`alcyon.Visualization`](visualization.md)
-now (`packages/Visualization/curves.jl`, `svg.jl`; `using alcyon.Visualization: draw, draw_svg`).
+`drawing.jl` here until consolidation step 5; it is [`alcyon.Visualization`](../../Visualization/index.md)
+now (`src/Visualization/curves.jl`, `svg.jl`; `using alcyon.Visualization: draw, draw_svg`).
 
 `alcyon.Geometry` re-exports `Curve`, `ParametricCurve`, `parametrization`, `is_proper`,
 `make_proper`, `is_there_point_at_infinity`, `get_phi`, `get_assoc`, `ImplicitCurve` (the names
 of its step-3 `curves.jl`). `alcyon.Geometry.PTOPO` is a deprecated alias module that re-exports
 the old PTOPO API (including `Box2D`, `example`, `mgcd`). `mgcd`, `content(p, v)` and
-`normalize`, written for the port, are in [`alcyon.Algebra.Polynomials`](polynomials.md) since
+`normalize`, written for the port, are in [`alcyon.Algebra.Polynomials`](../../Algebra/Polynomials/index.md) since
 consolidation step 4; since the reorganization by concept also the port's helpers that are not
 about curves: the lowest terms of a fraction (`normalize_fraction`, was `_reduce`), the
 reparametrization substitution (`mobius_substitution`, was `_homsubs`), the numerical complex
@@ -42,9 +42,9 @@ History of the files: the port was `packages/Geometry/PTOPO/src/PTOPO.jl` (modul
 curve code, in `alcyon.Geometry`) and `packages/Geometry/ptopo.jl` (the topology);
 consolidation step 4 made the nested module `alcyon.Geometry.Curves`: `ptopo.jl` became
 `ParametricCurves.jl` (git mv) with `curves.jl` merged in, and the drawing went to
-`drawing.jl` (since step 5 `packages/Visualization/curves.jl`). The tests were
+`drawing.jl` (since step 5 `src/Visualization/curves.jl`). The tests were
 `packages/Geometry/PTOPO/test/runtests.jl`, then `packages/Geometry/test/ptopo.jl`, now
-`test/runtests.jl` here.
+`test/Geometry/Curves/runtests.jl`.
 
 Originally the port depended on SLV.jl, the port of the SLV library that PTOPO uses for real
 algebraic numbers; since consolidation step 2 it uses alcyon's polynomials
@@ -120,7 +120,7 @@ parametrization made proper, then reparametrization again.
 
 ## Tests
 
-`test/runtests.jl` checks:
+`test/Geometry/Curves/runtests.jl` checks:
 - nodal cubic: node at (0,0) from t = ±1, extreme points, box, boundary points
 - cusp `(t^2, t^3)`
 - isolated point of `y^2 = x^2(x-1)`
@@ -137,7 +137,7 @@ parametrization made proper, then reparametrization again.
 
 - **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO: the
   algorithms and examples of `ParametricCurves.jl` and of the drawing
-  (`packages/Visualization/curves.jl`).
+  (`src/Visualization/curves.jl`).
 - Julia port (2026-11-20) for alcyon; moved onto alcyon's polynomial and algebraic-number types
   in consolidation step 2; reorganized in steps 3 and 4 (see above).
 - `ImplicitCurves.jl`: a skeleton of consolidation step 4.

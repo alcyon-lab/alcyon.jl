@@ -4,9 +4,9 @@
 CurrentModule = alcyon.Algebra
 ```
 
-`alcyon.Algebra` (`packages/Algebra/`) holds the algebraic structures of alcyon, thin wrappers
+`alcyon.Algebra` (`src/Algebra/`) holds the algebraic structures of alcyon, thin wrappers
 of Nemo / AbstractAlgebra, and the rational generating functions used by the cones, Polyhedral
-Omega and the lattice-point counting. Its nested module [`Polynomials`](polynomials.md) holds
+Omega and the lattice-point counting. Its nested module [`Polynomials`](Polynomials/index.md) holds
 the polynomial types.
 
 | File / folder | Contents |
@@ -16,8 +16,8 @@ the polynomial types.
 | `backends.jl` | delegation to Nemo / AbstractAlgebra: `backend`, `Ring(R)`, `Field(F)`, `ZZ(3)`, `zero(QQ)`, `characteristic`, `elem_type` |
 | `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below), [`common_denominator`](@ref), [`CallableRationalFunction`](@ref) |
 | `rational_function_simplification.jl` | simplification and counting by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref), [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline), [`load_rat_blackbox`](@ref) (GFPolyhedraArithmetic; moved here from alcyon.Combinatorics in the concept-placement pass) |
-| `Polynomials/` | [`alcyon.Algebra.Polynomials`](polynomials.md): the polynomial types of alcyon, sparse interpolation, and [`RootIsolation`](rootisolation.md) |
-| `test/` | `runtests.jl` runs `structures.jl`, `backends.jl` (the root `test/core/algebra.jl` until the concept-placement pass) and `rational_functions.jl` |
+| `Polynomials/` | [`alcyon.Algebra.Polynomials`](Polynomials/index.md): the polynomial types of alcyon, sparse interpolation, and [`RootIsolation`](Polynomials/RootIsolation/index.md) |
+| `test/Algebra/` | `runtests.jl` runs `structures.jl`, `backends.jl` (the root `test/core/algebra.jl` until the concept-placement pass) and `rational_functions.jl` |
 
 ## Wrappers of Nemo
 
@@ -85,7 +85,7 @@ Brion/Barvinok) and of LattE's `.rat` files. Design:
   `native_simplify_count(f)` in Nemo's rational function field.
 
 It replaces POGA's `ComputeRationalFunction` outputs (now compatibility wrappers in
-`packages/Geometry/cones.jl`; `generating_function(cone)` returns the new type), POGASymbolic's
+`src/Geometry/cones.jl`; `generating_function(cone)` returns the new type), POGASymbolic's
 `CallableRationalFunction` (now a thin wrapper, defined here) and GFPolyhedraArithmetic's
 `RatTerm`/`RatFunction` (the LattE parsers, now `alcyon.Combinatorics.read_latte_rat`).
 
@@ -109,7 +109,7 @@ alcyon.Algebra.to_fraction(gf)                                       # an Abstra
   GFPolyhedraArithmetic (**Betsani**, **Zafeirakis Zafeirakopoulos**).
 - **İsmail Tapan**: `CallableRationalFunction` (POGASymbolic, `src/CallableRationalFunction.jl`),
   in `rational_functions.jl` since the concept-placement pass (2026).
-- For the polynomial code see [Polynomials](polynomials.md).
+- For the polynomial code see [Polynomials](Polynomials/index.md).
 
 ## API
 
