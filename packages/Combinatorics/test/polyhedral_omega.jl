@@ -5,7 +5,7 @@
 
 using Test
 using alcyon
-const AbstractAlgebra = alcyon.Geometry.AbstractAlgebra   # (not in the test environment)
+const AbstractAlgebra = alcyon.Algebra.AbstractAlgebra   # (not in the test environment)
 
 include("polyhedral_omega_prototype.jl")
 

@@ -22,7 +22,6 @@ module Geometry
     using LinearAlgebra: diagm
     import LinearAlgebra
     import IterTools
-    import AbstractAlgebra
     import CDDLib
     import Polyhedra                         # the Polyhedra.jl package (not alcyon.Polyhedra)
     const JuliaPolyhedra = Polyhedra         # the name used in cones.jl
@@ -42,7 +41,7 @@ module Geometry
         poga_string, default_variables
     # concept-placement pass: Brion's theorem and the lattice points of polytopes are here
     # (lattice_points.jl); their counting by sparse interpolation is alcyon.Algebra's
-    using ..Algebra: nvars, count_monomials
+    using ..Algebra: nvars, count_monomials, evaluate   # evaluate: the RationalGeneratingFunction method
     # used by minkowski_decomposition.jl, chamber_complex.jl and polyhedra_backend.jl (the code
     # of MinkowskiDecomposition, written with `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)
@@ -50,12 +49,6 @@ module Geometry
     using LinearAlgebraX: nullspacex
     using Polyhedra: HalfSpace, HyperPlane, conichull, hrep, removehredundancy!,
         removevredundancy!, halfspaces, allhalfspaces, points
-    # used by curves.jl in consolidation step 3 (formerly in PTOPO); since step 4 the curves are
-    # the nested module Curves (Curves/), which imports what it needs itself
-    using ..Algebra.Polynomials: MPoly, UPoly, QQRat, polyvar, vars, degree, coeff, coefficients,
-        lcoeff, subs, resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate,
-        univariate, multivariate, primitive_part, leading_coefficient, mgcd
-    using ..Arithmetic: RootOf, Box2D
 
     abstract type AbstractPoint end
     abstract type AbstractLine end
