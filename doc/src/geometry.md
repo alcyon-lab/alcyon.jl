@@ -26,7 +26,6 @@ Minkowski decompositions and chamber complexes. Curves are the nested module
 | `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |
 | `Curves/` | nested module [`alcyon.Geometry.Curves`](curves.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
-| `MinkowskiDecomposition/` | non-code material of MinkowskiDecomposition: `LICENSE` (GPL-3.0), `docs/` (the standalone Documenter config, not adapted), `report/`, `presentations/` |
 | `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own tests), see below |
 | `test/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
 | `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
@@ -128,10 +127,12 @@ in the space of right-hand sides b.
 This is the graduation project (Bitirme Projesi) of **İsmail Tapan**, supervised by Zafeirakis
 Zafeirakopoulos, Gebze Technical University, 2022–2023 (upstream
 https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0; [trailer video](https://www.youtube.com/watch?v=gtQhD3dtPXg)).
-Its report, presentations and the Documenter pages of the standalone package are kept in
-`packages/Geometry/MinkowskiDecomposition/` (the report's LaTeX uses the Gebze Technical
-University thesis template, © 2021 U. I. I. Derbashi, MIT License; the presentations the GTU
-beamer style of https://github.com/zafeirakopoulos/gtu-presentation, GPL-3.0). The report cites
+Its report, presentations and the Documenter pages of the standalone package were merged
+into `packages/Geometry/MinkowskiDecomposition/` and removed in the clean-up of 2026 (they are
+not Julia code); they remain in the history of the merged repository (tag `merged-layout`; the
+report's LaTeX uses the Gebze Technical University thesis template, © 2021 U. I. I. Derbashi,
+MIT License; the presentations the GTU beamer style of
+https://github.com/zafeirakopoulos/gtu-presentation, GPL-3.0). The report cites
 the EuroCG 2016 paper "On the space of Minkowski summands of a convex polytope" (Emiris,
 Karasoulou, Tzanaki, Zafeirakopoulos), which DBLP does not index, so it does not appear in the
 [References](references.md).
@@ -169,7 +170,7 @@ Where the code of the standalone package is now:
 | `gui.jl` | `packages/Visualization/scripts/minkowski_decomposition_gui.jl` |
 | `benchmarks.jl`, `benchmark.out` | `packages/Geometry/benchmarks/minkowski_decomposition.{jl,out}` |
 | `VisualizeDecomposition` method (GLMakie) | `ext/AlcyonGLMakieExt.jl` (loaded with `using GLMakie`) |
-| `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` |
+| `docs/`, `report/`, `presentations/`, `LICENSE` | `packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, then removed (in the history; the `LICENSE` is the GPL-3.0 text of the root `LICENSE`) |
 
 ### Alternative implementation (XLVII-47)
 
@@ -213,7 +214,7 @@ unchanged in consolidation step 3, 2026; `git log --follow` shows their history)
   GPL-3.0; graduation project at Gebze Technical University supervised by Zafeirakis
   Zafeirakopoulos, 2022–2023): `minkowski_decomposition.jl`, `chamber_complex.jl`, the helpers
   in `polyhedra_backend.jl`, the GUI, benchmarks and tests. These files are under the GPL-3.0
-  (`MinkowskiDecomposition/LICENSE`).
+  (the root `LICENSE`).
 - **Zafeirakis Zafeirakopoulos**: `Point`, `Line`, `Vertex`, alcyon's original `Cone` and
   `Ray` (H-representation, cone properties, `flip!`), the `Polyhedron`, `Polytope`,
   `PolyhedralFan` skeletons and `normal_fan` stub, `alcyon.Polyhedra`, 2021; docstrings by Sena

@@ -4,7 +4,7 @@
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
 #    GPL-3.0: this file is distributed under the GPL-3.0, see
-#    packages/Geometry/MinkowskiDecomposition/LICENSE): src/ChamberComplex.jl (this file is that
+#    the root LICENSE): src/ChamberComplex.jl (this file is that
 #    one, moved with git mv). Uses the type cones (BuildCleanUAb, which was here, and BuildUAb;
 #    type_cones.jl since the concept-placement pass), BuildPolyhedraPolytope
 #    (polyhedra_backend.jl) and the cone helpers of src/Helpers.jl (cones.jl).

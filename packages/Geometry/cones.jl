@@ -23,7 +23,7 @@
 #  - Consolidation step 1 (2026): one Ray type, PolyhedralCone{T} (was Cone), hash, lazy
 #    H-representation, cone properties, caching, bug fixes (marked "consolidation step 1").
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-#    GPL-3.0, see packages/Geometry/MinkowskiDecomposition/LICENSE): the helpers on cones given
+#    GPL-3.0, see the root LICENSE): the helpers on cones given
 #    as Polyhedra.jl polyhedra of its src/Helpers.jl (SelectPointInsideCone, GetFacetsOfCone,
 #    GetFacetNormalsOfCone, CompareCones, IsInsideAnotherCone, IsInsideAnotherCone2,
 #    RaysOfFacets), the last section of this file, which is distributed under the GPL-3.0;
@@ -1071,7 +1071,7 @@ end
 # =============================================================================================
 # Cones given as Polyhedra.jl polyhedra: helpers from MinkowskiDecomposition (İsmail Tapan),
 # src/Helpers.jl. This section is distributed under the GPL-3.0 (see
-# packages/Geometry/MinkowskiDecomposition/LICENSE), unlike the MIT-licensed POGA code of this
+# the root LICENSE), unlike the MIT-licensed POGA code of this
 # file. Used by the chamber complex (chamber_complex.jl). The general versions for alcyon's
 # types are `facets`, `issubset` and `==` in polyhedra.jl.
 # From packages/Geometry/polyhedra_backend.jl (which is src/Helpers.jl, moved with git mv in

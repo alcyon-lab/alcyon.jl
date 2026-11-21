@@ -8,7 +8,7 @@
 # No README.md under packages/ (documentation step, 2026): the former READMEs became the pages
 # of the Documenter documentation (doc/src/<concept>.md); a subpackage is documented by its page,
 # its module docstring and the docstrings of its functions.
-# Also: no src/ folder under packages/ (except LaTeX sources of reports), src/ holds only
+# Also: no src/ folder under packages/, src/ holds only
 # alcyon.jl, ext/ only *Ext.jl, and every packages/**/test/runtests.jl is reachable from the
 # root test/runtests.jl (following the include chain textually) or listed in SEPARATE_SUITES.
 # Concept tests live in packages/<Concept>/test/ (concept-placement pass, 2026: the former
@@ -25,14 +25,6 @@ const LAYOUT_PKGS = joinpath(LAYOUT_ROOT, "packages")
 # test suites that run in their own environment (their folder holds the Project.toml)
 const SEPARATE_SUITES = [
     "packages/Geometry/alternatives/test/runtests.jl",   # XLVII-47's alternative (Bijections, Combinatorics)
-]
-# src/ folders that are not Julia sources (LaTeX of the MinkowskiDecomposition report and slides,
-# the Markdown of its Documenter docs)
-const NON_JULIA_SRC = [
-    "packages/Geometry/MinkowskiDecomposition/docs/src",
-    "packages/Geometry/MinkowskiDecomposition/report/src",
-    "packages/Geometry/MinkowskiDecomposition/presentations/1st-tracking/src",
-    "packages/Geometry/MinkowskiDecomposition/presentations/preliminary/src",
 ]
 const UNLOADED_FOLDERS = ("scripts", "benchmarks", "archive", "data_generators")
 # what the root test/ folder may hold (besides what is never committed: the Manifest of its
@@ -109,7 +101,7 @@ end
         projects = String[]
         for (root, dirs, files) in walkdir(LAYOUT_PKGS)
             for sub in dirs
-                sub == "src" && !(rel(joinpath(root, sub)) in NON_JULIA_SRC) && push!(srcs, rel(joinpath(root, sub)))
+                sub == "src" && push!(srcs, rel(joinpath(root, sub)))
             end
             for f in files
                 f == "Project.toml" || continue
@@ -122,10 +114,6 @@ end
         end
         @test isempty(srcs) || (@info "src/ folders under packages/" srcs; false)
         @test isempty(projects) || (@info "Project.toml files outside scripts/benchmarks/archive/data_generators/separate test suites" projects; false)
-        # the LaTeX src/ folders are not Julia
-        for s in NON_JULIA_SRC
-            @test isdir(joinpath(LAYOUT_ROOT, s)) && !any(endswith(".jl"), readdir(joinpath(LAYOUT_ROOT, s)))
-        end
     end
 
     @testset "no README.md under packages/ (the documentation is doc/src)" begin

@@ -77,7 +77,7 @@ Tapan) uses this extension (it also needs LRSLib and GLPK).
   consolidation step 5, moved here with `git mv` as `curves.jl`; `draw_svg` generalized into
   `svg.jl`).
 - **İsmail Tapan**: MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-  GPL-3.0, `packages/Geometry/MinkowskiDecomposition/LICENSE`): `VisualizeDecomposition` (the
+  GPL-3.0, the root `LICENSE`): `VisualizeDecomposition` (the
   data preparation in `minkowski_decomposition.jl`, the GLMakie figure in
   `ext/AlcyonGLMakieExt.jl`) and the GUI `scripts/minkowski_decomposition_gui.jl` (was `gui.jl`,
   then `packages/Geometry/scripts/minkowski_decomposition_gui.jl`).

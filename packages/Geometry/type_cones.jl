@@ -10,7 +10,7 @@
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
 #    GPL-3.0: this file is distributed under the GPL-3.0, see
-#    packages/Geometry/MinkowskiDecomposition/LICENSE): GetRaysOfKernel, BuildOrthantCone,
+#    the root LICENSE): GetRaysOfKernel, BuildOrthantCone,
 #    BuildUACone, GetAllFacesOfPolytope, GetEnclosingHyperPlaneIndices, BuildUAb from
 #    src/MinkowskiDecompositionPolyhedra.jl (via packages/Geometry/minkowski_decomposition.jl)
 #    and BuildCleanUAb from src/ChamberComplex.jl (via packages/Geometry/chamber_complex.jl),

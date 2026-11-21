@@ -5,7 +5,7 @@
 #
 # Part of alcyon.Geometry (module file packages/Geometry/Geometry.jl). Authors and origin:
 #  - İsmail Tapan, MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
-#    GPL-3.0, see packages/Geometry/MinkowskiDecomposition/LICENSE): src/Helpers.jl (this file
+#    GPL-3.0, see the root LICENSE): src/Helpers.jl (this file
 #    is that one, moved with git mv; its helpers on Polyhedra.jl cones, which were at the end of
 #    the file, are in cones.jl since the concept-placement pass), and `DefaultLib`,
 #    `BuildPolyhedraPolytope`, `BuildHyperPlanesAndHalfSpaces` from

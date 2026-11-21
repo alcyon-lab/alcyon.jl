@@ -10,7 +10,7 @@
 #
 # Authors and origin: İsmail Tapan, MinkowskiDecomposition
 # (https://gitlab.com/ismltpn/minkowski-decomposition, GPL-3.0, see
-# packages/Geometry/MinkowskiDecomposition/LICENSE): the GLMakie part of
+# the root LICENSE): the GLMakie part of
 # `VisualizeDecomposition` (src/MinkowskiDecomposition.jl) -- the figure layout (the input
 # polytope in the 3x3 block at the left, the summands in a grid of 3 rows, the sum of the
 # summands at the right), `Axis` / `Axis3` by dimension, `mesh!` of `Polyhedra.Mesh(polytope)`

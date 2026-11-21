@@ -365,7 +365,7 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
   JSON conversions. Third-party data from the DIMACS challenge.
 - Only the data was merged; the Python/Django application was not (not Julia).
 
-### MinkowskiDecomposition — `packages/Geometry/` (code) and `packages/Geometry/MinkowskiDecomposition/` (docs)
+### MinkowskiDecomposition — `packages/Geometry/`
 
 Since consolidation step 3 the code is part of `alcyon.Geometry`:
 `packages/Geometry/minkowski_decomposition.jl` (was `src/MinkowskiDecompositionPolyhedra.jl`
@@ -382,9 +382,11 @@ and their helpers), `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces`
 `packages/Visualization/scripts/minkowski_decomposition_gui.jl` (`gui.jl`; was
 `packages/Geometry/scripts/` in steps 3–4); `alcyon.Geometry.MinkowskiDecomposition` is a
 deprecated alias module and `VisualizeDecomposition` a deprecated forwarding method. These
-files remain under the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keeps the
-`LICENSE`, `docs/` (its `make.jl` is the standalone Documenter config, not adapted), `report/` and
-`presentations/`; its README is part of `doc/src/geometry.md`.
+files remain under the GPL-3.0 (the root `LICENSE`; upstream's `LICENSE` is the same text). Its
+`docs/` (the standalone Documenter config), `report/` and `presentations/` were kept in
+`packages/Geometry/MinkowskiDecomposition/` until the clean-up of 2026, which removed them (not
+Julia code); they remain in the history of the merged repository (tag `merged-layout`). Its
+README is part of `doc/src/geometry.md`.
 
 - **Author:** İsmail Tapan
 - **Supervisor:** Dr. Zafeirakis Zafeirakopoulos
@@ -399,7 +401,7 @@ files remain under the GPL-3.0. `packages/Geometry/MinkowskiDecomposition/` keep
 - The full upstream commit history was kept in this repository through `git subtree`.
   To see it, run `git log fd40658^2` (the upstream side of the merge commit `fd40658`).
 
-#### Third-party material inside this component
+#### Third-party material of this component (in the history only since the clean-up of 2026)
 
 - `report/src/` — Gebze Technical University thesis LaTeX template,
   © 2021 U. I. I. Derbashi, MIT License (see `report/src/LICENSE`).
