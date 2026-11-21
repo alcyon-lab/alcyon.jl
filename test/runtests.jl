@@ -1,8 +1,9 @@
 # Test entry point of the root package `alcyon`.
 #   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 # Every test runs from here, in this environment (until the clean-up of 2026 XLVII-47's
-# alternative Minkowski decomposition had a separate suite with its own environment; it is now
-# packages/Geometry/test/minkowski_alternatives.jl).
+# alternative Minkowski decomposition and chamber complex had a separate suite with its own
+# environment; its tests are now in packages/Geometry/test/chamber_complex.jl and
+# minkowski_decomposition.jl).
 # The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl (since
 # the concept-placement pass, 2026, also those that were in test/core/); all of them are run
 # from here, each in a fresh module, so that their top-level definitions do not collide.
