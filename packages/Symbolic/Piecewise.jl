@@ -6,7 +6,8 @@
 #    files and folders"); the original author is not certain from git alone (see CREDITS.md).
 #  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021:
 #    src/Structures.jl (Constraint, Condition, IndexSet, Value, Case, SymbolicMatrix) and
-#    src/Init.jl (createConstraint, createCondition, createIndexSet, createValue).
+#    src/Init.jl (createConstraint, createCondition, createIndexSet, createValue) and
+#    src/Util.jl (putUniqElement; in packages/Symbolic/Util.jl until the concept-placement pass).
 #
 # Consolidation step 1: the two sets of types were near-duplicates and are merged here.
 #  - Constraint, IndexSet, Case: identical in both; one type each.
@@ -110,6 +111,25 @@ function createConstraint(e::Expr)
     return Constraint(e, getSymbols(e))
 end
 Constraint(e::Expr) = createConstraint(e)   # consolidation step 1
+
+# from packages/Symbolic/Util.jl (putUniqElement; removed in the concept-placement pass, 2026),
+# original author Gizem Sungu: gizem branch src/Util.jl. Push `element` unless it is already there
+function putUniqElement(array::Array{Any}, element::Any)
+    if length(findall( x -> x == element, array)) == 0
+        push!(array, element)
+    end
+    return array
+end
+
+# consolidation step 1: fixed, it pushed the undefined name `element` instead of `e`
+function putUniqElement(array::Array{Any}, elements::Array{Any})
+    for e in elements
+        if length(findall( x -> x == e, array)) == 0
+            push!(array, e)
+        end
+    end
+    return array
+end
 
 # a condition from constraints; the symbols are the union of theirs, in order
 function createCondition(constraints::Constraint...)

@@ -14,8 +14,8 @@
 #                    IndexSet, Case). From alcyon's src/Symbolics/Piecewise.jl (first appears in
 #                    Sena Erdoğan's commit c74b82c, 2022; see CREDITS.md) merged with the
 #                    near-duplicates of the `gizem` branch (Gizem Sungu), src/Structures.jl and
-#                    the constructors of src/Init.jl.
-#  - Util.jl         small helpers. From the `gizem` branch (Gizem Sungu), src/Util.jl.
+#                    the constructors of src/Init.jl, and the helper putUniqElement of
+#                    src/Util.jl (Util.jl here until the concept-placement pass, 2026).
 #
 # The old module name `alcyon.Symbolics` is kept as an alias (`const Symbolics = Symbolic` in
 # src/alcyon.jl). This module is not the Symbolics.jl package (which POGASymbolic uses).
@@ -34,7 +34,6 @@ module Symbolic
     include("Expressions.jl")
     include("Value.jl")
     include("Piecewise.jl")
-    include("Util.jl")
 
     println("Using package Symbolic.")
 
