@@ -1,0 +1,11 @@
+# Maps the git identities of each contributor to one name and email, so that git shortlog,
+# git log --author and git blame count each person once (2026). Only names and emails that
+# already appear in the history of this repository are used. Format: Proper Name <proper email>
+# [Commit Name] <commit email>; see `git help mailmap`.
+Zafeirakis Zafeirakopoulos <zafeirakopoulos@gmail.com> <zafeirakopoulos@gmail.com>
+Zafeirakis Zafeirakopoulos <zafeirakopoulos@gmail.com> <zaf@Zafeirakiss-MacBook-Air.local>
+Sena Erdoğan <senaerdogan2001@gmail.com> <senaerdogan2001@gmail.com>
+Abdullah Küsgülü <akusgulu@gmail.com> <akusgulu@gmail.com>
+Abdullah Küsgülü <akusgulu@gmail.com> <akusgulu309@gmail.com>
+İsmail Tapan <ismltpn@gmail.com> <ismltpn@gmail.com>
+İsmail Tapan <ismltpn@gmail.com> <ismail@larsca.com>

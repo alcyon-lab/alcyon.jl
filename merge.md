@@ -9,7 +9,10 @@ Who wrote what is recorded in [CREDITS.md](CREDITS.md).
 ## Ground rules
 
 - **Credit is kept.** Wherever upstream had git history, it was merged as history, so
-  `git log` and `git blame` show the original authors. Every import is also described
+  `git blame -C -C -C` shows the original authors of every line, and `git log` on the
+  pre-merge path through the merge's second parent (`git log <merge>^2 -- <upstream path>`)
+  shows the upstream commits. `git log --follow` stops at the subtree / prefixed merges, so on
+  a merged file it shows only the commits after the merge. Every import is also described
   in [CREDITS.md](CREDITS.md).
 - **Only Julia code is merged.** Non-Julia code (Python, JavaScript, Maple, LaTeX
   sources, papers, slides) was not merged. The two Maple packages were ported to Julia
@@ -158,7 +161,8 @@ On request, the standalone packages from `modules/` became submodules of `alcyon
 `packages/`, grouped by area (Geometry, LinearAlgebra, Algebra/Polynomials,
 ComputationGraphs). Their dependencies moved into the root `Project.toml`. GLMakie and
 Genie became package extensions in `ext/`, so `using alcyon` doesn't load them. All moves
-used `git mv`, so `git log --follow` reaches the original commits. Integration edits are
+used `git mv`, so `git blame -C -C -C` reaches the original commits (`git log --follow` goes
+back only to the merge that brought a file in, see "Ground rules"). Integration edits are
 marked with `alcyon integration` comments. Also in this stage:
 
 - **Citation** became `packages/Citation` (`alcyon.Citation`).
@@ -230,9 +234,10 @@ Tested with Julia 1.12.6.
 
 After `merged-layout`, the code was regrouped by mathematical concept rather than by the
 repository it came from, following a concept map of the whole code base. The merge-integrity
-test keeps checking file contents against the `merged-layout` tag; git history (`git log
---follow`, `git blame -C -C`) links each new file to its origin, because every move was
-done as a pure `git mv` commit before the content changed.
+test keeps checking file contents against the `merged-layout` tag; git history (`git blame
+-C -C -C`; `git log --follow` within this repository, up to the merge that brought the code in)
+links each new file to its origin, because every move was done as a pure `git mv` commit
+before the content changed.
 
 ### Decisions (the user's)
 
@@ -309,8 +314,9 @@ changes.
 
 After the documentation step, a read-only audit checked every function and file against the
 concept principle (a function lives with the concept it is about; files and tests are named
-by concept, not by origin). Its proposals (`reorg/placement-audit.json`: `clear`,
-`judgment_calls` with a recommended target, `rejected`) were applied in small commits
+by concept, not by origin). Its proposals (`clear`, `judgment_calls` with a recommended
+target, `rejected`; the temporary file `reorg/placement-audit.json`, kept in the history:
+`git show b108c4e3:reorg/placement-audit.json`) were applied in small commits
 (`snapshot-placement-start..`; pure `git mv` commits before content changes; every moved
 function carries a "from …, original author …" comment; CREDITS.md, section "Reorganized
 (concept-placement pass, 2026)", lists the moves).
@@ -510,7 +516,8 @@ kind of file:
 Commits:
 
 1. `aecdb5cf`: the moves, pure `git mv` (201 files, no content change), so that
-   `git log --follow` and `git blame` keep the history of every file.
+   `git blame -C -C -C` keeps the history of every file (and `git log --follow` its history
+   in this repository).
 2. `b46ef6a8`: the paths: `src/alcyon.jl` includes `src/<M>/<M>.jl`; `test/runtests.jl` runs
    `test/<M>/runtests.jl`, each in a fresh module; `test/layout.jl` checks the new standard
    (`test/`, `docs/src/`, `benchmarks/`, `scripts/` mirror `src/`: a CamelCase folder there is
