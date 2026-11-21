@@ -1,13 +1,15 @@
 # alcyon.Combinatorics (packages/Combinatorics): lattice points and generating functions of
-# polyhedra, LattE file formats, complexes.
-#   complexes.jl             abstract complexes (AbstractComplex, PolyhedralComplex)
+# polyhedra, LattE file formats, Polyhedral Omega.
 #   latte.jl                 LattE `.rat` generating functions (reader, writer `latte_string`)
 #                            and H-representation files
 #   generating_functions.jl  sums of cone generating functions (cone_sum)
 #   polyhedral_omega.jl      Polyhedral Omega (POGA, İsmail Tapan; moved here from
 #                            alcyon.LinearAlgebra in the concept-placement pass, 2026), and the
 #                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra
-#   compat.jl                deprecated alias modules: alcyon.Geometry.GFPolyhedraArithmetic,
+#   compat.jl                the compatibility names AbstractComplex, PolyhedralComplex (the
+#                            complexes are in alcyon.Geometry, complexes.jl, since the
+#                            concept-placement pass; this module's complexes.jl moved there);
+#                            deprecated alias modules: alcyon.Geometry.GFPolyhedraArithmetic,
 #                            alcyon.LinearAlgebra.POGA, alcyon.LinearAlgebra.POGASymbolic
 #                            (POGASymbolic, Polyhedral Omega with Symbolics.jl output, is merged
 #                            into PolyhedralOmega, `output = :symbolics`)
@@ -34,7 +36,8 @@ the LattE formats (`read_latte_rat`, `write_latte_rat`, `latte_string`, `read_la
 `generating_function(P)`, `tangent_cones`, `count_lattice_points`, `lattice_points`,
 `hypercube_brion` (of `alcyon.Geometry`) and `count_monomials` / `laurent_polynomial`
 (simplification by black-box sparse interpolation, of `alcyon.Algebra`);
-the abstract complexes `AbstractComplex`, `PolyhedralComplex`. The generating functions are
+the abstract complexes `AbstractComplex`, `PolyhedralComplex` (compatibility names of
+`alcyon.Geometry`'s complexes). The generating functions are
 `alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega (`PolyhedralOmega`,
 `polyhedral_omega`; also the method `solve(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra`):
 the generating function of the non-negative integer solutions of `A x ≥ b`.
@@ -49,7 +52,7 @@ module Combinatorics
     import ..Geometry
     import ..Geometry: generating_function
     using ..Geometry: Polytope, PolyhedralCone, vertices, inequalities, equations,
-        ambient_dimension, AbstractPolyhedralComplex
+        ambient_dimension
 
     # concept-placement pass (2026): Brion's theorem and the lattice points of polytopes are in
     # alcyon.Geometry (polytopes.jl, lattice_points.jl), the simplification by sparse
@@ -62,11 +65,10 @@ module Combinatorics
         hypercube_generating_function, hypercube_brion, count_monomials, laurent_polynomial,
         native_simplify_count, load_rat_blackbox
 
-    include("complexes.jl")
     include("latte.jl")
     include("generating_functions.jl")
     include("polyhedral_omega.jl")
-    include("compat.jl")      # module GFPolyhedraArithmetic (deprecated alias)
+    include("compat.jl")      # AbstractComplex, PolyhedralComplex; module GFPolyhedraArithmetic (deprecated alias)
 
     println("Using package Combinatorics.")
 end

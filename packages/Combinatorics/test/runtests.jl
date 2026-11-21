@@ -34,4 +34,10 @@ end
     @test isabstracttype(C.AbstractComplex)
     @test C.PolyhedralComplex === alcyon.Geometry.AbstractPolyhedralComplex
     @test alcyon.Geometry.PolyhedralFan <: C.PolyhedralComplex
+    # concept-placement pass: the complexes are alcyon.Geometry's (complexes.jl), where the
+    # polyhedral complexes are complexes; the Combinatorics names are the same bindings
+    @test C.AbstractComplex === alcyon.Geometry.AbstractComplex
+    @test alcyon.Geometry.AbstractPolyhedralComplex <: C.AbstractComplex
+    @test alcyon.Geometry.PolyhedralFan() isa C.AbstractComplex
+    @test :AbstractComplex in names(C) && :PolyhedralComplex in names(C)
 end

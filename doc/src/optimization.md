@@ -13,8 +13,9 @@ to be written.
 | `test/runtests.jl` | checks that the module loads and defines nothing yet |
 
 The module defines no types (no abstract types either) and no functions. The complexes that
-alcyon's skeleton put near optimization are in [`alcyon.Combinatorics`](combinatorics.md)
-(`complexes.jl`).
+alcyon's skeleton put near optimization are in [`alcyon.Geometry`](geometry.md)
+(`complexes.jl`; in `alcyon.Combinatorics` until the concept-placement pass, which keeps the
+names `AbstractComplex` and `PolyhedralComplex`).
 
 ## Credits
 

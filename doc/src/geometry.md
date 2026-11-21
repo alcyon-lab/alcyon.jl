@@ -6,8 +6,8 @@ CurrentModule = alcyon.Geometry
 
 `alcyon.Geometry` (`packages/Geometry/`) holds the polyhedral geometry of alcyon: points,
 vertices, polyhedral cones, polyhedra and polytopes (on a Polyhedra.jl backend), the lattice
-points of polytopes and their generating function (Brion's theorem), fans, Minkowski
-decompositions and chamber complexes. Curves are the nested module
+points of polytopes and their generating function (Brion's theorem), complexes and fans,
+Minkowski decompositions and chamber complexes. Curves are the nested module
 [`alcyon.Geometry.Curves`](curves.md).
 
 | File / folder | Contents |
@@ -19,7 +19,8 @@ decompositions and chamber complexes. Curves are the nested module
 | `polyhedra.jl` | [`Polyhedron`](@ref), [`Polytope`](@ref) (`AbstractPolytope`): construction from H/V, lazy conversion, [`vertices`](@ref), [`rays`](@ref), [`lines`](@ref), [`inequalities`](@ref), [`equations`](@ref), `hrepresentation`, [`vrepresentation`](@ref), `dim`, [`ambient_dimension`](@ref), [`isbounded`](@ref), `ispointed`, `isempty`, [`facets`](@ref), [`nfacets`](@ref), `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, [`translate`](@ref), dilation `λ * P`, [`box`](@ref)`(lo, hi)` (the axis-parallel box as a `Polytope`; from `alcyon.Visualization` in the concept-placement pass), [`backend`](@ref), [`library`](@ref); `Polyhedron(cone)`, `PolyhedralCone(P)` |
 | `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)`, [`tangent_cones`](@ref)`(P)` (the cones at the vertices; from alcyon.Combinatorics in the concept-placement pass) |
 | `lattice_points.jl` | the generating function [`generating_function`](@ref)`(P::Polytope)` (Brion's theorem: the sum of the generating functions of the tangent cones), [`hypercube_generating_function`](@ref), [`hypercube_brion`](@ref); [`lattice_points`](@ref)`(P)` (enumeration), [`count_lattice_points`](@ref)`(P; method = :brion / :interpolation / :enumeration)` and `count_lattice_points(f)` of a generating function (its value at 1). Until the concept-placement pass `packages/Combinatorics/lattice_points.jl` and `generating_functions.jl` (`count_lattice_points(f)`: alcyon.Algebra); alcyon.Combinatorics re-exports these names |
-| `fans.jl` | [`AbstractPolyhedralComplex`](@ref), [`PolyhedralFan`](@ref), [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
+| `complexes.jl` | [`AbstractComplex`](@ref) and [`AbstractPolyhedralComplex`](@ref)` <: AbstractComplex` (moved here in the concept-placement pass from `packages/Combinatorics/complexes.jl` and `fans.jl`; `alcyon.Combinatorics` keeps the names `AbstractComplex` and `PolyhedralComplex`) |
+| `fans.jl` | [`PolyhedralFan`](@ref)` <: AbstractPolyhedralComplex`, [`maximal_cones`](@ref), [`normal_fan`](@ref)`(P)` |
 | `type_cones.jl` | cones in the space of right-hand sides b of `A x ≤ b` (MinkowskiDecomposition; gathered in the concept-placement pass from `minkowski_decomposition.jl` and `chamber_complex.jl`): `BuildUACone` (U(A), the cone of the feasible b), `BuildUAb` (the type cone U(A)_b of the polytope `{x : A x ≤ b}`), `BuildCleanUAb` (without the rays that only translate), with `GetRaysOfKernel`, `BuildOrthantCone`, `GetAllFacesOfPolytope`, `GetEnclosingHyperPlaneIndices` |
 | `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
 | `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |

@@ -5,7 +5,7 @@ CurrentModule = alcyon.Combinatorics
 ```
 
 `alcyon.Combinatorics` (`packages/Combinatorics/`) holds generating functions of polyhedra
-(Polyhedral Omega, sums of cone terms), the LattE file formats and complexes. Brion's
+(Polyhedral Omega, sums of cone terms) and the LattE file formats. Brion's
 generating function of a polytope, its tangent cones and its lattice points are in
 [`alcyon.Geometry`](geometry.md) (`polytopes.jl`, `lattice_points.jl`) and the simplification
 by black-box sparse interpolation in [`alcyon.Algebra`](algebra.md)
@@ -18,9 +18,8 @@ re-exports their names (`generating_function`, `tangent_cones`, `lattice_points`
 |---|---|
 | `generating_functions.jl` | [`cone_sum`](@ref): a generating function given as a sum of simplicial cone terms (GFPolyhedraArithmetic) |
 | `latte.jl` | LattE formats: [`read_latte_rat`](@ref), [`parse_latte_rat`](@ref), [`write_latte_rat`](@ref), [`latte_string`](@ref) (`.rat` generating functions, signed and rational coefficients; `latte_string` was in alcyon.Algebra until the concept-placement pass), `load_rat_blackbox(path)`, [`read_latte_hrep`](@ref), [`latte_polytope`](@ref) (H-representations) |
-| `complexes.jl` | [`AbstractComplex`](@ref); [`PolyhedralComplex`](@ref) (= `alcyon.Geometry.AbstractPolyhedralComplex`) |
 | `polyhedral_omega.jl` | Polyhedral Omega: [`PolyhedralOmega`](@ref) (`output = :fraction / :string / :generating_function / :symbolics`), [`polyhedral_omega`](@ref) (the generating function as a `RationalGeneratingFunction`), and the method [`solve`](@ref)`(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra` (moved here from `packages/LinearAlgebra/` in the concept-placement pass) |
-| `compat.jl` | deprecated alias modules, see [Deprecated aliases](deprecated.md): `alcyon.Geometry.GFPolyhedraArithmetic` (with its submodule `MatrixBOT`), `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (bound into those modules by `src/alcyon.jl`) |
+| `compat.jl` | the compatibility names [`AbstractComplex`](@ref) and [`PolyhedralComplex`](@ref) (= `alcyon.Geometry.AbstractPolyhedralComplex`) of the complexes, which are in [`alcyon.Geometry`](geometry.md) (`complexes.jl`, moved there from this folder in the concept-placement pass); deprecated alias modules, see [Deprecated aliases](deprecated.md): `alcyon.Geometry.GFPolyhedraArithmetic` (with its submodule `MatrixBOT`), `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (bound into those modules by `src/alcyon.jl`) |
 | `LICENSE.POGA` | POGA's MIT License (İsmail Tapan; POGASymbolic's `LICENSE` was the same text) |
 | `test/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `compat.jl` (the former GFPolyhedraArithmetic tests, through the alias module; `gfpolyhedraarithmetic.jl` until the concept-placement pass), `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (the former POGASymbolic tests, through the alias module) |
 | `scripts/` | `polyhedral_omega_example.jl` (POGA's example script), `polyhedral_omega_symbolics_example.jl` and `polyhedral_omega_birkhoff.jl` (POGASymbolic's example scripts; all written for the standalone POGA packages), `README-po-expr.md` (İsmail Tapan's run notes for the po-expr prototype, formerly the root `README-ismail.md`) |

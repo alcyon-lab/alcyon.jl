@@ -21,6 +21,7 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Combinatorics.generating_function(P::Polytope)`, `tangent_cones`, `lattice_points`, `count_lattice_points`, `hypercube_*`, `count_monomials`, `laurent_polynomial`, `native_simplify_count` (re-exports) | [`alcyon.Geometry`](geometry.md) (Brion, lattice points), [`alcyon.Algebra`](algebra.md) (sparse interpolation) |
 | `alcyon.Geometry.mgcd` (binding of the curve code of consolidation step 3) | `mgcd` of [`alcyon.Algebra.Polynomials`](polynomials.md) |
 | `alcyon.Geometry.PTOPO.QQ` (PTOPO's name of `Rational{BigInt}`; defined only in the alias module since the concept-placement pass) | `QQRat` of [`alcyon.Algebra`](algebra.md) |
+| `alcyon.Combinatorics.AbstractComplex`, `alcyon.Combinatorics.PolyhedralComplex` (compatibility names) | `AbstractComplex`, `AbstractPolyhedralComplex` of [`alcyon.Geometry`](geometry.md) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](linearalgebra.md)) |
 
 ## The alias modules

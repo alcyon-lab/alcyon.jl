@@ -1,3 +1,16 @@
+# Compatibility names of the complexes (concept-placement pass, 2026). The complexes topic of
+# this module, complexes.jl (the alcyon skeleton: AbstractComplex; `PolyhedralComplex`, since
+# consolidation step 4 the name of Geometry's AbstractPolyhedralComplex), moved to alcyon.Geometry
+# (packages/Geometry/complexes.jl), where AbstractPolyhedralComplex <: AbstractComplex; the two
+# names stay available here (the same bindings).
+using ..Geometry: AbstractComplex, AbstractPolyhedralComplex
+export AbstractComplex, PolyhedralComplex
+
+# from packages/Combinatorics/complexes.jl (now packages/Geometry/complexes.jl; concept-placement
+# pass), alcyon skeleton (Sena Erdoğan, Zafeirakis Zafeirakopoulos)
+"""    PolyhedralComplex  -- alcyon.Geometry.AbstractPolyhedralComplex (consolidation step 4; a compatibility name since the concept-placement pass)"""
+const PolyhedralComplex = AbstractPolyhedralComplex
+
 # alcyon.Geometry.GFPolyhedraArithmetic: deprecated alias module (consolidation step 4).
 #
 # GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos,

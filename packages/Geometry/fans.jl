@@ -4,21 +4,14 @@
 #  - Zafeirakis Zafeirakopoulos (alcyon, 2021; PO restructuring 2023): packages/Geometry/Fan.jl
 #    (this file is that one, moved with git mv; the empty struct PolyhedralFan, "a polyhedral
 #    complex consisting exclusively of cones"), packages/Geometry/AbstractPolyhedralComplex.jl
-#    (the abstract type, merged here) and the stub normal_fan(P::Polytope)::PolyhedralFan of
-#    packages/Geometry/Polytope.jl.
+#    (the abstract type, merged here; in complexes.jl since the concept-placement pass) and the
+#    stub normal_fan(P::Polytope)::PolyhedralFan of packages/Geometry/Polytope.jl.
 #  - Consolidation step 3 (2026): the fan type with content, normal_fan.
 
-export AbstractPolyhedralComplex, PolyhedralFan, normal_fan, maximal_cones
+export PolyhedralFan, normal_fan, maximal_cones
 
-# from alcyon packages/Geometry/AbstractPolyhedralComplex.jl (Zafeirakis Zafeirakopoulos)
-"""
-    AbstractPolyhedralComplex
-
-Supertype of polyhedral complexes (collections of polyhedra closed under taking faces and
-intersecting in common faces); [`PolyhedralFan`](@ref) is its subtype for cones.
-`alcyon.Combinatorics.PolyhedralComplex` is the same type.
-"""
-abstract type AbstractPolyhedralComplex end
+# AbstractPolyhedralComplex (merged here from alcyon packages/Geometry/AbstractPolyhedralComplex.jl
+# in consolidation step 3) is in complexes.jl since the concept-placement pass.
 
 """
     PolyhedralFan(cones::Vector{<:PolyhedralCone})

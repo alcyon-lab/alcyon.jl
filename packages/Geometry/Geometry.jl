@@ -6,8 +6,8 @@ Geometry: points, lines, vertices; polyhedral cones (`PolyhedralCone`, `Ray`,
 functions; see cones.jl); polyhedra and polytopes (`Polyhedron`, `Polytope`: H/V-representations
 with a Polyhedra.jl backend, faces, tangent cones, containment, intersection, Minkowski sum);
 the lattice points of polytopes and their generating function (Brion's theorem:
-`generating_function(P)`, `count_lattice_points`, `lattice_points`); polyhedral fans and
-normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
+`generating_function(P)`, `count_lattice_points`, `lattice_points`); complexes
+(`AbstractComplex`, `AbstractPolyhedralComplex`), polyhedral fans and normal fans; Minkowski decomposition and chamber complexes. Nested modules: `Curves`
 (parametric curves and their topology (PTOPO), implicit curves; `Curve`, `parametrization`,
 ... are re-exported here), and the deprecated aliases `MinkowskiDecomposition`, `PTOPO` and
 `GFPolyhedraArithmetic` (bound by src/alcyon.jl; the code is in alcyon.Combinatorics and
@@ -77,6 +77,7 @@ module Geometry
     include("polyhedra.jl")          # Polyhedron, Polytope (H/V), containment, ∩, Minkowski sum
     include("polytopes.jl")          # faces, f-vector, tangent cones
     include("lattice_points.jl")     # Brion's generating function, lattice points (concept-placement pass)
+    include("complexes.jl")          # AbstractComplex, AbstractPolyhedralComplex (concept-placement pass)
     include("fans.jl")               # PolyhedralFan, normal_fan
     include("type_cones.jl")         # U(A), the type cone U(A)_b (concept-placement pass)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...

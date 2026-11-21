@@ -5,7 +5,8 @@
 # the PO restructuring (2023) moved the latter to packages/Optimization/LinearOptimization.jl.
 # Consolidation step 5 (2026): both on the standard layout (git mv): this module file and
 # linear_optimization.jl. The module defines no types yet (no abstract types either): the
-# complexes it was expected to hold are in alcyon.Combinatorics (complexes.jl).
+# complexes it was expected to hold are in alcyon.Geometry (complexes.jl; in
+# alcyon.Combinatorics until the concept-placement pass).
 
 """
     alcyon.Optimization
