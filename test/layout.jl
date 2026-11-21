@@ -6,15 +6,16 @@
 #   never loaded (it runs in alcyon's environment: test/jl.sh --project=. <script>).
 # No package or editor files below packages/, ext/, src/ (clean-up of 2026, the user's decision:
 # alcyon is one package with one Project.toml, at the root, and one LICENSE, at the root): no
-# *.toml, .gitignore, .gitkeep, .vscode/, docs/build/ or LICENSE* there (except the
-# Project.toml of a test suite that needs its own environment, listed in SEPARATE_SUITES), and no
-# tracked file named LICENSE* anywhere except the root LICENSE.
+# *.toml, .gitignore, .gitkeep, .vscode/, docs/build/ or LICENSE* there, and no tracked file
+# named LICENSE* anywhere except the root LICENSE. Every test runs in alcyon's test environment:
+# there are no separate suites with their own environment (the last one, XLVII-47's alternatives,
+# was merged into the root suite in the clean-up of 2026).
 # No README.md under packages/ (documentation step, 2026): the former READMEs became the pages
 # of the Documenter documentation (doc/src/<concept>.md); a subpackage is documented by its page,
 # its module docstring and the docstrings of its functions.
 # Also: no src/ folder under packages/, src/ holds only
 # alcyon.jl, ext/ only *Ext.jl, and every packages/**/test/runtests.jl is reachable from the
-# root test/runtests.jl (following the include chain textually) or listed in SEPARATE_SUITES.
+# root test/runtests.jl (following the include chain textually).
 # Concept tests live in packages/<Concept>/test/ (concept-placement pass, 2026: the former
 # test/core/ files moved there): the root test/ folder holds only the runner, layout.jl, the test
 # of the root package (toplevel.jl), integrity/ and the scripts (ROOT_TEST_ENTRIES).
@@ -26,10 +27,6 @@ using Test
 const LAYOUT_ROOT = normpath(joinpath(@__DIR__, ".."))
 const LAYOUT_PKGS = joinpath(LAYOUT_ROOT, "packages")
 
-# test suites that run in their own environment (their folder holds the Project.toml)
-const SEPARATE_SUITES = [
-    "packages/Geometry/alternatives/test/runtests.jl",   # XLVII-47's alternative (Bijections, Combinatorics)
-]
 const UNLOADED_FOLDERS = ("scripts", "benchmarks", "data_generators")
 # what the root test/ folder may hold (besides what is never committed: the Manifest of its
 # environment, coverage / allocation output, hidden files, empty folders)
@@ -83,7 +80,7 @@ function reachable_tests()
         f = pop!(todo)
         f in seen && continue
         push!(seen, f)
-        basename(f) == "layout.jl" && continue      # this file names the separate suites
+        basename(f) == "layout.jl" && continue      # this file names test files only as examples
         append!(todo, included_tests(f))
     end
     return seen
@@ -112,13 +109,12 @@ end
         # the files git sees (tracked, and untracked but not ignored: a gitignored Manifest.toml
         # of a local environment is not part of the repository)
         files = split(readchomp(Cmd(`git ls-files --cached --others --exclude-standard`; dir = LAYOUT_ROOT)), '\n')
-        separate_projects = Set(dirname(s) * "/Project.toml" for s in SEPARATE_SUITES)
         forbidden(f) = (b = basename(f);
                         endswith(b, ".toml") || b in (".gitignore", ".gitkeep") ||
                         startswith(uppercase(b), "LICENSE") ||
                         occursin("/.vscode/", "/" * f) || occursin("/docs/build/", "/" * f))
         bad = [f for f in files if any(t -> startswith(f, t * "/"), ("packages", "ext", "src")) &&
-                                   forbidden(f) && !(f in separate_projects)]
+                                   forbidden(f)]
         @test isempty(bad) || (@info "files not allowed below packages/, ext/, src/ (*.toml, .gitignore, .gitkeep, .vscode/, docs/build/, LICENSE*)" bad; false)
         # one LICENSE, at the root (tracked files)
         tracked = split(readchomp(Cmd(`git ls-files`; dir = LAYOUT_ROOT)), '\n')
@@ -150,19 +146,14 @@ end
         @test isfile(joinpath(LAYOUT_ROOT, "test", "toplevel.jl"))
     end
 
-    @testset "every packages/**/test/runtests.jl is run by the root runner or listed as separate" begin
+    @testset "every packages/**/test/runtests.jl is run by the root runner" begin
         all_suites = String[]
         for (root, dirs, files) in walkdir(LAYOUT_PKGS)
             any(u -> u in split(rel(root), '/'), UNLOADED_FOLDERS) && continue
             basename(root) == "test" && "runtests.jl" in files && push!(all_suites, normpath(joinpath(root, "runtests.jl")))
         end
         reached = reachable_tests()
-        separate = Set(normpath(joinpath(LAYOUT_ROOT, s)) for s in SEPARATE_SUITES)
-        for s in separate
-            @test isfile(s) && isfile(joinpath(dirname(s), "Project.toml"))
-            @test !(s in reached)     # a separate suite is not also run by the root runner
-        end
-        missing = [rel(s) for s in all_suites if !(s in reached) && !(s in separate)]
+        missing = [rel(s) for s in all_suites if !(s in reached)]
         @test isempty(missing) || (@info "test suites not reachable from test/runtests.jl" missing; false)
         @test length(all_suites) >= length(module_folders())
     end

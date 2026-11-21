@@ -40,7 +40,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `RootIsolation` | h sabri (git name) | Real root isolation (Vincent, Sturm), continued-fraction algebraic numbers, datasets and benchmarks, 2021–2023 | since consolidation step 2: `packages/Algebra/Polynomials/RootIsolation/` (`sturm.jl`, `vincent.jl`, `polynomial_utility.jl`: identical to the standalone version, collapsed; since the reorganization by concept `PolynomialUtility` is a compatibility module in `packages/Algebra/Polynomials/compat.jl` and its root bounds are in `packages/Algebra/Polynomials/root_bounds.jl`; `benchmarks/branch/`, `data_generators/branch/`; tests merged into `test/runtests.jl`) and `packages/Arithmetic/continued_fractions.jl` (`AlgebraicNumber.jl`); formerly `packages/Algebra/Polynomials/RootIsolationBranch/` (alias module `alcyon.Algebra.Polynomials.RootIsolationBranch`); results in `data/alcyon-lab-RootIsolation/` |
 | `citation-project` | Abdullah Küsgülü (also as akusgulu) | `Citation` module: citation parser, dblp lookup, bibfile generation, CLI, 2021–2023 | `packages/Citation/` (subpackage `alcyon.Citation`; since the concept-placement pass the module file `Citation.jl` holds the recording API, `dblp.jl` the DBLP lookups, `sources.jl` `cite_from_file`, `replace_queries`) |
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `packages/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
-| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since consolidation step 3: `packages/Geometry/alternatives/` (not loaded; README there; tests and their environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
+| `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since the clean-up of 2026: `packages/Geometry/minkowski_alternatives.jl`, ported off Oscar, as `minkowski_decomposition(P; method = :normal_fan / :chamber)` and `chamber_complex(A; method = :subsets)`, tests in `packages/Geometry/test/minkowski_alternatives.jl`; from consolidation step 3 until then `packages/Geometry/alternatives/` (not loaded; tests with their own environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `packages/AI/method_selection.jl` (a topic file of `alcyon.AI`, `ml_optimal_method.jl` until the concept-placement pass; tests in `packages/AI/test/method_selection.jl`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
 | `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `packages/Symbolic/`: `Expressions.jl`, `Piecewise.jl` (with `putUniqElement`, `Util.jl` until the concept-placement pass), the demo `scripts/piecewise_demo.jl`, tests `test/expressions.jl`, `test/piecewise.jl`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | `packages/`; the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
@@ -170,7 +170,8 @@ each consolidated file lists the authors of its code in its header.
   Zafeirakopoulos, filled in; Polyhedra.jl + CDDLib backend; cone helpers by İsmail Tapan from
   MinkowskiDecomposition, in `cones.jl` since the concept-placement pass). `packages/Geometry/compat.jl`: `alcyon.Polyhedra` (alias).
 - MinkowskiDecomposition (İsmail Tapan) and PTOPO (Christina Katsamaki): see their sections.
-- XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/`.
+- XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/` (until the clean-up of 2026,
+  see the Clean-up section).
 - See `doc/src/geometry.md`; each file's header lists the origin of its code.
 
 ### Reorganized (consolidation step 4, 2026)
@@ -299,6 +300,23 @@ unchanged, every moved function carries a "from …, original author …" commen
 - Visualization: the point-label colours of the PTOPO port's SVG writer (`POINT_COLORS` of
   `svg.jl`, **Christina Katsamaki**'s Maple colours) and their copy in the GLMakie extension
   (**İsmail Tapan**'s figure) are the one table `point_style` of `drawing.jl`.
+
+### Clean-up (2026)
+
+- XLVII-47's alternative Minkowski decomposition and chamber complex (**XLVII-47**, git name;
+  email mucahitucer; alcyon-lab branch `minkDecomp`, 2022): the three files of
+  `packages/Geometry/alternatives/` are ported off Oscar into
+  `packages/Geometry/minkowski_alternatives.jl` (`MinkowskiDecomposition.jl` moved there with
+  `git mv`, `MinDecompChamber.jl` and `ChamberComplex.jl` merged into it), as the methods
+  `minkowski_decomposition(P; method = :normal_fan)`, `method = :chamber` and
+  `chamber_complex(A; method = :subsets)`; their tests (`alternatives/test/runtests.jl`, moved
+  with `git mv`) are `packages/Geometry/test/minkowski_alternatives.jl`, in the root suite.
+- Removed (not Julia code, or not in use; they remain in the history): the non-code material
+  of MinkowskiDecomposition (**İsmail Tapan**: `docs/`, `report/`, `presentations/`, `LICENSE`),
+  GFPolyhedraArithmetic's `archive/` (**Betsani**, **Zafeirakis Zafeirakopoulos**), the
+  `.vscode/` editor settings of `data/rootisolation/` (**h sabri**), and the licence files
+  `LICENSE.POGA` (**İsmail Tapan**) and `SmithNormalForm/LICENSE.md` (**Art**); the authors stay
+  credited above.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 

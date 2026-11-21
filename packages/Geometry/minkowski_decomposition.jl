@@ -144,7 +144,7 @@ end
 # =============================================================================================
 
 """
-    CalculateSummands(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true])
+    CalculateSummands(A::Polyhedra.Matrix{<:Real}, b::Polyhedra.Vector{<:Real}, [lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=true, method::Symbol=:type_cone])
 
 Compute all Minkowski Decompositions of a given, integral d-dimensional polytope ``P = {x ∈ R^d : Ax ≤ b}``
 
@@ -155,13 +155,18 @@ Compute all Minkowski Decompositions of a given, integral d-dimensional polytope
 
 # Keyword Arguments
 - `ignoreScaling::Bool=false`: option to ignore scaling calculations and adding 0 dimensioned summands
+- `method::Symbol=:type_cone` (alcyon, clean-up of 2026): how the type cone ``U(A)_b`` is
+  computed: `:type_cone` (İsmail Tapan's `BuildUAb`, from the vertices), `:normal_fan` or
+  `:chamber` (XLVII-47's alternatives, minkowski_alternatives.jl); see
+  [`minkowski_decomposition`](@ref).
 
 Also (consolidation step 3): `CalculateSummands(p::Polyhedra.Polyhedron[, lib])` (a full-dimensional
 Polyhedra.jl polytope) and `CalculateSummands(P::Polytope; lib, ignoreScaling)` (alcyon's
 Polytope; the summands are then Polytopes).
 """
-function CalculateSummands(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false)
-    uab = BuildUAb(A, b, lib, ignoreScaling=ignoreScaling)
+function CalculateSummands(A::Matrix{<:Real}, b::Vector{<:Real}, lib::Polyhedra.Library=DefaultLib;
+                           ignoreScaling::Bool=false, method::Symbol=:type_cone)
+    uab = _type_cone_by(A, b, lib, method; ignoreScaling)   # BuildUAb for :type_cone
     summands = BuildSummandsFromUAb(A, b, uab, lib, ignoreScaling=ignoreScaling)
     return summands
 end
@@ -213,42 +218,62 @@ end
 _type_cone_input(p::Polyhedra.Polyhedron, what::AbstractString = "the Minkowski decomposition") =
     _type_cone_input(Polytope(p), what)
 
-CalculateSummands(p::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false) =
-    CalculateSummands(_type_cone_input(p)..., lib; ignoreScaling=ignoreScaling)
+CalculateSummands(p::Polyhedra.Polyhedron, lib::Polyhedra.Library=DefaultLib; ignoreScaling::Bool=false,
+                  method::Symbol=:type_cone) =
+    CalculateSummands(_type_cone_input(p)..., lib; ignoreScaling, method)
 
-function CalculateSummands(P::Polytope; lib::Polyhedra.Library=library(P), ignoreScaling::Bool=false)
-    summands = CalculateSummands(_type_cone_input(P)..., lib; ignoreScaling=ignoreScaling)
+function CalculateSummands(P::Polytope; lib::Polyhedra.Library=library(P), ignoreScaling::Bool=false,
+                           method::Symbol=:type_cone)
+    summands = CalculateSummands(_type_cone_input(P)..., lib; ignoreScaling, method)
     return [Polytope(s) for s in summands]
 end
 
 """
-    minkowski_decomposition(P::Polytope; lib = library(P)) -> Vector{Polytope}
+    minkowski_decomposition(P::Polytope; lib = library(P), method = :type_cone) -> Vector{Polytope}
 
 A Minkowski decomposition of the full-dimensional polytope P: polytopes whose Minkowski sum is
 P (`sum(minkowski_decomposition(P)) == P`). They are the indecomposable summands (the rays of
-the type cone U(A)_b) scaled to fit, together with the translations (points) needed; computed
-by `CalculateSummands` (MinkowskiDecomposition, İsmail Tapan).
+the type cone U(A)_b, A x ≤ b the integral facet system of P) scaled to fit, together with the
+translations (points) needed; computed by `CalculateSummands` (MinkowskiDecomposition, İsmail
+Tapan).
+
+`method` chooses how the type cone U(A)_b is computed (the summands are then built from its
+rays in the same way, so all methods give the same summands):
+
+- `:type_cone` (the default): İsmail Tapan's `BuildUAb`, the intersection of U(A) with the
+  cones of the right-hand sides for which each vertex of P persists;
+- `:normal_fan`: XLVII-47's algorithm (alcyon-lab branch minkDecomp), the linear relations
+  among the b_i under which every face of P persists, one set for each cone of the normal fan
+  of P ([`normal_fan`](@ref));
+- `:chamber`: XLVII-47's algorithm through the chamber complex, the intersection of U(A) with
+  every basis cone `{A t + s : s ≥ 0, s_i = 0 for i ∈ S}` (`|S| = d`) that contains b, i.e. the
+  chamber of b. It goes through all d-subsets of the m facets.
 """
-minkowski_decomposition(P::Polytope; lib::Polyhedra.Library=library(P)) = CalculateSummands(P; lib)
+minkowski_decomposition(P::Polytope; lib::Polyhedra.Library=library(P), method::Symbol=:type_cone) =
+    CalculateSummands(P; lib, method)
 
 """
-    indecomposable_summands(P::Polytope; lib = library(P)) -> Vector{Polytope}
+    indecomposable_summands(P::Polytope; lib = library(P), method = :type_cone) -> Vector{Polytope}
 
 The Minkowski indecomposable summands of the full-dimensional polytope P, up to translation and
 dilation: one polytope of positive dimension for each ray of the type cone U(A)_b (the
 indecomposable summands of P are segments and triangles in the plane). Every Minkowski summand
 of P is a sum of dilates of these, e.g. a hexagon with three pairs of parallel edges has the
 three segments and the two triangles as indecomposable summands (it is the sum of the three
-segments, and also of the two triangles).
+segments, and also of the two triangles). Each summand is translated to have a vertex at the
+origin and scaled to a primitive integral polytope. `method` as for
+[`minkowski_decomposition`](@ref).
 """
-function indecomposable_summands(P::Polytope; lib::Polyhedra.Library=library(P))
-    return [S for S in CalculateSummands(P; lib, ignoreScaling=true) if dim(S) > 0]
+function indecomposable_summands(P::Polytope; lib::Polyhedra.Library=library(P), method::Symbol=:type_cone)
+    return [S for S in CalculateSummands(P; lib, ignoreScaling=true, method) if dim(S) > 0]
 end
 
 """
-    isdecomposable(P::Polytope; lib = library(P))
+    isdecomposable(P::Polytope; lib = library(P), method = :type_cone)
 
 Whether the full-dimensional polytope P is a Minkowski sum of polytopes that are not dilates
-and translates of P (whether it has more than one indecomposable summand).
+and translates of P (whether it has more than one indecomposable summand). `method` as for
+[`minkowski_decomposition`](@ref).
 """
-isdecomposable(P::Polytope; lib::Polyhedra.Library=library(P)) = length(indecomposable_summands(P; lib)) > 1
+isdecomposable(P::Polytope; lib::Polyhedra.Library=library(P), method::Symbol=:type_cone) =
+    length(indecomposable_summands(P; lib, method)) > 1

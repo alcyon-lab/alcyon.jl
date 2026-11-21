@@ -1,10 +1,8 @@
 # Test entry point of the root package `alcyon`.
 #   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
-# One component needs another environment (packages it needs are not dependencies of alcyon)
-# and has its own suite, run separately:
-#   test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
-#     (the alternative Minkowski decomposition / chamber complex of XLVII-47 in
-#      packages/Geometry/alternatives/; its environment is the Project.toml in that test folder)
+# Every test runs from here, in this environment (until the clean-up of 2026 XLVII-47's
+# alternative Minkowski decomposition had a separate suite with its own environment; it is now
+# packages/Geometry/test/minkowski_alternatives.jl).
 # The subpackages in packages/ have their tests in packages/.../<X>/test/runtests.jl (since
 # the concept-placement pass, 2026, also those that were in test/core/); all of them are run
 # from here, each in a fresh module, so that their top-level definitions do not collide.

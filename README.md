@@ -45,7 +45,6 @@ inside the repository):
 ```sh
 test/jl.sh --project=. -e 'using Pkg; Pkg.test()'      # the root suite (every subpackage)
 test/jl.sh test/integrity/runtests.jl                   # merge integrity (git only)
-test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl   # XLVII-47's alternative (own environment)
 test/jl.sh --project=doc doc/make.jl                    # the documentation
 test/check_all.sh                                       # all of the above, stopping at the first failure
 ```

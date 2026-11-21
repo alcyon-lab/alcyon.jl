@@ -24,11 +24,11 @@ Minkowski decompositions and chamber complexes. Curves are the nested module
 | `type_cones.jl` | cones in the space of right-hand sides b of `A x ≤ b` (MinkowskiDecomposition; gathered in the concept-placement pass from `minkowski_decomposition.jl` and `chamber_complex.jl`): `BuildUACone` (U(A), the cone of the feasible b), `BuildUAb` (the type cone U(A)_b of the polytope `{x : A x ≤ b}`), `BuildCleanUAb` (without the rays that only translate), with `GetRaysOfKernel`, `BuildOrthantCone`, `GetAllFacesOfPolytope`, `GetEnclosingHyperPlaneIndices` |
 | `minkowski_decomposition.jl` | Minkowski decomposition (MinkowskiDecomposition): [`CalculateSummands`](@ref), [`minkowski_decomposition`](@ref), [`indecomposable_summands`](@ref), [`isdecomposable`](@ref); [`VisualizeDecomposition`](@ref) is deprecated and forwards to [`alcyon.Visualization`](visualization.md) (`decomposition_drawing`, `visualize`; the figure with `using GLMakie`) |
 | `chamber_complex.jl` | [`ChamberComplex`](@ref) (Polyhedra.jl cones), [`chamber_complex`](@ref) (alcyon Polyhedra) |
+| `minkowski_alternatives.jl` | XLVII-47's alternative algorithms, ported off Oscar (clean-up of 2026): `minkowski_decomposition(P; method = :normal_fan)` and `method = :chamber`, `chamber_complex(A; method = :subsets)`, see below |
 | `Curves/` | nested module [`alcyon.Geometry.Curves`](curves.md): parametric curves and their topology (PTOPO: parametric curve topology; `ParametricCurves.jl`), implicit curves (`ImplicitCurves.jl`, placeholder). Their drawing (`draw`, `draw_svg`) is in `alcyon.Visualization` since step 5 |
 | `compat.jl` | `alcyon.Polyhedra`, a deprecated alias module (included by `src/alcyon.jl`), see [Deprecated aliases](deprecated.md) |
-| `alternatives/` | XLVII-47's alternative Minkowski decomposition / chamber complex (needs Oscar; not loaded; own tests), see below |
-| `test/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
-| `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`) |
+| `test/` | `runtests.jl` runs `points.jl`, `lines.jl`, `cones.jl`, `polyhedra.jl`, `lattice_points.jl`, `minkowski_decomposition.jl`, `minkowski_alternatives.jl`, `compat.jl` (the deprecated alias module `alcyon.Polyhedra`) and `Curves/test/runtests.jl`; `points.jl`, `lines.jl` and `compat.jl` were the root `test/core/geometry.jl` and `test/core/polyhedra.jl` until the concept-placement pass |
+| `benchmarks/` | `minkowski_decomposition.jl` (and its output `.out`); `minkowski_methods.jl` (the methods of `minkowski_decomposition` and `chamber_complex` on examples too large for the test suite: the 10-dimensional test polytope, a pentagon's chamber complex) |
 
 Drawing all of these (polygons, faces, cones and fans clipped to a box, curves, Minkowski
 decompositions; SVG output, GLMakie figures) is [`alcyon.Visualization`](visualization.md)
@@ -124,6 +124,26 @@ P, `indecomposable_summands(P)` the indecomposable summands up to translation an
 `isdecomposable(P)`. `ChamberComplex` / `chamber_complex` walk the chambers of the type cones
 in the space of right-hand sides b.
 
+The keyword `method` chooses the algorithm (all methods of `minkowski_decomposition`,
+`indecomposable_summands`, `isdecomposable` and `CalculateSummands` give the same summands:
+they compute the same type cone, whose rays are turned into summands in the same way):
+
+| Call | Algorithm |
+|---|---|
+| `minkowski_decomposition(P; method = :type_cone)` | the default: İsmail Tapan's `BuildUAb`, U(A) cut by the conditions under which each vertex of P persists |
+| `minkowski_decomposition(P; method = :normal_fan)` | XLVII-47: the linear relations among b_1, …, b_m under which each face of P persists, one set per cone of the normal fan of P ([`normal_fan`](@ref)) |
+| `minkowski_decomposition(P; method = :chamber)` | XLVII-47: the chamber of b in the chamber complex, U(A) ∩ the basis cones `{A t + s : s ≥ 0, s_i = 0 for i ∈ S}` (`\|S\| = d`) containing b; it goes through all C(m, d) subsets |
+| `chamber_complex(A; method = :walk)` | the default: İsmail Tapan's walk from chamber to chamber across facets; top-dimensional chambers in R^m (one representative of each ray modulo the translations `A t`) |
+| `chamber_complex(A; method = :subsets)` | XLVII-47: the intersections of all subsets of the basis cones, cut with ker(Aᵀ), keeping those whose rays give polytopes of positive dimension, and of each dimension the minimal ones: cells of every dimension, in ker(Aᵀ); up to 2^C(m, d) subsets, for small A only |
+
+The top-dimensional cells of `:subsets` are the chambers of `:walk` projected onto ker(Aᵀ) along
+the translations (checked in the tests for a square and a triangle).
+
+```julia
+G.indecomposable_summands(hexagon; method = :normal_fan)   # the same 5 summands
+G.chamber_complex([-1 0; 0 -1; 1 0; 0 1]; method = :subsets)  # the chamber of the rectangles and its 2 walls
+```
+
 This is the graduation project (Bitirme Projesi) of **İsmail Tapan**, supervised by Zafeirakis
 Zafeirakopoulos, Gebze Technical University, 2022–2023 (upstream
 https://gitlab.com/ismltpn/minkowski-decomposition; [trailer video](https://www.youtube.com/watch?v=gtQhD3dtPXg)).
@@ -173,34 +193,35 @@ Where the code of the standalone package is now:
 
 ### Alternative implementation (XLVII-47)
 
-`packages/Geometry/alternatives/` holds an earlier, independent implementation of the Minkowski
-decomposition of polytopes and of the chamber complex, by **XLVII-47** (git name; email
-mucahitucer), from the `minkDecomp` branch of alcyon-lab (2022; commit "MinkDecomp imp. added -
-ChamberComplex impl. added").
+An earlier, independent implementation of the Minkowski decomposition of polytopes and of the
+chamber complex, by **XLVII-47** (git name; email mucahitucer), from the `minkDecomp` branch of
+alcyon-lab (2022; commit "MinkDecomp imp. added - ChamberComplex impl. added"), is merged into
+alcyon.Geometry as the alternative methods above (`minkowski_alternatives.jl`; clean-up of 2026).
 
-| File | Contents | Needs |
-|---|---|---|
-| `MinkowskiDecomposition.jl` | Minkowski decomposition via the cone U(A) (`createU`, ...) | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics, Bijections |
-| `MinDecompChamber.jl` | Minkowski decomposition via the chamber complex | Oscar, Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
-| `ChamberComplex.jl` | chamber complex of a matrix A (`ChamberComplex(A)`, `find_Is`, `CheckR`, `powerset_f`, `last`, `issubseth`, `issubsetv`) | Polyhedra, CDDLib, AbstractAlgebra, Combinatorics |
-| `test/runtests.jl` | tests of `ChamberComplex.jl` | its own environment, `test/Project.toml` (was `test/minkdecomp/` until consolidation step 5) |
+| Upstream file | Now |
+|---|---|
+| `MinkowskiDecomposition.jl` (`createU`, `getFaces`, `getRelationForFace`, `createCone`, `computeSummand`, …) | `minkowski_decomposition(P; method = :normal_fan)` |
+| `MinDecompChamber.jl` (`Chamber`, `find_Is`, …) | `minkowski_decomposition(P; method = :chamber)` |
+| `ChamberComplex.jl` (`ChamberComplex(A)`, `powerset_f`, `CheckR`, `last`, `issubseth`, `issubsetv`) | `chamber_complex(A; method = :subsets)` |
+| `test/runtests.jl` (own environment `test/Project.toml`) | `packages/Geometry/test/minkowski_alternatives.jl`, in the root suite |
 
-These files are **not loaded by alcyon**: `MinkowskiDecomposition.jl` and `MinDecompChamber.jl`
-start with `using Oscar` (and use the old Oscar / AbstractAlgebra API: `PolynomialRing`,
-`MatrixSpace`, `right_kernel`, `P.FACETS`, `cube(i).pm_polytope`); Oscar is not a dependency of
-alcyon. `ChamberComplex.jl` defines `Base.issubset` methods on Polyhedra.jl types (type piracy)
-and a function `last` that shadows `Base.last`; it also uses `AbstractAlgebra.MatrixSpace` and
-`right_kernel` (removed from current AbstractAlgebra) and calls `printf`, so `ChamberComplex(A)`
-fails (recorded as `@test_broken` in the tests). Its tests run sandboxed, in their own
-environment:
-
-```sh
-test/jl.sh --project=packages/Geometry/alternatives/test packages/Geometry/alternatives/test/runtests.jl
-```
+Until then the files were in `packages/Geometry/alternatives/` and **not loaded by alcyon**:
+`MinkowskiDecomposition.jl` and `MinDecompChamber.jl` needed Oscar (`normal_fan` of an Oscar
+polyhedron, its cones and rays, `P.FACETS` as input), and `ChamberComplex.jl` defined
+`Base.issubset` methods on Polyhedra.jl types (type piracy) and a `last` shadowing `Base.last`;
+all three used AbstractAlgebra API that no longer exists (`MatrixSpace`, `right_kernel`,
+`PolynomialRing`). The port keeps the algorithms and replaces: Oscar's normal fan by alcyon's
+[`normal_fan`](@ref) (every cone of the fan is an intersection of maximal cones), Oscar's polytope
+input by alcyon's `Polytope`, the polynomial ring of the relations by coefficient vectors,
+Bijections.jl by row indices, Combinatorics.jl's `powerset` by `IterTools.subsets`,
+AbstractAlgebra's kernel by `nullspacex`, the pirated `issubset` and `last` by private helpers,
+`printf` by an `ArgumentError`; `computeSummand` is the same step as in `CalculateSummands`, and
+the demo `main(i)` was dropped. Neither Oscar, Bijections nor Combinatorics.jl is needed.
 
 History: the files were `src/MinkowskiDecomp/MinkowskiDecomposition.jl`,
 `src/MinkowskiDecomp/MinDecompChamber.jl` and `src/ChamberComplex/ChamberComplex.jl` (moved
-unchanged in consolidation step 3, 2026; `git log --follow` shows their history).
+unchanged in consolidation step 3, 2026, to `packages/Geometry/alternatives/`; the first one is
+`minkowski_alternatives.jl` since the port, `git log --follow` shows its history).
 
 ## Credits
 
@@ -219,7 +240,8 @@ unchanged in consolidation step 3, 2026; `git log --follow` shows their history)
   Erdoğan.
 - **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO, ported to
   Julia in 2026: `Curves/` (parametric curve topology).
-- **XLVII-47** (email mucahitucer): the alternative implementation in `alternatives/`.
+- **XLVII-47** (email mucahitucer): the alternative algorithms of `minkowski_alternatives.jl`
+  (`method = :normal_fan`, `:chamber`, `:subsets`).
 - Reorganized in consolidation step 1 (2026): `cones.jl` merges the cone code of POGA,
   POGASymbolic and alcyon (see its header and the "from ..." comments). Concept-placement pass
   (2026): `MacmahonLifting` (**İsmail Tapan**, POGA / POGASymbolic) and the Num substitution

@@ -52,8 +52,9 @@ module Geometry
     # tested in Curves/test/runtests.jl) through the polynomial imports removed in the
     # concept-placement pass; the multivariate gcd is alcyon.Algebra.Polynomials.mgcd
     using ..Algebra.Polynomials: mgcd
-    # used by minkowski_decomposition.jl, chamber_complex.jl and polyhedra_backend.jl (the code
-    # of MinkowskiDecomposition, written with `using Polyhedra`; `rays`, `lines`, `dim` are
+    # used by minkowski_decomposition.jl, chamber_complex.jl, minkowski_alternatives.jl and
+    # polyhedra_backend.jl (the code of MinkowskiDecomposition and XLVII-47, written with
+    # `using Polyhedra`; `rays`, `lines`, `dim` are
     # alcyon's own here and are called qualified, Polyhedra.rays, there)
     using LinearAlgebra: dot, norm
     using LinearAlgebraX: nullspacex
@@ -82,6 +83,7 @@ module Geometry
     include("type_cones.jl")         # U(A), the type cone U(A)_b (concept-placement pass)
     include("minkowski_decomposition.jl")   # CalculateSummands, minkowski_decomposition, ...
     include("chamber_complex.jl")    # ChamberComplex, chamber_complex
+    include("minkowski_alternatives.jl")   # method = :normal_fan / :chamber / :subsets (XLVII-47)
 
     # consolidation step 4: alcyon.Geometry.Curves (packages/Geometry/Curves): parametric
     # curves and their topology (PTOPO), implicit curves. The step-3 names of alcyon.Geometry

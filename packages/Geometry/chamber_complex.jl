@@ -10,8 +10,8 @@
 #  - Consolidation step 3 (2026): `chamber_complex` for alcyon's Polytope / matrices, returning
 #    alcyon Polyhedra.
 #
-# An alternative implementation of the chamber complex (XLVII-47, alcyon-lab minkDecomp
-# branch; needs Oscar, not loaded) is in packages/Geometry/alternatives/.
+# An alternative algorithm for the chamber complex (XLVII-47, alcyon-lab minkDecomp branch),
+# `chamber_complex(A; method = :subsets)`, is in minkowski_alternatives.jl.
 
 export ChamberComplex, chamber_complex
 
@@ -146,9 +146,9 @@ end
 # =============================================================================================
 
 """
-    chamber_complex(P::Polytope; lib = library(P)) -> Vector{Polyhedron}
+    chamber_complex(P::Polytope; lib = library(P), method = :walk) -> Vector{Polyhedron}
     chamber_complex(A::AbstractMatrix, b::AbstractVector; lib = DefaultLib)
-    chamber_complex(A::AbstractMatrix; lib = DefaultLib)
+    chamber_complex(A::AbstractMatrix; lib = DefaultLib, method = :walk)
 
 The chambers computed by `ChamberComplex` (MinkowskiDecomposition, İsmail Tapan) for the
 integral facet normals A of P (and its right-hand side b; without b a b is chosen): cones in the
@@ -157,13 +157,29 @@ produce translations removed, `BuildCleanUAb`), the walk crosses each facet of a
 and adds the type cone found there unless it lies in a computed one; cones contained in others
 are dropped at the end. Each chamber is returned as an alcyon Polyhedron (a cone with vertex 0).
 (For the unit square this is one 2-dimensional cone in R^4; the walk reproduces the original
-algorithm, whose completeness was not checked independently.)
+algorithm, whose completeness was not checked independently.) This is `method = :walk`, the
+default.
+
+`method = :subsets` (for `P` or `A`, not with a given `b`) is XLVII-47's algorithm
+(alcyon-lab branch minkDecomp; minkowski_alternatives.jl): the basis cones
+`C_S = {A t + s : s ≥ 0, s_i = 0 for i ∈ S}` of all d-subsets S of the rows of A (d the number
+of columns, A of full column rank), the intersections of all subsets of them (depth first, a
+branch is cut when the intersection meets ker(Aᵀ) only in 0), each cut with ker(Aᵀ) (the
+lineality space `A t` is factored out) and kept when every ray r gives a polytope
+`{x : A x ≤ r}` of positive dimension, and of each dimension the minimal cones. It returns
+cells of every dimension, as cones in the subspace ker(Aᵀ) of R^m, and visits up to 2^C(m, d)
+subsets: for small A only.
 """
-function chamber_complex(P::Polytope; lib::Polyhedra.Library=library(P))
+function chamber_complex(P::Polytope; lib::Polyhedra.Library=library(P), method::Symbol=:walk)
     A, b = _type_cone_input(P, "the chamber complex")   # minkowski_decomposition.jl
+    method === :subsets && return chamber_complex(A; lib, method)
+    method === :walk || throw(ArgumentError("unknown method $(repr(method)) of the chamber complex (:walk or :subsets)"))
     return chamber_complex(A, b; lib)
 end
 chamber_complex(A::AbstractMatrix, b::AbstractVector; lib::Polyhedra.Library=DefaultLib) =
     [Polyhedron(c; lib) for c in ChamberComplex(Matrix(A), Vector(b), lib)]
-chamber_complex(A::AbstractMatrix; lib::Polyhedra.Library=DefaultLib) =
-    [Polyhedron(c; lib) for c in ChamberComplex(Matrix(A), lib)]
+function chamber_complex(A::AbstractMatrix; lib::Polyhedra.Library=DefaultLib, method::Symbol=:walk)
+    method === :subsets && return [Polyhedron(c; lib) for c in _xlvii_chamber_complex(Matrix(A), lib)]
+    method === :walk || throw(ArgumentError("unknown method $(repr(method)) of the chamber complex (:walk or :subsets)"))
+    return [Polyhedron(c; lib) for c in ChamberComplex(Matrix(A), lib)]
+end

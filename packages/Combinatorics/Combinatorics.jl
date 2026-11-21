@@ -22,9 +22,10 @@
 # alcyon.Geometry; POGA and POGASymbolic, Polyhedral Omega, polyhedral_omega.jl). See
 # doc/src/combinatorics.md (the documentation).
 #
-# This module has the same name as the Combinatorics.jl package, which alcyon does not use (only
-# the alternative Minkowski decomposition in packages/Geometry/alternatives/ does, in its own
-# environment packages/Geometry/alternatives/test); an absolute `import Combinatorics` would get the package.
+# This module has the same name as the Combinatorics.jl package, which alcyon does not use (the
+# alternative Minkowski decomposition of XLVII-47 used it until its port in the clean-up of 2026,
+# minkowski_alternatives.jl in alcyon.Geometry); an absolute `import Combinatorics` would get the
+# package.
 
 """
     alcyon.Combinatorics
