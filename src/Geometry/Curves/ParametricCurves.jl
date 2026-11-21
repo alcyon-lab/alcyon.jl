@@ -183,6 +183,17 @@ is_there_point_at_infinity(p::AbstractVector, q::AbstractVector, T::Symbol = :t)
 # f((t0*T+1)/(T-t0)) * (T-t0)^d: the helper _homsubs of the PTOPO port is
 # alcyon.Algebra.Polynomials.mobius_substitution with (a, b, c, d) = (t0, 1, 1, -t0) since the
 # reorganization by concept
+"""
+    random_reparametrization(p, q, T; t0 = rand(1:15)) -> (P, Q)
+
+The parametrization `(p_i/q_i)(T)` of a curve reparametrized by the Möbius transformation
+`T -> (t0 T + 1)/(T - t0)`: the numerators and denominators are substituted and multiplied by
+`(T - t0)^d` (`d` the degree), the one of lower degree by a further power of `(T - t0)`, so that
+`P_i/Q_i` is the same curve. PTOPO applies it when the curve has a point at infinity
+(`is_there_point_at_infinity`): after it the parameter `T = ∞` is an ordinary point of the
+curve, `T = t0` the former point at infinity. Returns the new numerators `P` and denominators
+`Q`.
+"""
 function random_reparametrization(p::Vector{MPoly}, q::Vector{MPoly}, T::Symbol; t0 = nothing)
     cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     t0 = t0 === nothing ? rand(1:15) : t0
@@ -322,6 +333,15 @@ function compute_point_at_infinity(c::Curve)
     _log(c, "                   -- END\n")
 end
 
+"""
+    compute_double_points_and_cusps(c::Curve)
+
+PTOPO's singular points of the curve `c`: the real solutions `(s, t)` of the system of the
+associated polynomials `h_1(s, t) = h_2(s, t) = 0` (`c.Ht`, their parameters), without the
+poles; a solution with `s = t` is a cusp, one with `s ≠ t` a double point (two parameters, one
+point). Fills `c.Ht`, `c.idxSt`, the groups of parameters of the same singular point
+`c.idxSPt`, the cusps `c.Ct` / `c.idxCt` and the double points `c.Dt` / `c.idxDt`.
+"""
 function compute_double_points_and_cusps(c::Curve)
     cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     _log(c, " * Computing cusps and double points... ")
@@ -365,6 +385,13 @@ function compute_double_points_and_cusps(c::Curve)
     _log(c, "             -- END\n")
 end
 
+"""
+    compute_extreme_points(c::Curve)
+
+PTOPO's extreme points of the curve `c`: the parameters where a coordinate has a critical point,
+the real roots of `h_i(t, t)` (the associated polynomials on the diagonal `s = t`), sorted and
+without the poles, cusps and double points. Fills `c.Et`.
+"""
 function compute_extreme_points(c::Curve)
     cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     _log(c, " * Computing extreme points... ")
@@ -407,6 +434,14 @@ function compute_bounding_box(c::Curve)
     _log(c, "  -- END\n")
 end
 
+"""
+    compute_intersections_with_box_2(c::Curve)
+
+PTOPO's intersections of a plane curve `c` with its bounding box: computes the box
+(`compute_bounding_box`: it contains the extreme and singular points, and points between the
+poles) and the parameters where the curve crosses one of its four sides, with the other
+coordinate strictly inside the side. Fills `c.box` and `c.Bdt` (sorted).
+"""
 function compute_intersections_with_box_2(c::Curve)
     cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     compute_bounding_box(c)

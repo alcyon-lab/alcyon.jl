@@ -70,6 +70,18 @@ end
 ###HANKEL MATRIX IMPLEMENTATION
 ###Find k:=exact number of monomials with DETERMINANT
 #Saves points U
+"""
+    number_of_monomials_det(blackbox, nvars, t = 50, zero_ = 1) -> (t, values, H)
+    number_of_monomials_det2(blackbox, nvars, t = 50, zero_ = 1) -> (t, values, H)
+
+The number of monomials `t` of the polynomial computed by `blackbox` (a function of a vector of
+`nvars` values; Ben-Or–Tiwari): the black box is evaluated at the powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`, of the first `n = nvars` primes `p_j`, and `t` is the size of the last nonsingular
+leading principal minor of the Hankel matrix of the values (binary search on the determinants).
+The search starts with a `t × t` Hankel matrix (the argument `t`) and doubles it until `zero_`
+consecutive singular minors follow (early termination). Returns `t`, the first `2t` values and
+the `t × t` Hankel matrix `H`. `number_of_monomials_det2` does the same without storing the
+evaluation points. From GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+"""
 function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
     cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -149,6 +161,11 @@ function number_of_monomials_det(blackbox,nvars,t=50,zero_=1)
     return t, Values[1:2*t], V[1:t,1:t]
 end
 #Does not save points U
+"""
+    number_of_monomials_det2(blackbox, nvars, t = 50, zero_ = 1)
+
+[`number_of_monomials_det`](@ref) without storing the evaluation points.
+"""
 function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
     cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -240,6 +257,18 @@ function number_of_monomials_det2(blackbox,nvars,t=50,zero_=1)
 end
 ###Find k:=exact number of monomials with RANK
 #Saves points U
+"""
+    number_of_monomials_rank(blackbox, nvars, t = 50, zero_ = 1) -> (t, values, H, primes)
+    number_of_monomials_rank2(blackbox, nvars, t = 50, zero_ = 1) -> (t, values, H, primes)
+
+The number of monomials `t` of the polynomial computed by `blackbox` (a function of a vector of
+`nvars` values), as the rank of the Hankel matrix of its values (Ben-Or–Tiwari): the black box is evaluated at the powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`, of the first `n = nvars` primes `p_j`.
+The search starts with a `t × t` Hankel matrix (the argument `t`) and doubles it while the matrix
+has full rank; it stops when the rank stays the same on `zero_` consecutive larger leading
+minors (early termination). Returns `t`, the first `2t` values, the `t × t` Hankel matrix and the
+primes `p_j`. `number_of_monomials_rank2` does the same without storing the evaluation points.
+From GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+"""
 function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
     cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -315,6 +344,11 @@ function number_of_monomials_rank(blackbox,nvars,t=50,zero_=1)
     return t, Values[1:2*t], V[1:t,1:t], A
 end 
 #Does not save points U
+"""
+    number_of_monomials_rank2(blackbox, nvars, t = 50, zero_ = 1)
+
+[`number_of_monomials_rank`](@ref) without storing the evaluation points.
+"""
 function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
     cite("DBLP:conf/stoc/Ben-OrT88"); cite("DBLP:journals/jsc/KaltofenL03")   # Hankel matrices, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -400,6 +434,19 @@ function number_of_monomials_rank2(blackbox,nvars,t=50,zero_=1)
     return t, Values[1:2*t], V[1:t,1:t], A
 end 
 
+"""
+    generating_monomials(values, Q, primes) -> (exponents, is_poly, roots)
+
+The monomials of a sparse black box from its `2t` values at the powers `(p_1^i, …, p_n^i)`,
+`i = 1, …, 2t`, of the primes `primes = [p_1, …, p_n]` (Ben-Or–Tiwari): the minimal polynomial
+of the sequence of values (from the null space of the `t × (t + 1)` Hankel system) has the
+values `p^a` of the monomials `x^a` at the point `(p_1, …, p_n)` as roots, and the exponent
+vector `a` is read off the prime factorization of each root (a denominator gives negative
+exponents: Laurent monomials). When the values are not all integers (a rational function), each
+value is first multiplied by `Q` at its point (`Q`, a function of the point, clears the
+denominator) and `is_poly` is `false`. Returns the `t × n` matrix of exponents, `is_poly` and
+the roots. From GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+"""
 function generating_monomials(Values,Q,A)
     cite("DBLP:conf/stoc/Ben-OrT88")   # the monomials are the roots of the minimal polynomial
     nvars=length(A)
@@ -423,6 +470,15 @@ function generating_monomials(Values,Q,A)
     return Exponents, is_poly, mis
 end
 
+"""
+    generating_coefficients(roots, values) -> Vector
+
+The coefficients `c_1, …, c_t` of a sparse polynomial whose monomials take the values
+`roots = [m_1, …, m_t]` at the evaluation point (from [`generating_monomials`](@ref)): the
+solution of the transposed Vandermonde system `Σ_j c_j m_j^i = values[i]`, `i = 1, …, t`
+(computed as a null space over QQ). From GFPolyhedraArithmetic (Betsani, Zafeirakis
+Zafeirakopoulos).
+"""
 function generating_coefficients(mis,Values)
     cite("DBLP:conf/issac/KaltofenY88")   # the transposed Vandermonde system
     t=length(mis)
@@ -484,6 +540,25 @@ end
 ###Find k:=exact number of monomials AND Λ:=minimal polynomial with BERLEKAMP-MASSEY
 ###LIST VERSION
 #Saves points U
+"""
+    number_of_monomials_bm_list(blackbox, nvars, zero_ = 1) -> (t, Λ, values)
+    number_of_monomials_bm_list2(blackbox, nvars, zero_ = 1)
+    number_of_monomials_bm_pol(blackbox, nvars, zero_ = 1)
+    number_of_monomials_bm_pol2(blackbox, nvars, zero_ = 1)
+    number_of_monomials_bm_pol3(blackbox, nvars, zero_ = 1)
+    number_of_monomials_bm_pol4(blackbox, nvars, zero_ = 1)
+
+The number of monomials `t` of the polynomial computed by `blackbox` (a function of a vector of
+`nvars` values) and the minimal polynomial `Λ` of the sequence of its values, by the
+Berlekamp–Massey algorithm: the black box is evaluated at the powers `(p_1^i, …, p_n^i)`, `i = 1, 2, …`, of the first `n = nvars` primes `p_j`, one value per step, and the algorithm stops after
+`zero_` consecutive zero discrepancies (early termination). `t` is the degree of `Λ`, whose
+roots are the values of the monomials at `(p_1, …, p_n)` ([`generating_monomials`](@ref)).
+Returns `t`, the coefficients of `Λ` (reversed: a vector for the `list` versions, a Nemo
+polynomial over QQ for the `pol` versions) and the first `2t` values. The `list` and `pol`
+versions update `Λ` with the quotient of the discrepancies, `pol3`, `pol4` with its numerator
+and denominator (and divide `Λ` by its constant coefficient at the end); `list2`, `pol2`, `pol4` do not store the
+evaluation points. From GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
+"""
 function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -547,6 +622,11 @@ function number_of_monomials_bm_list(blackbox,nvars,zero_=1)
     return t,reverse(L),Values[1:2*t]
 end
 #Does not save points U
+"""
+    number_of_monomials_bm_list2(blackbox, nvars, zero_ = 1)
+
+A version of [`number_of_monomials_bm_list`](@ref) (see there).
+"""
 function number_of_monomials_bm_list2(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     A=[BigInt(Primes.nextprime(1,i)) for i in 1:nvars]
@@ -609,6 +689,11 @@ function number_of_monomials_bm_list2(blackbox,nvars,zero_=1)
 end
 ###POLYNOMIAL VERSION
 #Saves points U
+"""
+    number_of_monomials_bm_pol(blackbox, nvars, zero_ = 1)
+
+A version of [`number_of_monomials_bm_list`](@ref) (see there).
+"""
 function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
@@ -669,6 +754,11 @@ function number_of_monomials_bm_pol(blackbox,nvars,zero_=1)
     return t,reverse(L),Values[1:2*t]
 end
 #Does not save points U
+"""
+    number_of_monomials_bm_pol2(blackbox, nvars, zero_ = 1)
+
+A version of [`number_of_monomials_bm_list`](@ref) (see there).
+"""
 function number_of_monomials_bm_pol2(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
@@ -850,6 +940,11 @@ end
 # end
 ###POLYNOMIAL VERSION BREAK UP D_cur//D
 #Saves points U
+"""
+    number_of_monomials_bm_pol3(blackbox, nvars, zero_ = 1)
+
+A version of [`number_of_monomials_bm_list`](@ref) (see there).
+"""
 function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
@@ -913,6 +1008,11 @@ function number_of_monomials_bm_pol3(blackbox,nvars,zero_=1)
     return t,reverse(L),Values[1:2*t]
 end
 #Does not save points U
+"""
+    number_of_monomials_bm_pol4(blackbox, nvars, zero_ = 1)
+
+A version of [`number_of_monomials_bm_list`](@ref) (see there).
+"""
 function number_of_monomials_bm_pol4(blackbox,nvars,zero_=1)
     cite("DBLP:journals/tit/Massey69"); cite("DBLP:journals/jsc/KaltofenL03")   # Berlekamp–Massey, with early termination
     R,x = Nemo.polynomial_ring(Nemo.QQ,"x")
