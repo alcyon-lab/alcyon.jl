@@ -20,11 +20,15 @@ using alcyon
     pm = G.Point([1 2; 3 4; 5 6])
     @test pm.dimension == 3
     @test isabstracttype(G.AbstractPoint) && isabstracttype(G.AbstractLine)
+    # concept-placement pass: Point and Vertex are the AbstractPoints (points.jl), Line an AbstractLine
+    @test p isa G.AbstractPoint && G.Vertex([1, 2]) isa G.AbstractPoint
+    @test (p + [1, 1, 1]).coordinates == [2, 3, 4] && (p - G.Point([1, 1, 1])) isa G.Point{Int}
 
     l = G.Line(G.Point([1, 0]), G.Point([0.0, 1.0]))
     @test l isa G.Line{Int,Float64}
     @test l.direction.coordinates == [1, 0]
     @test l.offset.coordinates == [0.0, 1.0]
+    @test l isa G.AbstractLine
     l.offset = G.Point([2.0, 2.0])      # mutable
     @test l.offset.coordinates == [2.0, 2.0]
 end

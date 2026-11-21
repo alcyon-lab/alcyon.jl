@@ -70,7 +70,7 @@ _canon(s::Tuple) = s[1] <= s[2] ? (s[1], s[2]) : (s[2], s[1])
 
 """
     drawing_data(p::AbstractVector{<:Number}; label = "v")
-    drawing_data(p::Point), drawing_data(v::Vertex)
+    drawing_data(p::Point), drawing_data(v::Vertex)   (any AbstractPoint)
     drawing_data(points::AbstractVector{<:AbstractVector{<:Number}}; label = "v")
 
 A point, or a list of points, as drawing data (label `"v"`, a black dot).
@@ -78,8 +78,7 @@ A point, or a list of points, as drawing data (label `"v"`, a black dot).
 function drawing_data(p::AbstractVector{<:Number}; label::AbstractString = "v")
     return Drawing(length(p); points = [(p, label)], title = "point")
 end
-drawing_data(p::Point; kw...) = drawing_data(vec(p.coordinates); kw...)
-drawing_data(v::Vertex; kw...) = drawing_data(vec(v.coordinates); kw...)
+drawing_data(p::AbstractPoint; kw...) = drawing_data(vec(p.coordinates); kw...)   # Point, Vertex
 function drawing_data(ps::AbstractVector{<:AbstractVector{<:Number}}; label::AbstractString = "v")
     isempty(ps) && throw(ArgumentError("no points to draw"))
     return Drawing(length(first(ps)); points = [(p, label) for p in ps], title = "points")

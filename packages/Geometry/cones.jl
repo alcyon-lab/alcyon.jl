@@ -49,7 +49,7 @@ export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
     Ray(direction[, apex])
 
 A ray: a `direction` vector and an `apex` (the origin by default). The direction and apex can
-also be given as a `Point` and a `Vertex` (alcyon's old Ray stored them so).
+also be given as points (`Point`, `Vertex`; alcyon's old Ray stored them so).
 
 From POGA (İsmail Tapan), src/Cone.jl, merged with alcyon's packages/Geometry/src/Ray.jl
 (Zafeirakis Zafeirakopoulos; Point/Vertex constructors).
@@ -72,13 +72,17 @@ Ray(direction::AbstractVector{T}) where {T} = Ray{T}(direction)
 Ray(direction::AbstractVector{T}, apex::AbstractVector{S}) where {T,S} =
     Ray{promote_type(T, S)}(direction, apex)
 
-# from alcyon packages/Geometry/src/Ray.jl (Zafeirakis Zafeirakopoulos): Point / Vertex
-Ray{T}(direction::Point) where {T} = Ray{T}(direction.coordinates)
-Ray{T}(direction::AbstractVector, apex::Vertex) where {T} = Ray{T}(direction, apex.coordinates)
-Ray{T}(direction::Point, apex::Vertex) where {T} = Ray{T}(direction.coordinates, apex.coordinates)
-Ray(direction::Point) = Ray(direction.coordinates)
-Ray(direction::Union{AbstractVector,Point}, apex::Vertex) =
-    Ray(direction isa Point ? direction.coordinates : direction, apex.coordinates)
+# from alcyon packages/Geometry/src/Ray.jl (Zafeirakis Zafeirakopoulos): direction and apex
+# given as points (`Point`, `Vertex`; one method each on `AbstractPoint` since the
+# concept-placement pass unified the point types in points.jl)
+_point_coordinates(x::AbstractPoint) = x.coordinates
+_point_coordinates(x::AbstractVector) = x
+Ray{T}(direction::AbstractPoint) where {T} = Ray{T}(direction.coordinates)
+Ray{T}(direction::Union{AbstractVector,AbstractPoint}, apex::AbstractPoint) where {T} =
+    Ray{T}(_point_coordinates(direction), apex.coordinates)
+Ray(direction::AbstractPoint) = Ray(direction.coordinates)
+Ray(direction::Union{AbstractVector,AbstractPoint}, apex::AbstractPoint) =
+    Ray(_point_coordinates(direction), apex.coordinates)
 
 # from POGA (İsmail Tapan), src/Cone.jl (alcyon's Ray.jl had the same operations)
 function Base.:+(ray1::Ray{T}, ray2::Ray) where {T}
@@ -272,9 +276,9 @@ PolyhedralCone(rays::AbstractVector{Ray{T}}, apex::AbstractVector{S}, args...) w
     PolyhedralCone{promote_type(T, S)}(rays, apex, args...)
 PolyhedralCone(rays::AbstractVector{<:AbstractVector{T}}, apex::AbstractVector{S}, args...) where {T,S} =
     PolyhedralCone{promote_type(T, S)}(rays, apex, args...)
-# apex given as a Vertex (alcyon's Cone stored it so)
-PolyhedralCone(rays::AbstractVector, apex::Vertex, args...) = PolyhedralCone(rays, apex.coordinates, args...)
-PolyhedralCone{T}(rays::AbstractVector, apex::Vertex, args...) where {T} =
+# apex given as a point (alcyon's Cone stored it as a Vertex)
+PolyhedralCone(rays::AbstractVector, apex::AbstractPoint, args...) = PolyhedralCone(rays, apex.coordinates, args...)
+PolyhedralCone{T}(rays::AbstractVector, apex::AbstractPoint, args...) where {T} =
     PolyhedralCone{T}(rays, apex.coordinates, args...)
 
 # ---------------------------------------------------------------------------------------------

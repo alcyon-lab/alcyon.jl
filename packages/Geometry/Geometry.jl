@@ -50,19 +50,16 @@ module Geometry
     using Polyhedra: HalfSpace, HyperPlane, conichull, hrep, removehredundancy!,
         removevredundancy!, halfspaces, allhalfspaces, points
 
-    abstract type AbstractPoint end
-    abstract type AbstractLine end
-
-
     # consolidation step 5: the files Point.jl, Line.jl, AbstractPolyhedron.jl, Vertex.jl were
     # renamed to the lowercase topic files below (git mv)
     include("points.jl")
     include("lines.jl")
 
     # consolidation step 1: AbstractPolyhedron and Vertex are loaded here (before, by
-    # alcyon.Polyhedra), because the cones need them; alcyon.Polyhedra re-exports them.
+    # alcyon.Polyhedra), because the cones need them; alcyon.Polyhedra re-exports them. Since
+    # the concept-placement pass Vertex is in points.jl (vertices.jl removed), and AbstractPoint,
+    # AbstractLine are in points.jl, lines.jl.
     include("abstract_polyhedra.jl")
-    include("vertices.jl")
     include("cones.jl")              # PolyhedralCone, Ray, CombinationOfCones, ...
 
     # consolidation step 3

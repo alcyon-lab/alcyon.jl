@@ -42,7 +42,7 @@ module Visualization
 
 using Printf
 import LinearAlgebra
-using ..Geometry: Geometry, Point, Vertex, Ray, PolyhedralCone, PolyhedralFan, Polyhedron,
+using ..Geometry: Geometry, AbstractPoint, Point, Vertex, Ray, PolyhedralCone, PolyhedralFan, Polyhedron,
     Polytope, HVPolyhedron, maximal_cones, ambient_dimension, vertices, rays, lines, faces, dim,
     isbounded, facets, CalculateSummands, DefaultLib
 import ..Geometry.Polyhedra
