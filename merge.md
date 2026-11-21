@@ -106,7 +106,9 @@ The repository is 228 MB, mostly data. On a temporary clone, `git filter-branch
 merged with `git subtree add`. The data (`.pol`, `.dat`, `.json`, `.txt`; 29,100 files,
 201 MB) was copied without history to `data/rootisolation/`, keeping paths. Plots, images,
 PDFs and the shell/Python/notebook files were not merged. The scripts use paths relative
-to the current directory, so run them from `data/rootisolation/`.
+to the current directory, so run them from `data/rootisolation/`. Its four `.vscode/`
+folders (editor settings) were dropped from `data/` in the clean-up of 2026 (they remain in the
+history).
 
 This is a newer, standalone version of the alcyon-lab `RootIsolation` branch (step 3).
 Both are kept.
@@ -194,8 +196,9 @@ test/check_all.sh                                      # all of the above, stopp
    `merged-layout` with byte-identical content, following the documented moves. Every
    intentional difference is listed in a table with its reason, and stale entries fail
    the test;
-3. all 30,529 data files in `data/` match the git blobs recorded from upstream
-   (`test/integrity/data_manifest.tsv`);
+3. all 30,525 data files in `data/` match the git blobs recorded from upstream
+   (`test/integrity/data_manifest.tsv`; 30,529 until the clean-up of 2026 dropped four
+   editor-settings files);
 4. no conflict markers remain.
 
 **Functional tests** exist for every component. Bugs in the original code are **not

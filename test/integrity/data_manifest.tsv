@@ -1,5 +1,4 @@
 blob	local_path	source
-9ee86e71a063b6c5145273dc32c94f8efbf7fcb1	data/rootisolation/.vscode/settings.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:.vscode/settings.json
 c93f296d0893b02567c141b957bfe8b532963b65	data/rootisolation/_ds50C-out/coe/100-100/0.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:_ds50C-out/coe/100-100/0.pol
 c263c04e393cf7115f2663f294adfc3464268801	data/rootisolation/_ds50C-out/coe/100-100/1.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:_ds50C-out/coe/100-100/1.pol
 6839836875997059e6efd0893fd4aca8c6870df1	data/rootisolation/_ds50C-out/coe/100-100/10.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:_ds50C-out/coe/100-100/10.pol
@@ -28803,7 +28802,6 @@ f465f35c6658c5bf9147f36e167f4c768ad98158	data/rootisolation/dsBig-out/coe/5-5000
 1209e35b7440bc3184af467557e4903de6b4d40d	data/rootisolation/dsBig-out/coe/5-5000/8.dat	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:dsBig-out/coe/5-5000/8.dat
 dade63dce58e019b0b2f592fcc349f6b5dd452c8	data/rootisolation/dsBig-out/coe/5-5000/9.dat	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:dsBig-out/coe/5-5000/9.dat
 15d90aef05a588732c23c185d75f4ad880698677	data/rootisolation/dsBig.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:dsBig.json
-2c63c0851048d8f7bff41ecf0f8cee05f52fd120	data/rootisolation/graph/.vscode/settings.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:graph/.vscode/settings.json
 d242650ab8ac183648f99407b786ca9e4e7e0b30	data/rootisolation/graph/data/chartdata/Cauc-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:graph/data/chartdata/Cauc-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json
 175627e1f6e9bb883faeb68b6d7d885d3a90eefc	data/rootisolation/graph/data/chartdata/Kious-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:graph/data/chartdata/Kious-t[mix]d[12-15-20]b[70-100-150]s[v-s][100][5-20].json
 379c6e03ed66ed212fb9e076de916392f538731a	data/rootisolation/graph/data/chartdata/RI_t(rat)d(10)bs(80)i(1).json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:graph/data/chartdata/RI_t(rat)d(10)bs(80)i(1).json
@@ -28918,11 +28916,9 @@ b0a50c78a502fd841f6b0d43813a87724ca456ad	data/rootisolation/julia/results/detail
 521c77b9d0e323d4a231e775fd66d0f521e9f089	data/rootisolation/julia/results/ds/ds.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:julia/results/ds/ds.json
 beee5aac9a81b56cc33c3f834ccbbd810a5d859a	data/rootisolation/julia/results/ds/log.txt	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:julia/results/ds/log.txt
 18f795a6284a64faf6fb9539f5409e929d73d86f	data/rootisolation/julia/results/reports/log.txt	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:julia/results/reports/log.txt
-9e26dfeeb6e641a33dae4961196235bdb965b21b	data/rootisolation/mpsolve/.vscode/settings.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:mpsolve/.vscode/settings.json
 f315fc92e298002422e996e5bf993ffb86457cf8	data/rootisolation/mpsolve/notes.txt	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:mpsolve/notes.txt
 c191e51c16b14cffc35c31d875522f78c2767a92	data/rootisolation/mpsolve/p1.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:mpsolve/p1.pol
 363b915629ffb92fbea9d71f8364e2b0276fd2c2	data/rootisolation/oscar-mig-20-50(1)-time.txt	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:oscar-mig-20-50(1)-time.txt
-5c80254db4637f560a05fa3fa74e57bbd8b91dfc	data/rootisolation/python/.vscode/settings.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:python/.vscode/settings.json
 521c77b9d0e323d4a231e775fd66d0f521e9f089	data/rootisolation/python/ds.json	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:python/ds.json
 c5efede9dea9bd7f64d39fea82508416cad58671	data/rootisolation/python/secsolve/integer.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:python/secsolve/integer.pol
 d3868bcd3cdc70aadde08aca2b783177c62c31fb	data/rootisolation/python/secsolve/rand120.pol	https://github.com/hsabri75/rootisolation@1a3039f5ae31af0ade5447f9533c704a48330989:python/secsolve/rand120.pol
