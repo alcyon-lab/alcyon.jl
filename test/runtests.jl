@@ -23,7 +23,7 @@ function include_isolated(path)
 end
 
 @testset "alcyon" begin
-    for f in ("toplevel.jl", "symbolics.jl", "algebra.jl", "geometry.jl", "polyhedra.jl")
+    for f in ("toplevel.jl", "algebra.jl", "geometry.jl", "polyhedra.jl")
         include(joinpath(@__DIR__, "core", f))
     end
     include(joinpath(@__DIR__, "layout.jl"))

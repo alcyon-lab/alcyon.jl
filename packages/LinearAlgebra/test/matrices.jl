@@ -21,4 +21,19 @@ using alcyon
         @test sm isa L.AbstractAlcyonMatrix
         @test (sm.m, sm.n) == (2, 3)
     end
+
+    # from packages/Symbolic/test/gizem.jl (concept-placement pass, 2026): gizem's
+    # Structures.SymbolicMatrix (Gizem Sungu) is merged into alcyon.LinearAlgebra.SymbolicMatrix
+    @testset "SymbolicMatrix of a Case" begin
+        S = alcyon.Symbolic
+        @test isdefined(L, :SymbolicMatrix)
+        cond = S.createCondition(S.createConstraint(:(i == j)))
+        case = S.Case(S.createValue(:(i + j), Symbol[]), S.createIndexSet(cond))
+        M = L.SymbolicMatrix([case], 3, 3)
+        @test M.m == 3 && M.n == 3
+        @test length(M.cases) == 1
+        # mutable structs
+        M.m = 4
+        @test M.m == 4
+    end
 end

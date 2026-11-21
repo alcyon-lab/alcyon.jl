@@ -14,8 +14,8 @@ Polyhedral Omega's `output = :symbolics` and `alcyon.Algebra.CallableRationalFun
 | `Expressions.jl` | expression utilities: `symbols`, `substitute`, `evaluate`, `getSymbols`, `getIndices`, `getOperations`, `getExpressions`, `isIndex`, `isOperation` |
 | `Piecewise.jl` | piecewise structures: [`Constraint`](@ref), [`CaseCondition`](@ref) (alias `Condition`), [`CaseValue`](@ref), [`IndexSet`](@ref), [`Case`](@ref), `simplify`; constructors `createConstraint`, `createCondition`, `createIndexSet`, `createValue` |
 | `Util.jl` | `putUniqElement` |
-| `scripts/gizem_demo.jl` | a demo of the index-set constructors |
-| `test/` | tests (`runtests.jl`, `gizem.jl`), run from the root `test/runtests.jl` |
+| `scripts/piecewise_demo.jl` | a demo of the index-set constructors (Gizem Sungu's `src/Test.jl`; `gizem_demo.jl` until the concept-placement pass) |
+| `test/` | tests (`runtests.jl`, `expressions.jl`, `piecewise.jl`), run from the root `test/runtests.jl` |
 
 No method is added to Base functions on Base types: arithmetic on the symbolic part of a
 `Value` is done with internal helpers, never with `Base.:+(::Expr, ...)` and the like.

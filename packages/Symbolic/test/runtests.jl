@@ -1,6 +1,9 @@
-# Tests of alcyon.Symbolic (packages/Symbolic), added in consolidation step 1.
-# The tests of the piecewise structures are in test/core/symbolics.jl, those of the code merged
-# from the `gizem` branch in gizem.jl (included below).
+# Tests of alcyon.Symbolic (packages/Symbolic), added in consolidation step 1: the symbolic
+# scalar Value (below) and, included at the end, one file per topic:
+#   expressions.jl  Expressions.jl (gizem's expression utilities)
+#   piecewise.jl    Piecewise.jl (piecewise structures, their constructors, the demo script
+#                   scripts/piecewise_demo.jl)
+# (until the concept-placement pass, 2026: gizem.jl and test/core/symbolics.jl)
 #
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
@@ -8,6 +11,9 @@ using Test
 using alcyon
 
 const S = alcyon.Symbolic
+
+# Some functions print while they work (gizem's getIndices); keep test output clean.
+quietly(f) = redirect_stdout(f, devnull)
 
 @testset "alcyon.Symbolic" begin
     @testset "module and alias" begin
@@ -107,4 +113,5 @@ const S = alcyon.Symbolic
     end
 end
 
-include("gizem.jl")
+include("expressions.jl")
+include("piecewise.jl")
