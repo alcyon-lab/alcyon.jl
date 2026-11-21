@@ -47,10 +47,10 @@ function full_module_path(file::AbstractString, mods::AbstractVector{<:AbstractS
     return join([folder; mods], ".")
 end
 
-"the module `alcyon.A.B` as an object, or `nothing`"
-function resolve_module(path::AbstractString)
-    m = alcyon
-    for s in split(path, '.')[2:end]
+"the module reached from `start` through the names `parts` (`[\"A\", \"B\"]` for `start.A.B`), or `nothing`"
+function resolve_module(start::Module, parts)
+    m = start
+    for s in parts
         isdefined(m, Symbol(s)) || return nothing
         m = getfield(m, Symbol(s))
         m isa Module || return nothing
@@ -58,15 +58,17 @@ function resolve_module(path::AbstractString)
     return m
 end
 
+"the module `alcyon.A.B` as an object, or `nothing`"
+resolve_module(path::AbstractString) = resolve_module(alcyon, split(path, '.')[2:end])
+
 "whether `mod.name` (a possibly qualified name) has a docstring, i.e. can be `@ref`-linked"
 function has_docstring(mod::Module, name::AbstractString)
     parts = split(name, '.')
-    for s in parts[1:end-1]        # qualified definitions, e.g. `Geometry.VisualizeDecomposition`
-        isdefined(mod, Symbol(s)) || return false
-        mod = getfield(mod, Symbol(s))
-        mod isa Module || return false
-    end
-    b = Docs.Binding(mod, Symbol(parts[end]))
+    # qualified definitions, e.g. `Geometry.VisualizeDecomposition` (concept-placement pass,
+    # 2026: the walk is resolve_module's, it was written out here a second time)
+    m = resolve_module(mod, parts[1:end-1])
+    m === nothing && return false
+    b = Docs.Binding(m, Symbol(parts[end]))
     return !isempty(Documenter.DocSystem.getdocs(b))
 end
 
