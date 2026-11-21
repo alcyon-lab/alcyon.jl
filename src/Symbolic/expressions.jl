@@ -8,7 +8,7 @@
 #    `substitute`.
 #  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions), and
 #    the arithmetic on expressions `_add`, `_sub`, `_mul`, `_div`, `_rdiv`, `_neg` (replacing
-#    POGA's Base methods on Expr/Symbol; in Value.jl until the concept-placement pass, 2026).
+#    POGA's Base methods on Expr/Symbol; in value.jl until the concept-placement pass, 2026).
 
 using MacroTools
 
@@ -244,7 +244,7 @@ end
 
 # ---------------------------------------------------------------------------------------------
 # Arithmetic on expressions: the builders of the call Exprs that `evaluate` interprets.
-# From src/Symbolic/Value.jl (concept-placement pass, 2026), original author Zafeirakis
+# From src/Symbolic/value.jl (concept-placement pass, 2026), original author Zafeirakis
 # Zafeirakopoulos (consolidation step 1), replacing İsmail Tapan's POGA methods.
 # Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
 # types (consolidation step 1; replaces POGA's Base.:+(::Expr, ::Number) etc.).

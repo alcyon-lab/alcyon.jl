@@ -8,7 +8,7 @@
 # packages/Geometry/Curves/drawing.jl, and from there to this file in consolidation step 5
 # (git mv); `draw` now returns a `Drawing` (same points and segments) and `draw_svg` is the
 # generic SVG writer of svg.jl (the Maple colours are kept there). The curve itself is
-# alcyon.Geometry.Curves.Curve (src/Geometry/Curves/ParametricCurves.jl); the points are
+# alcyon.Geometry.Curves.Curve (src/Geometry/Curves/parametric_curves.jl); the points are
 # `Curves.point_at` (concept-placement pass; the helpers `_par` and the private `_phi_at` before).
 
 _label(t::RootOf) = t.other

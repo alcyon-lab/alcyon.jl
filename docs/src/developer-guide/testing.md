@@ -45,7 +45,8 @@ environment `test/Project.toml`. It runs
   (`test/Geometry/runtests.jl` runs `test/Geometry/Curves/runtests.jl`).
 
 A new module's tests are added to the list in `test/runtests.jl`; `test/layout.jl` fails if a
-`test/**/runtests.jl` is not reachable from the runner.
+test file (`test/**/*.jl`) is not reached from the runner: a new topic test file must be added
+to its module's `runtests.jl`.
 
 Bugs of the original code that are not fixed yet are recorded as `@test_broken` (or
 `@test_skip` for tests that need the network or software that is not installed, such as Oscar),
@@ -60,6 +61,11 @@ sees (tracked, and untracked but not ignored):
 - every module folder `src/<M>` has its module file `src/<M>/<M>.jl` defining `module <M>`, and
   its tests `test/<M>/runtests.jl`; `src/` holds `alcyon.jl` and module folders only, and no
   test, script, benchmark or documentation folders;
+- every `.jl` file of `src/` other than `src/alcyon.jl` and the module files `<M>/<M>.jl` has a
+  lowercase (snake_case) name;
+- every `module X` in `src/` is a folder module, a deprecated alias module (in a `compat.jl`,
+  or with a docstring "Deprecated alias module ...") or one of the inline modules listed in
+  `INLINE_MODULES` (`SturmModule`, `VincentModule`, `PRS`);
 - `test/`, `docs/src/`, `benchmarks/` and `scripts/` mirror `src/`: a CamelCase folder there is
   a module folder of `src/`, a lowercase folder is inside a module folder (or one of
   `test/integrity/`, `docs/src/user-guide/`, `docs/src/developer-guide/`); every module
@@ -70,7 +76,10 @@ sees (tracked, and untracked but not ignored):
   `*Ext.jl` files in `ext/`;
 - the root of `test/` holds only the runner, `layout.jl`, `toplevel.jl`, `integrity/`, the
   scripts, `Project.toml` and the module folders (no concept tests at the root);
-- every `test/**/runtests.jl` is reachable from `test/runtests.jl`.
+- every `test/**/runtests.jl` is reachable from `test/runtests.jl`, and so is every other
+  `test/**/*.jl` (through `include`, or named by a runner that runs it as a script, like h
+  sabri's `upstream/` scripts), except `test/integrity/` and the files listed in
+  `NOT_RUN_TESTS` (upstream's own runner `upstream/runAllTests.jl`).
 
 ## The merge integrity test: `test/integrity/`
 

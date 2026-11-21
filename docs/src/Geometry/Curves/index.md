@@ -9,8 +9,8 @@ parametric curves and their topology (the PTOPO port), and a placeholder for imp
 
 | File | Contents |
 |---|---|
-| `ParametricCurves.jl` | rational parametric curves `t -> (p_i(t)/q_i(t))_i`: [`Curve`](@ref) (= `ParametricCurve`), [`parametrization`](@ref), [`is_there_point_at_infinity`](@ref), [`is_proper`](@ref), [`make_proper`](@ref), [`get_phi`](@ref), [`get_assoc`](@ref), [`point_at`](@ref) (the point φ(t): exact at a rational `t`, approximate at a `RootOf`; formerly the private `_phi_at`, public since the concept-placement pass), [`curve_example`](@ref) (= `Curves.example`); the topology of plane curves (PTOPO): [`compute_points`](@ref), [`topology`](@ref), [`poles`](@ref), [`point_at_infinity`](@ref), [`cusps`](@ref), [`double_points`](@ref), [`extreme_points`](@ref), [`isolated_points`](@ref), [`boundary_points`](@ref), [`point_summary`](@ref), [`get_box`](@ref) |
-| `ImplicitCurves.jl` | implicit curves (placeholder): [`ImplicitCurve`](@ref) (defining polynomials and variables); [`implicitize`](@ref) (not implemented yet). To be populated with implicit plane/space curves, implicitization of parametric curves and conversion between the implicit and parametric forms |
+| `parametric_curves.jl` | rational parametric curves `t -> (p_i(t)/q_i(t))_i`: [`Curve`](@ref) (= `ParametricCurve`), [`parametrization`](@ref), [`is_there_point_at_infinity`](@ref), [`is_proper`](@ref), [`make_proper`](@ref), [`get_phi`](@ref), [`get_assoc`](@ref), [`point_at`](@ref) (the point φ(t): exact at a rational `t`, approximate at a `RootOf`; formerly the private `_phi_at`, public since the concept-placement pass), [`curve_example`](@ref) (= `Curves.example`); the topology of plane curves (PTOPO): [`compute_points`](@ref), [`topology`](@ref), [`poles`](@ref), [`point_at_infinity`](@ref), [`cusps`](@ref), [`double_points`](@ref), [`extreme_points`](@ref), [`isolated_points`](@ref), [`boundary_points`](@ref), [`point_summary`](@ref), [`get_box`](@ref) |
+| `implicit_curves.jl` | implicit curves (placeholder): [`ImplicitCurve`](@ref) (defining polynomials and variables); [`implicitize`](@ref) (not implemented yet). To be populated with implicit plane/space curves, implicitization of parametric curves and conversion between the implicit and parametric forms |
 | `test/Geometry/Curves/runtests.jl` | the tests (run by `test/Geometry/runtests.jl`) |
 
 The drawing of the topology graph (`draw`, the graph as data; `draw_svg`, an SVG file) was
@@ -41,7 +41,8 @@ History of the files: the port was `packages/Geometry/PTOPO/src/PTOPO.jl` (modul
 `alcyon.Geometry.PTOPO`); consolidation step 3 split it into `packages/Geometry/curves.jl` (the
 curve code, in `alcyon.Geometry`) and `packages/Geometry/ptopo.jl` (the topology);
 consolidation step 4 made the nested module `alcyon.Geometry.Curves`: `ptopo.jl` became
-`ParametricCurves.jl` (git mv) with `curves.jl` merged in, and the drawing went to
+`ParametricCurves.jl` (git mv; `parametric_curves.jl` since the lowercase renaming of 2026)
+with `curves.jl` merged in, and the drawing went to
 `drawing.jl` (since step 5 `src/Visualization/curves.jl`). The tests were
 `packages/Geometry/PTOPO/test/runtests.jl`, then `packages/Geometry/test/ptopo.jl`, now
 `test/Geometry/Curves/runtests.jl`.
@@ -136,11 +137,11 @@ parametrization made proper, then reparametrization again.
 ## Credits
 
 - **Christina Katsamaki**: PTOPO (Maple), https://github.com/zafeirakopoulos/PTOPO: the
-  algorithms and examples of `ParametricCurves.jl` and of the drawing
+  algorithms and examples of `parametric_curves.jl` and of the drawing
   (`src/Visualization/curves.jl`).
 - Julia port (2026-11-20) for alcyon; moved onto alcyon's polynomial and algebraic-number types
   in consolidation step 2; reorganized in steps 3 and 4 (see above).
-- `ImplicitCurves.jl`: a skeleton of consolidation step 4.
+- `implicit_curves.jl`: a skeleton of consolidation step 4.
 
 ## API
 

@@ -297,7 +297,7 @@ function _msort(v::Vector, lt)
     r
 end
 
-# from src/Geometry/Curves/ParametricCurves.jl (_sortalg; the PTOPO port of Christina
+# from src/Geometry/Curves/parametric_curves.jl (_sortalg; the PTOPO port of Christina
 # Katsamaki's Maple package), moved here in the reorganization by concept: it is about real
 # algebraic numbers, not curves
 """

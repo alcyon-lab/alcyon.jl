@@ -1,4 +1,4 @@
-# Tests for the expression utilities of alcyon.Symbolic (src/Symbolic/Expressions.jl):
+# Tests for the expression utilities of alcyon.Symbolic (src/Symbolic/expressions.jl):
 # isIndex, isOperation, getSymbols, getIndices, getOperations, getExpressions.
 # Original author: Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021
 # (src/Types.jl). Consolidation step 1: that code is part of alcyon.Symbolic, so these tests run

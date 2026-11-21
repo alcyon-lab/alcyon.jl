@@ -1,7 +1,7 @@
 # alcyon.Geometry.Curves (src/Geometry/Curves): curves.
-#   ParametricCurves.jl  rational parametric curves and their topology (PTOPO: parametric
+#   parametric_curves.jl rational parametric curves and their topology (PTOPO: parametric
 #                        curve topology; Christina Katsamaki's Maple package, Julia port 2026)
-#   ImplicitCurves.jl    implicit curves, implicitization (placeholder)
+#   implicit_curves.jl   implicit curves, implicitization (placeholder)
 # Consolidation step 4 (2026): this nested module replaces packages/Geometry/curves.jl (step 3,
 # in alcyon.Geometry) and packages/Geometry/ptopo.jl (module alcyon.Geometry.PTOPO, now a
 # deprecated alias module defined in Geometry.jl). Consolidation step 5: the drawing of the
@@ -39,7 +39,7 @@ export compute_points, get_box, topology, isolated_points, point_at_infinity, po
 # implicit curves (placeholder)
 export ImplicitCurve, implicitize
 
-include("ParametricCurves.jl")
-include("ImplicitCurves.jl")
+include("parametric_curves.jl")
+include("implicit_curves.jl")
 
 end # module Curves

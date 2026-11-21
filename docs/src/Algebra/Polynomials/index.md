@@ -76,7 +76,7 @@ to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsa
 package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
 consolidation step 4. The method of `normalize` for `UnivariatePolynomial` is the SLV port's `uprim`
 (formerly `alcyon.Arithmetic._uprim`, moved in the reorganization by concept). Also from the
-PTOPO port, moved from `src/Geometry/Curves/ParametricCurves.jl` in the reorganization by
+PTOPO port, moved from `src/Geometry/Curves/parametric_curves.jl` in the reorganization by
 concept: `normalize_fraction` (was `_reduce`), `mobius_substitution` (was `_homsubs`, now for
 any linear fractional map; `taylor_shift`, `scale`, `reversal`, `reflection` are its special
 cases) and `complex_roots` (was `_complex_roots`). Root bounds: `cauchy_bound`,

@@ -38,7 +38,7 @@ every module was a folder `packages/<Concept>/` with its sources, tests, scripts
 
 | Folder | What it holds |
 |---|---|
-| `src/alcyon.jl`, `src/<M>/` | the root module, which includes the submodules in dependency order; the module file `src/<M>/<M>.jl` of `alcyon.<M>` with one lowercase `<topic>.jl` file per topic beside it, nested modules on the same pattern (`src/Algebra/Polynomials/RootIsolation/RootIsolation.jl`) |
+| `src/alcyon.jl`, `src/<M>/` | the root module, which includes the submodules in dependency order; the module file `src/<M>/<M>.jl` of `alcyon.<M>` with one lowercase (snake_case) `<topic>.jl` file per topic beside it, nested modules on the same pattern (`src/Algebra/Polynomials/RootIsolation/RootIsolation.jl`) |
 | `test/<M>/` | the tests of each module (`test/<M>/runtests.jl`, run by `test/runtests.jl`); `test/` itself holds the runner, `toplevel.jl`, `layout.jl`, `integrity/` and the scripts `jl.sh`, `check_all.sh` |
 | `docs/` | the documentation (`docs/make.jl`); the page of each module is `docs/src/<M>/index.md`, besides `docs/src/user-guide/` and `docs/src/developer-guide/` |
 | `benchmarks/<M>/`, `scripts/<M>/` | code that is never loaded (benchmarks, demos, tools); it runs in alcyon's environment, `test/jl.sh --project=. <file>` |

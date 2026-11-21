@@ -95,7 +95,7 @@ Tests: `test/Geometry/compat.jl`.
 
 ## Missing pieces (placeholders)
 
-- **Implicit curves** (`src/Geometry/Curves/ImplicitCurves.jl`): `implicitize(c)` is
+- **Implicit curves** (`src/Geometry/Curves/implicit_curves.jl`): `implicitize(c)` is
   not implemented and raises "not implemented yet". Implicitization of parametric curves, and
   the topology of implicit curves, are still to do.
 - **3D parametric curves:** PTOPO's 3D features are not in the Maple source and were not
@@ -107,7 +107,7 @@ Tests: `test/Geometry/compat.jl`.
 - **Brion's formula for non-simple polytopes:** `tangent_cones` /
   `generating_function(P)` (`src/Geometry/polytopes.jl`) raise an error at a vertex
   whose tangent cone is not simplicial. Triangulating the tangent cone is needed.
-- **`simplify(::IndexSet)`** (`src/Symbolic/Piecewise.jl`) returns its argument
+- **`simplify(::IndexSet)`** (`src/Symbolic/piecewise.jl`) returns its argument
   unchanged (`# TODO`).
 
 ## Open questions in the code (TODO comments)
@@ -119,7 +119,7 @@ Tests: `test/Geometry/compat.jl`.
   with `\` in floating point. Solve exactly over the rationals. The commented-out call
   `SolveRationalSystem` does not exist; use Nemo, or `LinearAlgebra`'s exact helpers
   (`_exact_matrix`).
-- **`src/Symbolic/Value.jl`:** arithmetic on two `Value`s takes the union of their
+- **`src/Symbolic/value.jl`:** arithmetic on two `Value`s takes the union of their
   bound constants (POGA's note: "not sure about taking the union of bounds"). Decide the
   semantics.
 - **`test/Algebra/Polynomials/RootIsolation/polynomial_utility.jl`:** no tests yet

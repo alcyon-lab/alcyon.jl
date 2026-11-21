@@ -3,14 +3,14 @@
 # Reorganized by mathematical concept (consolidation step 1). This module brings together the
 # symbolic-expression code that was spread over the tree:
 #
-#  - Value.jl        symbolic scalar `Value` (an expression with free and bound symbols).
+#  - value.jl        symbolic scalar `Value` (an expression with free and bound symbols).
 #                    From POGA (İsmail Tapan, https://github.com/ismltpn/POGA),
 #                    packages/LinearAlgebra/PolyhedralOmega/src/Value.jl; its type piracy on
 #                    Base.Expr / Base.Symbol was removed.
-#  - Expressions.jl  expression utilities (getSymbols, getIndices, getOperations, ...).
+#  - expressions.jl  expression utilities (getSymbols, getIndices, getOperations, ...).
 #                    From the `gizem` branch (Gizem Sungu), src/Types.jl; `symbols`,
 #                    `substitute` from POGA's Value.jl (İsmail Tapan).
-#  - Piecewise.jl    piecewise / case structures (Constraint, CaseCondition, CaseValue,
+#  - piecewise.jl    piecewise / case structures (Constraint, CaseCondition, CaseValue,
 #                    IndexSet, Case). From alcyon's src/Symbolics/Piecewise.jl (first appears in
 #                    Sena Erdoğan's commit c74b82c, 2022; see CREDITS.md) merged with the
 #                    near-duplicates of the `gizem` branch (Gizem Sungu), src/Structures.jl and
@@ -31,9 +31,9 @@ module Symbolic
 
     export Value, Case, IndexSet, Constraint, CaseCondition, CaseValue
 
-    include("Expressions.jl")
-    include("Value.jl")
-    include("Piecewise.jl")
+    include("expressions.jl")
+    include("value.jl")
+    include("piecewise.jl")
 
     println("Using package Symbolic.")
 

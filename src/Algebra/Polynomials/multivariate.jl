@@ -284,7 +284,7 @@ function _subs1(p::MultivariatePolynomial, v::Symbol, val)
     return r
 end
 
-# from src/Geometry/Curves/ParametricCurves.jl (_homsubs(f, T, t0, d) = the map
+# from src/Geometry/Curves/parametric_curves.jl (_homsubs(f, T, t0, d) = the map
 # (t0 T + 1) / (T - t0); the PTOPO port of Christina Katsamaki's Maple package), moved here and
 # generalized to any (a, b, c, d) in the reorganization by concept
 """
@@ -488,7 +488,7 @@ curves tests (29 calls) and on 800 random cases both gave identical results.
 """
 mgcd(a::MultivariatePolynomial, b::MultivariatePolynomial) = normalize(gcd(a, b))
 
-# from src/Geometry/Curves/ParametricCurves.jl (_reduce; the PTOPO port of Christina
+# from src/Geometry/Curves/parametric_curves.jl (_reduce; the PTOPO port of Christina
 # Katsamaki's Maple package), moved here in the reorganization by concept; the joint content is
 # computed with `content` (it was lcm of the denominators over gcd of the numerators, inline)
 """

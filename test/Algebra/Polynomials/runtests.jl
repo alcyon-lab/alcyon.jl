@@ -178,7 +178,7 @@ end
     @test all(r -> abs(r) < root_bound(q) && abs(r) < cauchy_bound(q) && r <= kioustelidis_bound(q), 1:3)
 end
 
-# reorganization by concept: from the PTOPO port (Geometry/Curves/ParametricCurves.jl)
+# reorganization by concept: from the PTOPO port (Geometry/Curves/parametric_curves.jl)
 @testset "normalize_fraction, mobius_substitution, complex_roots" begin
     t = polyvar(:t)
     # (t^2 - 1)/(2t + 2) = (t - 1)/2; the joint content keeps the value of the fraction

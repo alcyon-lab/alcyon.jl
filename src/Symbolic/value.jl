@@ -8,7 +8,7 @@
 #  - Type piracy removed. POGA defined Base.+, -, *, /, // on Base's Expr and Symbol, plus
 #    Base.isinteger(::Union{Symbol,Expr}) and Base.transpose(::Union{Symbol,Expr}). These
 #    methods are gone. The arithmetic on the symbolic part of a Value is done by the internal
-#    helpers `_add`, `_sub`, `_mul`, ... (in Expressions.jl since the concept-placement pass,
+#    helpers `_add`, `_sub`, `_mul`, ... (in expressions.jl since the concept-placement pass,
 #    2026: arithmetic on expressions), which build `Expr`s without extending Base on Base
 #    types. Only methods with a `Value` argument extend Base.
 #  - The helpers fold trivial cases (x + 0, x * 1, x * 0, 0 // x, number op number).

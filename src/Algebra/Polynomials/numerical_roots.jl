@@ -3,11 +3,11 @@
 # Authors and origin: the PTOPO port (Julia port, 2026, of Christina Katsamaki's Maple package
 # PTOPO, https://github.com/zafeirakopoulos/PTOPO; the Maple code used fsolve(..., complex), the
 # Aberth-Ehrlich iteration was written for the port): _complex_roots of
-# src/Geometry/Curves/ParametricCurves.jl, moved here in the reorganization by concept as
+# src/Geometry/Curves/parametric_curves.jl, moved here in the reorganization by concept as
 # complex_roots (nothing in it is about curves; RootIsolation is exact real isolation, so this
 # numerical solver is a file of Polynomials, loaded in the first stage).
 
-# from src/Geometry/Curves/ParametricCurves.jl (_complex_roots; the PTOPO port)
+# from src/Geometry/Curves/parametric_curves.jl (_complex_roots; the PTOPO port)
 """
     complex_roots(u; prec = 256, maxiter = 2000) -> Vector{Complex{BigFloat}}
 

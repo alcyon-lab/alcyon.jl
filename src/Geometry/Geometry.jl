@@ -127,7 +127,7 @@ module Geometry
 
     Deprecated alias module (consolidation step 4): the PTOPO port (parametric curve topology;
     Christina Katsamaki's Maple package, Julia port 2026) is now alcyon.Geometry.Curves
-    (src/Geometry/Curves/ParametricCurves.jl); its drawing (`draw`, `draw_svg`) is in
+    (src/Geometry/Curves/parametric_curves.jl); its drawing (`draw`, `draw_svg`) is in
     alcyon.Visualization since consolidation step 5 (src/Visualization/curves.jl; the two
     names are bound here by src/alcyon.jl, after Visualization is loaded). This module
     re-exports its old API.

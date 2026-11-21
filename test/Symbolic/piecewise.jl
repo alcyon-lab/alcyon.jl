@@ -1,4 +1,4 @@
-# Tests for the piecewise structures of alcyon.Symbolic (src/Symbolic/Piecewise.jl):
+# Tests for the piecewise structures of alcyon.Symbolic (src/Symbolic/piecewise.jl):
 # Constraint, CaseCondition, CaseValue, IndexSet, Case, their constructors createConstraint,
 # createCondition, createIndexSet, createCaseValue (alias createValue), and putUniqElement; and the demo
 # scripts/Symbolic/piecewise_demo.jl.

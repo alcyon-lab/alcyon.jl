@@ -14,7 +14,7 @@
 #  - Constraint, IndexSet, Case: identical in both; one type each.
 #  - gizem `Structures.Value` (expr, free_variables, bound_constants) is identical to
 #    `CaseValue`; merged into `CaseValue` (the name `Value` is POGA's symbolic scalar, see
-#    Value.jl). Conversions CaseValue <-> Value are provided.
+#    value.jl). Conversions CaseValue <-> Value are provided.
 #  - CONFLICT: gizem `Structures.Condition` held its system as `Array{Expr}`, alcyon's
 #    `CaseCondition` as `Array{Constraint}`. The merged type is `CaseCondition` with a system
 #    of Constraints; it can also be built from expressions (they are wrapped with

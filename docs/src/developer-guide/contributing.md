@@ -8,14 +8,22 @@ sources, tests, documentation, benchmarks and scripts of a module are in the res
 holding all of them). `test/layout.jl` checks this standard:
 
 - `src/alcyon.jl` is the root module; it includes the submodules in dependency order.
-- `src/<M>/<M>.jl` is the module file of `alcyon.<M>`; beside it, one lowercase `<topic>.jl`
-  file per topic, included by the module file. Nested modules follow the same pattern:
-  `src/Algebra/Polynomials/RootIsolation/RootIsolation.jl` is
+- `src/<M>/<M>.jl` is the module file of `alcyon.<M>`; beside it, one lowercase (snake_case)
+  `<topic>.jl` file per topic, included by the module file. Nested modules follow the same
+  pattern: `src/Algebra/Polynomials/RootIsolation/RootIsolation.jl` is
   `alcyon.Algebra.Polynomials.RootIsolation`. The module path follows the folder, and only
-  module folders are CamelCase; a lowercase folder inside a module folder holds data of the
-  module (for example `src/ComputationGraphs/assets/`).
+  module folders and module files are CamelCase; a lowercase folder inside a module folder
+  holds data of the module (for example `src/ComputationGraphs/assets/`).
+- Every `module X` in `src/` is a folder module (`src/.../X/X.jl`), a deprecated alias module
+  (in a `compat.jl` file, or in a module file with a docstring that starts "Deprecated alias
+  module"), or one of the small internal modules that live in a topic file:
+  `RootIsolation.SturmModule` (`sturm.jl`) and `RootIsolation.VincentModule` (`vincent.jl`),
+  h sabri's module structure, and `Polynomials.PRS` (`subresultants.jl`). Such a module is
+  documented on its parent's page and tested in its parent's test folder; a new one is added to
+  the allowlist `INLINE_MODULES` of `test/layout.jl`.
 - `test/<M>/runtests.jl` holds the tests of `alcyon.<M>` (with topic test files beside it, and
-  `test/<M>/<Sub>/runtests.jl` for a nested module); `test/runtests.jl` runs them all. See
+  `test/<M>/<Sub>/runtests.jl` for a nested module); `test/runtests.jl` runs them all, and
+  every test file must be reached from it (through `include` or a runner's list of files). See
   [Testing](testing.md).
 - `docs/src/<M>/index.md` is the documentation page of `alcyon.<M>`
   (`docs/src/Geometry/Curves/index.md` for `alcyon.Geometry.Curves`); `docs/src/user-guide/`
@@ -78,5 +86,13 @@ See [Testing](testing.md) for the single checks.
 Credit is kept everywhere: when you add or merge code, add yourself to the header of the file
 and to `CREDITS.md` ([Credits](credits.md)), and keep upstream history when you merge a
 repository (`git subtree add`, or a merge with `--allow-unrelated-histories`); move files with
-`git mv`, in commits of their own, so that `git log --follow` and `git blame` keep their
-history.
+`git mv`, in commits of their own, so that git can link each file to its history.
+
+To find the original authors of a file, use `git blame -C -C -C <file>` (it follows lines
+across moves, copies and merges). `git log --follow` follows renames only on the first-parent
+path of the file and stops at the merge that brought the code in (`git subtree add` or a merge
+under a path prefix), so for merged code it shows only the commits after the merge. The
+earlier history is reached with `git log` on the pre-merge path through the merge's second
+parent, for example `git log a87a3874^2 -- julia/src/Sturm/Sturm.jl` (h sabri's RootIsolation;
+the merges and the upstream paths are listed in `merge.md`). `.mailmap` maps the git
+identities of each contributor to one name, so `git shortlog -sne` counts each person once.

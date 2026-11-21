@@ -23,8 +23,14 @@
 # alternatives, was merged into the root suite in the clean-up of 2026).
 # No README under src/ (documentation step, 2026): a module is documented by its page
 # docs/src/<M>/index.md, its module docstring and the docstrings of its functions.
-# ext/ holds only *Ext.jl, and every test/**/runtests.jl is reachable from the root
-# test/runtests.jl (following the include chain textually). The root test/ folder holds only the
+# Every .jl file of src/ other than the module files <M>/<M>.jl (and src/alcyon.jl) has a
+# lowercase (snake_case) name (the owner's decision of 2026: the five CamelCase topic files were
+# renamed). Every `module X` of src/ is a folder module, a deprecated alias module (in a
+# compat.jl, or with a docstring "Deprecated alias module ..."), or one of INLINE_MODULES (small
+# internal modules in a topic file).
+# ext/ holds only *Ext.jl, and every test/**/*.jl is reached from the root test/runtests.jl
+# (following the include chain textually; the upstream scripts that a runner runs by name count
+# as reached when the runner names them; test/integrity/ and NOT_RUN_TESTS are exempt). The root test/ folder holds only the
 # runner, layout.jl, the test of the root package (toplevel.jl), integrity/, the scripts
 # (ROOT_TEST_ENTRIES) and the module folders: no concept tests at its root (concept-placement
 # pass, 2026: the former test/core/ files moved to the modules' test folders).
@@ -48,6 +54,15 @@ const ROOT_TEST_ENTRIES = ["runtests.jl", "layout.jl", "toplevel.jl", "integrity
                            "check_all.sh", "jl.sh", "Project.toml"]
 uncommitted_test_entry(f) = startswith(f, ".") || occursin(r"^Manifest.*\.toml$", f) ||
                             endswith(f, ".cov") || endswith(f, ".mem")
+
+# modules defined inside a topic file (not a folder module, not a deprecated alias): small internal
+# modules, documented on the page of their parent and tested in its test folder
+const INLINE_MODULES = Dict("SturmModule" => "src/Algebra/Polynomials/RootIsolation/sturm.jl",
+                            "VincentModule" => "src/Algebra/Polynomials/RootIsolation/vincent.jl",
+                            "PRS" => "src/Algebra/Polynomials/subresultants.jl")
+# test files that are not run by the suite: upstream's own runner (the suite runs the scripts it
+# lists one by one)
+const NOT_RUN_TESTS = ["test/Algebra/Polynomials/RootIsolation/upstream/runAllTests.jl"]
 
 rel(p) = replace(relpath(p, LAYOUT_ROOT), '\\' => '/')
 iscamel(name) = occursin(r"^[A-Z]", name)
@@ -90,6 +105,31 @@ function included_tests(file)
     return unique(out)
 end
 
+"""
+the docstring right before position `i` of `src` (`""` if the text before `i` is not a
+docstring)
+"""
+function docstring_before(src, i)
+    pre = rstrip(src[1:prevind(src, i)])
+    endswith(pre, "\"\"\"") || return ""
+    body = pre[1:end-3]
+    k = findlast("\"\"\"", body)
+    return k === nothing ? "" : body[last(k)+1:end]
+end
+
+"the modules defined in the .jl files of src/: (name, file relative to the root, docstring)"
+function defined_modules(files)
+    out = Tuple{String,String,String}[]
+    for f in files
+        (startswith(f, "src/") && endswith(f, ".jl")) || continue
+        src = read(joinpath(LAYOUT_ROOT, f), String)
+        for m in eachmatch(r"^[ \t]*(?:bare)?module[ \t]+(\w+)"m, src)
+            push!(out, (m.captures[1], f, docstring_before(src, m.offset)))
+        end
+    end
+    return out
+end
+
 function reachable_tests()
     seen = Set{String}()
     todo = [normpath(joinpath(@__DIR__, "runtests.jl"))]
@@ -128,6 +168,28 @@ end
         # never tests, scripts, benchmarks or documentation
         notsrc = [p for p in folders_below(files, "src") if lowercase(basename(p)) in NOT_IN_SRC]
         @test isempty(notsrc) || (@info "test / script / benchmark / documentation folders inside src/ (they go to test/, scripts/, benchmarks/, docs/src/)" notsrc; false)
+    end
+
+    @testset "topic files of src/ are lowercase (only module files <M>/<M>.jl are CamelCase)" begin
+        srcjl = [f for f in files if startswith(f, "src/") && endswith(f, ".jl") && f != "src/alcyon.jl"]
+        @test !isempty(srcjl)
+        modfile(f) = (parts = split(f, '/'); length(parts) >= 3 && parts[end] == parts[end-1] * ".jl")
+        bad = [f for f in srcjl if !modfile(f) && !occursin(r"^[a-z][a-z0-9_]*\.jl$", basename(f))]
+        @test isempty(bad) || (@info "topic files of src/ whose name is not lowercase (snake_case)" bad; false)
+    end
+
+    @testset "every module of src/ is a folder module, a deprecated alias or an allowed inline module" begin
+        defs = defined_modules(files)
+        @test !isempty(defs)
+        folder(name, f) = f == "src/alcyon.jl" ? name == "alcyon" :
+                          (basename(f) == name * ".jl" && basename(dirname(f)) == name)
+        alias(f, doc) = basename(f) == "compat.jl" || occursin("Deprecated alias module", doc)
+        bad = [(name, f) for (name, f, doc) in defs
+               if !folder(name, f) && !alias(f, doc) && get(INLINE_MODULES, name, "") != f]
+        @test isempty(bad) || (@info "modules of src/ that are not a folder module (src/.../X/X.jl), a deprecated alias module (compat.jl, or a docstring \"Deprecated alias module\") or in INLINE_MODULES" bad; false)
+        # the allowlist is not stale
+        stale = [n for (n, f) in INLINE_MODULES if !any(d -> d[1] == n && d[2] == f, defs)]
+        @test isempty(stale) || (@info "INLINE_MODULES entries without such a module" stale; false)
     end
 
     @testset "$top/ mirrors src/" for (top, aux) in MIRRORS
@@ -195,5 +257,21 @@ end
         missing = [rel(s) for s in all_suites if !(s in reached)]
         @test isempty(missing) || (@info "test suites not reachable from test/runtests.jl" missing; false)
         @test length(all_suites) >= length(mods)
+    end
+
+    @testset "every test/**/*.jl is reached from the root runner" begin
+        reached = reachable_tests()
+        tests = [f for f in files if startswith(f, "test/") && endswith(f, ".jl") &&
+                 !startswith(f, "test/integrity/") && !(f in NOT_RUN_TESTS)]
+        # a script that a reached runner runs by name (e.g. run_script(joinpath(TESTDIR, f)) for
+        # f in ("DataSetTest.jl", ...)): its runner is in its folder or the folder above
+        named_by_runner(p) = any(r -> dirname(r) in (dirname(p), dirname(dirname(p))) &&
+                                      occursin("\"" * basename(p) * "\"", read(r, String)), reached)
+        missing = [f for f in tests
+                   if !(normpath(joinpath(LAYOUT_ROOT, f)) in reached) &&
+                      !named_by_runner(normpath(joinpath(LAYOUT_ROOT, f)))]
+        @test isempty(missing) || (@info "test files not reached from test/runtests.jl (include them from their runner, or list them in NOT_RUN_TESTS)" missing; false)
+        stale = [f for f in NOT_RUN_TESTS if !(f in files)]
+        @test isempty(stale) || (@info "NOT_RUN_TESTS entries that do not exist" stale; false)
     end
 end

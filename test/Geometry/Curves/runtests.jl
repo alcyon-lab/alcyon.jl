@@ -3,7 +3,7 @@
 # https://github.com/zafeirakopoulos/PTOPO; implicit curves (placeholder).
 # Consolidation step 3: moved from packages/Geometry/PTOPO/test/runtests.jl (git mv) to
 # packages/Geometry/test/ptopo.jl. Consolidation step 4: moved here (git mv); the curve code is
-# the nested module alcyon.Geometry.Curves (ParametricCurves.jl, ImplicitCurves.jl),
+# the nested module alcyon.Geometry.Curves (parametric_curves.jl, implicit_curves.jl),
 # alcyon.Geometry.PTOPO is a deprecated alias module; tests of the aliases at the end.
 # Consolidation step 5: the drawing (draw, draw_svg) is in alcyon.Visualization
 # (src/Visualization/curves.jl, svg.jl; more drawing tests in test/Visualization).
