@@ -24,7 +24,8 @@ import ...Algebra.Polynomials as Polynomials
 using ...Algebra: QQRat
 using ...Algebra.Polynomials: MPoly, UPoly, polyvar, vars, degree, coeff, coefficients,
     lcoeff, subs, resultant, prem, divide_exact, numer, isconstant, constant_value, evaluate,
-    univariate, multivariate, squarefree_factorization, primitive_part, leading_coefficient, mgcd
+    univariate, multivariate, squarefree_factorization, primitive_part, leading_coefficient, mgcd,
+    normalize_fraction, mobius_substitution, complex_roots
 using ...Algebra.Polynomials.RootIsolation: solve_1, solve_h_2
 using ...Arithmetic: RootOf, compare, is_equal, is_in_list, sign_at_1, compute_rational_in_between,
     get_midpoint, get_approximation, refine!, Box2D, sort_algebraic

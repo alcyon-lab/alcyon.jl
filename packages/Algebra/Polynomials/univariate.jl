@@ -334,7 +334,8 @@ function factor(u::UnivariatePolynomial)
 end
 
 # ---------------------------------------------------------------------------------------
-# transformations used by root isolation
+# transformations used by root isolation (and their common generalization, the linear
+# fractional substitution mobius_substitution)
 
 """    taylor_shift(u, c) -- u(x + c) (SLV `ushift`, RootIsolation `transformation`)"""
 function taylor_shift(u::UnivariatePolynomial, c)
@@ -358,6 +359,17 @@ reversal(u::UnivariatePolynomial) =
 """    reflection(u) -- u(-x) (RootIsolation `minusPolynomial`)"""
 reflection(u::UnivariatePolynomial) =
     UnivariatePolynomial(parent(u.p)([isodd(k) ? -AA.coeff(u.p, k) : AA.coeff(u.p, k) for k in 0:degree(u)]))
+"""
+    mobius_substitution(u::UnivariatePolynomial, (a, b, c, d); degree = degree(u))
+
+`(c x + d)^degree * u((a x + b) / (c x + d))`, `x = var(u)`: the general linear fractional
+transformation, of which `taylor_shift`, `scale`, `reversal` and `reflection` are special
+cases (see the multivariate method).
+"""
+# reorganization by concept: the univariate method of mobius_substitution (multivariate.jl, from
+# the PTOPO port's _homsubs)
+mobius_substitution(u::UnivariatePolynomial, abcd; degree = nothing) =
+    univariate(mobius_substitution(multivariate(u), var(u), abcd; degree), var(u))
 
 """
     sign_variations(v) -- the number of sign changes in the sequence `v`, zeros skipped

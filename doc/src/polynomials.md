@@ -10,8 +10,9 @@ alcyon, used by all alcyon code.
 | File / folder | Contents |
 |---|---|
 | `rings.jl` | coefficient rings, [`PolynomialRing`](@ref), [`polynomial_ring`](@ref), [`polyvar`](@ref); the ring cache |
-| `multivariate.jl` | [`MultivariatePolynomial`](@ref) (`MPoly` over QQ) and its operations |
+| `multivariate.jl` | [`MultivariatePolynomial`](@ref) (`MPoly` over QQ) and its operations; [`normalize_fraction`](@ref) (lowest terms of a fraction in one variable) and [`mobius_substitution`](@ref) (the homogenized linear fractional substitution), from the PTOPO port (reorganization by concept) |
 | `univariate.jl` | [`UnivariatePolynomial`](@ref) (`UPoly` over QQ) and its operations |
+| `numerical_roots.jl` | [`complex_roots`](@ref): numerical approximation of all complex roots (Aberth-Ehrlich in `BigFloat`; from the PTOPO port, reorganization by concept) |
 | `root_bounds.jl` | bounds on the roots of univariate polynomials: [`cauchy_bound`](@ref), [`cauchy_bound_II`](@ref), [`kioustelidis_bound`](@ref), [`positive_root_bounds`](@ref), [`root_bound`](@ref) (h sabri's `Kioustelidis_Float`, `cauchyI_Float`, `cauchyII_Float`, `PLB`, `PUB` and the SLV port's `root_bound`, one copy each; reorganization by concept) |
 | `subresultants.jl` | [`sylvester_matrix`](@ref), [`subresultant`](@ref), [`subresultants`](@ref), module `PRS` (`StHa`: Sylvester-Habicht sequence; `Var`, `per`: sign variations and permanences) |
 | `conversions.jl` | [`to_nemo`](@ref), [`to_abstractalgebra`](@ref), [`to_polynomials_jl`](@ref) and the constructors from Nemo / AbstractAlgebra / Polynomials.jl |
@@ -74,7 +75,12 @@ coefficients, content 1, positive leading coefficient), `content(p, v)` (content
 to a variable) and `mgcd` (normalized gcd), from the PTOPO port (Christina Katsamaki's Maple
 package; `mgcd` was written for the Julia port), moved from `packages/Geometry/curves.jl` in
 consolidation step 4. The method of `normalize` for `UnivariatePolynomial` is the SLV port's `uprim`
-(formerly `alcyon.Arithmetic._uprim`, moved in the reorganization by concept).
+(formerly `alcyon.Arithmetic._uprim`, moved in the reorganization by concept). Also from the
+PTOPO port, moved from `packages/Geometry/Curves/ParametricCurves.jl` in the reorganization by
+concept: `normalize_fraction` (was `_reduce`), `mobius_substitution` (was `_homsubs`, now for
+any linear fractional map; `taylor_shift`, `scale`, `reversal`, `reflection` are its special
+cases) and `complex_roots` (was `_complex_roots`). Root bounds: `cauchy_bound`,
+`cauchy_bound_II`, `kioustelidis_bound`, `positive_root_bounds`, `root_bound`.
 
 ## Sparse interpolation
 

@@ -27,6 +27,10 @@
 #    were in drawing.jl, since consolidation step 5 in alcyon.Visualization
 #    (packages/Visualization/curves.jl).
 #    alcyon.Geometry.PTOPO remains as a deprecated alias module (Geometry.jl).
+#  - Reorganization by concept: the helpers that are not about curves moved out:
+#    _reduce -> Polynomials.normalize_fraction, _homsubs -> Polynomials.mobius_substitution,
+#    _complex_roots -> Polynomials.complex_roots (numerical_roots.jl), _sortalg ->
+#    Arithmetic.sort_algebraic; _evalq and _cevalq were Polynomials.evaluate.
 #
 # The functions are moved unchanged.
 
@@ -85,26 +89,14 @@ _log(c::Curve, args...) = c.verbose && print(args...)
 # multivariate.jl).
 
 # ---------------------------------------------------------------------------
-# Rational functions in one variable
+# Rational functions in one variable: the lowest terms of num/den (`_reduce`, written here for
+# the PTOPO port) is alcyon.Algebra.Polynomials.normalize_fraction (multivariate.jl) since the
+# reorganization by concept.
 
-function _reduce(num::MPoly, den::MPoly, T::Symbol)
-    iszero(den) && error("zero denominator")
-    iszero(num) && return MPoly(), MPoly(1)
-    g = multivariate(gcd(univariate(num, T), univariate(den, T)))
-    num, den = divide_exact(num, g), divide_exact(den, g)
-    # integer coefficients, positive leading coefficient of the denominator
-    cs = filter(!iszero, vcat(coefficients(univariate(num, T)), coefficients(univariate(den, T))))
-    l = reduce(lcm, denominator.(cs))
-    gg = reduce(gcd, numerator.(cs .* l))
-    num, den = num * (l // gg), den * (l // gg)
-    if constant_value(lcoeff(den, T)) < 0
-        num, den = -num, -den
-    end
-    num, den
-end
-
-_evalq(p::MPoly, T::Symbol, r) = constant_value(subs(p, T => QQRat(r)))
-_phi_at(c::Curve, r) = [_evalq(c.NP[i], c.T, r) / _evalq(c.DP[i], c.T, r) for i in 1:c.n]
+# phi at the rational parameter r, exactly (the helper _evalq(p, T, r) was
+# evaluate(p, T => QQRat(r)) of alcyon.Algebra.Polynomials, which is called directly since the
+# reorganization by concept)
+_phi_at(c::Curve, r) = [evaluate(c.NP[i], c.T => QQRat(r)) / evaluate(c.DP[i], c.T => QQRat(r)) for i in 1:c.n]
 # ---------------------------------------------------------------------------
 # Initialization
 
@@ -138,7 +130,7 @@ function initialize!(c::Curve, p1::Vector{MPoly}, q1::Vector{MPoly}; t0 = nothin
     c.n = length(p)
     NP = MPoly[]; DP = MPoly[]
     for i in 1:c.n
-        a, b = _reduce(p[i], q[i], T)
+        a, b = normalize_fraction(p[i], q[i], T)
         push!(NP, a); push!(DP, b)
     end
     for i in 1:c.n
@@ -164,24 +156,17 @@ end
 is_there_point_at_infinity(p::AbstractVector, q::AbstractVector, T::Symbol = :t) =
     all(degree(MPoly(p[i]), T) <= degree(MPoly(q[i]), T) for i in eachindex(p))
 
-# f((t0*T+1)/(T-t0)) * (T-t0)^d
-function _homsubs(f::MPoly, T::Symbol, t0, d::Int)
-    Tv = polyvar(T)
-    cs = coefficients(f, T)
-    r = MPoly()
-    for k in 0:length(cs)-1
-        r = r + cs[k+1] * (t0 * Tv + 1)^k * (Tv - t0)^(d - k)
-    end
-    r
-end
-
+# f((t0*T+1)/(T-t0)) * (T-t0)^d: the helper _homsubs of the PTOPO port is
+# alcyon.Algebra.Polynomials.mobius_substitution with (a, b, c, d) = (t0, 1, 1, -t0) since the
+# reorganization by concept
 function random_reparametrization(p::Vector{MPoly}, q::Vector{MPoly}, T::Symbol; t0 = nothing)
     t0 = t0 === nothing ? rand(1:15) : t0
     Tv = polyvar(T)
     P = MPoly[]; Q = MPoly[]
     for i in eachindex(p)
         dp, dq = max(degree(p[i], T), 0), max(degree(q[i], T), 0)
-        a = _homsubs(p[i], T, t0, dp); b = _homsubs(q[i], T, t0, dq)
+        a = mobius_substitution(p[i], T, (t0, 1, 1, -t0); degree = dp)
+        b = mobius_substitution(q[i], T, (t0, 1, 1, -t0); degree = dq)
         if dp >= dq
             push!(P, a); push!(Q, b * (Tv - t0)^(dp - dq))
         else
@@ -238,7 +223,7 @@ function make_proper(c::Curve)
         L = resultant(X * c.DP[i] - c.NP[i], G, T)
         a = coeff(L, xs, m - 1); b = coeff(L, xs, m)
         # K = -a / b / m, a rational function of S; then S -> T
-        push!(Q, _reduce(subs(-a, S => Tv), subs(b * m, S => Tv), T))
+        push!(Q, normalize_fraction(subs(-a, S => Tv), subs(b * m, S => Tv), T))
     end
     Q, (Ck, Cl)
 end
@@ -375,7 +360,7 @@ end
 function compute_bounding_box(c::Curve)
     _log(c, " * Computing intersections with bounding box 2D... ")
     LSP = Vector{QQ}[]
-    pushpt!(r) = all(!iszero(_evalq(d, c.T, r)) for d in c.DP) && push!(LSP, _phi_at(c, r))
+    pushpt!(r) = all(!iszero(evaluate(d, c.T => QQRat(r))) for d in c.DP) && push!(LSP, _phi_at(c, r))
     if !isempty(c.Pt)
         pushpt!(get_midpoint(c.Pt[1]) - 1)       # a rational before the first pole
         for i in 1:length(c.Pt)-1
@@ -420,40 +405,10 @@ end
 # ---------------------------------------------------------------------------
 # Isolated points (numerical, as in the Maple code which uses fsolve(..., complex))
 
-function _complex_roots(u::UPoly; prec::Int = 256, maxiter::Int = 2000)
-    p = coefficients(u)      # dense ascending coefficients (consolidation step 2)
-    n = degree(u)
-    n <= 0 && return Complex{BigFloat}[]
-    setprecision(BigFloat, prec) do
-        a = [Complex{BigFloat}(BigFloat(x)) for x in p] ./ BigFloat(p[end])
-        R = 1 + maximum(abs.(a[1:end-1]))
-        z = [R * cis(2 * BigFloat(pi) * (k + BigFloat(1) / 4) / n) for k in 0:n-1]
-        f(x) = foldr((cc, acc) -> acc * x + cc, a)
-        df(x) = foldr((k, acc) -> acc * x + k * a[k+1], 1:n; init = zero(Complex{BigFloat}))
-        tol = BigFloat(2)^(-prec + 20)
-        for _ in 1:maxiter                       # Aberth-Ehrlich iteration
-            maxcorr = zero(BigFloat)
-            for i in 1:n
-                ratio = f(z[i]) / df(z[i])
-                s = sum((1 / (z[i] - z[j]) for j in 1:n if j != i); init = zero(Complex{BigFloat}))
-                w = ratio / (1 - ratio * s)
-                z[i] -= w
-                maxcorr = max(maxcorr, abs(w))
-            end
-            maxcorr < tol && break
-        end
-        z
-    end
-end
-
-function _cevalq(p::MPoly, T::Symbol, z)
-    cs = coefficients(p, T)
-    r = zero(z)
-    for k in length(cs):-1:1
-        r = r * z + BigFloat(constant_value(cs[k]))
-    end
-    r
-end
+# (_complex_roots, the Aberth-Ehrlich iteration for the complex roots of a univariate
+# polynomial, is alcyon.Algebra.Polynomials.complex_roots (numerical_roots.jl), and _cevalq, the
+# Horner evaluation at a complex point, is Polynomials.evaluate, since the reorganization by
+# concept)
 
 """Numerical computation of the isolated points: real points `phi(t)` reached by
 non-real parameters `t` (roots of `resultant(h1, h2, s)`)."""
@@ -462,9 +417,10 @@ function compute_isolated_points(c::Curve; eps = 1e-10)
     c.IP_lst = Vector{Float64}[]
     (iszero(R) || isconstant(R)) && return c.IP_lst
     setprecision(BigFloat, 256) do
-        for (g, _) in squarefree_factorization(UPoly(univariate(R, c.T))), tt in _complex_roots(g)
+        NPu = [univariate(f, c.T) for f in c.NP]; DPu = [univariate(f, c.T) for f in c.DP]
+        for (g, _) in squarefree_factorization(UPoly(univariate(R, c.T))), tt in complex_roots(g)
             abs(imag(tt)) < 1e-30 && continue                # real parameter
-            ev = [_cevalq(c.NP[i], c.T, tt) / _cevalq(c.DP[i], c.T, tt) for i in 1:c.n]
+            ev = [evaluate(NPu[i], tt) / evaluate(DPu[i], tt) for i in 1:c.n]
             if all(abs(imag(v)) < eps for v in ev)
                 pt = Float64.(real.(ev))
                 any(q -> maximum(abs.(q .- pt)) < 1e-8, c.IP_lst) || push!(c.IP_lst, pt)

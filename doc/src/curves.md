@@ -22,7 +22,11 @@ now (`packages/Visualization/curves.jl`, `svg.jl`; `using alcyon.Visualization: 
 of its step-3 `curves.jl`). `alcyon.Geometry.PTOPO` is a deprecated alias module that re-exports
 the old PTOPO API (including `Box2D`, `example`, `mgcd`). `mgcd`, `content(p, v)` and
 `normalize`, written for the port, are in [`alcyon.Algebra.Polynomials`](polynomials.md) since
-consolidation step 4.
+consolidation step 4; since the reorganization by concept also the port's helpers that are not
+about curves: the lowest terms of a fraction (`normalize_fraction`, was `_reduce`), the
+reparametrization substitution (`mobius_substitution`, was `_homsubs`), the numerical complex
+roots (`complex_roots`, was `_complex_roots`), and in `alcyon.Arithmetic` the sort of real
+algebraic numbers (`sort_algebraic`, was `_sortalg`).
 
 ## PTOPO: parametric curve topology
 
@@ -79,7 +83,7 @@ parametrization made proper, then reparametrization again.
   `idxSt/idxSPt/idxDt/idxCt`), extreme points, bounding box, intersections with
   the box, and isolated points (numerical, as in Maple, which uses
   `fsolve(..., complex)`; here the roots come from an Aberth iteration in 256-bit
-  `BigFloat`).
+  `BigFloat`, `alcyon.Algebra.Polynomials.complex_roots`).
 - **Topology:** `topology` (parameter sequences split at poles, with the
   first/last merge) and `draw`. `draw` builds the same points and segments as the
   Maple procedure, but returns them as data instead of a plot.

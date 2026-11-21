@@ -284,6 +284,32 @@ function _subs1(p::MultivariatePolynomial, v::Symbol, val)
     return r
 end
 
+"""
+    mobius_substitution(p, v::Symbol, (a, b, c, d); degree = degree(p, v)) -> MultivariatePolynomial
+
+The homogenized substitution of the linear fractional (Möbius) map `v -> (a v + b) / (c v + d)`
+into `p`: `(c v + d)^degree * p((a v + b) / (c v + d))`, a polynomial when `degree >= deg_v p`.
+Its special cases are the transformations of univariate.jl: `(1, s, 0, 1)` is `taylor_shift`
+by `s`, `(s, 0, 0, 1)` is `scale` by `s`, `(-1, 0, 0, 1)` is `reflection`, `(0, 1, 1, 0)` with
+`degree = deg p` is `reversal` (for `p(0) != 0`). For a `UnivariatePolynomial`:
+`mobius_substitution(u, (a, b, c, d); degree)`.
+"""
+# from packages/Geometry/Curves/ParametricCurves.jl (_homsubs(f, T, t0, d) = the map
+# (t0 T + 1) / (T - t0); the PTOPO port of Christina Katsamaki's Maple package), moved here and
+# generalized to any (a, b, c, d) in the reorganization by concept
+function mobius_substitution(p::MultivariatePolynomial, v::Symbol, abcd; degree = nothing)
+    a, b, c, d = abcd
+    cs = coefficients(p, v)
+    n = degree === nothing ? length(cs) - 1 : degree
+    n >= length(cs) - 1 || throw(ArgumentError("mobius_substitution: degree $n < the degree of p in $v"))
+    Tv = polyvar(v)
+    r = zero(p)
+    for k in 0:length(cs)-1
+        r = r + cs[k+1] * (a * Tv + b)^k * (c * Tv + d)^(n - k)
+    end
+    r
+end
+
 """Evaluate a polynomial whose variables are all assigned (a number)."""
 evaluate(p::MultivariatePolynomial, prs::Pair{Symbol}...) = constant_value(subs(p, prs...))
 
@@ -461,6 +487,35 @@ variable). Consolidation step 4: it is now the backend's `gcd` followed by `norm
 curves tests (29 calls) and on 800 random cases both gave identical results.
 """
 mgcd(a::MultivariatePolynomial, b::MultivariatePolynomial) = normalize(gcd(a, b))
+
+"""
+    normalize_fraction(num, den, v::Symbol) -> (num, den)
+
+The rational function `num / den` of polynomials in the single variable `v` in lowest terms:
+the gcd of `num` and `den` cancelled, both divided by their joint content
+`gcd(content(num), content(den))` (so the coefficients are integers with no common factor,
+and the value of the fraction is unchanged), and the leading coefficient of `den` (in `v`)
+positive. `(0, 1)` for `num == 0`; an error for `den == 0`. The fraction form of
+[`normalize`](@ref).
+"""
+# from packages/Geometry/Curves/ParametricCurves.jl (_reduce; the PTOPO port of Christina
+# Katsamaki's Maple package), moved here in the reorganization by concept; the joint content is
+# computed with `content` (it was lcm of the denominators over gcd of the numerators, inline)
+function normalize_fraction(num::MultivariatePolynomial, den::MultivariatePolynomial, v::Symbol)
+    iszero(den) && error("zero denominator")
+    iszero(num) && return zero(num), one(num)
+    g = multivariate(gcd(univariate(num, v), univariate(den, v)))
+    num, den = divide_exact(num, g), divide_exact(den, g)
+    # integer coefficients, positive leading coefficient of the denominator
+    c = gcd(content(num), content(den))
+    num, den = num / c, den / c
+    if constant_value(lcoeff(den, v)) < 0
+        num, den = -num, -den
+    end
+    num, den
+end
+normalize_fraction(num::AbstractAlcyonPolynomial, den::AbstractAlcyonPolynomial, v::Symbol) =
+    normalize_fraction(multivariate(num), multivariate(den), v)
 
 """    numer(p) -- a polynomial with integer coefficients, a positive multiple of p (Maple `numer`)"""
 function numer(p::MultivariatePolynomial)

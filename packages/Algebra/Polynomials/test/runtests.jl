@@ -178,6 +178,34 @@ end
     @test all(r -> abs(r) < root_bound(q) && abs(r) < cauchy_bound(q) && r <= kioustelidis_bound(q), 1:3)
 end
 
+# reorganization by concept: from the PTOPO port (Geometry/Curves/ParametricCurves.jl)
+@testset "normalize_fraction, mobius_substitution, complex_roots" begin
+    t = polyvar(:t)
+    # (t^2 - 1)/(2t + 2) = (t - 1)/2; the joint content keeps the value of the fraction
+    @test normalize_fraction(t^2 - 1, 2t + 2, :t) == (t - 1, MPoly(2))
+    @test normalize_fraction(t // 3, -(t^2) // 6, :t) == (-2 * one(t), t)
+    @test normalize_fraction(6t + 4, 4t^2 + 2, :t) == (3t + 2, 2t^2 + 1)
+    @test normalize_fraction(zero(t), t + 1, :t) == (0, 1)
+    @test_throws ErrorException normalize_fraction(t, zero(t), :t)
+    # (T - t0)^d f((t0 T + 1)/(T - t0)), the reparametrization of PTOPO, and the special cases
+    f = t^2 + 3t - 1
+    @test mobius_substitution(f, :t, (2, 1, 1, -2)) == (2t + 1)^2 + 3 * (2t + 1) * (t - 2) - (t - 2)^2
+    @test mobius_substitution(f, :t, (2, 1, 1, -2); degree = 3) ==
+          (t - 2) * mobius_substitution(f, :t, (2, 1, 1, -2))
+    @test_throws ArgumentError mobius_substitution(f, :t, (2, 1, 1, -2); degree = 1)
+    u = UnivariatePolynomial([-1, 3, 1], :t)
+    @test mobius_substitution(u, (1, 2, 0, 1)) == taylor_shift(u, 2)
+    @test mobius_substitution(u, (3, 0, 0, 1)) == scale(u, 3)
+    @test mobius_substitution(u, (-1, 0, 0, 1)) == reflection(u)
+    @test mobius_substitution(u, (0, 1, 1, 0)) == reversal(u)
+    # Aberth-Ehrlich (numerical): the roots of x^2 + 1 and of (x - 1)(x - 2)(x + 3)
+    r = complex_roots(UnivariatePolynomial([1, 0, 1]))
+    @test length(r) == 2 && all(z -> abs(z^2 + 1) < 1e-60, r) && abs(sum(r)) < 1e-60
+    r3 = sort(real.(complex_roots(UnivariatePolynomial([6, -7, 0, 1]))))
+    @test maximum(abs.(r3 .- [-3, 1, 2])) < 1e-60
+    @test isempty(complex_roots(UnivariatePolynomial([5])))
+end
+
 @testset "rings: per-ring variable sets, no global state" begin
     R, (a, b) = polynomial_ring(Al.QQ, [:a, :b])
     S, (b2, a2) = polynomial_ring(Al.QQ, [:b, :a])       # same names, other order: another ring
