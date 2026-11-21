@@ -149,16 +149,12 @@ implement published algorithms whose reference is in neither:
     kind of key to `alcyon.Citation` for hand-written BibTeX entries.
 - **Not added yet, though they have a DBLP key:**
   - The standard references for subresultants, Sturm–Habicht (`PRS.StHa`), Aberth–Ehrlich, root
-    bounds, early-termination sparse interpolation, the bivariate grid solver (`solve_2`),
-    continued-fraction arithmetic and LattE.
+    bounds, continued-fraction arithmetic and LattE.
   - Verified keys:
     - `PRS.StHa`, `computePRS`: DBLP:conf/issac/GonzalezLRR89.
     - `subresultant(s)`: DBLP:journals/jacm/Collins67, DBLP:journals/jacm/BrownT71.
     - `complex_roots`: DBLP:journals/cacm/Ehrlich67, DBLP:journals/na/Bini96.
     - Root bounds: DBLP:journals/jucs/AkritasV07.
-    - `number_of_monomials_*`: DBLP:journals/jsc/KaltofenL03.
-    - `generating_coefficients`: DBLP:conf/issac/KaltofenY88.
-    - `solve_2`, `sign_at_2`: DBLP:journals/jsc/DiochnosET09.
     - Continued-fraction arithmetic: DBLP:journals/tc/Vuillemin90.
     - Continued fraction of a `RootOf`: DBLP:conf/ants/BrentPR96.
     - LattE I/O: DBLP:journals/jsc/LoeraHTY04.
