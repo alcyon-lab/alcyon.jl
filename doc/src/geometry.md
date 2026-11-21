@@ -232,6 +232,12 @@ unchanged in consolidation step 3, 2026; `git log --follow` shows their history)
 - Consolidation step 5 (2026): the drawing (PTOPO's `draw`, `VisualizeDecomposition`, the GUI)
   moved to `alcyon.Visualization`; `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`
   renamed to lowercase topic files.
+- Concept-placement pass (2026): `Vertex` in `points.jl` with `Point` (both `<: AbstractPoint`);
+  the complexes in `complexes.jl` (from alcyon.Combinatorics); the type cones of
+  MinkowskiDecomposition in `type_cones.jl`; its helpers on Polyhedra.jl cones in `cones.jl`;
+  `box` (from alcyon.Visualization); the exact rank and conversions in alcyon.LinearAlgebra
+  (`exact_linear_algebra.jl`), the primitive integer vector in alcyon.Arithmetic
+  (`primitive_integer_vector`).
 
 ## API
 

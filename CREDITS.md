@@ -166,7 +166,7 @@ each consolidated file lists the authors of its code in its header.
 - `packages/Geometry/polyhedra.jl`, `polytopes.jl`, `fans.jl`, `polyhedra_backend.jl`:
   alcyon's `Polyhedron`, `Polytope`, `PolyhedralFan` and `normal_fan` (skeletons by Zafeirakis
   Zafeirakopoulos, filled in; Polyhedra.jl + CDDLib backend; cone helpers by İsmail Tapan from
-  MinkowskiDecomposition). `packages/Geometry/compat.jl`: `alcyon.Polyhedra` (alias).
+  MinkowskiDecomposition, in `cones.jl` since the concept-placement pass). `packages/Geometry/compat.jl`: `alcyon.Polyhedra` (alias).
 - MinkowskiDecomposition (İsmail Tapan) and PTOPO (Christina Katsamaki): see their sections.
 - XLVII-47's `minkDecomp` files: `packages/Geometry/alternatives/`.
 - See `doc/src/geometry.md`; each file's header lists the origin of its code.
@@ -182,7 +182,8 @@ each consolidated file lists the authors of its code in its header.
   `sparse_determinants.jl`): sparse interpolation of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
 - `packages/Combinatorics/` (`alcyon.Combinatorics`): `src/Combinatorics.jl` and
   `src/Combinatorics/Complex.jl` (the alcyon skeleton, first in Sena Erdoğan's commit c74b82c;
-  Zafeirakis Zafeirakopoulos) as `Combinatorics.jl` and `complexes.jl`; the generating-function
+  Zafeirakis Zafeirakopoulos) as `Combinatorics.jl` and `complexes.jl` (since the
+  concept-placement pass `packages/Geometry/complexes.jl`); the generating-function
   arithmetic of polyhedra and the LattE formats of GFPolyhedraArithmetic (see its section).
 - `packages/Algebra/Polynomials/multivariate.jl`: `mgcd`, `content(p, v)`, `normalize`, from
   the PTOPO port (Christina Katsamaki's PTOPO; `mgcd` written for the port); since the
@@ -220,7 +221,8 @@ no `src/` folders, `src/` holds only `src/alcyon.jl`; checked by `test/layout.jl
 - `packages/LinearAlgebra/SmithNormalForm/` (**Art**'s SmithNormalForm.jl, vendored): moved
   from `packages/SmithNormalForm/`; its tests run with the root suite now.
 - `packages/Geometry/{points,lines,vertices,abstract_polyhedra}.jl` (**Zafeirakis
-  Zafeirakopoulos**): the renamed `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`.
+  Zafeirakopoulos**): the renamed `Point.jl`, `Line.jl`, `Vertex.jl`, `AbstractPolyhedron.jl`
+  (`vertices.jl` merged into `points.jl` in the concept-placement pass).
 - Root-level leftovers: the PO-era draft `alcyon.jl` removed (history), `README-ismail.md`
   (**İsmail Tapan**) → `packages/LinearAlgebra/scripts/README-po-expr.md`, the CI files of
   POGASymbolic and the Project.toml of SmithNormalForm removed.
@@ -248,6 +250,27 @@ unchanged, every moved function carries a "from …, original author …" commen
   GFPolyhedraArithmetic test renamed `packages/Combinatorics/test/compat.jl`.
 - `test/core/linearalgebra.jl` (**Zafeirakis Zafeirakopoulos**) →
   `packages/LinearAlgebra/test/{matrices,linear_systems}.jl`.
+- Geometry (**Zafeirakis Zafeirakopoulos**'s alcyon code unless noted):
+  `AbstractPoint`, `AbstractLine` from the module file to `points.jl`, `lines.jl` (now the
+  supertypes of `Point`, `Vertex`, `Line`); `Vertex` (`vertices.jl`, removed; edits by **İsmail
+  Tapan**) into `points.jl`; `AbstractComplex` (the alcyon skeleton, **Sena Erdoğan**'s commit
+  c74b82c) with `packages/Combinatorics/complexes.jl` (git mv) to
+  `packages/Geometry/complexes.jl`, and `AbstractPolyhedralComplex` from `fans.jl` into it
+  (`alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` kept as compatibility names);
+  the integral facet system of a polyhedron (`_integral_facet_system`) from
+  `minkowski_decomposition.jl` to `polyhedra.jl`, with `_primitive_inequality` in `cones.jl`;
+  `box(lo, hi)` in `polyhedra.jl` (from `_box_polytope` of `packages/Visualization/polyhedra.jl`);
+  MinkowskiDecomposition's code (**İsmail Tapan**, GPL-3.0): `BuildPolyhedraPolytope`,
+  `BuildHyperPlanesAndHalfSpaces` to `polyhedra_backend.jl`, the type cones to the new
+  `type_cones.jl`, the helpers on Polyhedra.jl cones to `cones.jl`.
+- `_exact`, `_exact_matrix`, `_rank` (exact linear algebra, consolidation step 1, **Zafeirakis
+  Zafeirakopoulos**): from `packages/Geometry/cones.jl` to
+  `packages/LinearAlgebra/exact_linear_algebra.jl`; `primitive_integer_vector` in
+  `packages/Arithmetic/numbers.jl` unifies `_primitive_integer` of `cones.jl` and `_primitive`
+  of `packages/Combinatorics/generating_functions.jl` (**Zafeirakis Zafeirakopoulos**).
+- Curves (PTOPO port, **Christina Katsamaki**'s PTOPO): `_phi_at` is the public `point_at` of
+  `packages/Geometry/Curves/ParametricCurves.jl` (replacing the test helper `coords` and
+  Visualization's `_par`); PTOPO's `QQ` only in the alias module `alcyon.Geometry.PTOPO`.
 
 ### Julia ports of Maple packages: SLV, Milne, PTOPO
 
@@ -319,7 +342,11 @@ Maple authors; the documentation (`doc/src/polynomials.md`, `rootisolation.md`, 
 Since consolidation step 3 the code is part of `alcyon.Geometry`:
 `packages/Geometry/minkowski_decomposition.jl` (was `src/MinkowskiDecompositionPolyhedra.jl`
 and `src/MinkowskiDecomposition.jl`), `chamber_complex.jl` (`src/ChamberComplex.jl`),
-`polyhedra_backend.jl` (`src/Helpers.jl`), `test/minkowski_decomposition.jl`
+`polyhedra_backend.jl` (`src/Helpers.jl`), and since the concept-placement pass
+`type_cones.jl` (the type cones of both algorithms: `BuildUACone`, `BuildUAb`, `BuildCleanUAb`
+and their helpers), `BuildPolyhedraPolytope` and `BuildHyperPlanesAndHalfSpaces` in
+`polyhedra_backend.jl`, the helpers on Polyhedra.jl cones of `src/Helpers.jl` in `cones.jl`
+(a section marked GPL-3.0), `test/minkowski_decomposition.jl`
 (`test/runtests.jl`), `benchmarks/minkowski_decomposition.{jl,out}` (`benchmarks.jl`,
 `benchmark.out`); since consolidation step 5 the visualization is in `alcyon.Visualization`:
 `packages/Visualization/minkowski_decomposition.jl` (the data preparation of
