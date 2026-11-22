@@ -1,8 +1,8 @@
 # Tests of src/Geometry/lattice_points.jl and the tangent cones of polytopes.jl
 # (consolidation step 4): generating functions of polytopes by Brion's theorem (tangent cones of
-# alcyon's PolyhedralCone, POGA's fundamental parallelepipeds), the cube [0,k]^d with (k+1)^d
-# lattice points, and the counting by black-box sparse interpolation of GFPolyhedraArithmetic
-# (Betsani, Zafeirakis Zafeirakopoulos). Until the concept-placement pass (2026) this was
+# alcyon's PolyhedralCone, the fundamental parallelepipeds of Polyhedral Omega), the cube
+# [0,k]^d with (k+1)^d lattice points, and the counting by black-box sparse interpolation of
+# GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos). Until the concept-placement pass (2026) this was
 # test/Combinatorics/generating_functions.jl (moved with git mv); its LattE testset is
 # in test/Combinatorics/latte.jl, its cone_sum testset in test/Combinatorics/generating_functions.jl.
 

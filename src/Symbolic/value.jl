@@ -1,26 +1,26 @@
 # Symbolic scalar `Value` of alcyon.Symbolic.
 #
-# Author: İsmail Tapan, POGA (https://github.com/ismltpn/POGA),
+# Author: İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA),
 #         src/Value.jl (moved here from packages/LinearAlgebra/PolyhedralOmega/src/Value.jl).
 # alcyon integration notes (Zafeirakis Zafeirakopoulos) were folded into the changes below.
 #
 # Consolidation step 1 (reorganization by concept):
-#  - Type piracy removed. POGA defined Base.+, -, *, /, // on Base's Expr and Symbol, plus
-#    Base.isinteger(::Union{Symbol,Expr}) and Base.transpose(::Union{Symbol,Expr}). These
+#  - Type piracy removed. The upstream implementation defined Base.+, -, *, /, // on Base's
+#    Expr and Symbol, plus Base.isinteger(::Union{Symbol,Expr}) and Base.transpose(::Union{Symbol,Expr}). These
 #    methods are gone. The arithmetic on the symbolic part of a Value is done by the internal
 #    helpers `_add`, `_sub`, `_mul`, ... (in expressions.jl since the concept-placement pass,
 #    2026: arithmetic on expressions), which build `Expr`s without extending Base on Base
 #    types. Only methods with a `Value` argument extend Base.
 #  - The helpers fold trivial cases (x + 0, x * 1, x * 0, 0 // x, number op number).
-#  - `+`, `-`, ... of two Values now take the union of the free symbols of both (POGA took
+#  - `+`, `-`, ... of two Values now take the union of the free symbols of both (upstream took
 #    `symbols(b)` of the Value `b`, which is always empty).
 #  - `substitute(::Value, ...)` returns a Value; `evaluate(::Value)` gives the number
-#    (POGA's SubstituteUtils used `eval`).
+#    (upstream, SubstituteUtils used `eval`).
 #  - `hash` consistent with `==`, `zero`/`one` return Values.
 
 export Value
 
-# from POGA (İsmail Tapan), src/Value.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl
 """
     Value(x)
 
@@ -29,7 +29,7 @@ bound symbols (`bound`). Arithmetic (`+ - * / //`, powers) and numeric compariso
 between `Value`s and with numbers, without extending Base on `Expr`/`Symbol`;
 `substitute(v, s => x)` and `evaluate(v)` give a `Value` resp. a number, `issymbolic(v)` tells
 whether it still holds symbols. Used e.g. for the symbolic apex of a `PolyhedralCone`
-(İsmail Tapan, POGA).
+(İsmail Tapan, from his Polyhedral Omega implementation).
 """
 mutable struct Value
     val::Union{Number,Expr,Symbol}
@@ -71,7 +71,7 @@ Base.one(::Type{Value}) = Value(1)
 Base.zero(::Value) = Value(0)
 Base.one(::Value) = Value(1)
 
-# A Value broadcasts like a scalar (POGA made it a 1-element iterable for this)
+# A Value broadcasts like a scalar (upstream made it a 1-element iterable for this)
 function Base.length(x::Value)
     return 1
 end
@@ -127,10 +127,10 @@ _free(x::_Sym) = symbols(x)
 
 for (op, f) in ((:+, :_add), (:-, :_sub), (:*, :_mul), (:/, :_div), (://, :_rdiv))
     @eval begin
-        # from POGA (İsmail Tapan), src/Value.jl
+        # from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl
         Base.$op(a::Value, b::_Sym)::Value = Value($f(a.val, b), union(a.free, _free(b)), a.bound)
         Base.$op(b::_Sym, a::Value)::Value = Value($f(b, a.val), union(a.free, _free(b)), a.bound)
-        # TODO (POGA): not sure about taking the union of bounds
+        # TODO (upstream): not sure about taking the union of bounds
         Base.$op(a::Value, b::Value)::Value = Value($f(a.val, b.val), union(a.free, b.free), union(a.bound, b.bound))
     end
 end
@@ -142,7 +142,7 @@ end
 Base.show(io::IO, v::Value) = print(io, "Value(", repr(v.val), ")")
 
 # ---------------------------------------------------------------------------------------------
-# from POGA (İsmail Tapan), src/Value.jl and src/SubstituteUtils.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl and src/SubstituteUtils.jl
 
 # substitute `pair.first => pair.second` (or every pair of a dictionary) in a Value
 function substitute(e::Value, subs)

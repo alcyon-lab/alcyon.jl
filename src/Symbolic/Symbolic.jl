@@ -4,12 +4,14 @@
 # symbolic-expression code that was spread over the tree:
 #
 #  - value.jl        symbolic scalar `Value` (an expression with free and bound symbols).
-#                    From POGA (İsmail Tapan, https://github.com/ismltpn/POGA),
+#                    From İsmail Tapan's Polyhedral Omega implementation
+#                    (https://github.com/ismltpn/POGA),
 #                    packages/LinearAlgebra/PolyhedralOmega/src/Value.jl; its type piracy on
 #                    Base.Expr / Base.Symbol was removed.
 #  - expressions.jl  expression utilities (getSymbols, getIndices, getOperations, ...).
 #                    From the `gizem` branch (Gizem Sungu), src/Types.jl; `symbols`,
-#                    `substitute` from POGA's Value.jl (İsmail Tapan).
+#                    `substitute` from Value.jl of the Polyhedral Omega
+#                    implementation (İsmail Tapan).
 #  - piecewise.jl    piecewise / case structures (Constraint, CaseCondition, CaseValue,
 #                    IndexSet, Case). From alcyon's src/Symbolics/Piecewise.jl (first appears in
 #                    Sena Erdoğan's commit c74b82c, 2022; see CREDITS.md) merged with the
@@ -18,7 +20,8 @@
 #                    src/Util.jl (Util.jl here until the concept-placement pass, 2026).
 #
 # The old module name `alcyon.Symbolics` is kept as an alias (`const Symbolics = Symbolic` in
-# src/alcyon.jl). This module is not the Symbolics.jl package (which POGASymbolic uses).
+# src/alcyon.jl). This module is not the Symbolics.jl package (which the `output = :symbolics`
+# of Polyhedral Omega uses).
 """
     alcyon.Symbolic
 

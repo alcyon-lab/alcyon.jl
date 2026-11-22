@@ -88,7 +88,8 @@ end
     @test F.SNF == [2, 6, 12]
     @test F.S*diagm(F)*F.T == M
 
-    # from POGASymbolic's scripts/snf_errors.jl (İsmail Tapan; concept-placement pass, 2026):
+    # from scripts/snf_errors.jl of the Symbolics.jl version of İsmail Tapan's Polyhedral Omega
+    # implementation; concept-placement pass, 2026):
     # a matrix with Rational entries throws (the elimination mixes Int literals with the
     # element type); the same matrix as Int has the Smith normal form [1, 3, 3]
     R = [4//1 1//1 7//1; -1//1 -1//1 -1//1; 0//1 0//1 -3//1]

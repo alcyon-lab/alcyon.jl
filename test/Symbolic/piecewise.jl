@@ -43,7 +43,7 @@ end
 
     @testset "types and the alias Condition" begin
         @test S isa Module
-        # gizem's Structures.Value is now CaseValue (Value is POGA's symbolic scalar), and
+        # gizem's Structures.Value is now CaseValue (Value is the symbolic scalar of Polyhedral Omega), and
         # Structures.SymbolicMatrix is merged into alcyon.LinearAlgebra.SymbolicMatrix
         for T in (:Constraint, :Condition, :IndexSet, :CaseValue, :Case)
             @test isdefined(S, T)

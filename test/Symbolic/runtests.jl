@@ -22,7 +22,8 @@ quietly(f) = redirect_stdout(f, devnull)
     end
 
     @testset "no type piracy on Base.Expr / Base.Symbol" begin
-        # POGA defined these on Base types; they must not exist any more
+        # the upstream Polyhedral Omega implementation defined these on Base types; they must not
+        # exist any more
         @test !hasmethod(+, Tuple{Symbol,Symbol})
         @test !hasmethod(+, Tuple{Expr,Int})
         @test !hasmethod(*, Tuple{Int,Symbol})
@@ -71,7 +72,7 @@ quietly(f) = redirect_stdout(f, devnull)
         @test x isa S.Value && x.val == :(a + 1) && x.free == Set([:a])
         @test (2 * a).val == :(2 * a)
         @test (a - :b).free == Set([:a, :b])
-        @test (a + S.Value(:b)).free == Set([:a, :b])   # union of both (POGA lost b's)
+        @test (a + S.Value(:b)).free == Set([:a, :b])   # union of both (upstream lost b's)
         @test (a + 0).val === :a                         # trivial cases folded
         @test (a * 1).val === :a
         @test (0 * a) == 0
@@ -94,11 +95,11 @@ quietly(f) = redirect_stdout(f, devnull)
         @test y isa S.Value && isempty(y.free)
         @test S.evaluate(y) == 4
         @test S.evaluate(S.substitute(a // 2 + :b, Dict(:a => 1, :b => 2))) == 5 // 2
-        @test S.substitute(:c, :a => 1) === :c         # POGA returned `nothing` here
+        @test S.substitute(:c, :a => 1) === :c         # upstream returned `nothing` here
         @test S.substitute(:(a + c), :a => 1) == :(1 + c)
         @test_throws ArgumentError S.evaluate(a)
         @test_throws ArgumentError S.evaluate(:(f(1)))
-        # POGA's Expr-with-symbol-head stands for a symbol
+        # upstream, an Expr with a symbol head stands for a symbol
         @test S.symbols(Expr(:α)) == Set([:α])
         @test S.evaluate(S.substitute(S.Value(Expr(:α)) + 1, :α => 2)) == 3
     end

@@ -4,9 +4,9 @@
 # alcyon.Geometry (polyhedra.jl, polytopes.jl, fans.jl); alcyon.Polyhedra is a deprecated alias
 # module (src/Geometry/compat.jl) and the tests below go through it.
 #
-# Consolidation step 1: alcyon's Ray (Point/Vertex fields) and Cone were merged with POGA's into
-# alcyon.Geometry.Ray (plain vectors) and alcyon.Geometry.PolyhedralCone (src/Geometry/
-# cones.jl); `Polyhedra.Cone` is a deprecated alias of PolyhedralCone. The tests below were
+# Consolidation step 1: alcyon's Ray (Point/Vertex fields) and Cone were merged with those of
+# İsmail Tapan's Polyhedral Omega implementation into alcyon.Geometry.Ray (plain vectors) and
+# alcyon.Geometry.PolyhedralCone (src/Geometry/cones.jl); `Polyhedra.Cone` is a deprecated alias of PolyhedralCone. The tests below were
 # adapted: ray coordinates are `r.direction` (was `r.direction.coordinates`), apices are
 # vectors (was a Vertex), `openness` (was the misspelled `openess`), and the rays of a cone are
 # kept sorted (canonical form), so expected rays/openness are listed in that order.
@@ -67,7 +67,7 @@ coords(r::P.Ray) = r.direction
         @test r3.apex == [5, 5]
         @test sprint(show, r) == "Ray{::Int64} (1, 2) apex: (0, 0)"
         # there was no untyped Ray(...) constructor (a @test_throws MethodError); the merged Ray
-        # has POGA's untyped constructor
+        # has the untyped constructor of the Polyhedral Omega implementation
         @test P.Ray([1, 2]) == r
         # A ray is not built from a matrix: the Ray constructors (src/Geometry/cones.jl) take a
         # vector, a Ray or a point, and none accepts an AbstractMatrix (the old Ray{T}(::Array{T})

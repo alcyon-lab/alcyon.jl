@@ -4,11 +4,13 @@
 #  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021: src/Types.jl
 #    (isIndex, isOperation, getIndices, getOperations, getSymbols, getExpressions). The
 #    `module Types` wrapper was dropped; the functions now live in alcyon.Symbolic.
-#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA), src/Value.jl: `symbols`,
+#  - İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA),
+#    src/Value.jl: `symbols`,
 #    `substitute`.
-#  - Consolidation step 1: `evaluate` (replaces POGA's `eval` of substituted expressions), and
-#    the arithmetic on expressions `_add`, `_sub`, `_mul`, `_div`, `_rdiv`, `_neg` (replacing
-#    POGA's Base methods on Expr/Symbol; in value.jl until the concept-placement pass, 2026).
+#  - Consolidation step 1: `evaluate` (replaces the upstream `eval` of substituted
+#    expressions), and the arithmetic on expressions `_add`, `_sub`, `_mul`, `_div`, `_rdiv`,
+#    `_neg` (replacing the upstream Base methods on Expr/Symbol; in value.jl until the
+#    concept-placement pass, 2026).
 
 using MacroTools
 
@@ -173,7 +175,7 @@ end
 
 #==========================================================================#
 
-# from POGA (İsmail Tapan), src/Value.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl
 # updated form of
 # https://discourse.julialang.org/t/get-a-symbol-vector-of-all-variable-names-in-an-expr/39391/3
 # The set of variable symbols of an expression (function names in calls are skipped). An
@@ -197,7 +199,7 @@ function symbols(ex)
     return Set{Symbol}(list)
 end
 
-# from POGA (İsmail Tapan), src/Value.jl: substitute `pair.first => pair.second` in an expression
+# from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl: substitute `pair.first => pair.second` in an expression
 function substitute(e::Symbol, pair::Pair)
     # consolidation step 1: fixed, a symbol other than pair.first used to give `nothing`
     return e == pair.first ? pair.second : e
@@ -228,7 +230,7 @@ function substitute(e::Union{Number,Symbol,Expr}, subs)
 end
 
 # consolidation step 1: numeric evaluation of an expression whose symbols were all substituted.
-# POGA used `eval` for this; this evaluator only knows arithmetic, so no code is executed.
+# The upstream implementation used `eval` for this; this evaluator only knows arithmetic, so no code is executed.
 const _ARITHMETIC = Dict{Symbol,Function}(:+ => +, :- => -, :* => *, :/ => /, :// => //, :^ => ^)
 
 evaluate(x::Number) = x
@@ -245,9 +247,10 @@ end
 # ---------------------------------------------------------------------------------------------
 # Arithmetic on expressions: the builders of the call Exprs that `evaluate` interprets.
 # From src/Symbolic/value.jl (concept-placement pass, 2026), original author Zafeirakis
-# Zafeirakopoulos (consolidation step 1), replacing İsmail Tapan's POGA methods.
+# Zafeirakopoulos (consolidation step 1), replacing the methods of İsmail Tapan's
+# Polyhedral Omega implementation.
 # Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
-# types (consolidation step 1; replaces POGA's Base.:+(::Expr, ::Number) etc.).
+# types (consolidation step 1; replaces its Base.:+(::Expr, ::Number) etc.).
 const _Sym = Union{Number,Symbol,Expr}
 
 _iszero(x) = x isa Number && iszero(x)
