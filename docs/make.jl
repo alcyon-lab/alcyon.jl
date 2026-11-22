@@ -49,6 +49,7 @@ makedocs(;
         repolink = nothing,         # no public remote yet: no navbar link
         size_threshold = 2_000_000,
         size_threshold_warn = 1_000_000,
+        search_size_threshold_warn = 1_000_000,   # the search index of all docstrings (> 500 KiB)
         collapselevel = 1,
     ),
     pages = [
