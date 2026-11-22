@@ -2,7 +2,7 @@
 # consolidation step 4): construction, sums and cancellation, products, exact evaluation (also
 # at poles of single terms), lattice-point counts, conversions and their round trips.
 # Authors of the tested code: Zafeirakis Zafeirakopoulos (consolidation step 4), with code from
-# POGA / POGASymbolic (İsmail Tapan) and GFPolyhedraArithmetic (Betsani and Zafeirakis
+# İsmail Tapan's Polyhedral Omega implementation (and its Symbolics.jl version) and GFPolyhedraArithmetic (Betsani and Zafeirakis
 # Zafeirakopoulos); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
 
 using Test
@@ -10,7 +10,7 @@ using alcyon
 const A = alcyon.Algebra
 const AA = A.AbstractAlgebra
 using alcyon.Algebra: RationalGeneratingFunction, RationalTerm, evaluate, count_lattice_points,
-    to_fraction, to_expression, poga_string, nvars, nterms, has_pole, common_denominator
+    to_fraction, to_expression, expression_string, nvars, nterms, has_pole, common_denominator
 
 # the generating function of {0, 1, ..., k} as the Brion sum of its two vertex cones
 segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTerm(1, [k], [[-1]])])
@@ -103,11 +103,11 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         @test to_fraction(f) == (1 + x1 * x2) // ((1 - x1) * (1 - x1 * x2^2))
         S1, (y,) = AA.polynomial_ring(AA.QQ, ["x1"])
         @test to_fraction(segment(2)) == (1 + y + y^2) // one(S1)
-        # given variables (AbstractAlgebra fractions here; Symbolics in POGASymbolic's tests)
+        # given variables (AbstractAlgebra fractions here; Symbolics in test/Combinatorics/polyhedral_omega_symbolics.jl)
         @test to_expression(f, [x1 // one(S), x2 // one(S)]) == to_fraction(f)
         # strings
-        @test poga_string(f) == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"
-        @test poga_string(-f) == "-(" * poga_string(f) * ")"
+        @test expression_string(f) == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"
+        @test expression_string(-f) == "-(" * expression_string(f) * ")"
         @test sprint(show, f) == "(1+x1*x2)/((1-x1)*(1-x1*x2^2))"
         @test occursin("RationalGeneratingFunction{$Int}", sprint(show, MIME"text/plain"(), f))
         # (latte_string and its round trips through the LattE parser: test/Combinatorics/latte.jl,

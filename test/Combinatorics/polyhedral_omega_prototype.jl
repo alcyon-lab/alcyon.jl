@@ -1,17 +1,16 @@
-# Tests of Polyhedral Omega (POGA, İsmail Tapan): src/Combinatorics/polyhedral_omega.jl
-# (packages/LinearAlgebra/polyhedral_omega.jl until the concept-placement pass; this file was
-# packages/LinearAlgebra/test/polyhedral_omega.jl) and the cones it uses (src/Geometry/cones.jl).
-# Consolidation step 1: moved from packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the
-# names come from their new homes (alcyon.Geometry: PolyhedralCone (was POGA.Cone),
-# CombinationOfCones, EliminateCoordinates; alcyon.Symbolic: Value; alcyon.LinearAlgebra:
-# MacmahonLifting, PolyhedralOmega; since the concept-placement pass alcyon.Geometry and
-# alcyon.Combinatorics).
+# Tests of Polyhedral Omega (İsmail Tapan's implementation, github.com/ismltpn/POGA):
+# src/Combinatorics/polyhedral_omega.jl (packages/LinearAlgebra/polyhedral_omega.jl until the
+# concept-placement pass; this file was packages/LinearAlgebra/test/polyhedral_omega.jl) and the
+# cones it uses (src/Geometry/cones.jl). Consolidation step 1: moved from
+# packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the names come from their new homes
+# (alcyon.Geometry: PolyhedralCone (was the implementation's Cone), CombinationOfCones,
+# MacmahonLifting, EliminateCoordinates; alcyon.Symbolic: Value).
 using alcyon
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones
 using Test
 
-# (the "CombinationOfCones" testset of POGA's tests is in test/Geometry/cones.jl since
-# the concept-placement pass: it tests only the cones)
+# (the "CombinationOfCones" testset of the implementation's tests is in test/Geometry/cones.jl
+# since the concept-placement pass: it tests only the cones)
 
 # alcyon integration: test cases of the removed Polyhedral Omega prototype
 # (packages/LinearAlgebra/PolyhedralOmega.jl, Zafeirakis Zafeirakopoulos and İsmail Tapan); see

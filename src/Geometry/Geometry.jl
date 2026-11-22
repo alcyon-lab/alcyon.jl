@@ -49,7 +49,7 @@ module Geometry
     import ..Algebra: backend
     # consolidation step 4: the generating functions of cones are RationalGeneratingFunctions
     using ..Algebra: RationalGeneratingFunction, RationalTerm, to_fraction, to_expression,
-        poga_string, default_variables
+        expression_string, default_variables
     # concept-placement pass: Brion's theorem and the lattice points of polytopes are here
     # (lattice_points.jl); their counting by sparse interpolation is alcyon.Algebra's
     using ..Algebra: nvars, count_monomials, evaluate   # evaluate: the RationalGeneratingFunction method

@@ -2,7 +2,9 @@
 # formerly src/LinearAlgebra/LinearSystem.jl). Original author: Zafeirakis Zafeirakopoulos
 # (alcyon.jl). Until the concept-placement pass (2026) this was test/core/linearalgebra.jl
 # (moved with git mv; its matrix tests are in matrices.jl). solve(::LinearSystem{ZZ,NN}) is
-# Polyhedral Omega, a method added by alcyon.Combinatorics.
+# Polyhedral Omega, a method added by alcyon.Combinatorics (tested in
+# test/Combinatorics/polyhedral_omega.jl), and solve(::LinearSystem{ZZ,NN}, f, values) integer
+# optimization, added by alcyon.Optimization (test/Optimization/).
 
 using Test
 using alcyon
@@ -26,19 +28,26 @@ using alcyon
     end
 
     @testset "solve" begin
-        @test length(methods(L.solve)) == 2
+        # the stub over fields, Polyhedral Omega (alcyon.Combinatorics) and integer optimization
+        # (alcyon.Optimization, 2026)
+        @test length(methods(L.solve)) == 3
         # Gaussian elimination over fields is a stub that always returns true
         F = Al.AbstractField
         S = L.LinearSystem{F,F}(zeros(Int, 0, 0), Int[], Bool[])
         @test L.solve(S) === true
         # fixed in consolidation step 2: solve(::LinearSystem{ZZ,NN}) was unreachable and used
-        # undefined names; it now calls Polyhedral Omega.
-        @test (try L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true])) isa Tuple catch; false end)
+        # undefined names; it now calls Polyhedral Omega. 2026: it returns the generating
+        # function of the solutions (the (cones, fpps, r) of before are its outputs :cones and
+        # :fraction)
+        @test (try L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true])) isa Al.RationalGeneratingFunction catch; false end)
         # x1 + x2 = 2, x >= 0: the solutions (0,2), (1,1), (2,0)
-        cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
-        _, _, r2 = alcyon.Combinatorics.PolyhedralOmega([1 1; -1 -1], [2, -2])
+        r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]); output = :fraction)
+        r2 = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1; -1 -1], [2, -2]); output = :fraction)
         @test r == r2
+        @test alcyon.Geometry.count_lattice_points(L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))) == 3
+        cones, fpps = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]); output = :cones)
+        @test cones isa alcyon.Geometry.CombinationOfCones
         # x1 + x2 >= 2 has infinitely many solutions; a generating function is still returned
-        @test L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2])) isa Tuple
+        @test L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2])) isa Al.RationalGeneratingFunction
     end
 end

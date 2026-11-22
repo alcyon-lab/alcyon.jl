@@ -8,12 +8,13 @@
 #   compat.jl                 the deprecated alias module alcyon.Geometry.GFPolyhedraArithmetic
 #                             (the former tests of GFPolyhedraArithmetic; gfpolyhedraarithmetic.jl
 #                             until the concept-placement pass)
-#   polyhedral_omega.jl       Polyhedral Omega (with polyhedral_omega_prototype.jl and
-#                             prototype_cases.jl; in test/LinearAlgebra until the
-#                             concept-placement pass)
-#   polyhedral_omega_symbolics.jl  Symbolics.jl output (`output = :symbolics`) and the
-#                             deprecated alias module alcyon.LinearAlgebra.POGASymbolic (the
-#                             former tests of POGASymbolic)
+#   polyhedral_omega.jl       Polyhedral Omega, solve(::LinearSystem{ZZ,NN}) (with
+#                             polyhedral_omega_prototype.jl and prototype_cases.jl; in
+#                             test/LinearAlgebra until the concept-placement pass; the tests with
+#                             an objective are in test/Optimization since 2026)
+#   polyhedral_omega_symbolics.jl  the Symbolics.jl output (`output = :symbolics`; the former
+#                             tests of the Symbolics.jl version of İsmail Tapan's Polyhedral
+#                             Omega implementation)
 # Written for alcyon (2026) by Zafeirakis Zafeirakopoulos; the topic files name the authors of
 # the tested code.
 #

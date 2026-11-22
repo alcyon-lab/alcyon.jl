@@ -66,16 +66,14 @@ using .Polyhedra
 include("Combinatorics/Combinatorics.jl")
 using .Combinatorics
 Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
-# Deprecated bindings of the former alcyon.LinearAlgebra paths of Polyhedral Omega (moved to
-# alcyon.Combinatorics, MacmahonLifting to alcyon.Geometry, in the concept-placement pass);
-# they stay exported by alcyon.LinearAlgebra as before.
+# Deprecated binding of the former alcyon.LinearAlgebra path of MacmahonLifting (moved to
+# alcyon.Geometry in the concept-placement pass); it stays exported by alcyon.LinearAlgebra as
+# before. (The bindings of the former paths of Polyhedral Omega and of the alias modules of the
+# upstream package names were removed in 2026: Polyhedral Omega is
+# `solve(::LinearSystem{ZZ,NN})`, alcyon.Combinatorics.)
 Core.eval(LinearAlgebra, quote
-    const PolyhedralOmega = $(Combinatorics.PolyhedralOmega)
-    const polyhedral_omega = $(Combinatorics.polyhedral_omega)
     const MacmahonLifting = $(Geometry.MacmahonLifting)
-    const POGA = $(Combinatorics.POGA)
-    const POGASymbolic = $(Combinatorics.POGASymbolic)
-    export PolyhedralOmega, MacmahonLifting, polyhedral_omega
+    export MacmahonLifting
 end)
 # Deprecated bindings of two functions of alcyon.Algebra that moved to modules loaded later
 # (concept-placement pass): count_lattice_points (alcyon.Geometry, with the lattice points of
@@ -95,6 +93,9 @@ using .Visualization
 Core.eval(Geometry.PTOPO, :(const draw = $(Visualization.draw)))
 Core.eval(Geometry.PTOPO, :(const draw_svg = $(Visualization.draw_svg)))
 
+# alcyon.Optimization (src/Optimization): integer optimization, `solve(S, f, values)` (a method
+# of alcyon.LinearAlgebra.solve, by Polyhedral Omega with an objective row; 2026). It needs
+# Combinatorics (Polyhedral Omega) and Geometry (the cones).
 include("Optimization/Optimization.jl")   # submodule src/Optimization
 using .Optimization
 

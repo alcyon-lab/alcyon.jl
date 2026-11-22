@@ -9,13 +9,14 @@
 #
 # Part of alcyon.Algebra (module file src/Algebra/Algebra.jl). Consolidation step 4 (2026)
 # unifies here the rational-function representations that existed in alcyon:
-#  - POGA (İsmail Tapan, https://github.com/ismltpn/POGA): ComputeRationalFunction
-#    (an AbstractAlgebra fraction over QQ in x1, …, xn), ComputeRationalFunctionStr (a String);
-#    now in src/Geometry/cones.jl as compatibility wrappers of `generating_function`
-#    (see `to_fraction`, `poga_string`).
-#  - POGASymbolic (İsmail Tapan): ComputeRationalFunction in given (Symbolics.jl) variables and
-#    CallableRationalFunction (packages/LinearAlgebra/POGASymbolic; since the concept-placement
-#    pass in this file); see `to_expression`.
+#  - İsmail Tapan's Polyhedral Omega implementation (https://github.com/ismltpn/POGA):
+#    ComputeRationalFunction (an AbstractAlgebra fraction over QQ in x1, …, xn) and
+#    ComputeRationalFunctionStr (a String); compatibility wrappers of `generating_function` in
+#    src/Geometry/cones.jl from consolidation step 4 until 2026, when they were removed (see
+#    `to_fraction`, `expression_string`).
+#  - its Symbolics.jl version (the repository's `symbolic.jl` branch, İsmail Tapan):
+#    ComputeRationalFunction in given (Symbolics.jl) variables and CallableRationalFunction
+#    (in this file since the concept-placement pass); see `to_expression`.
 #  - GFPolyhedraArithmetic (Betsani and Zafeirakis Zafeirakopoulos): the LattE `.rat` parsers
 #    RatTerm/RatFunction (Benchmarks/RatParser.jl: coefficient 1; Code/becnhmarks/methods/BoT.jl
 #    and BoTNemo.jl: signed coefficients), their exact `evaluate`, and their printing
@@ -27,7 +28,7 @@
 import AbstractAlgebra: nvars
 
 export RationalGeneratingFunction, RationalTerm, nvars, nterms, common_denominator,
-    to_fraction, to_expression, poga_string, has_pole, CallableRationalFunction
+    to_fraction, to_expression, expression_string, has_pole, CallableRationalFunction
 
 # =============================================================================================
 # Types
@@ -76,8 +77,8 @@ end
     RationalGeneratingFunction(Dict(a => c, …); vars)      # a Laurent polynomial
 
 An exact rational function given as a sum of terms `(Σ_i c_i x^{a_i}) / Π_j (1 − x^{b_j})`
-([`RationalTerm`](@ref)) in the variables `vars` (Symbols; the default names are those of
-POGA's `ComputeRationalFunction`). This is the form of the generating function of the lattice
+([`RationalTerm`](@ref)) in the variables `vars` (Symbols; the default names are `x1, …, xn`,
+those of Polyhedral Omega's output). This is the form of the generating function of the lattice
 points of a polyhedron (a signed sum of generating functions of simplicial cones) and of
 LattE's `.rat` files.
 
@@ -91,7 +92,7 @@ Operations: `+`, `-`, scalar `*`, `*` of two generating functions, `evaluate(f, 
 (`alcyon.Geometry.count_lattice_points` evaluates at 1); [`common_denominator`](@ref);
 conversions [`to_fraction`](@ref) (AbstractAlgebra), [`to_expression`](@ref) (e.g. Symbolics.jl
 variables), [`CallableRationalFunction`](@ref), `alcyon.Combinatorics.latte_string` (LattE
-`.rat` syntax), [`poga_string`](@ref) (POGA's string), `string`/`show`; simplification by
+`.rat` syntax), [`expression_string`](@ref) (fully parenthesized), `string`/`show`; simplification by
 sparse interpolation: [`laurent_polynomial`](@ref), [`count_monomials`](@ref).
 
 Consolidation step 4 (2026); see the header of src/Algebra/rational_functions.jl.
@@ -124,7 +125,7 @@ end
 _convert_term(::Type{C}, t::RationalTerm{C}) where {C} = t
 _convert_term(::Type{C}, t::RationalTerm) where {C} = RationalTerm{C}(t.exponents, t.coefficients, t.denominator)
 
-"the default variable names x1, …, xn (those of POGA's ComputeRationalFunction)"
+"the default variable names x1, …, xn (those of Polyhedral Omega's output)"
 default_variables(n::Integer) = [Symbol("x", i) for i in 1:n]
 
 function _nvars_of(ts)
@@ -409,7 +410,7 @@ _to_QQ(c::Nemo.ZZRingElem) = AbstractAlgebra.QQ(BigInt(c))
 
 `f` as an element of the fraction field of `QQ[vars]` (AbstractAlgebra; the polynomial ring
 `AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, string.(f.vars))`, which AbstractAlgebra
-caches), the output of POGA's `ComputeRationalFunction` and `PolyhedralOmega`. Negative
+caches), the `output = :fraction` of Polyhedral Omega (`alcyon.Combinatorics.solve`). Negative
 exponents are written as fractions `x^(a+) // x^(a-)`. The coefficients must be numbers
 (`Value`s with a numeric value are converted).
 """
@@ -447,8 +448,7 @@ end
 
 `f` built in the given variables `X` (e.g. Symbolics.jl variables, or AbstractAlgebra
 fractions) with `+`, `*`, `^` and `/`: `Σ_terms (Σ_i c_i X^{a_i}) / Π_j (1 − X^{b_j})`, as
-POGASymbolic's `ComputeRationalFunction(cone, fpp, X)` built it (coefficients ±1 are not
-written).
+the Symbolics.jl version of Polyhedral Omega built it (coefficients ±1 are not written).
 """
 function to_expression(f::RationalGeneratingFunction, X)
     length(X) >= nvars(f) || throw(DimensionMismatch("$(length(X)) variables for $(nvars(f))"))
@@ -476,9 +476,10 @@ end
 
 # --- a callable expression in Symbolics.jl variables -----------------------------------------
 # from packages/LinearAlgebra/POGASymbolic/CallableRationalFunction.jl (concept-placement pass,
-# 2026: it is a rational-function type; POGASymbolic was merged into the one Polyhedral Omega,
-# whose `output = :symbolics` returns it), original author İsmail Tapan, POGASymbolic
-# (POGA's `symbolic.jl` branch), src/CallableRationalFunction.jl. Consolidation step 4: a thin
+# 2026: it is a rational-function type; the Symbolics.jl version was merged into the one
+# Polyhedral Omega, whose `output = :symbolics` returns it), original author İsmail Tapan, the
+# Symbolics.jl version of his Polyhedral Omega implementation (github.com/ismltpn/POGA, branch
+# `symbolic.jl`), src/CallableRationalFunction.jl. Consolidation step 4: a thin
 # wrapper of a RationalGeneratingFunction: CallableRationalFunction(gf, x) is its Symbolics
 # expression (`to_expression`) in the variables x; `gf` keeps the exact generating function
 # (or `nothing` when the wrapper was built from an expression).
@@ -488,10 +489,10 @@ end
     CallableRationalFunction(expr::Num, variables)
 
 A Symbolics.jl rational function `expr` in `variables` that can be called with values,
-`p(x1, x2, ...)` (İsmail Tapan, POGASymbolic). Built from an exact
+`p(x1, x2, ...)` (İsmail Tapan). Built from an exact
 [`RationalGeneratingFunction`](@ref) it is the conversion `to_expression(gf, variables)` and
 keeps `gf` (`RationalGeneratingFunction(p)` returns it). Polyhedral Omega returns one with
-`output = :symbolics` (`alcyon.Combinatorics.PolyhedralOmega`).
+`output = :symbolics` (`alcyon.Combinatorics.solve`).
 """
 struct CallableRationalFunction
     expr::Symbolics.Num
@@ -566,16 +567,18 @@ end
 Base.show(io::IO, t::RationalTerm) = print(io, _term_str(t, j -> "x$j"))
 
 """
-    poga_string(f)
+    expression_string(f)
 
-The string of POGA's `ComputeRationalFunctionStr` (İsmail Tapan): for each term
+`f` as a fully parenthesized expression string, every exponent written: for each term
 `(num)/(den)` with the monomials written `(x1^(a1) * x2^(a2))` and the factors
 `(1 - (x1^(b1) * …))`; a term whose coefficients are all -1 is written `-((num)/(den))`, other
-coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `. The exponents are
-integers: where POGA printed the rational entries of a ray (`x1^(1//1)`), this prints
-`x1^(1)` (an equivalent string).
+coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `; the zero function
+is `"0"`. The `output = :string` of Polyhedral Omega (`alcyon.Combinatorics.solve`).
 """
-function poga_string(f::RationalGeneratingFunction)
+# the format of ComputeRationalFunctionStr of İsmail Tapan's Polyhedral Omega implementation
+# (github.com/ismltpn/POGA), which printed the stored (rational) entries of the rays,
+# `x1^(1//1)`; this prints integers, `x1^(1)` (an equivalent string).
+function expression_string(f::RationalGeneratingFunction)
     iszero(f) && return "0"
     function mono(z)
         tmp = ""

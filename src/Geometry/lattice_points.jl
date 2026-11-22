@@ -17,8 +17,8 @@
 #    RationalGeneratingFunctions instead of closures.
 #  - Consolidation step 4 (2026): lattice_points / count_lattice_points for alcyon's Polytope;
 #    counting through the generating function (Brion's theorem, generating_function(P), on the
-#    tangent cones of polytopes.jl and the cone generating functions of cones.jl, POGA by
-#    İsmail Tapan) or by black-box sparse interpolation (alcyon.Algebra.count_monomials);
+#    tangent cones of polytopes.jl and the cone generating functions of cones.jl, from
+#    İsmail Tapan's Polyhedral Omega implementation) or by black-box sparse interpolation (alcyon.Algebra.count_monomials);
 #    count_lattice_points(f) of a RationalGeneratingFunction (in alcyon.Algebra until the
 #    concept-placement pass).
 

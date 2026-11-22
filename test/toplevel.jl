@@ -79,7 +79,7 @@ using alcyon
     # every deprecated alias module says so in its docstring (listed in the root README)
     for (m, name) in [(alcyon, :Symbolics), (alcyon, :Polyhedra), (alcyon.Geometry, :PTOPO),
                       (alcyon.Geometry, :MinkowskiDecomposition), (alcyon.Geometry, :GFPolyhedraArithmetic),
-                      (alcyon.LinearAlgebra, :POGA), (alcyon.Algebra.Polynomials, :SLV),
+                      (alcyon.Algebra.Polynomials, :SLV),
                       (alcyon.Algebra.Polynomials, :Milne), (alcyon.Algebra.Polynomials, :RootIsolationBranch),
                       (alcyon.ComputationGraphs, :CompGraphEditor)]
         @test getfield(m, name) isa Module
@@ -117,7 +117,8 @@ const HISTORICAL_PATHS = Set([
     "test/core/toplevel.jl", "test/minkowski_alternatives.jl", "alternatives/test/",
     "alternatives/test/runtests.jl", "data_generators/", "data_generators/branch/",
     "scripts/gizem_demo.jl", "scripts/Combinatorics/README-po-expr.md",
-    # upstream repositories (POGA, MinkowskiDecomposition, GFPolyhedraArithmetic, the SLV port)
+    # upstream repositories (İsmail Tapan's Polyhedral Omega implementation, MinkowskiDecomposition,
+    # GFPolyhedraArithmetic, the SLV port)
     "src/Value.jl", "src/SubstituteUtils.jl", "src/CallableRationalFunction.jl",
     "src/MinkowskiDecompositionPolyhedra.jl", "src/MinkowskiDecomposition.jl",
     "src/ChamberComplex.jl", "src/Helpers.jl", "src/GFPolyhedraArithmetic.jl", "src/poly.jl",

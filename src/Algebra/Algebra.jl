@@ -4,7 +4,7 @@
 #   backends.jl     delegation of the structures to Nemo / AbstractAlgebra (`backend`)
 #   Polynomials/    alcyon.Algebra.Polynomials (with sparse interpolation, consolidation step 4)
 #   rational_functions.jl  RationalGeneratingFunction (consolidation step 4),
-#                   CallableRationalFunction (POGASymbolic; concept-placement pass)
+#                   CallableRationalFunction (İsmail Tapan; concept-placement pass)
 #   rational_function_simplification.jl  count_monomials, laurent_polynomial,
 #                   native_simplify_count, load_rat_blackbox: simplification and counting by
 #                   black-box sparse interpolation (GFPolyhedraArithmetic; from

@@ -1,6 +1,9 @@
 # Polyhedral Omega: the generating function of the non-negative integer solutions of a linear
 # Diophantine system A x ≥ b, by MacMahon lifting, elimination of coordinates (a signed
-# combination of simplicial cones) and enumeration of fundamental parallelepipeds.
+# combination of simplicial cones) and enumeration of fundamental parallelepipeds. Its entry
+# point is `solve(::LinearSystem{ZZ,NN})`, a method of alcyon.LinearAlgebra.solve; with an
+# objective, `solve(S, f, values)` is integer optimization, in alcyon.Optimization
+# (src/Optimization/integer_optimization.jl).
 #
 # Part of alcyon.Combinatorics (included by src/Combinatorics/Combinatorics.jl). The
 # algorithm computes the generating function of the lattice points of the polyhedron
@@ -8,195 +11,156 @@
 # EliminateCoordinates, EnumerateFundamentalParallelepiped, generating_function) are functions of
 # alcyon.Geometry (cones.jl).
 # Authors and origin:
-#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA),
-#    src/POGA.jl (PolyhedralOmega; this file is that one, moved with git mv). POGA is the
-#    finished version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (2023-05;
-#    Expr support by İsmail Tapan 2023-10).
-#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch), src/POGA.jl (in alcyon:
-#    packages/LinearAlgebra/POGASymbolic/POGASymbolic.jl): the same algorithm with Symbolics.jl
-#    output, merged here in the concept-placement pass as `output = :symbolics` (its
-#    CallableRationalFunction is in alcyon.Algebra, its Num substitution in alcyon.Geometry;
-#    alcyon.LinearAlgebra.POGASymbolic is a deprecated alias module, compat.jl).
+#  - İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA),
+#    src/POGA.jl (its function PolyhedralOmega; this file is that one, moved with git mv). It is
+#    the finished version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos
+#    (2023-05; Expr support by İsmail Tapan 2023-10).
+#  - İsmail Tapan, the Symbolics.jl version of that implementation (the repository's
+#    `symbolic.jl` branch), src/POGA.jl: the same algorithm with Symbolics.jl output, merged here
+#    in the concept-placement pass as `output = :symbolics` (its CallableRationalFunction is in
+#    alcyon.Algebra, its Num substitution in alcyon.Geometry).
 #  - Consolidation step 1 (2026): the cone code (PolyhedralCone, CombinationOfCones,
-#    EliminateCoordinates, EnumerateFundamentalParallelepiped, ComputeRationalFunction,
+#    EliminateCoordinates, EnumerateFundamentalParallelepiped, the rational function of a cone,
 #    substitute_cone) moved to alcyon.Geometry (src/Geometry/cones.jl) and the symbolic
-#    scalar Value to alcyon.Symbolic; this file only keeps the algorithm. It was a file of
-#    alcyon.LinearAlgebra (not a module named POGA any more), so the function
-#    `alcyon.LinearAlgebra.PolyhedralOmega` existed.
+#    scalar Value to alcyon.Symbolic; this file only keeps the algorithm (then a file of
+#    alcyon.LinearAlgebra).
 #  - Consolidation step 4 (2026): the generating function is computed as an
 #    alcyon.Algebra.RationalGeneratingFunction (the signed sum of the generating functions of
-#    the cones); `polyhedral_omega` returns it, PolyhedralOmega converts it to its old outputs
-#    (an AbstractAlgebra fraction, or POGA's string).
+#    the cones); the other outputs (an AbstractAlgebra fraction, a string, Symbolics.jl) are
+#    conversions of it.
 #  - Concept-placement pass (2026): moved with git mv from src/LinearAlgebra/ to
 #    src/Combinatorics/; MacmahonLifting moved to alcyon.Geometry (cones.jl), the cone loop
 #    is Geometry's `cone_generating_functions`; `solve(::LinearSystem{ZZ,NN})` moved here from
 #    src/LinearAlgebra/linear_system.jl (Zafeirakis Zafeirakopoulos, consolidation step 2).
-#    The deprecated alias modules POGA and POGASymbolic are in compat.jl; src/alcyon.jl binds
-#    the old paths alcyon.LinearAlgebra.{PolyhedralOmega, polyhedral_omega, MacmahonLifting,
-#    POGA, POGASymbolic}.
+#  - 2026, the owner's decisions: `solve(S::LinearSystem{ZZ,NN}; output)` is the API (the
+#    functions PolyhedralOmega and polyhedral_omega, the alias modules of the upstream package
+#    names and their keywords were removed, without deprecated aliases); the algorithm is the
+#    internal `_polyhedral_omega`; the variant with an objective is integer optimization,
+#    alcyon.Optimization (src/Optimization/integer_optimization.jl).
 
-using ..Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,
-    substitute_cone, cone_generating_functions, _signed_sum, _signed_sum_string
+using ..Geometry: MacmahonLifting, EliminateCoordinates, cone_generating_functions, _signed_sum,
+    _signed_sum_string
 using ..Symbolic: Value
-using ..Algebra: RationalGeneratingFunction, to_fraction, to_expression, CallableRationalFunction
-import Symbolics             # the variables of `output = :symbolics` (POGASymbolic)
+using ..Algebra: to_fraction, CallableRationalFunction
+import Symbolics             # the variables of `output = :symbolics`
 import ..LinearAlgebra: solve
 using ..LinearAlgebra: LinearSystem
 using ..Algebra: ZZ, NN
 using ..Citation: cite       # the papers implemented here, cited inside the functions
 
-export PolyhedralOmega, polyhedral_omega
+export solve
 
-# the output form of PolyhedralOmega (concept-placement pass: one keyword `output` for the
-# outputs of POGA (fraction, string), of consolidation step 4 (generating function) and of
-# POGASymbolic (Symbolics.jl); `rf_as_string` and `as_generating_function` are POGA's keywords,
-# kept)
-const _PO_OUTPUTS = (:fraction, :string, :generating_function, :symbolics)
-function _po_output(output::Symbol, rf_as_string::Bool, as_generating_function::Bool)
-    rf_as_string && return :string
-    as_generating_function && return :generating_function
-    output in _PO_OUTPUTS || throw(ArgumentError("output must be one of $(_PO_OUTPUTS), not :$output"))
+# the outputs of `solve(::LinearSystem{ZZ,NN})` (and of the objective variant of
+# alcyon.Optimization)
+const _SOLVE_OUTPUTS = (:generating_function, :fraction, :string, :symbolics, :cones)
+function _check_output(output::Symbol)
+    output in _SOLVE_OUTPUTS || throw(ArgumentError("output must be one of $(_SOLVE_OUTPUTS), not :$output"))
     return output
 end
 
-# the Symbolics.jl variables x[1:n] of POGASymbolic's outputs
+# the Symbolics.jl variables x[1:n] of `output = :symbolics`
 _symbolics_variables(n::Integer) = collect(first(Symbolics.@variables x[1:n]))
 
-"""
-    PolyhedralOmega(A, b; output = :fraction) -> (cones, fpps, r)
-
-Polyhedral Omega for `A x ≥ b, x ≥ 0` (an equation is given as two inequalities). Returns the
-combination of cones (`EliminateCoordinates` of `MacmahonLifting(A, b)`), their fundamental
-parallelepipeds and the rational generating function `r` in `x1, …, x_(n+m)` of the solutions;
-the first `n` variables mark the solution. Numeric `A, b` are converted to `Value`s. `output`:
-* `:fraction`: an AbstractAlgebra fraction over QQ (POGA);
-* `:string`: POGA's string (also `rf_as_string = true`, POGA's keyword), equivalent to POGA's:
-  the exponents of the rays are printed as integers (`x1^(1)`, POGA: `x1^(1//1)`);
-* `:generating_function`: the exact `alcyon.Algebra.RationalGeneratingFunction` (as
-  [`polyhedral_omega`](@ref));
-* `:symbolics`: an `alcyon.Algebra.CallableRationalFunction` in Symbolics.jl variables
-  `x[1:n+m]` (POGASymbolic's output, a conversion of the generating function).
-From POGA (İsmail Tapan), src/POGA.jl, and POGASymbolic (merged in the concept-placement pass).
-References: the Polyhedral Omega algorithm [DBLP:journals/corr/BreuerZ15](@cite) and its Julia
-package POGA [DBLP:journals/cca/AyyildizDTZ24](@cite).
-"""
-function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}; output::Symbol = :fraction,
-                         rf_as_string::Bool = false, as_generating_function::Bool = false) where {T<:Value}
-    cite("DBLP:journals/corr/BreuerZ15")   # the algorithm
-    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
-    output = _po_output(output, rf_as_string, as_generating_function)
-    macmahon_cone = MacmahonLifting(A, b)
-    list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1))
-    # the fundamental parallelepipeds and generating functions of the cones (Geometry); the
-    # cones are made numeric (PolyhedralCone{Number}) and the fpps keyed by them, as in POGA
-    items = cone_generating_functions(list_of_cones)
-    fpps = Dict{Any,Any}(it.cone => it.fpp for it in items)
-    output === :string && return list_of_cones, fpps, _signed_sum_string(items)
-    # = Σ count * ComputeRationalFunction(cone, fpp) (POGA); consolidation step 4: a
-    # RationalGeneratingFunction in the ambient space of the cones after the elimination, R^n
-    gf = _signed_sum(items, size(A, 2))
-    r = output === :fraction ? to_fraction(gf) :
-        output === :generating_function ? gf :
-        CallableRationalFunction(gf, _symbolics_variables(length(macmahon_cone.apex)))   # POGASymbolic
-    return list_of_cones, fpps, r
-end
-
-"""
-    PolyhedralOmega(A, b, f, values; output = :fraction) -> (cones, fpps, rs)
-
-Polyhedral Omega with the objective `f`: the lifted cone gets a symbolic apex entry `α` that
-is eliminated symbolically once; then for each `α` in `values` the cones are evaluated
-(`substitute_cone`) and their generating function computed (in `n + 1` variables, the last
-one marking `f·x + α`). `output` as for `PolyhedralOmega(A, b)`, except that `:symbolics`
-gives POGASymbolic's Symbolics.jl expressions (`to_expression` in `x[1:n+1+m]`); POGA's
-keywords `rf_as_string` and `as_generating_function` (consolidation step 4) are kept. From
-POGA (İsmail Tapan) and POGASymbolic (merged in the concept-placement pass).
-"""
-function PolyhedralOmega(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, values::Base.Vector{<:Number};
-                         output::Symbol = :fraction, rf_as_string::Bool = false,
-                         as_generating_function::Bool = false) where {T<:Value}
-    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")
-    output = _po_output(output, rf_as_string, as_generating_function)
-    α = Symbol("α")
-    macmahon_cone = MacmahonLifting(A, b, f, symbol=α)
-    list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1))
-    x = output === :symbolics ? _symbolics_variables(length(macmahon_cone.apex)) : nothing
-    ret = []
-    fpps = []
-    for val in values
-        # the cones with α = val (no cancellation between them: each keeps its count)
-        items = cone_generating_functions([substitute_cone(cone, Dict(α => val)) => count
-                                           for (cone, count) in list_of_cones.cones])
-        push!(fpps, Dict{Any,Any}(it.cone => it.fpp for it in items))
-        if output === :string
-            push!(ret, _signed_sum_string(items))
-        else
-            gf = _signed_sum(items, size(A, 2) + 1)
-            push!(ret, output === :fraction ? to_fraction(gf) :
-                       output === :generating_function ? gf : to_expression(gf, x))
+# The system as inequalities `A x ≥ b` (Int matrices): an equation (`S.e[i]`) is given as two
+# inequalities, A[i,:] x ≥ b[i] and -A[i,:] x ≥ -b[i] (from solve(::LinearSystem{ZZ,NN}),
+# Zafeirakis Zafeirakopoulos, consolidation step 2)
+function _inequalities(S::LinearSystem)
+    A = Base.Matrix{Int}(S.A)
+    b = Base.Vector{Int}(S.b)
+    rows = Base.Vector{Int}[]
+    bs = Int[]
+    for i in eachindex(b)
+        push!(rows, A[i, :]); push!(bs, b[i])
+        if S.e[i]
+            push!(rows, -A[i, :]); push!(bs, -b[i])
         end
     end
-    return list_of_cones, fpps, ret
+    M = isempty(rows) ? zeros(Int, 0, size(A, 2)) : permutedims(reduce(hcat, rows))
+    return M, bs
 end
 
-"""
-    polyhedral_omega(A, b) -> RationalGeneratingFunction
-    polyhedral_omega(A, b, f, values) -> Vector{RationalGeneratingFunction}
-
-Polyhedral Omega for `A x ≥ b, x ≥ 0`: the generating function `Σ_x x1^x_1 ⋯ xn^x_n` of the
-non-negative integer solutions as a `RationalGeneratingFunction` in `x1, …, xn`, the signed sum
-of the generating functions of the cones (the same function as the fraction of
-`PolyhedralOmega`). For a bounded solution set,
-`count_lattice_points(polyhedral_omega(A, b))` is the number of solutions. With an objective
-`f`, one generating function for each value of the symbolic apex entry in `values`.
-(consolidation step 4) References: [DBLP:journals/corr/BreuerZ15](@cite),
-[DBLP:journals/cca/AyyildizDTZ24](@cite).
-"""
-function polyhedral_omega(A::Base.Matrix, b::Base.Vector)
-    cite("DBLP:journals/corr/BreuerZ15")
-    cite("DBLP:journals/cca/AyyildizDTZ24")
-    cones = EliminateCoordinates(MacmahonLifting(Base.Matrix{Value}(A), Base.Vector{Value}(b)), size(b, 1))
-    # = generating_function(cones) (Geometry), in size(A, 2) variables also when no cone is left
-    return _signed_sum(cone_generating_functions(cones), size(A, 2))
+# Polyhedral Omega for A x ≥ b, x ≥ 0 (A, b numeric; converted to `Value`s, as the elimination
+# needs entries that can become rational): (cones, fpps, r) with the combination of cones
+# (`EliminateCoordinates` of `MacmahonLifting(A, b)`), the fundamental parallelepipeds of its
+# cones (a Dict cone => fpp; the cones made numeric, `PolyhedralCone{Number}`) and the generating
+# function `r` in the form `output` (`nothing` for `:cones`). From the function PolyhedralOmega
+# of İsmail Tapan's Polyhedral Omega implementation (github.com/ismltpn/POGA), src/POGA.jl, and
+# of its Symbolics.jl version.
+function _polyhedral_omega(A::Base.Matrix, b::Base.Vector; output::Symbol = :generating_function)
+    macmahon_cone = MacmahonLifting(Base.Matrix{Value}(A), Base.Vector{Value}(b))
+    list_of_cones = EliminateCoordinates(macmahon_cone, length(b))
+    # the fundamental parallelepipeds and generating functions of the cones (Geometry)
+    items = cone_generating_functions(list_of_cones)
+    fpps = Dict{Any,Any}(it.cone => it.fpp for it in items)
+    output === :cones && return list_of_cones, fpps, nothing
+    output === :string && return list_of_cones, fpps, _signed_sum_string(items)
+    # the signed sum of the generating functions of the cones, in the ambient space of the
+    # cones after the elimination, R^n (also when no cone is left)
+    n = size(A, 2)
+    gf = _signed_sum(items, n)
+    r = output === :generating_function ? gf :
+        output === :fraction ? to_fraction(gf) :
+        CallableRationalFunction(gf, _symbolics_variables(n))
+    return list_of_cones, fpps, r
 end
-polyhedral_omega(A::Base.Matrix, b::Base.Vector, f::Base.Vector, values::Base.Vector{<:Number}) =
-    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f), values;
-                    output = :generating_function)[3]
-
-# consolidation step 1: numeric input is converted to Values (the elimination needs entries
-# that can become rational)
-PolyhedralOmega(A::Base.Matrix{<:Number}, b::Base.Vector{<:Number}; kw...) =
-    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b); kw...)
-PolyhedralOmega(A::Base.Matrix{<:Number}, b::Base.Vector{<:Number}, f::Base.Vector{<:Number}, values::Base.Vector{<:Number}; kw...) =
-    PolyhedralOmega(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f), values; kw...)
 
 # -------------------------------------------------------------------------------------------
 # solve(::LinearSystem{ZZ,NN}): a method of alcyon.LinearAlgebra.solve
 # from src/LinearAlgebra/linear_system.jl (concept-placement pass, 2026), original author
 # Zafeirakis Zafeirakopoulos (alcyon core, src/LinearAlgebra/LinearSystem.jl; consolidation
-# step 2: it calls Polyhedral Omega)
+# step 2: it calls Polyhedral Omega); 2026: the output forms of Polyhedral Omega
 
 """
-    solve(S::LinearSystem{ZZ,NN}) -> (cones, fpps, r)
+    solve(S::LinearSystem{ZZ,NN}; output = :generating_function)
 
-The non-negative integer solutions of the linear Diophantine system `S`, by Polyhedral Omega
-(see [`PolyhedralOmega`](@ref)): `r` is their generating function, a rational function in
-`x1, …, x_(n+m)` whose first `n` variables mark the solution. Equations (`e[i]` true) are
-given to Polyhedral Omega as two inequalities. (A method of `alcyon.LinearAlgebra.solve`,
-defined in alcyon.Combinatorics.)
+The non-negative integer solutions of the linear Diophantine system `S` (`A x ≥ b`, row `i`
+an equation `A[i,:] x = b[i]` when `S.e[i]`), `x ∈ ℕ^n`, by Polyhedral Omega
+[DBLP:journals/corr/BreuerZ15](@cite) (implementation by İsmail Tapan,
+[DBLP:journals/cca/AyyildizDTZ24](@cite)): their generating function
+``\\sum_x x_1^{x_1} \\cdots x_n^{x_n}``, the lattice points of the polyhedron
+``\\{x \\ge 0 : A x \\ge b\\}``. The MacMahon lifting of the system is a cone in
+``\\mathbb{R}^{n+m}``; eliminating its last `m` coordinates gives a signed combination of
+simplicial cones in ``\\mathbb{R}^n``, whose generating functions (from their fundamental
+parallelepipeds) add up to the result. An equation is given to the algorithm as two
+inequalities. `output` selects the form of the result:
+
+* `:generating_function` (default): an `alcyon.Algebra.RationalGeneratingFunction` in
+  `x1, …, xn`; for a bounded solution set, `count_lattice_points` of it is the number of
+  solutions;
+* `:fraction`: the same function as an AbstractAlgebra fraction in `x1, …, xn` over QQ
+  (`alcyon.Algebra.to_fraction`);
+* `:string`: the signed sum as a string (`alcyon.Algebra.expression_string` of each cone,
+  `(count*(...))` for a cone counted more than once, joined by ` + `);
+* `:symbolics`: an `alcyon.Algebra.CallableRationalFunction` in the Symbolics.jl variables
+  `x[1:n]` (`r(2, 3)` substitutes values);
+* `:cones`: the decomposition itself, a NamedTuple `(cones, fpps)`: `cones` the
+  `alcyon.Geometry.CombinationOfCones` left after the elimination, `fpps` a `Dict` from each of
+  its cones (made numeric, `PolyhedralCone{Number}`) to the lattice points of its fundamental
+  parallelepiped.
+
+With an objective function, `solve(S, f, values)` (`alcyon.Optimization`) gives the generating
+functions that also mark the value of `f·x`.
+
+(A method of `alcyon.LinearAlgebra.solve`, defined in alcyon.Combinatorics. Until 2026 it
+returned `(cones, fpps, r)`, `r` an AbstractAlgebra fraction: that is
+`solve(S; output = :cones)` and `solve(S; output = :fraction)`.)
+
+# Examples
+```julia
+using alcyon
+using alcyon.LinearAlgebra: LinearSystem
+using alcyon.Algebra: ZZ, NN
+S = LinearSystem{ZZ,NN}([1 1], [3], [true])     # x1 + x2 = 3, x ≥ 0
+gf = alcyon.Combinatorics.solve(S)              # x1^3 + x1^2 x2 + x1 x2^2 + x2^3, as a sum of cone terms
+alcyon.Geometry.count_lattice_points(gf)        # 4
+cones, fpps = alcyon.Combinatorics.solve(S; output = :cones)
+```
 """
-function solve(S::LinearSystem{ZZ,NN})
-    rows = Base.Vector{Int}[]
-    A = Base.Matrix{Int}(S.A)
-    b = Base.Vector{Int}(S.b)
-    Arows = [A[i, :] for i in axes(A, 1)]
-    bs = Int[]
-    for i in eachindex(b)
-        push!(rows, Arows[i]); push!(bs, b[i])
-        if S.e[i]
-            push!(rows, -Arows[i]); push!(bs, -b[i])
-        end
-    end
-    M = isempty(rows) ? zeros(Int, 0, size(A, 2)) : permutedims(reduce(hcat, rows))
-    return PolyhedralOmega(M, bs)
+function solve(S::LinearSystem{ZZ,NN}; output::Symbol = :generating_function)
+    cite("DBLP:journals/corr/BreuerZ15")      # the algorithm
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia implementation
+    _check_output(output)
+    A, b = _inequalities(S)
+    cones, fpps, r = _polyhedral_omega(A, b; output)
+    return output === :cones ? (cones = cones, fpps = fpps) : r
 end

@@ -3,23 +3,21 @@
 #   latte.jl                 LattE `.rat` generating functions (reader, writer `latte_string`)
 #                            and H-representation files
 #   generating_functions.jl  sums of cone generating functions (cone_sum)
-#   polyhedral_omega.jl      Polyhedral Omega (POGA, İsmail Tapan; moved here from
-#                            alcyon.LinearAlgebra in the concept-placement pass, 2026), and the
-#                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra
+#   polyhedral_omega.jl      Polyhedral Omega (İsmail Tapan; moved here from
+#                            alcyon.LinearAlgebra in the concept-placement pass, 2026): the
+#                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra.solve
 #   compat.jl                the compatibility names AbstractComplex, PolyhedralComplex (the
 #                            complexes are in alcyon.Geometry, complexes.jl, since the
 #                            concept-placement pass; this module's complexes.jl moved there);
-#                            deprecated alias modules: alcyon.Geometry.GFPolyhedraArithmetic,
-#                            alcyon.LinearAlgebra.POGA, alcyon.LinearAlgebra.POGASymbolic
-#                            (POGASymbolic, Polyhedral Omega with Symbolics.jl output, is merged
-#                            into PolyhedralOmega, `output = :symbolics`)
+#                            the deprecated alias module alcyon.Geometry.GFPolyhedraArithmetic
 #   benchmarks/, scripts/    standalone (not loaded; the historical code of archive/ was
 #                            removed in the clean-up of 2026 and remains in the history)
 # Authors: Zafeirakis Zafeirakopoulos and Sena Erdoğan (the module skeleton, src/Combinatorics.jl
 # and src/Combinatorics/Complex.jl, which first appear in Sena Erdoğan's commit c74b82c, 2022;
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos
-# (GFPolyhedraArithmetic); İsmail Tapan (POGA: the generating functions of cones, in
-# alcyon.Geometry; POGA and POGASymbolic, Polyhedral Omega, polyhedral_omega.jl). See
+# (GFPolyhedraArithmetic); İsmail Tapan (his Polyhedral Omega implementation,
+# github.com/ismltpn/POGA, and its Symbolics.jl version: the generating functions of cones, in
+# alcyon.Geometry; Polyhedral Omega, polyhedral_omega.jl). See
 # docs/src/Combinatorics/index.md (the documentation).
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (the
@@ -38,9 +36,10 @@ the LattE formats (`read_latte_rat`, `write_latte_rat`, `latte_string`, `read_la
 (simplification by black-box sparse interpolation, of `alcyon.Algebra`);
 the abstract complexes `AbstractComplex`, `PolyhedralComplex` (compatibility names of
 `alcyon.Geometry`'s complexes). The generating functions are
-`alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega (`PolyhedralOmega`,
-`polyhedral_omega`; also the method `solve(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra`):
-the generating function of the non-negative integer solutions of `A x ≥ b`.
+`alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega, the method
+`solve(::LinearSystem{ZZ,NN}; output)` of `alcyon.LinearAlgebra.solve` (exported here): the
+generating function of the non-negative integer solutions of `A x ≥ b`. With an objective
+function, `solve(S, f, values)` is in `alcyon.Optimization`.
 """
 module Combinatorics
 

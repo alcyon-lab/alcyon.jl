@@ -43,5 +43,7 @@ function solve(S::LinearSystem{AbstractField,AbstractField})
 end
 
 
-# solve(::LinearSystem{ZZ,NN}) (Polyhedral Omega) is a method added by alcyon.Combinatorics
-# (src/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026).
+# solve(::LinearSystem{ZZ,NN}; output) (Polyhedral Omega) is a method added by
+# alcyon.Combinatorics (src/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026),
+# solve(::LinearSystem{ZZ,NN}, f, values; output) (integer optimization) one added by
+# alcyon.Optimization (src/Optimization/integer_optimization.jl; 2026).

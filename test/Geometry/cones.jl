@@ -1,8 +1,9 @@
 # Tests of src/Geometry/cones.jl: Ray, PolyhedralCone, CombinationOfCones, elimination,
 # fundamental parallelepipeds, generating functions, substitution (consolidation step 1).
-# Authors of the tested code: İsmail Tapan (POGA's cones) and Zafeirakis Zafeirakopoulos
-# (consolidation step 1); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos, except
-# the CombinationOfCones checks taken from POGA's test/runtests.jl (İsmail Tapan; marked below).
+# Authors of the tested code: İsmail Tapan (the cones of his Polyhedral Omega implementation,
+# github.com/ismltpn/POGA) and Zafeirakis Zafeirakopoulos (consolidation step 1); tests written
+# for alcyon (2026) by Zafeirakis Zafeirakopoulos, except the CombinationOfCones checks taken
+# from the test/runtests.jl of that implementation (İsmail Tapan; marked below).
 
 using Test
 using alcyon
@@ -17,7 +18,7 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
 
 @testset "Geometry: cones" begin
     @testset "Ray: both call styles" begin
-        r = Ray([1, 2])                                   # POGA style
+        r = Ray([1, 2])                                   # Polyhedral Omega style
         @test r isa Ray{Int} && r.direction == [1, 2] && r.apex == [0, 0]
         @test Ray([1, 2], [3, 4]).apex == [3, 4]
         @test Ray{Rational{Int}}([1, 2]).direction isa Vector{Rational{Int}}
@@ -115,8 +116,8 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
 
     @testset "EliminateLastCoordinate / EliminateCoordinates" begin
         S, (x,) = ring(1)
-        gf(comb) = sum(G.ComputeRationalFunction(PolyhedralCone{Number}(c.rays, c.apex, c.openness, c.sign),
-                       G.EnumerateFundamentalParallelepiped(PolyhedralCone{Number}(c.rays, c.apex, c.openness, c.sign))) * k
+        gf(comb) = sum(alcyon.Algebra.to_fraction(G.generating_function(PolyhedralCone{Number}(c.rays, c.apex, c.openness, c.sign),
+                       G.EnumerateFundamentalParallelepiped(PolyhedralCone{Number}(c.rays, c.apex, c.openness, c.sign)))) * k
                        for (c, k) in comb.cones)
         # {(t, t-1) : t ≥ 0} ∩ {y ≥ 0} projects to {1, 2, ...}
         res = G.EliminateLastCoordinate(PolyhedralCone([[1, 1]], [0, -1]))
@@ -157,18 +158,19 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
         @test gf == alcyon.Algebra.RationalGeneratingFunction([alcyon.Algebra.RationalTerm(
                   [[0, 0], [1, 1]], [1, 1], [[1, 0], [1, 2]])])
         @test alcyon.Algebra.to_fraction(gf) == expected
-        @test G.ComputeRationalFunction(c, G.EnumerateFundamentalParallelepiped(c)) == expected
+        @test alcyon.Algebra.to_fraction(G.generating_function(c, G.EnumerateFundamentalParallelepiped(c))) == expected
         neg = PolyhedralCone([[1, 0], [1, 2]], [0, 0], [false, false], false)
         @test G.generating_function(neg) == -gf
         @test alcyon.Algebra.to_fraction(G.generating_function(neg)) == -expected
-        @test G.ComputeRationalFunction(neg, G.EnumerateFundamentalParallelepiped(neg)) == -expected
+        @test alcyon.Algebra.to_fraction(G.generating_function(neg, G.EnumerateFundamentalParallelepiped(neg))) == -expected
         str = G.generating_function(c; as_string = true)
-        @test str == G.ComputeRationalFunctionStr(c, G.EnumerateFundamentalParallelepiped(c))
+        @test str == alcyon.Algebra.expression_string(G.generating_function(c, G.EnumerateFundamentalParallelepiped(c)))
         @test occursin("(1 - (x1^(1) * x2^(2)))", str)
-        # POGA's string, exactly (consolidation step 4: produced from the generating function)
+        # the string of the Polyhedral Omega implementation's ComputeRationalFunctionStr, exactly
+        # (consolidation step 4: produced from the generating function)
         @test str == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"
-        @test G.ComputeRationalFunctionStr(neg, G.EnumerateFundamentalParallelepiped(neg)) == "-(" * str * ")"
-        # with given variables (POGASymbolic's form): here AbstractAlgebra fractions
+        @test alcyon.Algebra.expression_string(G.generating_function(neg, G.EnumerateFundamentalParallelepiped(neg))) == "-(" * str * ")"
+        # with given variables (the form of the Symbolics.jl version): here AbstractAlgebra fractions
         @test G.generating_function(c, [x1 // one(S), x2 // one(S)]) == expected
     end
 
@@ -191,10 +193,10 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
         @test (both + (neg => 0)).cones == both.cones
     end
 
-    # from packages/LinearAlgebra/test/polyhedral_omega.jl (POGA's test/runtests.jl, İsmail Tapan;
-    # concept-placement pass: it tests only cones.jl): the sequence with the negative cone kept
-    # (count 1, then 2) after the cancellation
-    @testset "CombinationOfCones (POGA.jl)" begin
+    # from packages/LinearAlgebra/test/polyhedral_omega.jl (the test/runtests.jl of İsmail Tapan's
+    # Polyhedral Omega implementation; concept-placement pass: it tests only cones.jl): the
+    # sequence with the negative cone kept (count 1, then 2) after the cancellation
+    @testset "CombinationOfCones (Polyhedral Omega implementation's tests)" begin
         conepos = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], true)
         coneneg = PolyhedralCone([[1, 2], [1, 3]], [4, 3], [false, false], false)
         coneother = PolyhedralCone([[5, 2], [1, 3]], [4, 3], [true, false], true)
@@ -268,9 +270,10 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
         end
     end
 
-    # from POGASymbolic's scripts/snf_errors.jl (İsmail Tapan; concept-placement pass, 2026): a
-    # cone found by Polyhedral Omega for A = [7 1 1; 1 2 2; 1 1 2], b = [10, 10, 10] on which
-    # POGA's EnumerateFundamentalParallelepiped threw; it no longer does (the apex is not a
+    # from scripts/snf_errors.jl of the Symbolics.jl version of İsmail Tapan's Polyhedral Omega
+    # implementation (concept-placement pass, 2026): a cone found by Polyhedral Omega for
+    # A = [7 1 1; 1 2 2; 1 1 2], b = [10, 10, 10] on which its EnumerateFundamentalParallelepiped
+    # threw; it no longer does (the apex is not a
     # lattice point: the openness TypeError fixed in consolidation step 1)
     @testset "fundamental parallelepiped of a cone with a rational apex (snf_errors.jl)" begin
         cone = PolyhedralCone{Number}([[2, 0, -1], [1, -13, 6], [1, 0, -7]], Number[10 // 13, 0, 60 // 13],

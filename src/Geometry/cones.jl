@@ -4,16 +4,19 @@
 # (reorganization by mathematical concept) gathered here the cone code that was spread over
 # the tree. Authors and origin of the code in this file:
 #
-#  - İsmail Tapan, POGA (https://github.com/ismltpn/POGA), files of
-#    packages/LinearAlgebra/PolyhedralOmega/src/: Cone.jl (Ray, Cone in canonical form, ==,
+#  - İsmail Tapan's Polyhedral Omega implementation (https://github.com/ismltpn/POGA), files
+#    of packages/LinearAlgebra/PolyhedralOmega/src/: Cone.jl (Ray, Cone in canonical form, ==,
 #    flip, isforward, primitive, vrep_matrix; this file is that one, moved with git mv),
 #    CombinationOfCones.jl, EliminateCoordinates.jl, EnumerateFundamentalParallelepiped.jl,
-#    ComputeRationalFunction.jl, SubstituteUtils.jl. POGA is the finished version of the
+#    ComputeRationalFunction.jl, SubstituteUtils.jl. It is the finished version of the
 #    Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (2023-05) with Expr support by
 #    İsmail Tapan (2023-10).
-#  - İsmail Tapan, POGASymbolic (POGA's `symbolic.jl` branch),
+#  - İsmail Tapan, its Symbolics.jl version (the repository's `symbolic.jl` branch),
 #    packages/LinearAlgebra/POGASymbolic/src/: its copies of the files above (merged into the
 #    same functions here), ComputeRationalFunction with given variables, substitute_cone.
+#    (The functions ComputeRationalFunction and ComputeRationalFunctionStr, compatibility
+#    wrappers since consolidation step 4, were removed in 2026: `generating_function(cone,
+#    fpp)` with `to_fraction`, `to_expression` or `expression_string`.)
 #  - Zafeirakis Zafeirakopoulos, alcyon (2021; PO restructuring 2023), with docstrings by
 #    Sena Erdoğan (2022) and Expr edits by İsmail Tapan (2023):
 #    packages/Geometry/src/Cone.jl (Cone with H-representation A, b, e, the cone properties
@@ -48,7 +51,7 @@ export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
     flip, flip!, isforward, primitive, vrep_matrix, hrepresentation,
     issimplicial, ispointed, isfulldimensional, ambient_dimension,
     MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
-    EnumerateFundamentalParallelepiped, ComputeRationalFunction, ComputeRationalFunctionStr,
+    EnumerateFundamentalParallelepiped,
     generating_function, cone_generating_functions, substitute_cone
 
 # =============================================================================================
@@ -62,7 +65,7 @@ export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
 A ray: a `direction` vector and an `apex` (the origin by default). The direction and apex can
 also be given as points (`Point`, `Vertex`; alcyon's old Ray stored them so).
 
-From POGA (İsmail Tapan), src/Cone.jl, merged with alcyon's packages/Geometry/src/Ray.jl
+From İsmail Tapan's Polyhedral Omega implementation, src/Cone.jl, merged with alcyon's packages/Geometry/src/Ray.jl
 (Zafeirakis Zafeirakopoulos; Point/Vertex constructors).
 """
 struct Ray{T}
@@ -76,7 +79,7 @@ struct Ray{T}
     end
 end
 
-# from POGA (İsmail Tapan), src/Cone.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/Cone.jl
 Ray{T}(direction::AbstractVector) where {T} = Ray{T}(direction, T[zero(x) for x in direction])
 Ray{T}(ray::Ray) where {T} = Ray{T}(ray.direction, ray.apex)
 Ray(direction::AbstractVector{T}) where {T} = Ray{T}(direction)
@@ -95,7 +98,7 @@ Ray(direction::AbstractPoint) = Ray(direction.coordinates)
 Ray(direction::Union{AbstractVector,AbstractPoint}, apex::AbstractPoint) =
     Ray(_point_coordinates(direction), apex.coordinates)
 
-# from POGA (İsmail Tapan), src/Cone.jl (alcyon's Ray.jl had the same operations)
+# from İsmail Tapan's Polyhedral Omega implementation, src/Cone.jl (alcyon's Ray.jl had the same operations)
 function Base.:+(ray1::Ray{T}, ray2::Ray) where {T}
     return Ray{T}(ray1.direction + ray2.direction, ray1.apex + ray2.apex)
 end
@@ -125,7 +128,8 @@ function Base.:-(ray::Ray{T}) where {T}
 end
 
 # Entry equality that also works for entries whose == is symbolic (Symbolics.Num): then the
-# structural isequal is used. (POGASymbolic compared with === for this reason, which made
+# structural isequal is used. (The Symbolics.jl version of the Polyhedral Omega implementation
+# compared with === for this reason, which made
 # equal cones unequal.)
 _entry_eq(x, y) = (r = x == y; r isa Bool ? r : isequal(x, y))
 _vec_eq(a::AbstractVector, b::AbstractVector) =
@@ -148,7 +152,7 @@ end
 The ray with the opposite direction (same apex).
 """
 function flip(ray::Ray{T}) where {T}
-    # consolidation step 1: the apex is kept (both POGA's and alcyon's flip dropped it)
+    # consolidation step 1: the apex is kept (both the Polyhedral Omega implementation's and alcyon's flip dropped it)
     return Ray{T}([-e for e in ray.direction], ray.apex)
 end
 
@@ -186,7 +190,7 @@ end
     primitive(ray)
 
 The ray scaled so that the gcd of its integral entries is 1 (non-integral entries are not
-used for the gcd). From POGA (İsmail Tapan) and alcyon (Zafeirakis Zafeirakopoulos).
+used for the gcd). From İsmail Tapan's Polyhedral Omega implementation and alcyon (Zafeirakis Zafeirakopoulos).
 """
 function primitive(ray::Ray{T}) where {T}
     filtered_coordinates = collect(map(x -> Integer(x), filter(x -> isinteger(x), ray.direction)))
@@ -239,10 +243,10 @@ Cached data (filled on demand): the H-representation `A, b, e`, `properties` (si
 pointed, fulldimensional, forward), `FP` (the lattice points of the fundamental
 parallelepiped) and `det` (their number).
 
-From POGA's `Cone` (İsmail Tapan) merged with alcyon's `Cone` (Zafeirakis Zafeirakopoulos).
+From the `Cone` of İsmail Tapan's Polyhedral Omega implementation merged with alcyon's `Cone` (Zafeirakis Zafeirakopoulos).
 """
 mutable struct PolyhedralCone{T} <: AbstractCone
-    # V-representation (from POGA, src/Cone.jl)
+    # V-representation (from the Polyhedral Omega implementation, src/Cone.jl)
     rays::Vector{Ray{T}}
     apex::Vector{T}
     openness::Vector{Bool}   # alcyon's Cone called it `openess`
@@ -274,7 +278,7 @@ mutable struct PolyhedralCone{T} <: AbstractCone
     end
 end
 
-# from POGA (İsmail Tapan), src/Cone.jl: rays primitive, sorted, openness permuted along
+# from İsmail Tapan's Polyhedral Omega implementation, src/Cone.jl: rays primitive, sorted, openness permuted along
 function _sort_rays(rays::Vector{Ray{T}}, openness::Vector{Bool})::Tuple{Vector{Ray{T}},Vector{Bool}} where {T}
     paired = sort!([(primitive(rays[i]), openness[i]) for i in 1:length(rays)], lt=(x, y) -> isless(x[1].direction, y[1].direction))
     sorted_rays = [p[1] for p in paired]
@@ -282,7 +286,8 @@ function _sort_rays(rays::Vector{Ray{T}}, openness::Vector{Bool})::Tuple{Vector{
     return sorted_rays, sorted_openness
 end
 
-# untyped constructors (POGA's Cone(rays, apex, openness, sign) and alcyon's Cone(...))
+# untyped constructors (the Polyhedral Omega implementation's Cone(rays, apex, openness, sign)
+# and alcyon's Cone(...))
 PolyhedralCone(rays::AbstractVector{Ray{T}}, apex::AbstractVector{S}, args...) where {T,S} =
     PolyhedralCone{promote_type(T, S)}(rays, apex, args...)
 PolyhedralCone(rays::AbstractVector{<:AbstractVector{T}}, apex::AbstractVector{S}, args...) where {T,S} =
@@ -376,10 +381,10 @@ function hrepresentation(cone::PolyhedralCone{T}) where {T}
 end
 
 # ---------------------------------------------------------------------------------------------
-# equality, display (from POGA, src/Cone.jl)
+# equality, display (from the Polyhedral Omega implementation, src/Cone.jl)
 
 function Base.:(==)(c1::PolyhedralCone, c2::PolyhedralCone)
-    # consolidation step 1: POGASymbolic compared with .=== (always false for equal rays)
+    # consolidation step 1: the Symbolics.jl version compared with .=== (always false for equal rays)
     return _vec_eq(c1.apex, c2.apex) && c1.rays == c2.rays && c1.openness == c2.openness
 end
 Base.hash(c::PolyhedralCone, h::UInt) = hash(c.openness, hash(c.rays, hash(c.apex, hash(:PolyhedralCone, h))))
@@ -492,7 +497,8 @@ unchanged up to the sign.)
 """
 function flip(cone::PolyhedralCone{T}) where {T}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the flip of the backward rays
-    # from POGA (İsmail Tapan), src/Cone.jl (alcyon's flip(::Cone) was the same)
+    # from İsmail Tapan's Polyhedral Omega implementation, src/Cone.jl (alcyon's flip(::Cone)
+    # was the same)
     sign::Bool = false
     openness = deepcopy(cone.openness)
     rays = deepcopy(cone.rays)
@@ -527,7 +533,7 @@ end
 
 # =============================================================================================
 # Combinations of cones (signed sums with cancellation)
-# from POGA (İsmail Tapan), src/CombinationOfCones.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/CombinationOfCones.jl
 # =============================================================================================
 
 """
@@ -608,8 +614,9 @@ end
 # MacMahon lifting (the cone of a linear system A x ≥ b, x ≥ 0)
 # from packages/LinearAlgebra/polyhedral_omega.jl (concept-placement pass, 2026: the MacMahon
 # lifting and the elimination are functions on cones; the solving algorithm Polyhedral Omega is
-# in src/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, POGA
-# src/MacmahonLifting.jl; the positional objective form from POGASymbolic (İsmail Tapan)
+# in src/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, his Polyhedral Omega
+# implementation (github.com/ismltpn/POGA), src/MacmahonLifting.jl; the positional objective
+# form from its Symbolics.jl version (İsmail Tapan)
 # =============================================================================================
 
 _identity_matrix(::Type{T}, n::Int) where {T} = T[i == j ? one(T) : zero(T) for i in 1:n, j in 1:n]
@@ -618,8 +625,9 @@ _identity_matrix(::Type{T}, n::Int) where {T} = T[i == j ? one(T) : zero(T) for 
     MacmahonLifting(A, b)
 
 The MacMahon lifting of the system `A x ≥ b`: the cone in `R^(n+m)` with apex `(0, -b)` and
-rays the columns of `[I; A]`. From POGA (İsmail Tapan), src/MacmahonLifting.jl (POGA required
-`T<:Value`, POGASymbolic `T<:Number`; consolidation step 1: any entry type).
+rays the columns of `[I; A]`. From İsmail Tapan's Polyhedral Omega implementation,
+src/MacmahonLifting.jl (it required `T<:Value`, its Symbolics.jl version `T<:Number`;
+consolidation step 1: any entry type).
 """
 function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T})::PolyhedralCone{T} where {T}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the MacMahon lifting
@@ -638,8 +646,10 @@ end
 
 The MacMahon lifting with an objective row `f`: an extra coordinate between the variables and
 the constraints, with the symbolic apex entry `sym` (a `Value` symbol, or e.g. a Symbolics.jl
-variable). From POGASymbolic (positional `sym`) and POGA (keyword `symbol`; consolidation
-step 1: the apex entry is `Value(symbol)` instead of POGA's `Expr(symbol)`).
+variable). From İsmail Tapan's Polyhedral Omega implementation (keyword `symbol`; consolidation
+step 1: the apex entry is `Value(symbol)` instead of an `Expr(symbol)`) and its Symbolics.jl
+version (positional `sym`). The objective form is used by the integer optimization of
+`alcyon.Optimization` (`solve(S, f, values)`).
 """
 function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}, sym)::PolyhedralCone{T} where {T}
     size_a = size(A)
@@ -657,8 +667,9 @@ end
 
 # =============================================================================================
 # Elimination of coordinates (projection of a cone, as a combination of cones)
-# from POGA (İsmail Tapan), src/EliminateCoordinates.jl; POGA required T<:Value and
-# POGASymbolic T<:Number (same code otherwise), merged into one generic version
+# from İsmail Tapan's Polyhedral Omega implementation, src/EliminateCoordinates.jl; it required
+# T<:Value and its Symbolics.jl version T<:Number (same code otherwise), merged into one
+# generic version
 # =============================================================================================
 
 """
@@ -738,8 +749,8 @@ end
 
 # =============================================================================================
 # Lattice points of the fundamental parallelepiped
-# from POGA (İsmail Tapan), src/EnumerateFundamentalParallelepiped.jl (identical in
-# POGASymbolic apart from comments); uses the vendored SmithNormalForm (alcyon.LinearAlgebra.SmithNormalForm,
+# from İsmail Tapan's Polyhedral Omega implementation, src/EnumerateFundamentalParallelepiped.jl
+# (identical in its Symbolics.jl version apart from comments); uses the vendored SmithNormalForm (alcyon.LinearAlgebra.SmithNormalForm,
 # src/LinearAlgebra/SmithNormalForm, SmithNormalForm.jl by Art)
 # =============================================================================================
 
@@ -758,7 +769,7 @@ end
 
 function EnumerateFundamentalParallelepiped(cone::PolyhedralCone{T}) where {T<:Number}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the fundamental parallelepiped
-    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia implementation
     cone.FP === nothing || return cone.FP     # consolidation step 1: cached
     vrep = Matrix{Int}(vrep_matrix(cone))
     # println("VREP:", vrep)
@@ -880,9 +891,11 @@ end
 # Rational generating function of a cone
 # Consolidation step 4: `generating_function(cone)` returns an
 # alcyon.Algebra.RationalGeneratingFunction (src/Algebra/rational_functions.jl), the one
-# exact type of alcyon for sums of terms c x^a / Π (1 - x^b). POGA's ComputeRationalFunction
-# and ComputeRationalFunctionStr, and POGASymbolic's ComputeRationalFunction in given
-# variables, are compatibility wrappers producing their old outputs from it.
+# exact type of alcyon for sums of terms c x^a / Π (1 - x^b). The outputs of
+# ComputeRationalFunction and ComputeRationalFunctionStr of İsmail Tapan's Polyhedral Omega
+# implementation (and ComputeRationalFunction in given variables of its Symbolics.jl version)
+# are conversions of it: to_fraction, expression_string, to_expression (the compatibility
+# wrappers of those names were removed in 2026).
 # =============================================================================================
 
 _int_vector(v) = Int[Int(convert(Number, x)) for x in v]
@@ -892,52 +905,21 @@ _int_vector(v) = Int[Int(convert(Number, x)) for x in v]
 
 The generating function `Σ_{p ∈ fpp} x^p / Π_j (1 - x^{rays[j]})` of the lattice points of a
 simplicial cone, given its fundamental parallelepiped `fpp` (`EnumerateFundamentalParallelepiped`),
-negated for a negative cone (`cone.sign == false`). From POGA (İsmail Tapan),
-src/ComputeRationalFunction.jl, as a RationalGeneratingFunction (consolidation step 4).
+negated for a negative cone (`cone.sign == false`). `to_fraction` gives it as an AbstractAlgebra
+fraction in `x1, …, xn` over QQ, `to_expression(gf, X)` in given variables (e.g. Symbolics.jl
+variables) and `expression_string` as a string. From İsmail Tapan's Polyhedral Omega
+implementation, src/ComputeRationalFunction.jl, as a RationalGeneratingFunction
+(consolidation step 4).
 """
 function generating_function(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the rational function of a cone
-    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia package, POGA
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia implementation
     n = length(cone.apex)
     c = cone.sign ? 1 : -1
     den = Vector{Int}[_int_vector(ray.direction) for ray in cone.rays]
     t = RationalTerm{Int}(parallelepipeds, fill(c, length(parallelepipeds)), den)
     return RationalGeneratingFunction{Int}([t]; vars = default_variables(n))
 end
-
-"""
-    ComputeRationalFunction(cone, fpp)
-
-The generating function `Σ_{p ∈ fpp} x^p / Π_j (1 - x^{rays[j]})` (negated for a negative cone)
-as an AbstractAlgebra fraction in `x1, …, xn` over QQ. From POGA (İsmail Tapan),
-src/ComputeRationalFunction.jl. Consolidation step 4: a compatibility wrapper,
-`to_fraction(generating_function(cone, fpp))` (negative exponents, which POGA's version could
-not handle, were fixed in consolidation step 1 and are fractions x^(z+) // x^(z-)).
-"""
-ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number} =
-    to_fraction(generating_function(cone, parallelepipeds))
-
-"""
-    ComputeRationalFunction(cone, fpp, X)
-
-The same generating function in the given variables `X` (e.g. Symbolics.jl variables), built
-with `/`. From POGASymbolic (İsmail Tapan), src/ComputeRationalFunction.jl. Consolidation
-step 4: a compatibility wrapper, `to_expression(generating_function(cone, fpp), X)`.
-"""
-ComputeRationalFunction(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}, X) where {T<:Number} =
-    to_expression(generating_function(cone, parallelepipeds), X)
-
-"""
-    ComputeRationalFunctionStr(cone, fpp)
-
-The generating function as a string. From POGA (İsmail Tapan), src/ComputeRationalFunction.jl
-(identical in POGASymbolic). Consolidation step 4: a compatibility wrapper,
-`poga_string(generating_function(cone, fpp))`: an equivalent string (the same terms in the same
-order), with the exponents of the rays printed as integers (`x1^(1)` where POGA printed the
-rational entries of its cones, `x1^(1//1)`).
-"""
-ComputeRationalFunctionStr(cone::PolyhedralCone{T}, parallelepipeds::Vector{Vector{Int}}) where {T<:Number} =
-    poga_string(generating_function(cone, parallelepipeds))
 
 _numeric_cone(cone::PolyhedralCone) =
     cone isa PolyhedralCone{<:Number} ? cone : PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
@@ -950,13 +932,13 @@ _numeric_cone(cone::PolyhedralCone) =
 The rational generating function of the lattice points of a simplicial cone (of its
 fundamental parallelepiped, `EnumerateFundamentalParallelepiped`). Consolidation step 1
 (an AbstractAlgebra fraction); consolidation step 4: a `RationalGeneratingFunction` (use
-`to_fraction` for the fraction); `as_string` gives POGA's string, `X` builds it in the given
-variables.
+`to_fraction` for the fraction); `as_string` gives its `expression_string`, `X` builds it in
+the given variables.
 """
 function generating_function(cone::PolyhedralCone; as_string::Bool = false)
     c = _numeric_cone(cone)
     gf = generating_function(c, EnumerateFundamentalParallelepiped(c))
-    return as_string ? poga_string(gf) : gf
+    return as_string ? expression_string(gf) : gf
 end
 generating_function(cone::PolyhedralCone, X) = to_expression(generating_function(cone), X)
 
@@ -967,12 +949,12 @@ For each `cone => count` of a `CombinationOfCones` (or of a vector of such pairs
 with numeric entries, its count, its fundamental parallelepiped
 (`EnumerateFundamentalParallelepiped`) and its generating function. The signed sum of the
 generating functions is [`generating_function`](@ref)`(combination)`; Polyhedral Omega also
-returns the parallelepipeds. (concept-placement pass, 2026: the cone loop of POGA's
-PolyhedralOmega, İsmail Tapan, of which alcyon had four copies)
+returns the parallelepipeds. (concept-placement pass, 2026: the cone loop of the Polyhedral
+Omega function of İsmail Tapan's implementation, of which alcyon had four copies)
 """
 cone_generating_functions(combination::CombinationOfCones) = cone_generating_functions(combination.cones)
 function cone_generating_functions(cones::AbstractVector)
-    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")   # Polyhedral Omega, POGA
+    cite("DBLP:journals/corr/BreuerZ15"); cite("DBLP:journals/cca/AyyildizDTZ24")   # Polyhedral Omega and its implementation
     map(cones) do (cone, count)
         c = _numeric_cone(cone)
         fpp = EnumerateFundamentalParallelepiped(c)
@@ -990,12 +972,13 @@ function _signed_sum(items, n::Integer)
     return gf
 end
 
-# the same sum as POGA's string: "(count*(...))" for a count other than 1, joined by " + "
-# (from POGA's PolyhedralOmega, İsmail Tapan)
+# the signed sum as a string (the `output = :string` of Polyhedral Omega): the
+# `expression_string` of each cone, "(count*(...))" for a count other than 1, joined by " + "
+# (from the Polyhedral Omega function of İsmail Tapan's implementation)
 function _signed_sum_string(items)
     parts = String[]
     for it in items
-        s = poga_string(it.gf)
+        s = expression_string(it.gf)
         it.count != 1 && (s = "($(it.count)*($(s)))")
         push!(parts, s)
     end
@@ -1007,8 +990,9 @@ end
 
 The signed sum `Σ count · generating_function(cone)` of the cones of a combination (e.g. the
 output of `EliminateCoordinates`), a `RationalGeneratingFunction` in `nvars` variables (by
-default the ambient dimension of the cones; 0 for an empty combination), or POGA's string with
-`as_string`. (consolidation step 4; `nvars` and `as_string` in the concept-placement pass)
+default the ambient dimension of the cones; 0 for an empty combination), or its string with
+`as_string` (the `expression_string`s of the cones, as the `output = :string` of Polyhedral
+Omega). (consolidation step 4; `nvars` and `as_string` in the concept-placement pass)
 """
 function generating_function(combination::CombinationOfCones; nvars::Union{Nothing,Integer} = nothing,
                              as_string::Bool = false)
@@ -1021,7 +1005,8 @@ end
 
 # =============================================================================================
 # Evaluation / substitution of symbolic entries
-# from POGA (İsmail Tapan), src/SubstituteUtils.jl, and POGASymbolic, src/SymbolicUtils.jl
+# from İsmail Tapan's Polyhedral Omega implementation, src/SubstituteUtils.jl, and its
+# Symbolics.jl version, src/SymbolicUtils.jl
 # (merged: the entry substitution is the extensible function `substitute_entry`, with methods
 # for alcyon's `Value` and for Symbolics.jl's `Num`)
 # =============================================================================================
@@ -1030,7 +1015,8 @@ end
 substitute_entry(x, subs) = x
 substitute_entry(x::Value, subs) = Symbolic.evaluate(Symbolic.substitute(x, subs))
 # from packages/LinearAlgebra/POGASymbolic/SymbolicUtils.jl (concept-placement pass, 2026),
-# original author İsmail Tapan, POGASymbolic src/SymbolicUtils.jl
+# original author İsmail Tapan, the Symbolics.jl version of his Polyhedral Omega
+# implementation, src/SymbolicUtils.jl
 substitute_entry(x::Symbolics.Num, subs) = Symbolics.value(Symbolics.substitute(x, subs))
 
 _substituted_eltype(::Type{T}) where {T} = T
@@ -1047,7 +1033,7 @@ end
     substitute_cone(cone, subs)
 
 The cone with the symbols of its entries replaced by `subs` (a Dict `symbol => value`). A
-`PolyhedralCone{Value}` becomes a `PolyhedralCone{Number}` (POGA); the rays are put back in
+`PolyhedralCone{Value}` becomes a `PolyhedralCone{Number}`; the rays are put back in
 canonical form.
 """
 function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
