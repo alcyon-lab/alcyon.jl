@@ -10,7 +10,7 @@ Polyhedral Omega's `output = :symbolics` and `alcyon.Algebra.CallableRationalFun
 
 | File | Contents |
 |---|---|
-| `value.jl` | [`Value`](@ref): a symbolic scalar (a number, `Symbol` or `Expr`, with its free and bound symbols); arithmetic, comparison (numeric only), `substitute`, `evaluate`, `issymbolic` |
+| `value.jl` | [`Value`](@ref): a symbolic scalar (a number, `Symbol` or `Expr`, with its free and bound symbols); arithmetic, comparison (numeric only), `substitute`, `evaluate`, `issymbolic`; [`affine_simplify`](@ref), the canonical form of an affine `Value` (2026) |
 | `expressions.jl` | expression utilities: `symbols`, `substitute`, `evaluate`, `getSymbols`, `getIndices`, `getOperations`, `getExpressions`, `isIndex`, `isOperation` |
 | `piecewise.jl` | piecewise structures: [`Constraint`](@ref), [`CaseCondition`](@ref) (alias `Condition`), [`CaseValue`](@ref), [`IndexSet`](@ref), [`Case`](@ref), `simplify`; constructors `createConstraint`, `createCondition`, `createIndexSet`, `createCaseValue` (alias `createValue`, deprecated); the helper `putUniqElement` (`Util.jl` until the concept-placement pass) |
 | `scripts/Symbolic/piecewise_demo.jl` | a demo of the index-set constructors (Gizem Sungu's `src/Test.jl`; `gizem_demo.jl` until the concept-placement pass) |

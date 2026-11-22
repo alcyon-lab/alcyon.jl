@@ -23,7 +23,8 @@
 
 Linear systems (`LinearSystem`, `solve`), the placeholder matrix types of alcyon,
 `SymbolicMatrix` and the Smith normal form (`SmithNormalForm`). Polyhedral Omega, which solves
-`LinearSystem{ZZ,NN}` (`solve(S; output)`), is in `alcyon.Combinatorics`; integer optimization
+`LinearSystem{ZZ,NN}` (`solve(S; output)`) and `LinearSystem{SymbolicZZ,NN}` (a symbolic
+right-hand side, `solve(S, values; output)`), is in `alcyon.Combinatorics`; integer optimization
 over a `LinearSystem{ZZ,NN}` (`solve(S, f, values)`) in `alcyon.Optimization`.
 """
 module LinearAlgebra

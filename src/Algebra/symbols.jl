@@ -16,7 +16,7 @@
 # concept). It does not clash with Nemo and is exported.
 
 export NN, RR, CC, QQRat
-public ZZ, QQ
+public ZZ, QQ, SymbolicZZ
 
 """
     NN
@@ -33,6 +33,17 @@ The integers: a type tag (e.g. `LinearSystem{ZZ,NN}`) and a thin wrapper of `Nem
 exports its own `ZZ`): write `Algebra.ZZ` or `using alcyon.Algebra: ZZ`.
 """
 abstract type ZZ <: AbstractGroup  end
+"""
+    SymbolicZZ
+
+Integer coefficients with symbols (parameters), as a type tag: `LinearSystem{SymbolicZZ,NN}`
+is a system `A x ≥ b` with an integer matrix `A` and a right-hand side `b` whose entries may be
+symbols or expressions in parameters (`Symbol`, `Expr` or `alcyon.Symbolic.Value`, e.g.
+`[:t, :(2s - 1)]`), solved for non-negative integer `x` by Polyhedral Omega for given values
+of the parameters (`solve(S, values)`, alcyon.Combinatorics). Public, not exported, like
+[`ZZ`](@ref). (2026, Zafeirakis Zafeirakopoulos)
+"""
+abstract type SymbolicZZ <: AbstractGroup end
 """
     QQ
 

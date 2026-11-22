@@ -104,6 +104,28 @@ quietly(f) = redirect_stdout(f, devnull)
         @test S.evaluate(S.substitute(S.Value(Expr(:α)) + 1, :α => 2)) == 3
     end
 
+    @testset "affine_simplify (2026)" begin
+        as = S.affine_simplify
+        t = S.Value(:t)
+        @test as(t - t) == S.Value(0) && !S.issymbolic(as(t - t))
+        @test as(-(-t)) == t
+        @test as(S.Value(:(s + 2t - 1))) == as(S.Value(:(2t - 1 + s)))
+        @test as(S.Value(:(s + 2t - 1))).val == :(s + 2t + -1)
+        @test as(-t).val == :(-t)
+        @test as(S.Value(:(2k - 1)) // 2).val == Expr(:call, :+, :k, -1 // 2)
+        @test as((t - 3) // -1 - (3 - t)) == S.Value(0)
+        @test as(S.Value(:(t * t))) == S.Value(:(t * t))       # not affine: unchanged
+        @test as(S.Value(:(t // s))) == S.Value(:(t // s))
+        @test as(S.Value(3 // 2)) == S.Value(3 // 2)
+        # the same value as before, for any values of the symbols
+        for v in (S.Value(:(s + 2t - 1)), (t - 3) // 2 * 4 - t, S.Value(:(-(s - t) + 1 // 3)))
+            for (a, b) in ((0, 0), (2, -5), (-1, 7))
+                subs = Dict(:s => a, :t => b)
+                @test S.evaluate(S.substitute(as(v), subs)) == S.evaluate(S.substitute(v, subs))
+            end
+        end
+    end
+
     @testset "CaseValue <-> Value" begin
         cv = S.createCaseValue(:(i + j), [:m])
         v = S.Value(cv)

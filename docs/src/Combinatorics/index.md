@@ -93,6 +93,38 @@ With an objective function `f`, `solve(S, f, values)` gives the generating funct
 mark the value of `f·x`: that is integer optimization, in
 [`alcyon.Optimization`](../Optimization/index.md).
 
+### A symbolic right-hand side
+
+A `LinearSystem{SymbolicZZ,NN}` has an integer matrix `A` and a right-hand side `b` whose
+entries may be symbols or expressions in parameters (`Symbol`, `Expr` or
+`alcyon.Symbolic.Value`). `solve(S, values; output)` gives, for each assignment of the
+parameters in `values` (a vector of Dicts), the generating function of the solutions, in the
+same `output` forms as above (`:cones` gives the guarded cones and, per assignment, the
+fundamental parallelepipeds).
+
+The elimination is done once. Each elimination step depends on the sign of an apex entry,
+which is now an affine expression in the parameters (`alcyon.Symbolic.affine_simplify` keeps it
+in a canonical form), so where the sign is not known both branches are kept, each guarded by
+its condition (`alcyon.Geometry.parametric_eliminate_coordinates`, which returns a
+`ParametricCombinationOfCones`). For an assignment, the cones whose guards hold are exactly
+those that the numeric elimination produces (`alcyon.Geometry.substitute_combination`), so the
+result equals `solve` on the `LinearSystem{ZZ,NN}` with these values. The guards are not
+checked for consistency, so a guarded cone may never be used. Symbols are allowed only in `b`:
+the rays of the cones come from `A` and must be numeric.
+
+```julia
+using alcyon
+using alcyon.LinearAlgebra: LinearSystem
+using alcyon.Algebra: SymbolicZZ, NN
+const C = alcyon.Combinatorics
+# x1 + 2 x2 ≥ s, x1 + x2 ≤ u (that is, -x1 - x2 ≥ -u)
+S = LinearSystem{SymbolicZZ,NN}([1 2; -1 -1], [:s, :(-u)])
+gfs = C.solve(S, [Dict(:s => s, :u => 3) for s in 0:4])
+alcyon.Geometry.count_lattice_points.(gfs)     # [10, 9, 8, 6, 4]
+cones, fpps = C.solve(S, [Dict(:s => 1, :u => 3)]; output = :cones)
+cones                                          # the guarded cones, e.g. "if u ≥ 0, -s + 2u ≥ 0"
+```
+
 Its history: İsmail Tapan's implementation (https://github.com/ismltpn/POGA) is the finished
 version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (the PO branch,
 2023-05; Expr support by İsmail Tapan, 2023-10, kept in the git history; its test cases are in

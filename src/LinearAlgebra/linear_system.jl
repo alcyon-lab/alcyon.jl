@@ -45,5 +45,6 @@ end
 
 # solve(::LinearSystem{ZZ,NN}; output) (Polyhedral Omega) is a method added by
 # alcyon.Combinatorics (src/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026),
+# and so is solve(::LinearSystem{SymbolicZZ,NN}, values; output) (a symbolic right-hand side, 2026),
 # solve(::LinearSystem{ZZ,NN}, f, values; output) (integer optimization) one added by
 # alcyon.Optimization (src/Optimization/integer_optimization.jl; 2026).

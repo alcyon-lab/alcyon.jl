@@ -37,15 +37,18 @@
 #    names and their keywords were removed, without deprecated aliases); the algorithm is the
 #    internal `_polyhedral_omega`; the variant with an objective is integer optimization,
 #    alcyon.Optimization (src/Optimization/integer_optimization.jl).
+#  - 2026, Zafeirakis Zafeirakopoulos: a symbolic right-hand side, `solve(S, values)` on a
+#    LinearSystem{SymbolicZZ,NN} (the parametric elimination of alcyon.Geometry, cones.jl).
 
 using ..Geometry: MacmahonLifting, EliminateCoordinates, cone_generating_functions, _signed_sum,
-    _signed_sum_string
+    _signed_sum_string, parametric_eliminate_coordinates, substitute_combination
 using ..Symbolic: Value
+import ..Symbolic
 using ..Algebra: to_fraction, CallableRationalFunction
 import Symbolics             # the variables of `output = :symbolics`
 import ..LinearAlgebra: solve
 using ..LinearAlgebra: LinearSystem
-using ..Algebra: ZZ, NN
+using ..Algebra: ZZ, NN, SymbolicZZ
 using ..Citation: cite       # the papers implemented here, cited inside the functions
 
 export solve
@@ -61,17 +64,16 @@ end
 # the Symbolics.jl variables x[1:n] of `output = :symbolics`
 _symbolics_variables(n::Integer) = collect(first(Symbolics.@variables x[1:n]))
 
-# The system as inequalities `A x ≥ b` (Int matrices): an equation (`S.e[i]`) is given as two
+# The system as inequalities `A x ≥ b` (`A` an Int matrix, `b` Ints or `Value`s): an equation (`S.e[i]`) is given as two
 # inequalities, A[i,:] x ≥ b[i] and -A[i,:] x ≥ -b[i] (from solve(::LinearSystem{ZZ,NN}),
 # Zafeirakis Zafeirakopoulos, consolidation step 2)
-function _inequalities(S::LinearSystem)
-    A = Base.Matrix{Int}(S.A)
-    b = Base.Vector{Int}(S.b)
+_inequalities(S::LinearSystem) = _inequalities(Base.Matrix{Int}(S.A), Base.Vector{Int}(S.b), S.e)
+function _inequalities(A::Base.Matrix{Int}, b::Base.Vector{T}, e) where {T}
     rows = Base.Vector{Int}[]
-    bs = Int[]
+    bs = T[]
     for i in eachindex(b)
         push!(rows, A[i, :]); push!(bs, b[i])
-        if S.e[i]
+        if e[i]
             push!(rows, -A[i, :]); push!(bs, -b[i])
         end
     end
@@ -163,4 +165,107 @@ function solve(S::LinearSystem{ZZ,NN}; output::Symbol = :generating_function)
     A, b = _inequalities(S)
     cones, fpps, r = _polyhedral_omega(A, b; output)
     return output === :cones ? (cones = cones, fpps = fpps) : r
+end
+
+# -------------------------------------------------------------------------------------------
+# solve(::LinearSystem{SymbolicZZ,NN}, values): a symbolic right-hand side (2026, Zafeirakis
+# Zafeirakopoulos)
+
+# the entries of A: integers (the rays of the cones must be numeric)
+_integer_entry(x::Integer) = Int(x)
+_integer_entry(x::Number) = isinteger(x) ? Int(x) :
+    throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: the entry $(x) is not an integer"))
+_integer_entry(x::Value) = _integer_entry(x.val)
+_integer_entry(x::Union{Symbol,Expr}) =
+    throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: the symbolic entry $(x) of A; symbols are allowed only in b (Polyhedral Omega needs numeric rays)"))
+_integer_entry(x::Symbolics.Num) = _no_num(x)
+_integer_entry(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: unsupported entry $(x) of A"))
+
+# the entries of b: integers or symbols / expressions in the parameters, as `Value`s
+_rhs_entry(x::Union{Symbol,Expr}) = Value(x)
+_rhs_entry(x::Value) = x.val isa Number ? Value(_integer_entry(x.val)) : x
+_rhs_entry(x::Number) = Value(_integer_entry(x))
+_rhs_entry(x::Symbolics.Num) = _no_num(x)
+_rhs_entry(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: unsupported entry $(x) of b"))
+
+_no_num(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: Symbolics.jl entries ($(x)) are not supported; write the parameters as Symbols or Exprs, e.g. :t or :(2s - 1)"))
+
+"""
+    solve(S::LinearSystem{SymbolicZZ,NN}, values; output = :generating_function)
+
+Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) with a symbolic right-hand side: the
+non-negative integer solutions `x ∈ ℕ^n` of `A x ≥ b` (row `i` an equation when `S.e[i]`),
+where `A` is an integer matrix and the entries of `b` are integers or symbols / expressions in
+parameters (`Symbol`, `Expr` or `alcyon.Symbolic.Value`, e.g. `[:t, :(2s - 1)]`), for each
+assignment of the parameters in `values` (a vector of Dicts `symbol => value`).
+
+The elimination is done once, symbolically (`alcyon.Geometry.parametric_eliminate_coordinates`):
+an elimination step depends on the sign of an apex entry, which is now an expression in the
+parameters, so both branches are kept, guarded by the conditions `entry ≥ 0` and `entry < 0`.
+For each assignment the cones whose guards hold are evaluated
+(`alcyon.Geometry.substitute_combination`); they are the cones that `solve` gives on the
+`LinearSystem{ZZ,NN}` with these values, so the result is the same generating function.
+
+The result is a vector with, for each assignment, the generating function
+``\\sum_x x_1^{x_1} \\cdots x_n^{x_n}`` of the solutions in the form `output`, as for
+`solve(::LinearSystem{ZZ,NN})`: `:generating_function` (default), `:fraction`, `:string`,
+`:symbolics`; or, for `:cones`, the NamedTuple `(cones, fpps)` with `cones` the guarded
+`alcyon.Geometry.ParametricCombinationOfCones` and `fpps` a vector with, for each assignment, a
+`Dict` from its evaluated cones to their fundamental parallelepipeds.
+
+Symbols are allowed only in `b` (the rays of the cones come from `A` and must be numeric);
+Symbolics.jl `Num` entries are not supported. (2026, Zafeirakis Zafeirakopoulos; the cone
+algorithms are İsmail Tapan's implementation, [DBLP:journals/cca/AyyildizDTZ24](@cite).)
+
+# Examples
+```julia
+using alcyon
+using alcyon.LinearAlgebra: LinearSystem
+using alcyon.Algebra: SymbolicZZ, NN
+S = LinearSystem{SymbolicZZ,NN}([1 1], [:t], [true])          # x1 + x2 = t, x ≥ 0
+gfs = alcyon.Combinatorics.solve(S, [Dict(:t => t) for t in -1:3])
+alcyon.Geometry.count_lattice_points.(gfs)                    # [0, 1, 2, 3, 4]
+```
+"""
+function solve(S::LinearSystem{SymbolicZZ,NN}, values::AbstractVector{<:AbstractDict};
+               output::Symbol = :generating_function)
+    cite("DBLP:journals/corr/BreuerZ15")      # the algorithm
+    cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia implementation
+    _check_output(output)
+    A = Base.Matrix{Int}(map(_integer_entry, S.A))
+    b = Base.Vector{Value}(map(_rhs_entry, S.b))
+    M, bs = _inequalities(A, b, S.e)
+    cones, fpps, rs = _parametric_polyhedral_omega(M, bs, values; output)
+    return output === :cones ? (cones = cones, fpps = fpps) : rs
+end
+
+# Polyhedral Omega with symbols in `b`: the guarded elimination once, then for each assignment
+# the cones whose guards hold, evaluated, and their generating function (as in
+# _polyhedral_omega). Returns (P, fpps, rs): the ParametricCombinationOfCones, for each
+# assignment the Dict cone => fundamental parallelepiped, and the results in the form `output`
+# (an empty vector for `:cones`).
+function _parametric_polyhedral_omega(A::Base.Matrix{Int}, b::Base.Vector{Value}, values;
+                                      output::Symbol = :generating_function)
+    P = parametric_eliminate_coordinates(MacmahonLifting(Base.Matrix{Value}(A), b), length(b))
+    params = reduce(union, (v.free for v in b); init = Set{Symbol}())
+    n = size(A, 2)
+    x = output === :symbolics ? _symbolics_variables(n) : nothing
+    rs = []
+    fpps = []
+    for subs in values
+        missing_params = setdiff(params, keys(subs))
+        isempty(missing_params) ||
+            throw(ArgumentError("no value for the parameters $(sort!(collect(missing_params)))"))
+        items = cone_generating_functions(substitute_combination(P, subs))
+        push!(fpps, Dict{Any,Any}(it.cone => it.fpp for it in items))
+        output === :cones && continue
+        if output === :string
+            push!(rs, _signed_sum_string(items))
+        else
+            gf = _signed_sum(items, n)
+            push!(rs, output === :generating_function ? gf :
+                      output === :fraction ? to_fraction(gf) : CallableRationalFunction(gf, x))
+        end
+    end
+    return P, fpps, rs
 end

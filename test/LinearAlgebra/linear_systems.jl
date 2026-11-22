@@ -4,7 +4,9 @@
 # (moved with git mv; its matrix tests are in matrices.jl). solve(::LinearSystem{ZZ,NN}) is
 # Polyhedral Omega, a method added by alcyon.Combinatorics (tested in
 # test/Combinatorics/polyhedral_omega.jl), and solve(::LinearSystem{ZZ,NN}, f, values) integer
-# optimization, added by alcyon.Optimization (test/Optimization/).
+# optimization, added by alcyon.Optimization (test/Optimization/); solve(::LinearSystem{SymbolicZZ,NN},
+# values), Polyhedral Omega with a symbolic right-hand side, is tested in
+# test/Combinatorics/polyhedral_omega_parametric.jl.
 
 using Test
 using alcyon
@@ -28,9 +30,10 @@ using alcyon
     end
 
     @testset "solve" begin
-        # the stub over fields, Polyhedral Omega (alcyon.Combinatorics) and integer optimization
-        # (alcyon.Optimization, 2026)
-        @test length(methods(L.solve)) == 3
+        # the stub over fields, Polyhedral Omega (alcyon.Combinatorics; with a symbolic
+        # right-hand side since 2026) and integer optimization (alcyon.Optimization, 2026)
+        @test length(methods(L.solve)) == 4
+        @test hasmethod(L.solve, Tuple{L.LinearSystem{Al.SymbolicZZ,Al.NN},Vector{Dict{Symbol,Int}}})
         # Gaussian elimination over fields is a stub that always returns true
         F = Al.AbstractField
         S = L.LinearSystem{F,F}(zeros(Int, 0, 0), Int[], Bool[])

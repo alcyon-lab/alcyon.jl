@@ -38,13 +38,28 @@ Tests: `test/Geometry/compat.jl`.
     `prototype_cases.jl`).
   - Change: either make the elimination produce the prototype's cones, or accept the
     equivalence and replace the `@test_broken` with the generating-function comparison.
-- **Symbolic coefficients** (`Symbolic.Value` symbols or Symbolics `Num`s in `A` or `b`) have
-  no public entry point since 2026: `solve` takes a `LinearSystem{ZZ,NN}` (integer
-  coefficients); the internal `_polyhedral_omega` converts the entries to `Symbolic.Value`
-  (only the objective shift of `alcyon.Optimization`'s `solve(S, f, values)` is symbolic).
-  - Change: if parametric systems are wanted, a `solve` method for a `LinearSystem` with
-    symbolic coefficients (a new coefficient domain), with `Num` support or a documented
-    restriction.
+- **Symbolic coefficients are supported only in `b`.** `solve(::LinearSystem{SymbolicZZ,NN},
+  values)` (2026) takes symbols in the right-hand side, evaluated per assignment. Not supported:
+  - symbols in `A`: the rays of the cones must be numeric for the elimination;
+  - Symbolics.jl `Num` entries: they are rejected, so write the parameters as `Symbol`s or
+    `Expr`s;
+  - a parametric generating function: the result is given only for assigned values.
+    `output = :cones` gives the guarded cones, but the fundamental parallelepipeds depend
+    on the values.
+  - Change: a parametric generating function, for example one per chamber of the guards,
+    would need a symbolic enumeration of the fundamental parallelepipeds.
+- **The guards of the parametric elimination are not checked for consistency**
+  (`parametric_eliminate_coordinates`, `src/Geometry/cones.jl`). The guards of a cone are
+  conditions `e ≥ 0` / `e < 0` on affine expressions. A sign is reused only when the same
+  expression, or its negation with `< 0`, is already a guard of that cone. Branches whose guards
+  no values satisfy are therefore kept, and never used. With many parameters the guarded
+  combination can be much larger than a numeric one.
+  - Change: prune the guards with an exact feasibility test (an LP over the rationals), and
+    merge the cones that are equal under complementary guards.
+- **Integer optimization with a symbolic right-hand side** is not available:
+  `alcyon.Optimization`'s `solve(S, f, values)` takes a `LinearSystem{ZZ,NN}`.
+  - Change: a method on `LinearSystem{SymbolicZZ,NN}`. The objective shift `α` is one more
+    parameter, but it is never eliminated, so it needs no guards.
 
 ### AI
 

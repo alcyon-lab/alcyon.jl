@@ -51,6 +51,7 @@ export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
     flip, flip!, isforward, primitive, vrep_matrix, hrepresentation,
     issimplicial, ispointed, isfulldimensional, ambient_dimension,
     MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
+    ParametricCombinationOfCones, parametric_eliminate_coordinates, substitute_combination,
     EnumerateFundamentalParallelepiped,
     generating_function, cone_generating_functions, substitute_cone
 
@@ -680,10 +681,19 @@ coordinate, intersected with the halfspace (last coordinate ≥ 0) as in Polyhed
 """
 function EliminateLastCoordinate(cone::PolyhedralCone{T})::CombinationOfCones{T} where {T}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the elimination step
+    return _eliminate_last(cone, !(cone.apex[end] < 0))
+end
+
+# The elimination step with the sign of the last apex entry given: `nonneg` is whether
+# `cone.apex[end] ≥ 0` (EliminateLastCoordinate decides it from the number; the parametric
+# elimination follows both branches when the entry is symbolic). 2026, Zafeirakis
+# Zafeirakopoulos: the body of EliminateLastCoordinate (İsmail Tapan), with its two tests of
+# the sign of the last apex entry replaced by `nonneg`.
+function _eliminate_last(cone::PolyhedralCone{T}, nonneg::Bool)::CombinationOfCones{T} where {T}
     result = CombinationOfCones{T}()
     last_apex = cone.apex[end]
     indices = []
-    if last_apex < 0
+    if !nonneg
         for j in eachindex(cone.rays)
             if cone.rays[j].direction[end] > 0
                 push!(indices, j)
@@ -702,7 +712,7 @@ function EliminateLastCoordinate(cone::PolyhedralCone{T})::CombinationOfCones{T}
         ray_j = cone.rays[j]
         rays = Vector{Ray{T}}([])
         for (i, ray_i) in enumerate(cone.rays)
-            sign = last_apex >= 0 ? 1 : -1
+            sign = nonneg ? 1 : -1
             if i == j
                 ray = -sign * ray_i
             else
@@ -745,6 +755,118 @@ function EliminateCoordinates(cone::PolyhedralCone{T}, k::Int)::CombinationOfCon
         combination = innercombination
     end
     return combination
+end
+
+# =============================================================================================
+# Parametric elimination: symbols in the apex entries that are eliminated (a symbolic right-hand
+# side `b` of `A x ≥ b`). 2026, Zafeirakis Zafeirakopoulos.
+# The elimination step depends on the sign of the last apex entry. When that entry is symbolic
+# both branches are followed, each guarded by its condition on the parameters; for given values
+# of the parameters the cones whose guards hold are exactly those of the numeric elimination.
+# =============================================================================================
+
+"""
+    ParametricCombinationOfCones{T}
+
+A combination of cones whose apexes contain symbols (parameters), each cone with the guards
+under which it is present: a list of `(guards, cone, count)`, where `guards` is a vector of
+`expr => nonneg` pairs, the condition `expr ≥ 0` (`nonneg` true) or `expr < 0` (`nonneg`
+false) on the parameters. For values of the parameters, the cones whose guards hold form the
+`CombinationOfCones` that [`EliminateCoordinates`](@ref) gives for those values
+([`substitute_combination`](@ref)). Built by [`parametric_eliminate_coordinates`](@ref).
+"""
+struct ParametricCombinationOfCones{T}
+    cones::Vector{Tuple{Vector{Pair{T,Bool}},PolyhedralCone{T},Int}}
+end
+ParametricCombinationOfCones{T}() where {T} =
+    ParametricCombinationOfCones{T}(Tuple{Vector{Pair{T,Bool}},PolyhedralCone{T},Int}[])
+
+Base.length(P::ParametricCombinationOfCones) = length(P.cones)
+Base.isempty(P::ParametricCombinationOfCones) = isempty(P.cones)
+
+_guard_string(e) = string(e isa Value ? e.val : e)
+function Base.show(io::IO, P::ParametricCombinationOfCones{T}) where {T}
+    println(io, "ParametricCombinationOfCones{$(T)}: ")
+    for (guards, cone, count) in P.cones
+        conds = isempty(guards) ? "always" :
+            join(["$(_guard_string(e)) $(nonneg ? "≥" : "<") 0" for (e, nonneg) in guards], ", ")
+        println(io, "\t$(summary(cone)) x $(count) if $(conds)")
+    end
+end
+
+# add `count` copies of `cone` under `guards`, merging with an equal cone under the same guards
+# as `CombinationOfCones` does (the same sign adds, the opposite sign cancels)
+function _add!(P::ParametricCombinationOfCones{T}, guards::Vector{Pair{T,Bool}},
+               cone::PolyhedralCone{T}, count::Int) where {T}
+    for (i, (g, c, k)) in enumerate(P.cones)
+        if g == guards && c == cone
+            k2 = c.sign == cone.sign ? k + count : k - count
+            if k2 == 0
+                deleteat!(P.cones, i)
+            else
+                P.cones[i] = k2 > 0 ? (g, c, k2) : (g, cone, -k2)
+            end
+            return P
+        end
+    end
+    push!(P.cones, (guards, cone, count))
+    return P
+end
+
+_issymbolic_entry(x) = false
+_issymbolic_entry(x::Value) = Symbolic.issymbolic(x)
+
+# the apex entries in the affine normal form of alcyon.Symbolic (constant entries become numbers,
+# equal entries `==`), so that the guards are recognized and cones merge
+_simplify_entry(x) = x
+_simplify_entry(x::Value) = Symbolic.affine_simplify(x)
+_simplify_apex(cone::PolyhedralCone{T}) where {T} =
+    PolyhedralCone{T}(cone.rays, T[_simplify_entry(x) for x in cone.apex], cone.openness, cone.sign)
+
+# the sign of the symbolic entry `a` known from `guards`: `a => s` decides it, and so does
+# `-a < 0` (then a > 0); `nothing` when undecided
+function _known_sign(a, guards)
+    for (e, nonneg) in guards
+        e == a && return nonneg
+    end
+    na = _simplify_entry(-a)
+    for (e, nonneg) in guards
+        e == na && !nonneg && return true
+    end
+    return nothing
+end
+
+"""
+    parametric_eliminate_coordinates(cone, k) -> ParametricCombinationOfCones
+
+Eliminate the last `k` coordinates of `cone`, as [`EliminateCoordinates`](@ref), when the
+apex entries of these coordinates may be symbolic (`Value`s with symbols, e.g. the MacMahon
+lifting of `A x ≥ b` with a symbolic `b`). An elimination step needs the sign of the last apex
+entry: when it is symbolic and not decided by the guards of the cone, both branches are kept,
+guarded by `entry ≥ 0` and `entry < 0`. The guards are not checked for consistency (a guarded
+cone whose guards no values satisfy is never used). The rays must be numeric.
+"""
+function parametric_eliminate_coordinates(cone::PolyhedralCone{T}, k::Int) where {T}
+    cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the elimination of the λ coordinates
+    P = ParametricCombinationOfCones{T}()
+    _add!(P, Pair{T,Bool}[], _simplify_apex(cone), 1)
+    for _ in 1:k
+        Q = ParametricCombinationOfCones{T}()
+        for (guards, c, count) in P.cones
+            a = c.apex[end]
+            known = _issymbolic_entry(a) ? _known_sign(a, guards) : !(a < 0)
+            branches = known !== nothing ? [(known, guards)] :
+                [(true, vcat(guards, Pair{T,Bool}(a, true))),
+                 (false, vcat(guards, Pair{T,Bool}(a, false)))]
+            for (nonneg, g) in branches
+                for (c2, count2) in _eliminate_last(c, nonneg).cones
+                    _add!(Q, g, _simplify_apex(c2), count * count2)
+                end
+            end
+        end
+        P = Q
+    end
+    return P
 end
 
 # =============================================================================================
@@ -1047,6 +1169,33 @@ function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
 end
 
 Symbolic.substitute(cone::PolyhedralCone, subs) = substitute_cone(cone, subs)
+
+"""
+    substitute_combination(P::ParametricCombinationOfCones, subs) -> CombinationOfCones
+
+The combination of cones of `P` for the values `subs` of the parameters (a Dict
+`symbol => value`, with a value for every symbol of the guards and the apexes): the cones whose
+guards hold, with their entries substituted (`substitute_cone`; no cancellation between them,
+each keeps its count). It is the combination that [`EliminateCoordinates`](@ref) gives on the
+cone with these values. (2026, Zafeirakis Zafeirakopoulos)
+"""
+function substitute_combination(P::ParametricCombinationOfCones{T}, subs) where {T}
+    S = _substituted_eltype(T)
+    pairs = Pair{PolyhedralCone{S},Int}[]
+    for (guards, cone, count) in P.cones
+        all(g -> _guard_holds(g, subs), guards) || continue
+        push!(pairs, substitute_cone(cone, subs) => count)
+    end
+    return CombinationOfCones(pairs)
+end
+
+function _guard_holds((e, nonneg)::Pair, subs)
+    v = substitute_entry(e, subs)
+    v isa Number || throw(ArgumentError("the guard $(_guard_string(e)) has symbols without a value"))
+    return nonneg ? v >= 0 : v < 0
+end
+
+Symbolic.substitute(P::ParametricCombinationOfCones, subs) = substitute_combination(P, subs)
 
 # =============================================================================================
 # Containment (consolidation step 3); the conversions between cones and polyhedra,

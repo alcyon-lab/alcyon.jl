@@ -38,7 +38,8 @@ the abstract complexes `AbstractComplex`, `PolyhedralComplex` (compatibility nam
 `alcyon.Geometry`'s complexes). The generating functions are
 `alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega, the method
 `solve(::LinearSystem{ZZ,NN}; output)` of `alcyon.LinearAlgebra.solve` (exported here): the
-generating function of the non-negative integer solutions of `A x ≥ b`. With an objective
+generating function of the non-negative integer solutions of `A x ≥ b`; with a symbolic
+right-hand side, `solve(::LinearSystem{SymbolicZZ,NN}, values)`. With an objective
 function, `solve(S, f, values)` is in `alcyon.Optimization`.
 """
 module Combinatorics

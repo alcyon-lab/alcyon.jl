@@ -15,6 +15,8 @@
 #   polyhedral_omega_symbolics.jl  the Symbolics.jl output (`output = :symbolics`; the former
 #                             tests of the Symbolics.jl version of İsmail Tapan's Polyhedral
 #                             Omega implementation)
+#   polyhedral_omega_parametric.jl  a symbolic right-hand side, solve(::LinearSystem{SymbolicZZ,NN},
+#                             values) (2026), compared with the numeric solve
 # Written for alcyon (2026) by Zafeirakis Zafeirakopoulos; the topic files name the authors of
 # the tested code.
 #
@@ -24,7 +26,7 @@ using Test
 using alcyon
 
 for f in ("generating_functions.jl", "latte.jl", "compat.jl", "polyhedral_omega.jl",
-          "polyhedral_omega_symbolics.jl")
+          "polyhedral_omega_symbolics.jl", "polyhedral_omega_parametric.jl")
     m = Module(Symbol("Combinatorics_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "test/Combinatorics/$f" begin

@@ -152,3 +152,90 @@ end
 
 # the number a Value stands for, once all its symbols are substituted
 evaluate(v::Value) = evaluate(v.val)
+
+# ---------------------------------------------------------------------------------------------
+# Affine normal form (2026, Zafeirakis Zafeirakopoulos): the apex entries of the parametric
+# elimination of alcyon.Geometry (a symbolic right-hand side of Polyhedral Omega) are affine in
+# the parameters; in this form, an entry that is constant becomes a number and equal entries
+# are `==`.
+
+const _AffineForm = Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
+
+_affine_constant(c) = (Dict{Symbol,Rational{BigInt}}(), Rational{BigInt}(c))::_AffineForm
+_isconstant((coeffs, _)::_AffineForm) = all(iszero, values(coeffs))
+_affine_scale((coeffs, c0)::_AffineForm, c) =
+    (Dict{Symbol,Rational{BigInt}}(s => c * a for (s, a) in coeffs), c * c0)::_AffineForm
+function _affine_add((c1, k1)::_AffineForm, (c2, k2)::_AffineForm)
+    coeffs = copy(c1)
+    for (s, a) in c2
+        coeffs[s] = get(coeffs, s, zero(Rational{BigInt})) + a
+    end
+    return (coeffs, k1 + k2)::_AffineForm
+end
+
+# the affine form `(coefficients, constant)` of an expression built from integers, rationals,
+# symbols, `+`, `-`, `*` (at most one non-constant factor) and `/`, `//` by a non-zero
+# constant; `nothing` for any other expression
+_affine(e) = nothing
+_affine(e::Union{Integer,Rational}) = _affine_constant(e)
+_affine(e::Symbol) = (Dict{Symbol,Rational{BigInt}}(e => 1), zero(Rational{BigInt}))::_AffineForm
+function _affine(e::Expr)
+    e.head isa Symbol && e.head !== :call && isempty(e.args) && return _affine(e.head)  # Expr(:α)
+    (e.head === :call && length(e.args) >= 2) || return nothing
+    op = e.args[1]
+    fs = [_affine(a) for a in e.args[2:end]]
+    any(isnothing, fs) && return nothing
+    if op === :+
+        return reduce(_affine_add, fs; init = _affine_constant(0))
+    elseif op === :- && length(fs) == 1
+        return _affine_scale(fs[1], -1)
+    elseif op === :- && length(fs) == 2
+        return _affine_add(fs[1], _affine_scale(fs[2], -1))
+    elseif op === :*
+        r = _affine_constant(1)
+        for f in fs
+            if _isconstant(r)
+                r = _affine_scale(f, r[2])
+            elseif _isconstant(f)
+                r = _affine_scale(r, f[2])
+            else
+                return nothing
+            end
+        end
+        return r
+    elseif op in (:/, ://) && length(fs) == 2 && _isconstant(fs[2]) && !iszero(fs[2][2])
+        return _affine_scale(fs[1], 1 // fs[2][2])
+    end
+    return nothing
+end
+
+_small(x::Integer) = typemin(Int) <= x <= typemax(Int) ? Int(x) : x
+_plain(c::Rational) = isone(denominator(c)) ? _small(numerator(c)) :
+    (n = _small(numerator(c)); d = _small(denominator(c)); n isa Int && d isa Int ? n // d : c)
+
+"""
+    affine_simplify(v::Value) -> Value
+
+`v` in a canonical form when it is affine in its symbols (built from integers, rationals,
+symbols, `+`, `-`, `*` by constants and `/`, `//` by non-zero constants):
+`c₁*s₁ + ⋯ + c_k*s_k + c₀` with the symbols sorted and the zero terms dropped, and a numeric
+`Value` when no symbol is left (e.g. for `t - t`). Equal affine values get equal (`==`)
+canonical forms. Other values are returned unchanged. Used by the parametric elimination of
+`alcyon.Geometry` (a symbolic right-hand side of Polyhedral Omega). (2026, Zafeirakis
+Zafeirakopoulos)
+"""
+function affine_simplify(v::Value)
+    f = _affine(v.val)
+    f === nothing && return v
+    coeffs, c0 = f
+    terms = Any[]
+    for s in sort!(collect(keys(coeffs)))
+        c = coeffs[s]
+        iszero(c) && continue
+        push!(terms, isone(c) ? s : isone(-c) ? Expr(:call, :-, s) : Expr(:call, :*, _plain(c), s))
+    end
+    isempty(terms) && return Value(_plain(c0), Set{Symbol}(), v.bound)
+    iszero(c0) || push!(terms, _plain(c0))
+    val = length(terms) == 1 ? terms[1] : Expr(:call, :+, terms...)
+    return Value(val, symbols(val), v.bound)
+end

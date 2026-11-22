@@ -593,6 +593,16 @@ variant with an objective function is optimization and belongs to `alcyon.Optimi
   `test/Algebra/rational_functions.jl` use the conversions instead of the wrappers;
   `test/LinearAlgebra/linear_systems.jl` checks the new return value and the three methods of
   `solve`; `test/Optimization/runtests.jl` checks the module (no longer an empty skeleton).
+- **A symbolic right-hand side** (added afterwards, at the user's request): the removed
+  `PolyhedralOmega(A, b)` had accepted `Value` matrices, but a symbol in `b` failed at the
+  first elimination step (comparing a symbolic `Value` throws); only the objective shift `α`
+  worked, because its coordinate is never eliminated. `solve(S::LinearSystem{SymbolicZZ,NN},
+  values; output)` (new tag `alcyon.Algebra.SymbolicZZ`) eliminates once, keeping both
+  branches of a step whose apex sign is symbolic, each guarded by its condition
+  (`alcyon.Geometry.parametric_eliminate_coordinates`, `ParametricCombinationOfCones`,
+  `substitute_combination`; the apex entries kept in the affine normal form
+  `alcyon.Symbolic.affine_simplify`). Tested against the numeric `solve` on grids of values of
+  both signs (`test/Combinatorics/polyhedral_omega_parametric.jl`).
 - The example scripts `scripts/Combinatorics/polyhedral_omega_*.jl` use
   `solve(LinearSystem{ZZ,NN}(A, b); output)` (parsed and run once without their `@benchmark`
   sections and without Birkhoff (4)); the file names keep the algorithm's name.
