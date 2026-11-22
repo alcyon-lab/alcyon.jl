@@ -1,5 +1,5 @@
 # Tests of the Symbolics.jl output of Polyhedral Omega (`solve(S; output = :symbolics)`,
-# src/Combinatorics/polyhedral_omega.jl), formerly the tests of the Symbolics.jl version of
+# src/LinearAlgebra/polyhedral_omega.jl), formerly the tests of the Symbolics.jl version of
 # İsmail Tapan's Polyhedral Omega implementation (github.com/ismltpn/POGA, branch `symbolic.jl`),
 # packages/LinearAlgebra/POGASymbolic/test/runtests.jl (moved with git mv). Since the
 # concept-placement pass (2026) that version is merged into the one Polyhedral Omega
@@ -16,7 +16,7 @@ using alcyon.LinearAlgebra: LinearSystem
 using alcyon.Algebra: ZZ, NN
 using Test
 const Symbolics = alcyon.Geometry.Symbolics   # (not in the test environment)
-const C = alcyon.Combinatorics
+const LA = alcyon.LinearAlgebra   # Polyhedral Omega: LA.solve
 
 system(A, b) = LinearSystem{ZZ,NN}(A, b)
 
@@ -70,12 +70,12 @@ end
 
 @testset "CallableRationalFunction wraps a RationalGeneratingFunction (consolidation step 4)" begin
     # x1 + x2 = 3: the generating function x1^3 + x1^2 x2 + x1 x2^2 + x2^3
-    r = C.solve(system([1 1; -1 -1], [3, -3]); output = :symbolics)
+    r = LA.solve(system([1 1; -1 -1], [3, -3]); output = :symbolics)
     @test r isa CallableRationalFunction
     gf = alcyon.Algebra.RationalGeneratingFunction(r)
     @test gf isa alcyon.Algebra.RationalGeneratingFunction
     @test alcyon.Algebra.count_lattice_points(gf) == 4
-    @test alcyon.Algebra.to_fraction(gf) == C.solve(system([1 1; -1 -1], [3, -3]); output = :fraction)
+    @test alcyon.Algebra.to_fraction(gf) == LA.solve(system([1 1; -1 -1], [3, -3]); output = :fraction)
     # calling it substitutes values in the Symbolics expression
     v = Symbolics.value(Symbolics.simplify(r(2, 3)))
     @test v == 8 + 12 + 18 + 27
@@ -90,12 +90,12 @@ end
 
 @testset "the Symbolics.jl version merged into Polyhedral Omega (concept-placement pass)" begin
     S = system([1 1; -1 -1], [3, -3])
-    r = C.solve(S; output = :symbolics)
+    r = LA.solve(S; output = :symbolics)
     @test r isa alcyon.Algebra.CallableRationalFunction
-    @test alcyon.Algebra.RationalGeneratingFunction(r) == C.solve(S; output = :generating_function)
+    @test alcyon.Algebra.RationalGeneratingFunction(r) == LA.solve(S; output = :generating_function)
     @test Symbolics.value(Symbolics.simplify(r(2, 3))) == 8 + 12 + 18 + 27
     # its variables are x[1:n], the variables of the solution (2026; they were x[1:n+m])
     @test length(r.variables) == 2
-    @test C.solve(S; output = :string) isa String
-    @test_throws ArgumentError C.solve(S; output = :nothing)
+    @test LA.solve(S; output = :string) isa String
+    @test_throws ArgumentError LA.solve(S; output = :nothing)
 end

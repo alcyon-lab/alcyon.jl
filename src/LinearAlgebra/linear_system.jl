@@ -3,8 +3,9 @@
 # Consolidation step 2 (2026): the constructors (which called `new` outside an inner
 # constructor) are an inner constructor; the fields hold Julia arrays (the module's Matrix/Vector
 # no longer shadow Base's); solve(::LinearSystem{ZZ,NN}) calls Polyhedral Omega instead of an
-# unfinished MacMahon lifting (since the concept-placement pass that method is defined in
-# src/Combinatorics/polyhedral_omega.jl).
+# unfinished MacMahon lifting (that method is defined in src/LinearAlgebra/polyhedral_omega.jl,
+# the second loading stage of this module; in src/Combinatorics from the concept-placement pass
+# to 2026).
 
 const ZZ = Algebra.ZZ    # alcyon's symbol (public, not exported by alcyon.Algebra)
 
@@ -43,8 +44,8 @@ function solve(S::LinearSystem{AbstractField,AbstractField})
 end
 
 
-# solve(::LinearSystem{ZZ,NN}; output) (Polyhedral Omega) is a method added by
-# alcyon.Combinatorics (src/Combinatorics/polyhedral_omega.jl; concept-placement pass, 2026),
-# and so is solve(::LinearSystem{SymbolicZZ,NN}, values; output) (a symbolic right-hand side, 2026),
-# solve(::LinearSystem{ZZ,NN}, f, values; output) (integer optimization) one added by
-# alcyon.Optimization (src/Optimization/integer_optimization.jl; 2026).
+# solve(::LinearSystem{ZZ,NN}; output) (Polyhedral Omega) and
+# solve(::LinearSystem{Symbolic{ZZ},NN}, values; output) (a symbolic right-hand side) are in
+# polyhedral_omega.jl (the second loading stage, after alcyon.Geometry); the integer
+# optimization methods solve(S, f, values; output) are added by alcyon.Optimization
+# (src/Optimization/integer_optimization.jl).

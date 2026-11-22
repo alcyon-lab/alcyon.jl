@@ -410,7 +410,7 @@ _to_QQ(c::Nemo.ZZRingElem) = AbstractAlgebra.QQ(BigInt(c))
 
 `f` as an element of the fraction field of `QQ[vars]` (AbstractAlgebra; the polynomial ring
 `AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, string.(f.vars))`, which AbstractAlgebra
-caches), the `output = :fraction` of Polyhedral Omega (`alcyon.Combinatorics.solve`). Negative
+caches), the `output = :fraction` of Polyhedral Omega (`alcyon.LinearAlgebra.solve`). Negative
 exponents are written as fractions `x^(a+) // x^(a-)`. The coefficients must be numbers
 (`Value`s with a numeric value are converted).
 """
@@ -492,7 +492,7 @@ A Symbolics.jl rational function `expr` in `variables` that can be called with v
 `p(x1, x2, ...)` (İsmail Tapan). Built from an exact
 [`RationalGeneratingFunction`](@ref) it is the conversion `to_expression(gf, variables)` and
 keeps `gf` (`RationalGeneratingFunction(p)` returns it). Polyhedral Omega returns one with
-`output = :symbolics` (`alcyon.Combinatorics.solve`).
+`output = :symbolics` (`alcyon.LinearAlgebra.solve`).
 """
 struct CallableRationalFunction
     expr::Symbolics.Num
@@ -576,7 +576,7 @@ Base.show(io::IO, t::RationalTerm) = print(io, _term_str(t, j -> "x$j"))
 `(num)/(den)` with the monomials written `(x1^(a1) * x2^(a2))` and the factors
 `(1 - (x1^(b1) * …))`; a term whose coefficients are all -1 is written `-((num)/(den))`, other
 coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `; the zero function
-is `"0"`. The `output = :string` of Polyhedral Omega (`alcyon.Combinatorics.solve`).
+is `"0"`. The `output = :string` of Polyhedral Omega (`alcyon.LinearAlgebra.solve`).
 """
 function expression_string(f::RationalGeneratingFunction)
     iszero(f) && return "0"

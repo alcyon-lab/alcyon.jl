@@ -239,3 +239,19 @@ function affine_simplify(v::Value)
     val = length(terms) == 1 ? terms[1] : Expr(:call, :+, terms...)
     return Value(val, symbols(val), v.bound)
 end
+
+"""
+    affine_form(e) -> (coefficients, constant) or nothing
+
+The affine form of `e` (a `Value`, `Symbol`, `Expr` or number) in its symbols: a Dict
+`symbol => coefficient` (without zero coefficients) and the constant, as `Rational{BigInt}`s;
+`nothing` when `e` is not affine (see [`affine_simplify`](@ref) for the expressions
+understood). Used by `alcyon.Geometry` to turn the guards of the parametric elimination into a
+linear system. (2026, Zafeirakis Zafeirakopoulos)
+"""
+function affine_form(e)
+    f = _affine(e isa Value ? e.val : e)
+    f === nothing && return nothing
+    coeffs, c = f
+    return (filter(p -> !iszero(p.second), coeffs), c)
+end

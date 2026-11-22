@@ -126,6 +126,14 @@ quietly(f) = redirect_stdout(f, devnull)
         end
     end
 
+    @testset "affine_form (2026)" begin
+        af = S.affine_form
+        @test af(S.Value(:(2s - t + 1 // 2))) == (Dict(:s => 2, :t => -1), 1 // 2)
+        @test af(S.Value(:t) - S.Value(:t)) == (Dict{Symbol,Rational{BigInt}}(), 0)
+        @test af(:t) == (Dict(:t => 1), 0) && af(3) == (Dict{Symbol,Rational{BigInt}}(), 3)
+        @test af(S.Value(:(t * s))) === nothing
+    end
+
     @testset "CaseValue <-> Value" begin
         cv = S.createCaseValue(:(i + j), [:m])
         v = S.Value(cv)

@@ -12,7 +12,7 @@ the polynomial types.
 | File / folder | Contents |
 |---|---|
 | `structures.jl` | [`Operation`](@ref) (with properties `Associative`, `Commutative`, `HasInverses`; `is(op, P)`), `OperationError`, [`Semigroup`](@ref), [`Monoid`](@ref), [`Group`](@ref), [`Neutral`](@ref), [`Ring`](@ref), [`Field`](@ref) and their abstract types |
-| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`SymbolicZZ`](@ref), integer coefficients with symbols (`LinearSystem{SymbolicZZ,NN}`: a symbolic right-hand side, 2026); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
+| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`AA`](@ref), the algebraic numbers (backend Nemo's `QQBarField()`, 2026); [`Symbolic`](@ref)`{D}`, the domain `D` with symbols (parameters), e.g. `Symbolic{ZZ}` (`LinearSystem{Symbolic{ZZ},NN}`: a symbolic right-hand side, 2026); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
 | `backends.jl` | delegation to Nemo / AbstractAlgebra: `backend`, `Ring(R)`, `Field(F)`, `ZZ(3)`, `zero(QQ)`, `characteristic`, `elem_type` |
 | `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below), [`common_denominator`](@ref), [`CallableRationalFunction`](@ref) |
 | `rational_function_simplification.jl` | simplification and counting by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref), [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline), [`load_rat_blackbox`](@ref) (GFPolyhedraArithmetic; moved here from alcyon.Combinatorics in the concept-placement pass) |
@@ -94,7 +94,7 @@ of its Symbolics.jl version (now a thin wrapper, defined here) and GFPolyhedraAr
 ```julia
 using alcyon
 S = alcyon.LinearAlgebra.LinearSystem{alcyon.Algebra.ZZ,alcyon.Algebra.NN}([1 1], [3], [true])   # x1 + x2 = 3
-gf = alcyon.Combinatorics.solve(S)          # the generating function of the solutions x ≥ 0
+gf = alcyon.LinearAlgebra.solve(S)          # the generating function of the solutions x ≥ 0
 alcyon.Geometry.count_lattice_points(gf)    # 4
 alcyon.Algebra.to_fraction(gf)              # an AbstractAlgebra fraction
 ```

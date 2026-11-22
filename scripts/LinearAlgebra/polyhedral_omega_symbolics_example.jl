@@ -1,14 +1,14 @@
 # İsmail Tapan, the Symbolics.jl version of his Polyhedral Omega implementation
 # (https://github.com/ismltpn/POGA, branch symbolic.jl), example.jl.
 # Review of 2026: written for the standalone package; now on alcyon's API: Polyhedral Omega is
-# `solve(S::LinearSystem{ZZ,NN}; output = :symbolics)` (alcyon.Combinatorics), with an
+# `solve(S::LinearSystem{ZZ,NN}; output = :symbolics)` (alcyon.LinearAlgebra), with an
 # objective `solve(S, f, values; output)` (alcyon.Optimization); the cones are alcyon.Geometry's
 # (the upstream `Cone` is `PolyhedralCone`), the string of a cone is `expression_string` of its
 # generating function (alcyon.Algebra).
 # Runs in alcyon's environment:
-#   test/jl.sh --project=. scripts/Combinatorics/polyhedral_omega_symbolics_example.jl
+#   test/jl.sh --project=. scripts/LinearAlgebra/polyhedral_omega_symbolics_example.jl
 using alcyon
-using alcyon.Combinatorics: solve
+using alcyon.LinearAlgebra: solve
 using alcyon.LinearAlgebra: LinearSystem
 using alcyon.Algebra: ZZ, NN, expression_string
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,

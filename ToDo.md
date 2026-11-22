@@ -28,17 +28,17 @@ Tests: `test/Geometry/compat.jl`.
   - Change: use `Arithmetic.primitive_integer_vector`, after checking that no caller relies
     on the old behaviour.
 
-### Combinatorics: Polyhedral Omega
+### LinearAlgebra: Polyhedral Omega
 
 - **5 prototype cases (11, 12, 14, 18, 21) differ from the expected cones** of the removed
   Polyhedral Omega prototype. The decompositions are equivalent: the signed generating
   functions are equal, and the check is in the test. Only the cones left after elimination
   differ.
-  - Test: `test/Combinatorics/polyhedral_omega_prototype.jl` (cases in
+  - Test: `test/LinearAlgebra/polyhedral_omega_prototype.jl` (cases in
     `prototype_cases.jl`).
   - Change: either make the elimination produce the prototype's cones, or accept the
     equivalence and replace the `@test_broken` with the generating-function comparison.
-- **Symbolic coefficients are supported only in `b`.** `solve(::LinearSystem{SymbolicZZ,NN},
+- **Symbolic coefficients are supported only in `b`.** `solve(::LinearSystem{Symbolic{ZZ},NN},
   values)` (2026) takes symbols in the right-hand side, evaluated per assignment. Not supported:
   - symbols in `A`: the rays of the cones must be numeric for the elimination;
   - Symbolics.jl `Num` entries: they are rejected, so write the parameters as `Symbol`s or
@@ -48,18 +48,17 @@ Tests: `test/Geometry/compat.jl`.
     on the values.
   - Change: a parametric generating function, for example one per chamber of the guards,
     would need a symbolic enumeration of the fundamental parallelepipeds.
-- **The guards of the parametric elimination are not checked for consistency**
-  (`parametric_eliminate_coordinates`, `src/Geometry/cones.jl`). The guards of a cone are
-  conditions `e ≥ 0` / `e < 0` on affine expressions. A sign is reused only when the same
-  expression, or its negation with `< 0`, is already a guard of that cone. Branches whose guards
-  no values satisfy are therefore kept, and never used. With many parameters the guarded
-  combination can be much larger than a numeric one.
-  - Change: prune the guards with an exact feasibility test (an LP over the rationals), and
-    merge the cones that are equal under complementary guards.
-- **Integer optimization with a symbolic right-hand side** is not available:
-  `alcyon.Optimization`'s `solve(S, f, values)` takes a `LinearSystem{ZZ,NN}`.
-  - Change: a method on `LinearSystem{SymbolicZZ,NN}`. The objective shift `α` is one more
-    parameter, but it is never eliminated, so it needs no guards.
+- **The guards are checked for consistency over the rationals only**
+  (`consistent_guards`, `src/Geometry/cones.jl`, by Fourier–Motzkin). The parameters of a
+  `Symbolic{ZZ}` system are usually integers, so a guard set such as `-1 < t < 0` is kept
+  although no integer satisfies it. Such cones are never used, but they enlarge the result.
+  Fourier–Motzkin is also doubly exponential in the worst case; above 5000 rows the check
+  answers "consistent" (undecided).
+  - Change: if the parameters are declared integer, tighten the strict guards
+    (`a·p < c` with integer `a` is `a·p ≤ ⌈c⌉ − 1`) or use an integer feasibility test; merge
+    the cones that are equal under complementary guards.
+- **Only `Symbolic{ZZ}` has algorithms.** `Symbolic{QQ}`, `Symbolic{RR}`, `Symbolic{AA}` are
+  tags without methods.
 
 ### AI
 

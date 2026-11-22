@@ -1,11 +1,10 @@
 # alcyon.Combinatorics (src/Combinatorics): lattice points and generating functions of
-# polyhedra, LattE file formats, Polyhedral Omega.
+# polyhedra, LattE file formats.
 #   latte.jl                 LattE `.rat` generating functions (reader, writer `latte_string`)
 #                            and H-representation files
 #   generating_functions.jl  sums of cone generating functions (cone_sum)
-#   polyhedral_omega.jl      Polyhedral Omega (İsmail Tapan; moved here from
-#                            alcyon.LinearAlgebra in the concept-placement pass, 2026): the
-#                            method solve(::LinearSystem{ZZ,NN}) of alcyon.LinearAlgebra.solve
+#   (Polyhedral Omega, here from the concept-placement pass to 2026, is in alcyon.LinearAlgebra
+#   again, src/LinearAlgebra/polyhedral_omega.jl: it solves a linear Diophantine system)
 #   compat.jl                the compatibility names AbstractComplex, PolyhedralComplex (the
 #                            complexes are in alcyon.Geometry, complexes.jl, since the
 #                            concept-placement pass; this module's complexes.jl moved there);
@@ -17,7 +16,7 @@
 # moved here with git mv in consolidation step 4); Betsani and Zafeirakis Zafeirakopoulos
 # (GFPolyhedraArithmetic); İsmail Tapan (his Polyhedral Omega implementation,
 # github.com/ismltpn/POGA, and its Symbolics.jl version: the generating functions of cones, in
-# alcyon.Geometry; Polyhedral Omega, polyhedral_omega.jl). See
+# alcyon.Geometry; Polyhedral Omega, in alcyon.LinearAlgebra). See
 # docs/src/Combinatorics/index.md (the documentation).
 #
 # This module has the same name as the Combinatorics.jl package, which alcyon does not use (the
@@ -28,7 +27,7 @@
 """
     alcyon.Combinatorics
 
-Lattice points and generating functions of polyhedra: Polyhedral Omega (below), `cone_sum`;
+Lattice points and generating functions of polyhedra: `cone_sum`;
 the LattE formats (`read_latte_rat`, `write_latte_rat`, `latte_string`, `read_latte_hrep`,
 `latte_polytope`); re-exported for compatibility (concept-placement pass): Brion's
 `generating_function(P)`, `tangent_cones`, `count_lattice_points`, `lattice_points`,
@@ -36,11 +35,10 @@ the LattE formats (`read_latte_rat`, `write_latte_rat`, `latte_string`, `read_la
 (simplification by black-box sparse interpolation, of `alcyon.Algebra`);
 the abstract complexes `AbstractComplex`, `PolyhedralComplex` (compatibility names of
 `alcyon.Geometry`'s complexes). The generating functions are
-`alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega, the method
-`solve(::LinearSystem{ZZ,NN}; output)` of `alcyon.LinearAlgebra.solve` (exported here): the
-generating function of the non-negative integer solutions of `A x ≥ b`; with a symbolic
-right-hand side, `solve(::LinearSystem{SymbolicZZ,NN}, values)`. With an objective
-function, `solve(S, f, values)` is in `alcyon.Optimization`.
+`alcyon.Algebra.RationalGeneratingFunction`s. Polyhedral Omega, which computes the
+generating function of the non-negative integer solutions of `A x ≥ b`, is
+`alcyon.LinearAlgebra.solve` on a `LinearSystem{ZZ,NN}` (it solves a linear Diophantine
+system; in this module from the concept-placement pass to 2026).
 """
 module Combinatorics
 
@@ -67,7 +65,6 @@ module Combinatorics
 
     include("latte.jl")
     include("generating_functions.jl")
-    include("polyhedral_omega.jl")
     include("compat.jl")      # AbstractComplex, PolyhedralComplex; module GFPolyhedraArithmetic (deprecated alias)
 
     println("Using package Combinatorics.")

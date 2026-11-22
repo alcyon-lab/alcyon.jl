@@ -57,7 +57,7 @@ Filter = t -> !(t isa Module)
 
 These names were removed without a deprecated alias (the owner's decision, 2026): Polyhedral
 Omega is the method `solve(S::LinearSystem{ZZ,NN}; output)` of
-[`alcyon.Combinatorics`](../Combinatorics/index.md#Polyhedral-Omega), and its variant with an
+[`alcyon.LinearAlgebra`](../LinearAlgebra/index.md#Polyhedral-Omega), and its variant with an
 objective function, `solve(S, f, values; output)`, is integer optimization, in
 [`alcyon.Optimization`](../Optimization/index.md). A system `A x ≥ b` is
 `LinearSystem{ZZ,NN}(A, b)` (`alcyon.LinearAlgebra`, with `ZZ`, `NN` of `alcyon.Algebra`).
@@ -67,6 +67,7 @@ objective function, `solve(S, f, values; output)`, is integer optimization, in
 | `alcyon.Combinatorics.polyhedral_omega(A, b)` (also `alcyon.LinearAlgebra.polyhedral_omega`) | `solve(LinearSystem{ZZ,NN}(A, b))` (the default `output = :generating_function`) |
 | `alcyon.Combinatorics.PolyhedralOmega(A, b; output)` -> `(cones, fpps, r)` (also `alcyon.LinearAlgebra.PolyhedralOmega`) | `solve(LinearSystem{ZZ,NN}(A, b); output)` returns `r` (`:fraction`, `:string`, `:generating_function`, `:symbolics`); `output = :cones` returns `(cones, fpps)` |
 | `polyhedral_omega(A, b, f, values)`, `PolyhedralOmega(A, b, f, values; output)` | `alcyon.Optimization.solve(LinearSystem{ZZ,NN}(A, b), f, values; output)` (the vector of generating functions; `output = :cones` returns `(cones, fpps)`) |
+| `alcyon.Combinatorics.solve` (Polyhedral Omega, in alcyon.Combinatorics from the concept-placement pass to 2026) | [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md#Polyhedral-Omega)`.solve` (also exported by `alcyon`): it solves a linear Diophantine system |
 | the keywords `rf_as_string = true`, `as_generating_function = true` | `output = :string`, `output = :generating_function` |
 | `solve(S::LinearSystem{ZZ,NN})` -> `(cones, fpps, r)` (a changed return value, not a removed name) | `solve(S)` now returns the generating function; `solve(S; output = :cones)` the cones and parallelepipeds, `solve(S; output = :fraction)` the former `r` (in `x1, …, xn`) |
 | the alias modules `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (with `Cone`) | the names above; the cones (`PolyhedralCone` for `Cone`, `MacmahonLifting`, `EliminateCoordinates`, …) are [`alcyon.Geometry`](../Geometry/index.md)'s, `Value` is [`alcyon.Symbolic`](../Symbolic/index.md)'s, `CallableRationalFunction` [`alcyon.Algebra`](../Algebra/index.md)'s; `POGASymbolic.PolyhedralOmega(A, b)` is `solve(LinearSystem{ZZ,NN}(A, b); output = :symbolics)` |

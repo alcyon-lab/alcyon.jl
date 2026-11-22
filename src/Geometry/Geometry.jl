@@ -76,6 +76,7 @@ module Geometry
     # the concept-placement pass Vertex is in points.jl (vertices.jl removed), and AbstractPoint,
     # AbstractLine are in points.jl, lines.jl.
     include("abstract_polyhedra.jl")
+    include("fourier_motzkin.jl")    # Fourier–Motzkin elimination (2026)
     include("cones.jl")              # PolyhedralCone, Ray, CombinationOfCones, ...
 
     # consolidation step 3

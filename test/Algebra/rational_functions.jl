@@ -103,7 +103,7 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         @test to_fraction(f) == (1 + x1 * x2) // ((1 - x1) * (1 - x1 * x2^2))
         S1, (y,) = AA.polynomial_ring(AA.QQ, ["x1"])
         @test to_fraction(segment(2)) == (1 + y + y^2) // one(S1)
-        # given variables (AbstractAlgebra fractions here; Symbolics in test/Combinatorics/polyhedral_omega_symbolics.jl)
+        # given variables (AbstractAlgebra fractions here; Symbolics in test/LinearAlgebra/polyhedral_omega_symbolics.jl)
         @test to_expression(f, [x1 // one(S), x2 // one(S)]) == to_fraction(f)
         # strings
         @test expression_string(f) == "((x1^(0) * x2^(0)) + (x1^(1) * x2^(1)))/((1 - (x1^(1) * x2^(0))) * (1 - (x1^(1) * x2^(2))))"

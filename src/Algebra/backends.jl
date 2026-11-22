@@ -19,7 +19,7 @@ export backend
 
 The Nemo / AbstractAlgebra structure that implements the alcyon structure `S`:
 `backend(ZZ) === Nemo.ZZ`, `backend(QQ) === Nemo.QQ`, `backend(RR)` / `backend(CC)` are Nemo's
-arbitrary-precision ball fields, and `backend(Ring(R)) === R`. A Nemo / AbstractAlgebra ring
+arbitrary-precision ball fields, `backend(AA)` is Nemo's `QQBarField()`, and `backend(Ring(R)) === R`. A Nemo / AbstractAlgebra ring
 is its own backend, so functions that accept a coefficient ring accept both kinds.
 """
 function backend end
@@ -27,6 +27,7 @@ backend(::Type{ZZ}) = Nemo.ZZ
 backend(::Type{QQ}) = Nemo.QQ
 backend(::Type{RR}) = Nemo.RealField()
 backend(::Type{CC}) = Nemo.ComplexField()
+backend(::Type{AA}) = Nemo.QQBarField()      # 2026: the algebraic numbers
 backend(S::Union{Ring,Field}) = S.backend === nothing ?
     throw(ArgumentError("$(typeof(S).name.name)() has no backend ring")) : S.backend
 backend(R::AbstractAlgebra.NCRing) = R
@@ -35,15 +36,16 @@ backend(::Type{<:Integer}) = Nemo.ZZ
 backend(::Type{<:Rational}) = Nemo.QQ
 
 # the symbols as wrappers: ZZ(3) == Nemo.ZZ(3), zero(QQ), ...
-const _Symbols = Union{Type{ZZ},Type{QQ},Type{RR},Type{CC}}
+const _Symbols = Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA}}
 (S::Type{ZZ})(x...) = backend(S)(x...)
 (S::Type{QQ})(x...) = backend(S)(x...)
 (S::Type{RR})(x...) = backend(S)(x...)
 (S::Type{CC})(x...) = backend(S)(x...)
+(S::Type{AA})(x...) = backend(S)(x...)
 
 # Ring(ZZ), Field(QQ): the wrappers of the Nemo rings behind the symbols
 Ring(S::_Symbols) = Ring(backend(S))
-Field(S::Union{Type{QQ},Type{RR},Type{CC}}) = Field(backend(S))
+Field(S::Union{Type{QQ},Type{RR},Type{CC},Type{AA}}) = Field(backend(S))
 Field(::Type{ZZ}) = throw(ArgumentError("Field: ZZ is not a field"))
 
 # generic delegation (the fallbacks of the extension point)

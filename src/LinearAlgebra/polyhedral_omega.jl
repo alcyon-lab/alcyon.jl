@@ -1,11 +1,14 @@
 # Polyhedral Omega: the generating function of the non-negative integer solutions of a linear
 # Diophantine system A x ≥ b, by MacMahon lifting, elimination of coordinates (a signed
 # combination of simplicial cones) and enumeration of fundamental parallelepipeds. Its entry
-# point is `solve(::LinearSystem{ZZ,NN})`, a method of alcyon.LinearAlgebra.solve; with an
-# objective, `solve(S, f, values)` is integer optimization, in alcyon.Optimization
+# point is `solve(::LinearSystem{ZZ,NN})`: Polyhedral Omega solves a linear Diophantine system,
+# so it is a method of alcyon.LinearAlgebra's `solve` (and so is `solve(S, values)` on a
+# LinearSystem{Symbolic{ZZ},NN}, a symbolic right-hand side); with an objective,
+# `solve(S, f, values)` is integer optimization, in alcyon.Optimization
 # (src/Optimization/integer_optimization.jl).
 #
-# Part of alcyon.Combinatorics (included by src/Combinatorics/Combinatorics.jl). The
+# Part of alcyon.LinearAlgebra, its second loading stage (`_load_polyhedral_omega`, called by
+# src/alcyon.jl after alcyon.Geometry, whose cones it needs). The
 # algorithm computes the generating function of the lattice points of the polyhedron
 # {x ≥ 0 : A x ≥ b}, the subject of alcyon.Combinatorics; its steps on cones (MacmahonLifting,
 # EliminateCoordinates, EnumerateFundamentalParallelepiped, generating_function) are functions of
@@ -38,7 +41,9 @@
 #    internal `_polyhedral_omega`; the variant with an objective is integer optimization,
 #    alcyon.Optimization (src/Optimization/integer_optimization.jl).
 #  - 2026, Zafeirakis Zafeirakopoulos: a symbolic right-hand side, `solve(S, values)` on a
-#    LinearSystem{SymbolicZZ,NN} (the parametric elimination of alcyon.Geometry, cones.jl).
+#    LinearSystem{Symbolic{ZZ},NN} (the parametric elimination of alcyon.Geometry, cones.jl).
+#  - 2026, the owner's decision: Polyhedral Omega solves a linear (Diophantine) system, so it
+#    moved back to alcyon.LinearAlgebra (git mv from src/Combinatorics/polyhedral_omega.jl).
 
 using ..Geometry: MacmahonLifting, EliminateCoordinates, cone_generating_functions, _signed_sum,
     _signed_sum_string, parametric_eliminate_coordinates, substitute_combination
@@ -46,12 +51,15 @@ using ..Symbolic: Value
 import ..Symbolic
 using ..Algebra: to_fraction, CallableRationalFunction
 import Symbolics             # the variables of `output = :symbolics`
-import ..LinearAlgebra: solve
-using ..LinearAlgebra: LinearSystem
-using ..Algebra: ZZ, NN, SymbolicZZ
+using ..Algebra: NN          # (ZZ is alcyon's, linear_system.jl)
+# the tag of the domains with parameters (alcyon.Algebra.Symbolic; `Symbolic` here is the module)
+const SymbolicDomain = Algebra.Symbolic
 using ..Citation: cite       # the papers implemented here, cited inside the functions
 
 export solve
+# the deprecated path alcyon.LinearAlgebra.MacmahonLifting (MacmahonLifting moved to
+# alcyon.Geometry in the concept-placement pass; until 2026 a binding made by src/alcyon.jl)
+export MacmahonLifting
 
 # the outputs of `solve(::LinearSystem{ZZ,NN})` (and of the objective variant of
 # alcyon.Optimization)
@@ -168,30 +176,30 @@ function solve(S::LinearSystem{ZZ,NN}; output::Symbol = :generating_function)
 end
 
 # -------------------------------------------------------------------------------------------
-# solve(::LinearSystem{SymbolicZZ,NN}, values): a symbolic right-hand side (2026, Zafeirakis
+# solve(::LinearSystem{Symbolic{ZZ},NN}, values): a symbolic right-hand side (2026, Zafeirakis
 # Zafeirakopoulos)
 
 # the entries of A: integers (the rays of the cones must be numeric)
 _integer_entry(x::Integer) = Int(x)
 _integer_entry(x::Number) = isinteger(x) ? Int(x) :
-    throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: the entry $(x) is not an integer"))
+    throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: the entry $(x) is not an integer"))
 _integer_entry(x::Value) = _integer_entry(x.val)
 _integer_entry(x::Union{Symbol,Expr}) =
-    throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: the symbolic entry $(x) of A; symbols are allowed only in b (Polyhedral Omega needs numeric rays)"))
+    throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: the symbolic entry $(x) of A; symbols are allowed only in b (Polyhedral Omega needs numeric rays)"))
 _integer_entry(x::Symbolics.Num) = _no_num(x)
-_integer_entry(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: unsupported entry $(x) of A"))
+_integer_entry(x) = throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: unsupported entry $(x) of A"))
 
 # the entries of b: integers or symbols / expressions in the parameters, as `Value`s
 _rhs_entry(x::Union{Symbol,Expr}) = Value(x)
 _rhs_entry(x::Value) = x.val isa Number ? Value(_integer_entry(x.val)) : x
 _rhs_entry(x::Number) = Value(_integer_entry(x))
 _rhs_entry(x::Symbolics.Num) = _no_num(x)
-_rhs_entry(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: unsupported entry $(x) of b"))
+_rhs_entry(x) = throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: unsupported entry $(x) of b"))
 
-_no_num(x) = throw(ArgumentError("LinearSystem{SymbolicZZ,NN}: Symbolics.jl entries ($(x)) are not supported; write the parameters as Symbols or Exprs, e.g. :t or :(2s - 1)"))
+_no_num(x) = throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: Symbolics.jl entries ($(x)) are not supported; write the parameters as Symbols or Exprs, e.g. :t or :(2s - 1)"))
 
 """
-    solve(S::LinearSystem{SymbolicZZ,NN}, values; output = :generating_function)
+    solve(S::LinearSystem{Symbolic{ZZ},NN}, values; output = :generating_function)
 
 Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) with a symbolic right-hand side: the
 non-negative integer solutions `x ∈ ℕ^n` of `A x ≥ b` (row `i` an equation when `S.e[i]`),
@@ -201,7 +209,9 @@ assignment of the parameters in `values` (a vector of Dicts `symbol => value`).
 
 The elimination is done once, symbolically (`alcyon.Geometry.parametric_eliminate_coordinates`):
 an elimination step depends on the sign of an apex entry, which is now an expression in the
-parameters, so both branches are kept, guarded by the conditions `entry ≥ 0` and `entry < 0`.
+parameters, so both branches are kept, guarded by the conditions `entry ≥ 0` and `entry < 0`;
+the conditions are checked for consistency (`alcyon.Geometry.consistent_guards`: Fourier–Motzkin), and a branch
+that no values reach is dropped.
 For each assignment the cones whose guards hold are evaluated
 (`alcyon.Geometry.substitute_combination`); they are the cones that `solve` gives on the
 `LinearSystem{ZZ,NN}` with these values, so the result is the same generating function.
@@ -221,22 +231,39 @@ algorithms are İsmail Tapan's implementation, [DBLP:journals/cca/AyyildizDTZ24]
 ```julia
 using alcyon
 using alcyon.LinearAlgebra: LinearSystem
-using alcyon.Algebra: SymbolicZZ, NN
-S = LinearSystem{SymbolicZZ,NN}([1 1], [:t], [true])          # x1 + x2 = t, x ≥ 0
+using alcyon.Algebra: Symbolic, ZZ, NN
+S = LinearSystem{Symbolic{ZZ},NN}([1 1], [:t], [true])          # x1 + x2 = t, x ≥ 0
 gfs = alcyon.Combinatorics.solve(S, [Dict(:t => t) for t in -1:3])
 alcyon.Geometry.count_lattice_points.(gfs)                    # [0, 1, 2, 3, 4]
 ```
 """
-function solve(S::LinearSystem{SymbolicZZ,NN}, values::AbstractVector{<:AbstractDict};
+function solve(S::LinearSystem{SymbolicDomain{ZZ},NN}, values::AbstractVector{<:AbstractDict};
                output::Symbol = :generating_function)
     cite("DBLP:journals/corr/BreuerZ15")      # the algorithm
     cite("DBLP:journals/cca/AyyildizDTZ24")   # its Julia implementation
     _check_output(output)
-    A = Base.Matrix{Int}(map(_integer_entry, S.A))
-    b = Base.Vector{Value}(map(_rhs_entry, S.b))
-    M, bs = _inequalities(A, b, S.e)
+    M, bs = _parametric_inequalities(S)
     cones, fpps, rs = _parametric_polyhedral_omega(M, bs, values; output)
     return output === :cones ? (cones = cones, fpps = fpps) : rs
+end
+
+# the inequalities `A x ≥ b` of a LinearSystem{Symbolic{ZZ}} (`A` an Int matrix, `b` Values),
+# the entries checked (also used by alcyon.Optimization)
+function _parametric_inequalities(S::LinearSystem)
+    A = Base.Matrix{Int}(map(_integer_entry, S.A))
+    b = Base.Vector{Value}(map(_rhs_entry, S.b))
+    return _inequalities(A, b, S.e)
+end
+
+# the parameters (free symbols) of `b`
+_parameters(b) = reduce(union, (v.free for v in b); init = Set{Symbol}())
+
+# an assignment must give a value to every parameter
+function _check_assignment(params, subs)
+    missing_params = setdiff(params, keys(subs))
+    isempty(missing_params) ||
+        throw(ArgumentError("no value for the parameters $(sort!(collect(missing_params)))"))
+    return subs
 end
 
 # Polyhedral Omega with symbols in `b`: the guarded elimination once, then for each assignment
@@ -247,15 +274,13 @@ end
 function _parametric_polyhedral_omega(A::Base.Matrix{Int}, b::Base.Vector{Value}, values;
                                       output::Symbol = :generating_function)
     P = parametric_eliminate_coordinates(MacmahonLifting(Base.Matrix{Value}(A), b), length(b))
-    params = reduce(union, (v.free for v in b); init = Set{Symbol}())
+    params = _parameters(b)
     n = size(A, 2)
     x = output === :symbolics ? _symbolics_variables(n) : nothing
     rs = []
     fpps = []
     for subs in values
-        missing_params = setdiff(params, keys(subs))
-        isempty(missing_params) ||
-            throw(ArgumentError("no value for the parameters $(sort!(collect(missing_params)))"))
+        _check_assignment(params, subs)
         items = cone_generating_functions(substitute_combination(P, subs))
         push!(fpps, Dict{Any,Any}(it.cone => it.fpp for it in items))
         output === :cones && continue

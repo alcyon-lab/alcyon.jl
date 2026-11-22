@@ -1,5 +1,5 @@
 # Tests of Polyhedral Omega (İsmail Tapan's implementation, github.com/ismltpn/POGA):
-# src/Combinatorics/polyhedral_omega.jl (packages/LinearAlgebra/polyhedral_omega.jl until the
+# src/LinearAlgebra/polyhedral_omega.jl (packages/LinearAlgebra/polyhedral_omega.jl until the
 # concept-placement pass; this file was packages/LinearAlgebra/test/polyhedral_omega.jl) and the
 # cones it uses (src/Geometry/cones.jl). Consolidation step 1: moved from
 # packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the names come from their new homes

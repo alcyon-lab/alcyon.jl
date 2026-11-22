@@ -1,4 +1,4 @@
-# Tests of Polyhedral Omega (src/Combinatorics/polyhedral_omega.jl): the method
+# Tests of Polyhedral Omega (src/LinearAlgebra/polyhedral_omega.jl): the method
 # solve(::LinearSystem{ZZ,NN}; output) of alcyon.LinearAlgebra.solve. Until the
 # concept-placement pass (2026) this was test/LinearAlgebra/runtests.jl (moved with git mv);
 # MacmahonLifting is in alcyon.Geometry. 2026: the tests call `solve` on a LinearSystem{ZZ,NN}
@@ -14,7 +14,7 @@ const AbstractAlgebra = alcyon.Algebra.AbstractAlgebra   # (not in the test envi
 
 include("polyhedral_omega_prototype.jl")
 
-const C = alcyon.Combinatorics   # Polyhedral Omega: C.solve (was alcyon.LinearAlgebra)
+const LA = alcyon.LinearAlgebra   # Polyhedral Omega: LA.solve (in alcyon.Combinatorics from the concept-placement pass to 2026)
 const G = alcyon.Geometry
 using alcyon.LinearAlgebra: LinearSystem
 using alcyon.Algebra: ZZ, NN
@@ -47,34 +47,35 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
     expected = x1^3 + x1^2 * x2 + x1 * x2^2 + x2^3
 
     @testset "end to end: x1 + x2 = 3" begin
-        cones, fpps = C.solve(system(A, b); output = :cones)   # numeric input converted to Values
+        cones, fpps = LA.solve(system(A, b); output = :cones)   # numeric input converted to Values
         @test cones isa G.CombinationOfCones
         @test fpps isa Dict && length(fpps) == length(cones.cones)
-        r = C.solve(system(A, b); output = :fraction)
+        r = LA.solve(system(A, b); output = :fraction)
         @test r == expected // one(S)
         # the number of solutions: the generating function at x = 1
         @test AbstractAlgebra.evaluate(AbstractAlgebra.numerator(r), [1, 1]) //
               AbstractAlgebra.evaluate(AbstractAlgebra.denominator(r), [1, 1]) == 4
         # the equation given as an equation of the system: the same
-        @test C.solve(LinearSystem{ZZ,NN}([1 1], [3], [true]); output = :fraction) == r
+        @test LA.solve(LinearSystem{ZZ,NN}([1 1], [3], [true]); output = :fraction) == r
         # the deprecated alcyon.LinearAlgebra path of MacmahonLifting (concept-placement pass)
         @test alcyon.LinearAlgebra.MacmahonLifting === G.MacmahonLifting
-        s = C.solve(system(A, b); output = :string)
+        s = LA.solve(system(A, b); output = :string)
         @test s isa String && occursin("x1", s)
-        # `solve` is alcyon.LinearAlgebra.solve, exported by alcyon.Combinatorics; there is no
-        # method on bare matrices
-        @test C.solve === alcyon.LinearAlgebra.solve && :solve in names(C)
-        @test !hasmethod(C.solve, Tuple{Matrix{Int},Vector{Int}})
-        @test_throws ArgumentError C.solve(system(A, b); output = :nothing)
+        # `solve` is alcyon.LinearAlgebra.solve, exported by alcyon.LinearAlgebra (2026; by
+        # alcyon.Combinatorics before) and alcyon; there is no method on bare matrices
+        @test :solve in names(LA) && alcyon.solve === LA.solve
+        @test !isdefined(alcyon.Combinatorics, :solve)
+        @test !hasmethod(LA.solve, Tuple{Matrix{Int},Vector{Int}})
+        @test_throws ArgumentError LA.solve(system(A, b); output = :nothing)
     end
 
     @testset "end to end: x1 + x2 = n for several n" begin
         for n in 0:4
-            r = C.solve(system([1 1; -1 -1], [n, -n]); output = :fraction)
+            r = LA.solve(system([1 1; -1 -1], [n, -n]); output = :fraction)
             @test r == sum(x1^i * x2^(n - i) for i in 0:n) // one(S)
         end
         # x1 + x2 ≤ 2 (one inequality): 6 solutions
-        r = C.solve(system([-1 -1], [-2]); output = :fraction)
+        r = LA.solve(system([-1 -1], [-2]); output = :fraction)
         @test r == (1 + x1 + x2 + x1^2 + x1 * x2 + x2^2) // one(S)
     end
 end
@@ -89,7 +90,7 @@ end
                       ([-2 -3; 1 -1], [-12, -2], 6),       # 2x1 + 3x2 ≤ 12, x1 - x2 ≥ -2
                       ([-1 -1 -1], [-2], 2),               # x1 + x2 + x3 ≤ 2: 10
                       ([1 2 3; -1 -2 -3], [6, -6], 6))     # x1 + 2x2 + 3x3 = 6: 7
-        gf = C.solve(system(A, b))                         # the default output
+        gf = LA.solve(system(A, b))                         # the default output
         @test gf isa A_.RationalGeneratingFunction
         sols = brute(A, b, B)
         @test A_.count_lattice_points(gf) == length(sols)
@@ -97,8 +98,8 @@ end
         pt = [2 // 3, 3 // 5, 5 // 7][1:size(A, 2)]
         @test A_.evaluate(gf, pt) == sum(prod(pt .^ collect(s)) for s in sols)
         # the fraction is the same function
-        @test C.solve(system(A, b); output = :fraction) == A_.to_fraction(gf)
-        @test C.solve(system(A, b); output = :generating_function) == gf
+        @test LA.solve(system(A, b); output = :fraction) == A_.to_fraction(gf)
+        @test LA.solve(system(A, b); output = :generating_function) == gf
     end
 end
 
@@ -107,11 +108,11 @@ end
     # (rational) entries of the rays as they were stored, "(1 - (x1^(0//1) * x2^(1//1)))"; alcyon
     # prints integers (review of 2026: the docstrings say so). The numerator exponents were
     # integers there too.
-    s = C.solve(system([1 0; 0 1], [0, 0]); output = :string)
+    s = LA.solve(system([1 0; 0 1], [0, 0]); output = :string)
     @test s == "((x1^(0) * x2^(0)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(0))))"
     upstream = "((x1^(0) * x2^(0)))/((1 - (x1^(0//1) * x2^(1//1))) * (1 - (x1^(1//1) * x2^(0//1))))"
     @test replace(upstream, r"(-?\d+)//1\b" => s"\1") == s
-    @test C.solve(system([1 1; -1 -1], [3, -3]); output = :string) ==
+    @test LA.solve(system([1 1; -1 -1], [3, -3]); output = :string) ==
           "((x1^(0) * x2^(3)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(-1)))) + " *
           "-(((x1^(4) * x2^(-1)))/((1 - (x1^(1) * x2^(-1))) * (1 - (x1^(1) * x2^(0))))) + " *
           "-(((x1^(0) * x2^(4)))/((1 - (x1^(0) * x2^(1))) * (1 - (x1^(1) * x2^(-1))))) + " *

@@ -3,6 +3,8 @@
 #   integer_optimization.jl   solve(::LinearSystem{ZZ,NN}, f, values): Polyhedral Omega with an
 #                             objective row (2026: from test/Combinatorics/polyhedral_omega.jl and
 #                             polyhedral_omega_symbolics.jl)
+#   integer_optimization_parametric.jl  solve(::LinearSystem{Symbolic{ZZ},NN}, f, values): with a
+#                             symbolic right-hand side (2026)
 # Authors of the tested code: Zafeirakis Zafeirakopoulos (alcyon; first in Sena Erdoğan's
 # commit c74b82c), İsmail Tapan (the integer optimization, from his Polyhedral Omega
 # implementation); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos.
@@ -10,7 +12,7 @@
 using Test
 using alcyon
 
-for f in ("integer_optimization.jl",)
+for f in ("integer_optimization.jl", "integer_optimization_parametric.jl")
     m = Module(Symbol("Optimization_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "test/Optimization/$f" begin

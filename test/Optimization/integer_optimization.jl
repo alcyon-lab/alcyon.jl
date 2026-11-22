@@ -29,7 +29,7 @@ const sols = [(3, 0), (2, 1), (1, 2), (0, 3)]
 
 @testset "integer optimization: solve(S, f, values)" begin
     @testset "the method" begin
-        @test O.solve === alcyon.LinearAlgebra.solve === alcyon.Combinatorics.solve
+        @test O.solve === alcyon.LinearAlgebra.solve
         @test :solve in names(O)
         @test_throws DimensionMismatch O.solve(system(A, b), [1, 2, 3], [0])
         @test_throws ArgumentError O.solve(system(A, b), [1, 2], [0]; output = :nothing)

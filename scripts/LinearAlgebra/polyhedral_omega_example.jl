@@ -1,14 +1,14 @@
 # İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA), example.jl.
 # Review of 2026: written for the standalone package; now on alcyon's API: Polyhedral Omega is
-# `solve(S::LinearSystem{ZZ,NN}; output)` (alcyon.Combinatorics), with an objective
+# `solve(S::LinearSystem{ZZ,NN}; output)` (alcyon.LinearAlgebra), with an objective
 # `solve(S, f, values; output)` (alcyon.Optimization); the cones are alcyon.Geometry's (the
 # upstream `Cone` is `PolyhedralCone`), the string of a cone is `expression_string` of its
 # generating function (alcyon.Algebra). Runs in alcyon's environment:
-#   test/jl.sh --project=. scripts/Combinatorics/polyhedral_omega_example.jl
+#   test/jl.sh --project=. scripts/LinearAlgebra/polyhedral_omega_example.jl
 # Heavy: the @benchmark sections run each computation many times (a full run took more than
 # 15 minutes and 3.6 GB in 2026); run the parts you need.
 using alcyon
-using alcyon.Combinatorics: solve
+using alcyon.LinearAlgebra: solve
 using alcyon.LinearAlgebra: LinearSystem
 using alcyon.Algebra: ZZ, NN, expression_string
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,

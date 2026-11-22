@@ -52,6 +52,7 @@ export Ray, PolyhedralCone, AbstractCone, CombinationOfCones,
     issimplicial, ispointed, isfulldimensional, ambient_dimension,
     MacmahonLifting, EliminateLastCoordinate, EliminateCoordinates,
     ParametricCombinationOfCones, parametric_eliminate_coordinates, substitute_combination,
+    consistent_guards,
     EnumerateFundamentalParallelepiped,
     generating_function, cone_generating_functions, substitute_cone
 
@@ -615,7 +616,7 @@ end
 # MacMahon lifting (the cone of a linear system A x ≥ b, x ≥ 0)
 # from packages/LinearAlgebra/polyhedral_omega.jl (concept-placement pass, 2026: the MacMahon
 # lifting and the elimination are functions on cones; the solving algorithm Polyhedral Omega is
-# in src/Combinatorics/polyhedral_omega.jl), original author İsmail Tapan, his Polyhedral Omega
+# in src/LinearAlgebra/polyhedral_omega.jl since 2026), original author İsmail Tapan, his Polyhedral Omega
 # implementation (github.com/ismltpn/POGA), src/MacmahonLifting.jl; the positional objective
 # form from its Symbolics.jl version (İsmail Tapan)
 # =============================================================================================
@@ -771,7 +772,7 @@ end
 A combination of cones whose apexes contain symbols (parameters), each cone with the guards
 under which it is present: a list of `(guards, cone, count)`, where `guards` is a vector of
 `expr => nonneg` pairs, the condition `expr ≥ 0` (`nonneg` true) or `expr < 0` (`nonneg`
-false) on the parameters. For values of the parameters, the cones whose guards hold form the
+false) on the parameters; built by the parametric elimination, every guard set is consistent. For values of the parameters, the cones whose guards hold form the
 `CombinationOfCones` that [`EliminateCoordinates`](@ref) gives for those values
 ([`substitute_combination`](@ref)). Built by [`parametric_eliminate_coordinates`](@ref).
 """
@@ -837,14 +838,56 @@ function _known_sign(a, guards)
 end
 
 """
+    consistent_guards(guards) -> Bool
+
+Whether the guards `e => nonneg` (`e ≥ 0` when `nonneg`, `e < 0` otherwise; `e` affine
+`Value`s in the parameters, as in a [`ParametricCombinationOfCones`](@ref)) have a common
+rational solution: the guards as a linear system in the parameters
+(`alcyon.Symbolic.affine_form`), decided by [`fourier_motzkin_feasible`](@ref). `false` means
+that no values of the parameters satisfy them (integer values neither). Undecided cases (a
+non-affine guard, or more than 5000 rows in an elimination step) give `true`, the safe answer
+for the elimination: a branch is kept, never wrongly dropped. (2026, Zafeirakis
+Zafeirakopoulos)
+"""
+function consistent_guards(guards)
+    isempty(guards) && return true
+    forms = [Symbolic.affine_form(e) for (e, _) in guards]
+    any(isnothing, forms) && return true
+    params = sort!(collect(union(Set{Symbol}(), (keys(f[1]) for f in forms)...)))
+    # e = a·p + c: e ≥ 0 is a·p ≥ -c; e < 0 is -a·p > c
+    sgn = [nonneg ? 1 : -1 for (_, nonneg) in guards]
+    A = Rational{BigInt}[sgn[i] * get(forms[i][1], s, 0) for i in eachindex(guards), s in params]
+    b = Rational{BigInt}[sgn[i] == 1 ? -forms[i][2] : forms[i][2] for i in eachindex(guards)]
+    strict = Bool[!nonneg for (_, nonneg) in guards]
+    r = fourier_motzkin_feasible(A, b; strict, maxrows = 5_000)
+    return r === nothing ? true : r
+end
+
+# the branches of an elimination step on the symbolic entry `a` under `guards`: both, guarded by
+# `a ≥ 0` and `a < 0`, when both are consistent with the guards (consistent_guards); the
+# consistent one alone, without a new guard (the guards imply it), otherwise
+function _consistent_branches(a::T, guards::Vector{Pair{T,Bool}}) where {T}
+    gp = vcat(guards, Pair{T,Bool}(a, true))
+    gn = vcat(guards, Pair{T,Bool}(a, false))
+    fp = consistent_guards(gp)
+    fn = consistent_guards(gn)
+    return fp && fn ? [(true, gp), (false, gn)] :
+           fp ? [(true, guards)] :
+           fn ? [(false, guards)] : Tuple{Bool,Vector{Pair{T,Bool}}}[]
+end
+
+"""
     parametric_eliminate_coordinates(cone, k) -> ParametricCombinationOfCones
 
 Eliminate the last `k` coordinates of `cone`, as [`EliminateCoordinates`](@ref), when the
 apex entries of these coordinates may be symbolic (`Value`s with symbols, e.g. the MacMahon
 lifting of `A x ≥ b` with a symbolic `b`). An elimination step needs the sign of the last apex
 entry: when it is symbolic and not decided by the guards of the cone, both branches are kept,
-guarded by `entry ≥ 0` and `entry < 0`. The guards are not checked for consistency (a guarded
-cone whose guards no values satisfy is never used). The rays must be numeric.
+guarded by `entry ≥ 0` and `entry < 0`. The conditions are checked for consistency
+([`consistent_guards`](@ref): Fourier–Motzkin, exact over the rationals): a branch whose guards no values
+satisfy is dropped, and a condition implied by the guards decides the branch without a new
+guard. So every guard set of the result is satisfiable (over the rationals; an affine guard
+set may still have no integer solution). The rays must be numeric.
 """
 function parametric_eliminate_coordinates(cone::PolyhedralCone{T}, k::Int) where {T}
     cite("DBLP:journals/corr/BreuerZ15")   # Polyhedral Omega: the elimination of the λ coordinates
@@ -855,9 +898,7 @@ function parametric_eliminate_coordinates(cone::PolyhedralCone{T}, k::Int) where
         for (guards, c, count) in P.cones
             a = c.apex[end]
             known = _issymbolic_entry(a) ? _known_sign(a, guards) : !(a < 0)
-            branches = known !== nothing ? [(known, guards)] :
-                [(true, vcat(guards, Pair{T,Bool}(a, true))),
-                 (false, vcat(guards, Pair{T,Bool}(a, false)))]
+            branches = known !== nothing ? [(known, guards)] : _consistent_branches(a, guards)
             for (nonneg, g) in branches
                 for (c2, count2) in _eliminate_last(c, nonneg).cones
                     _add!(Q, g, _simplify_apex(c2), count * count2)

@@ -12,12 +12,12 @@ solutions of a linear Diophantine system, by Polyhedral Omega
 
 | File | Contents |
 |---|---|
-| `integer_optimization.jl` | [`solve`](@ref)`(S::LinearSystem{ZZ,NN}, f, values; output)`, a method of `alcyon.LinearAlgebra.solve` (exported here); moved from `alcyon.Combinatorics` in 2026 |
+| `integer_optimization.jl` | [`solve`](@ref)`(S::LinearSystem{ZZ,NN}, f, values; output)`, a method of `alcyon.LinearAlgebra.solve` (exported here); moved from `alcyon.Combinatorics` in 2026; with a symbolic right-hand side, `solve(S::LinearSystem{Symbolic{ZZ},NN}, f, values; shift, output)` (2026) |
 | `test/Optimization/` | `runtests.jl` runs `integer_optimization.jl` and checks the module |
 
 ## Integer optimization by Polyhedral Omega
 
-Polyhedral Omega ([Combinatorics](../Combinatorics/index.md#Polyhedral-Omega)) computes the
+Polyhedral Omega ([Linear algebra](../LinearAlgebra/index.md#Polyhedral-Omega)) computes the
 generating function of the solutions `x ∈ ℕ^n` of `S` (`A x ≥ b`, equations where `S.e[i]`).
 With an objective `f`, the MacMahon lifting (`alcyon.Geometry.MacmahonLifting(A, b, f, α)`)
 gets one more coordinate, `f·x + α`, between the variables and the constraints, with a symbolic
@@ -45,6 +45,25 @@ F0, F1 = O.solve(S, [1, 2], [0, 1])             # f·x = x1 + 2 x2, shifts α = 
 # F0 = Σ x1^a x2^b x3^(a + 2b) over the solutions (a, b): (3,0), (2,1), (1,2), (0,3)
 alcyon.Algebra.evaluate(F0, [1, 1, 2])          # Σ 2^(f·x) = 8 + 16 + 32 + 64
 O.solve(S, [1, 2], [0]; output = :fraction)     # [x1^3 x3^3 + x1^2 x2 x3^4 + x1 x2^2 x3^5 + x2^3 x3^6]
+```
+
+### A symbolic right-hand side
+
+For a `LinearSystem{Symbolic{ZZ},NN}` (an integer matrix `A` and a right-hand side `b` with
+symbols or expressions in parameters, see
+[Polyhedral Omega](../LinearAlgebra/index.md#A-symbolic-right-hand-side)),
+`solve(S, f, values; shift = :α, output)` takes a vector of assignments (Dicts): each gives
+every parameter of `b` and, optionally, the shift `α` (the symbol `shift`; 0 when not given).
+The result for an assignment is `solve(S′, f, [α])` on the `LinearSystem{ZZ,NN}` `S′` with these
+values. The elimination is done once: the constraint coordinates are eliminated with guards on
+the parameters (inconsistent branches dropped, by Fourier–Motzkin), and the shift, whose
+coordinate is never eliminated, needs no guards.
+
+```julia
+using alcyon.Algebra: Symbolic
+S = LinearSystem{Symbolic{ZZ},NN}([1 1], [:t], [true])            # x1 + x2 = t, x ≥ 0
+Fs = O.solve(S, [1, 2], [Dict(:t => 3), Dict(:t => 3, :α => 1)])  # = O.solve(LinearSystem{ZZ,NN}([1 1], [3], [true]), [1, 2], [0, 1])
+alcyon.Algebra.evaluate(Fs[1], [1, 1, 2])                         # 8 + 16 + 32 + 64
 ```
 
 ## Credits

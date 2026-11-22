@@ -84,7 +84,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   the clean-up of 2026, with the other licence files below `packages/`, and remains in the
   history). The vendored SmithNormalForm is scheduled for removal.
 
-### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `src/Combinatorics/polyhedral_omega.jl` and `src/Optimization/integer_optimization.jl`)
+### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `src/LinearAlgebra/polyhedral_omega.jl` and `src/Optimization/integer_optimization.jl`)
 
 - **Author:** İsmail Tapan
 - **Upstream:** https://github.com/ismltpn/POGA
@@ -93,19 +93,20 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   prototype (`packages/LinearAlgebra/PolyhedralOmega.jl` and `types.jl`: Zafeirakis
   Zafeirakopoulos 2023-05, İsmail Tapan 2023-10). The prototype was removed from the tree but is
   kept in the history (`git log -- packages/LinearAlgebra/PolyhedralOmega.jl`); its test cases are
-  in `test/Combinatorics/prototype_cases.jl`.
+  in `test/LinearAlgebra/prototype_cases.jl`.
 - `packages/LinearAlgebra/POGASymbolic/` (`alcyon.LinearAlgebra.POGASymbolic`): `symbolic.jl` branch (a Symbolics.jl variant). The two
   diverged, so they were kept side by side at the merge.
 - Where they are now (concept-placement pass, 2026, and the owner's decisions of 2026): the
   algorithm (both variants, one implementation: POGASymbolic is `output = :symbolics`) in
-  `src/Combinatorics/polyhedral_omega.jl`, as the method `solve(S::LinearSystem{ZZ,NN};
+  `src/LinearAlgebra/polyhedral_omega.jl`, as the method `solve(S::LinearSystem{ZZ,NN};
   output)` of `alcyon.LinearAlgebra.solve` (it was `alcyon.Combinatorics.PolyhedralOmega` /
-  `polyhedral_omega` until 2026); its variant with an objective function, integer
+  `polyhedral_omega` until 2026, in `src/Combinatorics/` from the concept-placement pass to
+  2026); its variant with an objective function, integer
   optimization, in `src/Optimization/integer_optimization.jl` (`solve(S, f, values)`); the
   cone code and `MacmahonLifting` in `src/Geometry/cones.jl`, `Value` in `src/Symbolic/`,
   POGASymbolic's `CallableRationalFunction` in `src/Algebra/rational_functions.jl`; the scripts
-  and the tests (with the prototype's cases) in `scripts/Combinatorics/`,
-  `test/Combinatorics/` and `test/Optimization/`. The deprecated alias modules
+  and the tests (with the prototype's cases) in `scripts/LinearAlgebra/`,
+  `test/LinearAlgebra/` and `test/Optimization/`. The deprecated alias modules
   `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` were removed in 2026
   (see merge.md, "Polyhedral Omega as solve").
 
@@ -176,9 +177,10 @@ each consolidated file lists the authors of its code in its header.
   Zafeirakopoulos). See `docs/src/Geometry/index.md`.
 - `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
   POGA's algorithm (İsmail Tapan); since the concept-placement pass
-  `src/Combinatorics/polyhedral_omega.jl` (since 2026 `solve(::LinearSystem{ZZ,NN})`, the
-  objective variant in `src/Optimization/integer_optimization.jl`). See
-  `docs/src/Combinatorics/index.md` and `docs/src/Optimization/index.md`.
+  `src/Combinatorics/polyhedral_omega.jl`, since 2026 `src/LinearAlgebra/polyhedral_omega.jl`
+  (`solve(::LinearSystem{ZZ,NN})`, the objective variant in
+  `src/Optimization/integer_optimization.jl`). See `docs/src/LinearAlgebra/index.md` and
+  `docs/src/Optimization/index.md`.
 
 ### Reorganized (consolidation step 2, 2026)
 
@@ -279,10 +281,11 @@ unchanged, every moved function carries a "from …, original author …" commen
 
 - Polyhedral Omega (**İsmail Tapan**'s POGA and POGASymbolic; **Zafeirakis Zafeirakopoulos**'s
   prototype and `solve(::LinearSystem{ZZ,NN})`): `src/Combinatorics/polyhedral_omega.jl`
-  (from `src/LinearAlgebra/`), POGASymbolic merged into it; `MacmahonLifting` and the
+  (from `src/LinearAlgebra/`; back in `src/LinearAlgebra/` since 2026), POGASymbolic merged into it; `MacmahonLifting` and the
   `Num` substitution in `src/Geometry/cones.jl`; `CallableRationalFunction` in
-  `src/Algebra/rational_functions.jl`; tests and scripts in
-  `test/Combinatorics/` and `scripts/Combinatorics/` (`LICENSE.POGA` was in
+  `src/Algebra/rational_functions.jl`; tests and scripts in `test/Combinatorics/` and
+  `scripts/Combinatorics/`, since 2026 in `test/LinearAlgebra/` and `scripts/LinearAlgebra/`
+  (`LICENSE.POGA` was in
   `packages/Combinatorics/` until the clean-up of 2026 removed it).
 - Brion's theorem for polytopes, tangent cones, lattice points (consolidation step 4; the
   hypercube black boxes of GFPolyhedraArithmetic, **Betsani**, **Zafeirakis Zafeirakopoulos**):

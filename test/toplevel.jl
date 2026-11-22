@@ -97,6 +97,9 @@ end
 # module-relative test or generator folder (`Curves/test/...`, `data_generators/`, the layout
 # before 2026) is stale unless listed too.
 const HISTORICAL_PATHS = Set([
+    # Polyhedral Omega in alcyon.Combinatorics, from the concept-placement pass to 2026 (since then
+    # src/LinearAlgebra/polyhedral_omega.jl)
+    "src/Combinatorics/polyhedral_omega.jl",
     # placeholders and generated files
     "src/.../X/X.jl", "src/A/B/", "src/A/B/B.jl", "docs/src/A/B/index.md",
     "docs/build/", "docs/build/index.html",

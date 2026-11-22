@@ -41,9 +41,8 @@ include("Arithmetic/Arithmetic.jl")
 Algebra.Polynomials._load_root_isolation()
 
 # alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems and the vendored
-# SmithNormalForm. Loaded before Geometry, whose cones use the Smith normal form (since the
-# concept-placement pass, 2026: Polyhedral Omega, which needs the cones, is in alcyon.Combinatorics,
-# so LinearAlgebra no longer depends on Geometry).
+# SmithNormalForm. Loaded before Geometry, whose cones use the Smith normal form; Polyhedral
+# Omega, which needs the cones, is its second loading stage, after Geometry (2026).
 include("LinearAlgebra/LinearAlgebra.jl")   # submodule src/LinearAlgebra
 using .LinearAlgebra
 # alcyon.SmithNormalForm: deprecated binding of alcyon.LinearAlgebra.SmithNormalForm (until the
@@ -52,6 +51,9 @@ const SmithNormalForm = LinearAlgebra.SmithNormalForm
 
 include("Geometry/Geometry.jl")
 using .Geometry
+# second loading stage of alcyon.LinearAlgebra: Polyhedral Omega (`solve` on linear Diophantine
+# systems), which needs the cones of alcyon.Geometry (2026)
+LinearAlgebra._load_polyhedral_omega()
 
 # alcyon.Polyhedra: deprecated alias module of the polyhedra of alcyon.Geometry (formerly
 # src/Polyhedra.jl; consolidation step 3)
@@ -59,22 +61,18 @@ include("Geometry/compat.jl")
 using .Polyhedra
 
 # alcyon.Combinatorics (src/Combinatorics; formerly src/Combinatorics.jl): lattice points
-# and generating functions of polyhedra, LattE formats (consolidation step 4), Polyhedral Omega
-# (concept-placement pass). It needs Geometry and LinearAlgebra. GFPolyhedraArithmetic's
+# and generating functions of polyhedra, LattE formats (consolidation step 4). It needs Geometry and LinearAlgebra. GFPolyhedraArithmetic's
 # deprecated alias module is defined there and bound as alcyon.Geometry.GFPolyhedraArithmetic,
 # its former path.
 include("Combinatorics/Combinatorics.jl")
 using .Combinatorics
 Core.eval(Geometry, :(const GFPolyhedraArithmetic = $(Combinatorics.GFPolyhedraArithmetic)))
-# Deprecated binding of the former alcyon.LinearAlgebra path of MacmahonLifting (moved to
-# alcyon.Geometry in the concept-placement pass); it stays exported by alcyon.LinearAlgebra as
-# before. (The bindings of the former paths of Polyhedral Omega and of the alias modules of the
-# upstream package names were removed in 2026: Polyhedral Omega is
-# `solve(::LinearSystem{ZZ,NN})`, alcyon.Combinatorics.)
-Core.eval(LinearAlgebra, quote
-    const MacmahonLifting = $(Geometry.MacmahonLifting)
-    export MacmahonLifting
-end)
+# (The deprecated binding alcyon.LinearAlgebra.MacmahonLifting, the former path of
+# MacmahonLifting, moved to alcyon.Geometry in the concept-placement pass, is made by
+# src/LinearAlgebra/polyhedral_omega.jl since 2026, which imports it from Geometry. The bindings
+# of the former paths of Polyhedral Omega and of the alias modules of the upstream package
+# names were removed in 2026: Polyhedral Omega is `solve(::LinearSystem{ZZ,NN})`,
+# alcyon.LinearAlgebra.)
 # Deprecated bindings of two functions of alcyon.Algebra that moved to modules loaded later
 # (concept-placement pass): count_lattice_points (alcyon.Geometry, with the lattice points of
 # polytopes) and latte_string (alcyon.Combinatorics, with the LattE parser). Not exported.

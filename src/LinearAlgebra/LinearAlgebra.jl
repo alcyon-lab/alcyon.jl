@@ -6,14 +6,17 @@
 #                        helpers of alcyon.Geometry; from Geometry/cones.jl, concept-placement pass)
 #   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
 #                        (Art)
-# Concept-placement pass (2026): Polyhedral Omega (İsmail Tapan's implementation) computes
-# the generating function of the lattice points of a polyhedron and is in alcyon.Combinatorics
-# (src/Combinatorics/polyhedral_omega.jl), the MacMahon lifting and the elimination are in
-# alcyon.Geometry (cones.jl); `solve(::LinearSystem{ZZ,NN})` is a method added by
-# Combinatorics, and `solve(::LinearSystem{ZZ,NN}, f, values)` (integer optimization) one added
-# by alcyon.Optimization (2026). The old path alcyon.LinearAlgebra.MacmahonLifting is a
-# deprecated binding made by src/alcyon.jl. So this module no longer needs alcyon.Geometry and
-# is loaded before it (with SmithNormalForm, which the cones use).
+#   polyhedral_omega.jl  Polyhedral Omega (İsmail Tapan's implementation): `solve` on
+#                        LinearSystem{ZZ,NN} and LinearSystem{Symbolic{ZZ},NN}; second loading
+#                        stage, `_load_polyhedral_omega()`, called by src/alcyon.jl after
+#                        alcyon.Geometry (whose cones it needs)
+# Concept-placement pass (2026): Polyhedral Omega moved to alcyon.Combinatorics, the MacMahon
+# lifting and the elimination to alcyon.Geometry (cones.jl); later in 2026 (the owner's
+# decision: it solves a linear Diophantine system) it moved back here, as the second loading
+# stage. `solve(::LinearSystem{ZZ,NN}, f, values)` (integer optimization) is a method added by
+# alcyon.Optimization. The old path alcyon.LinearAlgebra.MacmahonLifting is a deprecated
+# binding made by src/alcyon.jl. The module itself is loaded before alcyon.Geometry (with
+# SmithNormalForm, which the cones use).
 # Authors: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/LinearAlgebra.jl and
 # src/LinearAlgebra/*.jl, moved here with git mv in consolidation step 2), Gizem Sungu
 # (SymbolicMatrix), Art (SmithNormalForm.jl). See docs/src/LinearAlgebra/index.md (the documentation).
@@ -22,9 +25,10 @@
     alcyon.LinearAlgebra
 
 Linear systems (`LinearSystem`, `solve`), the placeholder matrix types of alcyon,
-`SymbolicMatrix` and the Smith normal form (`SmithNormalForm`). Polyhedral Omega, which solves
-`LinearSystem{ZZ,NN}` (`solve(S; output)`) and `LinearSystem{SymbolicZZ,NN}` (a symbolic
-right-hand side, `solve(S, values; output)`), is in `alcyon.Combinatorics`; integer optimization
+`SymbolicMatrix` and the Smith normal form (`SmithNormalForm`). Polyhedral Omega solves the
+linear Diophantine systems `LinearSystem{ZZ,NN}` (`solve(S; output)`) and
+`LinearSystem{Symbolic{ZZ},NN}` (a symbolic right-hand side, `solve(S, values; output)`);
+integer optimization
 over a `LinearSystem{ZZ,NN}` (`solve(S, f, values)`) in `alcyon.Optimization`.
 """
 module LinearAlgebra
@@ -42,6 +46,19 @@ module LinearAlgebra
     # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was
     # included by src/alcyon.jl before Geometry)
     include("SmithNormalForm/SmithNormalForm.jl")
+
+    """
+        _load_polyhedral_omega()
+
+    Second loading stage of this module (called once by `src/alcyon.jl`, after
+    `alcyon.Geometry`, whose cones Polyhedral Omega needs): includes `polyhedral_omega.jl`, the
+    methods of `solve` on `LinearSystem{ZZ,NN}` and `LinearSystem{Symbolic{ZZ},NN}` (2026: moved
+    here from alcyon.Combinatorics, Polyhedral Omega solves a linear Diophantine system).
+    """
+    function _load_polyhedral_omega()
+        Base.include(@__MODULE__, joinpath(@__DIR__, "polyhedral_omega.jl"))
+        return nothing
+    end
 
     println("Using package Linear Algebra.")
 end # module

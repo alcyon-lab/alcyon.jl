@@ -596,13 +596,14 @@ variant with an objective function is optimization and belongs to `alcyon.Optimi
 - **A symbolic right-hand side** (added afterwards, at the user's request): the removed
   `PolyhedralOmega(A, b)` had accepted `Value` matrices, but a symbol in `b` failed at the
   first elimination step (comparing a symbolic `Value` throws); only the objective shift `α`
-  worked, because its coordinate is never eliminated. `solve(S::LinearSystem{SymbolicZZ,NN},
-  values; output)` (new tag `alcyon.Algebra.SymbolicZZ`) eliminates once, keeping both
+  worked, because its coordinate is never eliminated. `solve(S::LinearSystem{Symbolic{ZZ},NN},
+  values; output)` (new tag `alcyon.Algebra.Symbolic{ZZ}`) eliminates once, keeping both
   branches of a step whose apex sign is symbolic, each guarded by its condition
   (`alcyon.Geometry.parametric_eliminate_coordinates`, `ParametricCombinationOfCones`,
   `substitute_combination`; the apex entries kept in the affine normal form
   `alcyon.Symbolic.affine_simplify`). Tested against the numeric `solve` on grids of values of
-  both signs (`test/Combinatorics/polyhedral_omega_parametric.jl`).
+  both signs (`test/Combinatorics/polyhedral_omega_parametric.jl`, since the next section
+  `test/LinearAlgebra/`).
 - The example scripts `scripts/Combinatorics/polyhedral_omega_*.jl` use
   `solve(LinearSystem{ZZ,NN}(A, b); output)` (parsed and run once without their `@benchmark`
   sections and without Birkhoff (4)); the file names keep the algorithm's name.
@@ -613,3 +614,36 @@ broken, 0 fail, 0 error** (before: 3586 / 15; +7: `test/Combinatorics/polyhedral
 `solve`), `polyhedral_omega_symbolics.jl` 38 → 32 (alias and keyword checks removed, the
 objective checks moved out), `test/Optimization/` 4 → 20, `toplevel.jl` −3 (the alias module
 `LinearAlgebra.POGA`), `linear_systems.jl` +2); documentation 0 errors, 0 warnings.
+
+## Polyhedral Omega in LinearAlgebra; symbolic right-hand sides (2026)
+
+The user's decisions (2026-11-22, after the previous section):
+
+- **Polyhedral Omega solves a linear (Diophantine) system, so it is in alcyon.LinearAlgebra.**
+  `src/Combinatorics/polyhedral_omega.jl` moved with `git mv` to
+  `src/LinearAlgebra/polyhedral_omega.jl`, its tests (`polyhedral_omega*.jl`,
+  `prototype_cases.jl`) to `test/LinearAlgebra/`, its example scripts to `scripts/LinearAlgebra/`,
+  its documentation section to `docs/src/LinearAlgebra/index.md`. LinearAlgebra is loaded
+  before alcyon.Geometry (the cones use its Smith normal form), so the file is the module's
+  second loading stage, `LinearAlgebra._load_polyhedral_omega()`, called by `src/alcyon.jl`
+  after Geometry (the pattern of `Polynomials._load_root_isolation()`). `solve` is exported by
+  alcyon.LinearAlgebra and alcyon; `alcyon.Combinatorics.solve` no longer exists (listed in
+  "Removed names"). The deprecated binding `alcyon.LinearAlgebra.MacmahonLifting` is the
+  import of the moved file.
+- **The coefficient tag is `alcyon.Algebra.Symbolic{D}`** (`Symbolic{ZZ}`, and `Symbolic{QQ}`,
+  `Symbolic{RR}`, `Symbolic{AA}`, ... without algorithms yet), replacing `SymbolicZZ`. It is
+  public, not exported: `alcyon.Symbolic` is the module of symbolic values. New tag `AA`, the
+  algebraic numbers (backend Nemo's `QQBarField()`; public, not exported, as `AA` is a common
+  alias of AbstractAlgebra).
+- **Integer optimization with a symbolic right-hand side**:
+  `solve(S::LinearSystem{Symbolic{ZZ},NN}, f, values; shift = :α)` (alcyon.Optimization); each
+  assignment gives the parameters of `b` and, optionally, the shift `α` (0 by default). The
+  shift is a parameter of a coordinate that is never eliminated, so it needs no guards.
+- **The guards are checked for consistency**: Fourier–Motzkin elimination, exact over the
+  rationals with strict and non-strict rows, is a method of alcyon.Geometry
+  (`src/Geometry/fourier_motzkin.jl`: `fourier_motzkin`, `fourier_motzkin_feasible`);
+  `consistent_guards` (cones.jl) turns the guards into a linear system
+  (`alcyon.Symbolic.affine_form`). `parametric_eliminate_coordinates` drops the branches whose
+  guards no values satisfy, and a condition implied by the guards decides the branch without a
+  new guard. The check is over the rationals, a relaxation of integer parameters: a guard set
+  such as `-1 < t < 0` is kept (no branch is ever wrongly dropped).

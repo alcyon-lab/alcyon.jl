@@ -19,6 +19,14 @@ using alcyon
         @test Al.ZZ(3) == Nemo.ZZ(3) && Al.ZZ(3) isa Nemo.ZZRingElem
         @test Al.QQ(1, 3) == Nemo.QQ(1, 3)
         @test zero(Al.QQ) == 0 && one(Al.ZZ) == 1
+        # the algebraic numbers (2026): Nemo's QQBarField
+        @test Al.backend(Al.AA) === Nemo.QQBarField() && Al.AA <: Al.AbstractField
+        @test sqrt(Al.AA(2))^2 == Al.AA(2) && Al.Field(Al.AA) isa Al.Field
+        @test Al.is_field(Al.AA) && Al.characteristic(Al.AA) == 0
+        # the tag of domains with parameters (2026): Symbolic{D}, one type per domain
+        @test Al.Symbolic{Al.ZZ} !== Al.Symbolic{Al.QQ} && Al.Symbolic{Al.AA} <: Al.Symbolic
+        @test Al.Symbolic !== alcyon.Symbolic        # alcyon.Symbolic is the module
+        @test :Symbolic in names(Al) && :AA in names(Al)   # public
         R = Al.Ring(Al.ZZ)
         @test R isa Al.AbstractRing && Al.backend(R) === Nemo.ZZ
         @test R(5) == 5 && zero(R) == 0

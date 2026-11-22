@@ -20,7 +20,7 @@ Optimization. Integer optimization of a linear objective function `f·x` over th
 integer solutions of a linear Diophantine system `S::LinearSystem{ZZ,NN}`:
 `solve(S, f, values; output)` (a method of `alcyon.LinearAlgebra.solve`, exported here), the
 generating functions of the solutions that also mark the value of `f·x`, by Polyhedral Omega
-with an objective row (`alcyon.Combinatorics`, `alcyon.Geometry.MacmahonLifting`).
+with an objective row (`alcyon.LinearAlgebra`, `alcyon.Geometry.MacmahonLifting`).
 """
 module Optimization
 
@@ -28,11 +28,14 @@ module Optimization
     using ..LinearAlgebra: LinearSystem
     using ..Algebra: ZZ, NN, to_fraction, to_expression
     using ..Symbolic: Value
+    import ..Algebra
     using ..Geometry: MacmahonLifting, EliminateCoordinates, substitute_cone,
-        cone_generating_functions, _signed_sum, _signed_sum_string
-    # Polyhedral Omega (src/Combinatorics/polyhedral_omega.jl): the system as inequalities, the
-    # output forms
-    using ..Combinatorics: _inequalities, _check_output, _symbolics_variables
+        cone_generating_functions, _signed_sum, _signed_sum_string,
+        parametric_eliminate_coordinates, substitute_combination
+    # Polyhedral Omega (src/LinearAlgebra/polyhedral_omega.jl): the system as inequalities, the
+    # output forms; with a symbolic right-hand side, the checked system and its parameters
+    using ..LinearAlgebra: _inequalities, _check_output, _symbolics_variables,
+        _parametric_inequalities, _parameters, _check_assignment
     using ..Citation: cite       # the papers implemented here, cited inside the functions
 
     export solve
