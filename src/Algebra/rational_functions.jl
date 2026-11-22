@@ -566,6 +566,9 @@ function Base.show(io::IO, ::MIME"text/plain", f::RationalGeneratingFunction{C})
 end
 Base.show(io::IO, t::RationalTerm) = print(io, _term_str(t, j -> "x$j"))
 
+# the format of ComputeRationalFunctionStr of İsmail Tapan's Polyhedral Omega implementation
+# (github.com/ismltpn/POGA), which printed the stored (rational) entries of the rays,
+# `x1^(1//1)`; this prints integers, `x1^(1)` (an equivalent string).
 """
     expression_string(f)
 
@@ -575,9 +578,6 @@ Base.show(io::IO, t::RationalTerm) = print(io, _term_str(t, j -> "x$j"))
 coefficients c ≠ 1 as `c*` before the monomial. Terms are joined with ` + `; the zero function
 is `"0"`. The `output = :string` of Polyhedral Omega (`alcyon.Combinatorics.solve`).
 """
-# the format of ComputeRationalFunctionStr of İsmail Tapan's Polyhedral Omega implementation
-# (github.com/ismltpn/POGA), which printed the stored (rational) entries of the rays,
-# `x1^(1//1)`; this prints integers, `x1^(1)` (an equivalent string).
 function expression_string(f::RationalGeneratingFunction)
     iszero(f) && return "0"
     function mono(z)

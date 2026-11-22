@@ -548,3 +548,58 @@ Commits:
 root suite **3564 pass, 16 broken, 0 fail** (before: 3510 / 16; +9 from the rewritten layout
 test and the check of `src/` in `toplevel.jl`, +45 from the tests of the chamber of b);
 documentation 0 errors, 0 warnings.
+
+## Polyhedral Omega as `solve`; integer optimization (2026)
+
+The user's decisions (2026-11-22): the upstream package names POGA and POGASymbolic leave the
+API (the algorithm stays; provenance and credit stay, in CREDITS.md, here and in the code
+comments, which name "İsmail Tapan's Polyhedral Omega implementation
+(github.com/ismltpn/POGA)"); Polyhedral Omega is a `solve` on a `LinearSystem{ZZ,NN}`; its
+variant with an objective function is optimization and belongs to `alcyon.Optimization`.
+
+- **`solve(S::LinearSystem{ZZ,NN}; output = :generating_function)`** (alcyon.Combinatorics,
+  `src/Combinatorics/polyhedral_omega.jl`, a method of `alcyon.LinearAlgebra.solve`, exported
+  by Combinatorics): `output` is `:generating_function` (default, a
+  `RationalGeneratingFunction` in `x1, …, xn`), `:fraction`, `:string`, `:symbolics` (a
+  `CallableRationalFunction` in `x[1:n]`; before, `x[1:n+m]`) or `:cones` (the NamedTuple
+  `(cones, fpps)`). Equations (`S.e[i]`) are two inequalities, as before. The algorithm is the
+  internal `_polyhedral_omega(A, b; output)`. **Changed return value**: `solve(S)` returned
+  `(cones, fpps, r)` with `r` an AbstractAlgebra fraction; it now returns the generating
+  function (the old parts are `output = :cones` and `output = :fraction`). There is no `solve`
+  on bare matrices.
+- **`solve(S::LinearSystem{ZZ,NN}, f, values; output)`** (alcyon.Optimization, new topic file
+  `src/Optimization/integer_optimization.jl`): the former `PolyhedralOmega(A, b, f, values)` /
+  `polyhedral_omega(A, b, f, values)`, for each `v` in `values` the generating function
+  `Σ_x x^x · x_(n+1)^(f·x + v)` of the solutions (the level sets of `f·x`), the elimination done
+  once with the symbolic apex entry `α`. The MacMahon lifting with an objective row stays in
+  `Geometry/cones.jl` (a cone operation). The empty placeholder
+  `src/Optimization/linear_optimization.jl` was removed (the module now has content; linear
+  optimization is listed in ToDo.md).
+- **Removed, without deprecated aliases**: `alcyon.Combinatorics.PolyhedralOmega` and
+  `polyhedral_omega` (and their `alcyon.LinearAlgebra` bindings), the alias modules
+  `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (with `Cone`), the
+  keywords `rf_as_string` and `as_generating_function`, and the compatibility wrappers
+  `ComputeRationalFunction` / `ComputeRationalFunctionStr` of alcyon.Geometry (they only
+  reproduced the upstream API: `to_fraction`, `to_expression`, `expression_string` of
+  `generating_function(cone, fpp)`). Renamed: `alcyon.Algebra.poga_string` →
+  `expression_string`. Kept: `alcyon.LinearAlgebra.MacmahonLifting` (a deprecated path of the
+  concept-placement pass, not an upstream name) and `MacmahonLifting`'s keyword form (used by
+  the integer optimization). `docs/src/user-guide/deprecated.md` lists the removed names with
+  their replacements ("Removed names").
+- **Tests**: the alias tests are gone; every other check calls `solve`:
+  `test/Combinatorics/polyhedral_omega.jl` and `polyhedral_omega_symbolics.jl` (rewritten on
+  alcyon's API), the testsets with an objective moved to the new
+  `test/Optimization/integer_optimization.jl`; `test/Geometry/cones.jl` and
+  `test/Algebra/rational_functions.jl` use the conversions instead of the wrappers;
+  `test/LinearAlgebra/linear_systems.jl` checks the new return value and the three methods of
+  `solve`; `test/Optimization/runtests.jl` checks the module (no longer an empty skeleton).
+- The example scripts `scripts/Combinatorics/polyhedral_omega_*.jl` use
+  `solve(LinearSystem{ZZ,NN}(A, b); output)` (parsed and run once without their `@benchmark`
+  sections and without Birkhoff (4)); the file names keep the algorithm's name.
+
+Result (`test/check_all.sh`): integrity 465 pass (unchanged); root suite **3593 pass, 15
+broken, 0 fail, 0 error** (before: 3586 / 15; +7: `test/Combinatorics/polyhedral_omega.jl`
+63 → 61 (alias checks removed, the objective testsets moved out, new checks of the outputs of
+`solve`), `polyhedral_omega_symbolics.jl` 38 → 32 (alias and keyword checks removed, the
+objective checks moved out), `test/Optimization/` 4 → 20, `toplevel.jl` −3 (the alias module
+`LinearAlgebra.POGA`), `linear_systems.jl` +2); documentation 0 errors, 0 warnings.
