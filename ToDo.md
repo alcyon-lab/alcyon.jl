@@ -12,8 +12,8 @@ same time as the fix.
 - **The Smith normal form fails on Rational matrices.** `smith(R)` throws for
   `R = [4//1 1//1 7//1; -1//1 -1//1 -1//1; 0//1 0//1 -3//1]`, because the elimination mixes
   `Int` literals with the element type. The same matrix as `Int` gives `[1, 3, 3]`.
-  - Test: `test/LinearAlgebra/SmithNormalForm/runtests.jl` (from POGASymbolic's
-    `snf_errors.jl`).
+  - Test: `test/LinearAlgebra/SmithNormalForm/runtests.jl` (from `snf_errors.jl` of the
+    Symbolics.jl version of İsmail Tapan's Polyhedral Omega implementation).
   - Change: see "Remove the vendored SmithNormalForm" below. Polyhedral Omega must not depend
     on this code path.
 
@@ -38,9 +38,13 @@ Tests: `test/Geometry/compat.jl`.
     `prototype_cases.jl`).
   - Change: either make the elimination produce the prototype's cones, or accept the
     equivalence and replace the `@test_broken` with the generating-function comparison.
-- **Symbolics `Num` coefficients** in `A` or `b` are not supported by `PolyhedralOmega`. The
-  inputs are converted to `Symbolic.Value`.
-  - Change: support `Num` input directly, or document it as unsupported in the docstring.
+- **Symbolic coefficients** (`Symbolic.Value` symbols or Symbolics `Num`s in `A` or `b`) have
+  no public entry point since 2026: `solve` takes a `LinearSystem{ZZ,NN}` (integer
+  coefficients); the internal `_polyhedral_omega` converts the entries to `Symbolic.Value`
+  (only the objective shift of `alcyon.Optimization`'s `solve(S, f, values)` is symbolic).
+  - Change: if parametric systems are wanted, a `solve` method for a `LinearSystem` with
+    symbolic coefficients (a new coefficient domain), with `Num` support or a documented
+    restriction.
 
 ### AI
 
@@ -81,7 +85,7 @@ Tests: `test/Geometry/compat.jl`.
   listed in `docs/src/user-guide/deprecated.md` and the README, with its tests in the modules'
   `test/<M>/compat.jl` files:
   - `alcyon.Polyhedra`, `alcyon.Symbolics`, `Geometry.PTOPO`, `Geometry.MinkowskiDecomposition`,
-    `Geometry.GFPolyhedraArithmetic`, `LinearAlgebra.POGA`, `LinearAlgebra.POGASymbolic`;
+    `Geometry.GFPolyhedraArithmetic`;
   - `Polynomials.SLV`, `Polynomials.Milne`, `RootIsolationBranch`,
     `RootIsolation.PolynomialUtility`;
   - the single renamed or moved names (`createValue`, `mgcd`, `PTOPO.QQ`, `signCount`,
@@ -97,7 +101,10 @@ Tests: `test/Geometry/compat.jl`.
   the topology of implicit curves, are still to do.
 - **3D parametric curves:** PTOPO's 3D features are not in the Maple source and were not
   ported.
-- **Optimization** (`src/Optimization`): a skeleton; `linear_optimization.jl` is empty.
+- **Optimization** (`src/Optimization`): only integer optimization by Polyhedral Omega
+  (`integer_optimization.jl`, `solve(S, f, values)`, which returns generating functions; reading
+  the optimum and the optimal solutions off them is left to the caller). Linear optimization is
+  not written (its empty placeholder `linear_optimization.jl` was removed in 2026).
 - **Matrix types** (`src/LinearAlgebra/matrix.jl`): `AbstractAlcyonMatrix`,
   `AbstractAlcyonVector`, `AbstractSparseMatrix` and the matrix/vector types are
   placeholders with no fields.
@@ -117,7 +124,7 @@ Tests: `test/Geometry/compat.jl`.
   `SolveRationalSystem` does not exist; use Nemo, or `LinearAlgebra`'s exact helpers
   (`_exact_matrix`).
 - **`src/Symbolic/value.jl`:** arithmetic on two `Value`s takes the union of their
-  bound constants (POGA's note: "not sure about taking the union of bounds"). Decide the
+  bound constants (the upstream note: "not sure about taking the union of bounds"). Decide the
   semantics.
 - **`test/Algebra/Polynomials/RootIsolation/polynomial_utility.jl`:** no tests yet
   for the minus remainder, `divideX` and `PLB`.

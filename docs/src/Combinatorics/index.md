@@ -18,10 +18,10 @@ re-exports their names (`generating_function`, `tangent_cones`, `lattice_points`
 |---|---|
 | `generating_functions.jl` | [`cone_sum`](@ref): a generating function given as a sum of simplicial cone terms (GFPolyhedraArithmetic) |
 | `latte.jl` | LattE formats: [`read_latte_rat`](@ref), [`parse_latte_rat`](@ref), [`write_latte_rat`](@ref), [`latte_string`](@ref) (`.rat` generating functions, signed and rational coefficients; `latte_string` was in alcyon.Algebra until the concept-placement pass), `load_rat_blackbox(path)`, [`read_latte_hrep`](@ref), [`latte_polytope`](@ref) (H-representations) |
-| `polyhedral_omega.jl` | Polyhedral Omega: [`PolyhedralOmega`](@ref) (`output = :fraction / :string / :generating_function / :symbolics`), [`polyhedral_omega`](@ref) (the generating function as a `RationalGeneratingFunction`), and the method [`solve`](@ref)`(::LinearSystem{ZZ,NN})` of `alcyon.LinearAlgebra` (moved here from `src/LinearAlgebra/` in the concept-placement pass) |
-| `compat.jl` | the compatibility names [`AbstractComplex`](@ref) and [`PolyhedralComplex`](@ref) (= `alcyon.Geometry.AbstractPolyhedralComplex`) of the complexes, which are in [`alcyon.Geometry`](../Geometry/index.md) (`complexes.jl`, moved there from this folder in the concept-placement pass); deprecated alias modules, see [Deprecated aliases](../user-guide/deprecated.md): `alcyon.Geometry.GFPolyhedraArithmetic` (with its submodule `MatrixBOT`), `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (bound into those modules by `src/alcyon.jl`) |
-| `test/Combinatorics/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `compat.jl` (the former GFPolyhedraArithmetic tests, through the alias module; `gfpolyhedraarithmetic.jl` until the concept-placement pass), `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (the former POGASymbolic tests, through the alias module) |
-| `scripts/Combinatorics/` | `polyhedral_omega_example.jl` (POGA's example script), `polyhedral_omega_symbolics_example.jl` and `polyhedral_omega_birkhoff.jl` (POGASymbolic's example scripts); written for the standalone POGA packages, on alcyon's API since 2026 (`test/jl.sh --project=. scripts/Combinatorics/<script>`) |
+| `polyhedral_omega.jl` | Polyhedral Omega: the method [`solve`](@ref)`(S::LinearSystem{ZZ,NN}; output)` of `alcyon.LinearAlgebra.solve` (exported here), the generating function of the non-negative integer solutions (`output = :generating_function / :fraction / :string / :symbolics / :cones`; moved here from `src/LinearAlgebra/` in the concept-placement pass). With an objective function it is integer optimization: [`alcyon.Optimization`](../Optimization/index.md) |
+| `compat.jl` | the compatibility names [`AbstractComplex`](@ref) and [`PolyhedralComplex`](@ref) (= `alcyon.Geometry.AbstractPolyhedralComplex`) of the complexes, which are in [`alcyon.Geometry`](../Geometry/index.md) (`complexes.jl`, moved there from this folder in the concept-placement pass); the deprecated alias module `alcyon.Geometry.GFPolyhedraArithmetic` (with its submodule `MatrixBOT`; bound into Geometry by `src/alcyon.jl`), see [Deprecated aliases](../user-guide/deprecated.md) |
+| `test/Combinatorics/` | `runtests.jl` runs `generating_functions.jl`, `latte.jl`, `compat.jl` (the former GFPolyhedraArithmetic tests, through the alias module; `gfpolyhedraarithmetic.jl` until the concept-placement pass), `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (`output = :symbolics`; the former tests of the Symbolics.jl version of the Polyhedral Omega implementation); the tests with an objective are in `test/Optimization/` |
+| `scripts/Combinatorics/` | `polyhedral_omega_example.jl` (the example script of İsmail Tapan's Polyhedral Omega implementation), `polyhedral_omega_symbolics_example.jl` and `polyhedral_omega_birkhoff.jl` (the example scripts of its Symbolics.jl version); written for the standalone package, on alcyon's API since 2026 (`solve`; `test/jl.sh --project=. scripts/Combinatorics/<script>`) |
 | `benchmarks/Combinatorics/` | GFPolyhedraArithmetic's benchmarks: `cube_benchmarks.jl` (`run_cube_benchmarks`), `run_cube_bench.jl`, `run_rational_arithmetic_bench.jl` (standalone; need BenchmarkTools / DataFrames; data in `data/GFPolyhedraArithmetic/`) |
 | `scripts/Combinatorics/solid_partitions_on_cube/` | GFPolyhedraArithmetic's application: counting monomials of the generating function of solid partitions on a cube (standalone script; since the reorganization by concept it calls the sparse interpolation of `alcyon.Algebra.Polynomials` instead of its own stale copies, `ExponentsOfPoly.jl` and the missing `CoefficientsOfPoly.jl`, and evaluates its sum of rational terms as a `RationalGeneratingFunction` with `common_denominator`, instead of hand-written loops and a hard-coded denominator) |
 
@@ -30,8 +30,8 @@ The generating functions are `alcyon.Algebra.RationalGeneratingFunction`s
 `(Σ c x^a) / Π (1 − x^b)`, with exact evaluation (also at poles of single terms, by Laurent
 expansion), `count_lattice_points(f)` (the value at 1), and conversions to AbstractAlgebra
 fractions, expressions in given variables and strings. The cones are
-`alcyon.Geometry.PolyhedralCone`s, whose `generating_function` is POGA's (fundamental
-parallelepipeds). The sparse interpolation (Ben-Or–Tiwari [DBLP:conf/stoc/Ben-OrT88](@cite),
+`alcyon.Geometry.PolyhedralCone`s, whose `generating_function` is that of Polyhedral Omega
+(fundamental parallelepipeds). The sparse interpolation (Ben-Or–Tiwari [DBLP:conf/stoc/Ben-OrT88](@cite),
 Berlekamp–Massey [DBLP:journals/tit/Massey69](@cite), Hankel determinants and ranks) is in
 [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) (`sparse_interpolation.jl`,
 `determinants.jl`).
@@ -57,42 +57,59 @@ simplicial cones: MacMahon lifting → elimination of coordinates (a signed
 generating function. The steps on cones are functions of [`alcyon.Geometry`](../Geometry/index.md)
 (`MacmahonLifting`, `EliminateCoordinates`, `EnumerateFundamentalParallelepiped`,
 `cone_generating_functions`); symbolic apex entries are `alcyon.Symbolic.Value`s, evaluated
-with `substitute_cone`. The implementation is İsmail Tapan's POGA
+with `substitute_cone`. The implementation is İsmail Tapan's
 [DBLP:journals/cca/AyyildizDTZ24](@cite).
+
+The system is an `alcyon.LinearAlgebra.LinearSystem{ZZ,NN}` (integer coefficients,
+non-negative integer solutions; row `i` an equation when `e[i]` is true), and Polyhedral Omega
+is its method of `solve`:
+
+| `output` | `solve(S; output)` returns |
+|---|---|
+| `:generating_function` (default) | an `alcyon.Algebra.RationalGeneratingFunction` in `x1, …, xn` |
+| `:fraction` | the same function as an AbstractAlgebra fraction over QQ |
+| `:string` | the signed sum of the cones' terms as a string (`alcyon.Algebra.expression_string`) |
+| `:symbolics` | an `alcyon.Algebra.CallableRationalFunction` in the Symbolics.jl variables `x[1:n]` |
+| `:cones` | the NamedTuple `(cones, fpps)`: the `CombinationOfCones` after the elimination and, for each of its cones, the lattice points of its fundamental parallelepiped |
 
 ```julia
 using alcyon
+using alcyon.LinearAlgebra: LinearSystem
+using alcyon.Algebra: ZZ, NN
 const C = alcyon.Combinatorics
-# the solutions of x1 + x2 = 3, x ≥ 0 (an equation is two inequalities A x ≥ b)
-cones, fpps, r = C.PolyhedralOmega([1 1; -1 -1], [3, -3])
-r   # x1^3 + x1^2*x2 + x1*x2^2 + x2^3 (an AbstractAlgebra fraction)
-_, _, p = C.PolyhedralOmega([1 1; -1 -1], [3, -3]; output = :symbolics)
-p(2, 3)   # a CallableRationalFunction in Symbolics.jl variables (POGASymbolic's output)
-# with an objective f: one generating function per value of the symbolic apex entry
-cones, fpps, rs = C.PolyhedralOmega([1 1; -1 -1], [3, -3], [1, 2], [0, 1, 2])
-# the generating function as an alcyon.Algebra.RationalGeneratingFunction (consolidation step 4)
-gf = C.polyhedral_omega([1 1; -1 -1], [3, -3])
-alcyon.Algebra.count_lattice_points(gf)   # 4 solutions
-# as a linear Diophantine system of alcyon.LinearAlgebra
-L, Al = alcyon.LinearAlgebra, alcyon.Algebra
-cones, fpps, r = L.solve(L.LinearSystem{Al.ZZ,Al.NN}([1 1], [2], [true]))
+# the solutions of x1 + x2 = 3, x ≥ 0 (an equation: e = [true])
+S = LinearSystem{ZZ,NN}([1 1], [3], [true])
+gf = C.solve(S)                         # x1^3 + x1^2*x2 + x1*x2^2 + x2^3, as a sum of cone terms
+alcyon.Geometry.count_lattice_points(gf) # 4 solutions
+C.solve(S; output = :fraction)          # an AbstractAlgebra fraction
+p = C.solve(S; output = :symbolics)
+p(2, 3)                                 # a CallableRationalFunction in Symbolics.jl variables
+cones, fpps = C.solve(S; output = :cones)
+# x1 + 2 x2 ≤ 4 (inequalities A x ≥ b: -x1 - 2 x2 ≥ -4)
+C.solve(LinearSystem{ZZ,NN}([-1 -2], [-4]))
 ```
 
-Its history: POGA (İsmail Tapan) is the finished version of the Polyhedral Omega prototype of
-Zafeirakis Zafeirakopoulos (the PO branch, 2023-05; Expr support by İsmail Tapan, 2023-10,
-kept in the git history; its test cases are in `test/Combinatorics/prototype_cases.jl`), and POGA's
-`symbolic.jl` branch, POGASymbolic, is the same algorithm with Symbolics.jl output. Both were
-imported under `src/LinearAlgebra/`; consolidation step 1 moved their cone code to
-alcyon.Geometry and made POGA a file of alcyon.LinearAlgebra, step 4 made the generating
-function a `RationalGeneratingFunction`. The concept-placement pass (2026) moved the algorithm
-here (it computes the generating function of the lattice points of a polyhedron; LinearAlgebra
-keeps `LinearSystem` and the generic `solve`), `MacmahonLifting` to alcyon.Geometry, and merged
-POGASymbolic into `PolyhedralOmega` (`output = :symbolics`; its `CallableRationalFunction` is
-in alcyon.Algebra). The old paths `alcyon.LinearAlgebra.PolyhedralOmega`, `polyhedral_omega`,
-`MacmahonLifting`, `POGA` and `POGASymbolic` keep working as deprecated bindings. The original
-POGASymbolic README only described how to run the standalone package (`julia --project
-example.jl`; the registry `https://github.com/wildart/BoffinStuff.git` was needed for
-SmithNormalForm.jl, which is vendored in alcyon.LinearAlgebra).
+With an objective function `f`, `solve(S, f, values)` gives the generating functions that also
+mark the value of `f·x`: that is integer optimization, in
+[`alcyon.Optimization`](../Optimization/index.md).
+
+Its history: İsmail Tapan's implementation (https://github.com/ismltpn/POGA) is the finished
+version of the Polyhedral Omega prototype of Zafeirakis Zafeirakopoulos (the PO branch,
+2023-05; Expr support by İsmail Tapan, 2023-10, kept in the git history; its test cases are in
+`test/Combinatorics/prototype_cases.jl`), and its `symbolic.jl` branch is the same algorithm
+with Symbolics.jl output. Both were imported under `src/LinearAlgebra/`; consolidation step 1
+moved their cone code to alcyon.Geometry and made the algorithm a file of
+alcyon.LinearAlgebra, step 4 made the generating function a `RationalGeneratingFunction`. The
+concept-placement pass (2026) moved the algorithm here (it computes the generating function of
+the lattice points of a polyhedron; LinearAlgebra keeps `LinearSystem` and the generic
+`solve`), `MacmahonLifting` to alcyon.Geometry, and merged the Symbolics.jl version into it
+(`output = :symbolics`; its `CallableRationalFunction` is in alcyon.Algebra). In 2026 the
+owner made `solve(::LinearSystem{ZZ,NN}; output)` the API (the functions on `A, b`, the
+alias modules of the upstream package names and their keywords were removed, see
+[Removed names](@ref)) and moved the variant with an objective to alcyon.Optimization. The
+original README of the Symbolics.jl version only described how to run the standalone package
+(`julia --project example.jl`; the registry `https://github.com/wildart/BoffinStuff.git` was
+needed for SmithNormalForm.jl, which is vendored in alcyon.LinearAlgebra).
 
 The five test cases of the Polyhedral Omega prototype whose cones differ from the prototype's
 expected ones (cases 11, 12, 14, 18, 21, `@test_broken`) were checked in consolidation step 4:
@@ -161,11 +178,12 @@ loads alcyon instead of including `MatrixBOT.jl`).
 
 - **Betsani** and **Zafeirakis Zafeirakopoulos**: GFPolyhedraArithmetic (see above): the LattE
   parser, black boxes, benchmarks, the sparse interpolation now in `alcyon.Algebra.Polynomials`.
-- **İsmail Tapan**: the generating functions of simplicial cones (POGA, in
-  `src/Geometry/cones.jl`), used by `generating_function(P)`; Polyhedral Omega: POGA,
-  https://github.com/ismltpn/POGA, `master` branch up to
-  2024-03-02, and its `symbolic.jl` branch POGASymbolic (`polyhedral_omega.jl`, the scripts
-  `polyhedral_omega_*.jl`, the tests; İsmail Tapan's po-expr run notes of 2023 are in the history).
+- **İsmail Tapan**: the generating functions of simplicial cones (from his Polyhedral Omega
+  implementation, in `src/Geometry/cones.jl`), used by `generating_function(P)`; Polyhedral
+  Omega: https://github.com/ismltpn/POGA, `master` branch up to 2024-03-02, and its
+  `symbolic.jl` branch, the Symbolics.jl version (`polyhedral_omega.jl`, the integer
+  optimization of alcyon.Optimization, the scripts `polyhedral_omega_*.jl`, the tests; İsmail
+  Tapan's po-expr run notes of 2023 are in the history).
 - **Zafeirakis Zafeirakopoulos**: the Polyhedral Omega prototype (PO branch, 2023-05), whose
   test cases are `test/Combinatorics/prototype_cases.jl`; `solve(::LinearSystem{ZZ,NN})` (alcyon core).
 - **Zafeirakis Zafeirakopoulos** and **Sena Erdoğan**: the module skeleton

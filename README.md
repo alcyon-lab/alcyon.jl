@@ -23,9 +23,9 @@ concept, are the folders of `src/`, and the module path follows the folder
 | `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals | [arithmetic](docs/src/Arithmetic/index.md) |
 | `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems, exact rational linear algebra, the vendored Smith normal form (**the vendored SmithNormalForm is scheduled for removal; do not build new code on it**; see [ToDo.md](ToDo.md)) | [linearalgebra](docs/src/LinearAlgebra/index.md) |
 | `alcyon.Geometry` (+ `Curves`) | points, cones (MacMahon lifting, elimination, generating functions), polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function of polytopes, complexes, fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](docs/src/Geometry/index.md), [curves](docs/src/Geometry/Curves/index.md) |
-| `alcyon.Combinatorics` | generating functions of polyhedra: Polyhedral Omega (POGA, with Symbolics.jl output), sums of cone terms; LattE formats | [combinatorics](docs/src/Combinatorics/index.md) |
+| `alcyon.Combinatorics` | generating functions of polyhedra: Polyhedral Omega, `solve(::LinearSystem{ZZ,NN}; output)` (also Symbolics.jl output), sums of cone terms; LattE formats | [combinatorics](docs/src/Combinatorics/index.md) |
 | `alcyon.Visualization` | drawing data, SVG; GLMakie figures (package extension) | [visualization](docs/src/Visualization/index.md) |
-| `alcyon.Optimization` | a skeleton | [optimization](docs/src/Optimization/index.md) |
+| `alcyon.Optimization` | integer optimization by Polyhedral Omega with an objective row, `solve(::LinearSystem{ZZ,NN}, f, values)` | [optimization](docs/src/Optimization/index.md) |
 | `alcyon.AI` | machine learning (Flux) | [ai](docs/src/AI/index.md) |
 | `alcyon.Citation` | cite your code inside your code (DBLP) | [citation](docs/src/Citation/index.md) |
 | `alcyon.MathData` | interface to math-data | [mathdata](docs/src/MathData/index.md) |
@@ -73,12 +73,17 @@ page has the details); new code should use the current names:
 | `alcyon.Geometry.PTOPO` | `alcyon.Geometry.Curves` (and `alcyon.Visualization` for `draw`, `draw_svg`) |
 | `alcyon.Geometry.MinkowskiDecomposition` (and `VisualizeDecomposition`) | `alcyon.Geometry` (`minkowski_decomposition`, `CalculateSummands`, `chamber_complex`); `alcyon.Visualization` (`decomposition_drawing`, `visualize`) |
 | `alcyon.Geometry.GFPolyhedraArithmetic` | `alcyon.Combinatorics`, `alcyon.Algebra.Polynomials` (sparse interpolation) |
-| `alcyon.LinearAlgebra.POGA` | `alcyon.Combinatorics` (`PolyhedralOmega`, `polyhedral_omega`), `alcyon.Geometry` (cones, `MacmahonLifting`) |
-| `alcyon.LinearAlgebra.POGASymbolic` | `alcyon.Combinatorics.PolyhedralOmega(A, b; output = :symbolics)`, `alcyon.Algebra.CallableRationalFunction` |
-| `alcyon.LinearAlgebra.PolyhedralOmega`, `.polyhedral_omega`, `.MacmahonLifting`; `alcyon.SmithNormalForm` | `alcyon.Combinatorics`, `alcyon.Geometry`; `alcyon.LinearAlgebra.SmithNormalForm` |
+| `alcyon.LinearAlgebra.MacmahonLifting`; `alcyon.SmithNormalForm` | `alcyon.Geometry`; `alcyon.LinearAlgebra.SmithNormalForm` |
 | `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string`; Brion / lattice points / sparse-interpolation names re-exported by `alcyon.Combinatorics` | `alcyon.Geometry` (`count_lattice_points`, `generating_function(P)`, `tangent_cones`, `lattice_points`), `alcyon.Combinatorics.latte_string`, `alcyon.Algebra` (`count_monomials`, `laurent_polynomial`) |
 | `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`; `alcyon.Arithmetic.signCount`, `serializeVector` | the operations of `alcyon.Algebra.Polynomials` (`sign_variations`, root bounds, ...) |
 | `alcyon.Geometry.mgcd`, `alcyon.Geometry.PTOPO.QQ`; `alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` | `alcyon.Algebra.Polynomials.mgcd`, `alcyon.Algebra.QQRat`; `alcyon.Geometry` (`AbstractComplex`, `AbstractPolyhedralComplex`) |
 | `alcyon.Symbolic.createValue` | `alcyon.Symbolic.createCaseValue` |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` | `alcyon.Algebra.Polynomials`, `.RootIsolation`, `alcyon.Arithmetic` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | `alcyon.ComputationGraphs` |
+
+Removed without an alias (2026): the Polyhedral Omega functions on `A, b` and the alias modules
+of the upstream package names; Polyhedral Omega is `solve(LinearSystem{ZZ,NN}(A, b); output)`
+(`alcyon.Combinatorics`), with an objective `solve(S, f, values)` (`alcyon.Optimization`), and
+`solve(::LinearSystem{ZZ,NN})` now returns the generating function. The
+[removed names](docs/src/user-guide/deprecated.md#Removed-names) are listed with their
+replacements.

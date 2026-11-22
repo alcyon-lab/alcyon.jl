@@ -52,8 +52,9 @@ function of the solutions alone.
 the apexes) and `fpps` a vector with, for each value, a `Dict` from the evaluated cones to their
 fundamental parallelepipeds.
 
-(A method of `alcyon.LinearAlgebra.solve`, defined in alcyon.Optimization; until 2026 it was
-`alcyon.Combinatorics.PolyhedralOmega(A, b, f, values)` and `polyhedral_omega(A, b, f, values)`.)
+(A method of `alcyon.LinearAlgebra.solve`, defined in alcyon.Optimization; until 2026 a method
+of the Polyhedral Omega function of alcyon.Combinatorics on `A, b`, see the
+[Removed names](@ref).)
 
 # Examples
 ```julia

@@ -14,7 +14,7 @@ chamber complexes of matrices, type cones and Minkowski decompositions of polyto
 |---|---|
 | `points.jl`, `lines.jl` | [`AbstractPoint`](@ref) with its two types [`Point`](@ref) and [`Vertex`](@ref) (`+`, `-` on both), [`AbstractLine`](@ref), [`Line`](@ref) (were `Point.jl`, `Line.jl`, `Vertex.jl` until consolidation step 5; `Vertex` moved from `vertices.jl` to `points.jl`, and the abstract types from the module file, in the concept-placement pass) |
 | `abstract_polyhedra.jl` | [`AbstractPolyhedron`](@ref), the root of the polyhedra hierarchy (was `AbstractPolyhedron.jl`) |
-| `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`MacmahonLifting`](@ref) (moved here from alcyon.LinearAlgebra in the concept-placement pass), [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`cone_generating_functions`](@ref), [`ComputeRationalFunction`](@ref), [`ComputeRationalFunctionStr`](@ref) (compatibility wrappers giving POGA's outputs), [`substitute_cone`](@ref); the helpers on cones given as Polyhedra.jl polyhedra of MinkowskiDecomposition (`SelectPointInsideCone`, `GetFacetsOfCone`, `GetFacetNormalsOfCone`, `CompareCones`, `IsInsideAnotherCone`, `IsInsideAnotherCone2`, `RaysOfFacets`; in `polyhedra_backend.jl` until the concept-placement pass); generic private helpers on Polyhedra.jl polyhedra of XLVII-47's algorithms (null space, ker(Aᵀ), membership, containment; clean-up of 2026) |
+| `cones.jl` | polyhedral cones: [`Ray`](@ref), [`PolyhedralCone`](@ref), [`CombinationOfCones`](@ref); [`flip`](@ref), [`flip!`](@ref), [`isforward`](@ref), [`primitive`](@ref), [`vrep_matrix`](@ref), [`hrepresentation`](@ref), [`issimplicial`](@ref), [`ispointed`](@ref), [`isfulldimensional`](@ref), [`dim`](@ref), `x in cone`, [`MacmahonLifting`](@ref) (moved here from alcyon.LinearAlgebra in the concept-placement pass), [`EliminateLastCoordinate`](@ref), [`EliminateCoordinates`](@ref), [`EnumerateFundamentalParallelepiped`](@ref), [`generating_function`](@ref) (a `RationalGeneratingFunction` of alcyon.Algebra, since step 4; also of a `CombinationOfCones`), [`cone_generating_functions`](@ref) (its conversions `to_fraction`, `to_expression`, `expression_string` of alcyon.Algebra replace the compatibility wrappers `ComputeRationalFunction`, `ComputeRationalFunctionStr`, removed in 2026), [`substitute_cone`](@ref); the helpers on cones given as Polyhedra.jl polyhedra of MinkowskiDecomposition (`SelectPointInsideCone`, `GetFacetsOfCone`, `GetFacetNormalsOfCone`, `CompareCones`, `IsInsideAnotherCone`, `IsInsideAnotherCone2`, `RaysOfFacets`; in `polyhedra_backend.jl` until the concept-placement pass); generic private helpers on Polyhedra.jl polyhedra of XLVII-47's algorithms (null space, ker(Aᵀ), membership, containment; clean-up of 2026) |
 | `polyhedra_backend.jl` | the Polyhedra.jl backend: `DefaultLib`, coefficient types, conversion of representations; `BuildPolyhedraPolytope`, `BuildHyperPlanesAndHalfSpaces` (Polyhedra.jl polyhedra from `A x ≤ b`; from `minkowski_decomposition.jl` in the concept-placement pass) |
 | `polyhedra.jl` | [`Polyhedron`](@ref), [`Polytope`](@ref) (`AbstractPolytope`): construction from H/V, lazy conversion, [`vertices`](@ref), [`rays`](@ref), [`lines`](@ref), [`inequalities`](@ref), [`equations`](@ref), `hrepresentation`, [`vrepresentation`](@ref), `dim`, [`ambient_dimension`](@ref), [`isbounded`](@ref), `ispointed`, `isempty`, [`facets`](@ref), [`nfacets`](@ref), `in`, `issubset`, `==`, `intersect`, Minkowski sum `+`, [`translate`](@ref), dilation `λ * P`, [`box`](@ref)`(lo, hi)` (the axis-parallel box as a `Polytope`; from `alcyon.Visualization` in the concept-placement pass), [`backend`](@ref), [`library`](@ref); `Polyhedron(cone)`, `PolyhedralCone(P)` |
 | `polytopes.jl` | [`faces`](@ref)`(P, k)`, [`f_vector`](@ref)`(P)`, [`tangent_cones`](@ref)`(P)` (the cones at the vertices; from alcyon.Combinatorics in the concept-placement pass) |
@@ -255,10 +255,10 @@ the commit that folded it into the concept files and removed it).
 ## Credits
 
 - **İsmail Tapan**: `Ray`, the canonical cone, combinations of cones, elimination, fundamental
-  parallelepipeds, rational generating functions, substitution, from POGA
-  (https://github.com/ismltpn/POGA) and its `symbolic.jl` branch (POGASymbolic).
-  POGA is the finished version of the Polyhedral Omega prototype of Zafeirakis
-  Zafeirakopoulos (2023).
+  parallelepipeds, rational generating functions, substitution, from his Polyhedral Omega
+  implementation (https://github.com/ismltpn/POGA) and its Symbolics.jl version (the
+  `symbolic.jl` branch). It is the finished version of the Polyhedral Omega prototype of
+  Zafeirakis Zafeirakopoulos (2023).
 - **İsmail Tapan**: MinkowskiDecomposition (https://gitlab.com/ismltpn/minkowski-decomposition,
   graduation project at Gebze Technical University supervised by Zafeirakis
   Zafeirakopoulos, 2022–2023): `minkowski_decomposition.jl`, `chamber_complex.jl`, the helpers
@@ -271,10 +271,12 @@ the commit that folded it into the concept files and removed it).
   Julia in 2026: `Curves/` (parametric curve topology).
 - **XLVII-47** (email mucahitucer): the alternative algorithms `method = :normal_fan`,
   `:chamber` (`type_cones.jl`, `chamber_complex.jl`) and `:subsets` (`chamber_complex.jl`).
-- Reorganized in consolidation step 1 (2026): `cones.jl` merges the cone code of POGA,
-  POGASymbolic and alcyon (see its header and the "from ..." comments). Concept-placement pass
-  (2026): `MacmahonLifting` (**İsmail Tapan**, POGA / POGASymbolic) and the Num substitution
-  of POGASymbolic moved into `cones.jl`; `cone_generating_functions` is the cone loop of
+- Reorganized in consolidation step 1 (2026): `cones.jl` merges the cone code of the
+  Polyhedral Omega implementation, its Symbolics.jl version and alcyon (see its header and the
+  "from ..." comments). Concept-placement pass (2026): `MacmahonLifting` (**İsmail Tapan**; its
+  form with an objective row is used by the integer optimization of
+  [`alcyon.Optimization`](../Optimization/index.md)) and the Num substitution of the
+  Symbolics.jl version moved into `cones.jl`; `cone_generating_functions` is the cone loop of
   Polyhedral Omega.
 - Reorganized in consolidation step 3 (2026): the Polyhedron / Polytope / fan content, the
   Polyhedra.jl backend, MinkowskiDecomposition and PTOPO as topic files of alcyon.Geometry

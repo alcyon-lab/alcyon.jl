@@ -19,8 +19,8 @@ use it, with examples, who wrote it, and documents its functions (the API).
 | [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) | matrices, linear systems, exact rational linear algebra, the vendored `SmithNormalForm` (scheduled for removal) |
 | [`alcyon.Geometry`](../Geometry/index.md) | points, vertices, polyhedral cones, polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function, fans, chamber complexes, type cones and Minkowski decompositions |
 | [`alcyon.Geometry.Curves`](../Geometry/Curves/index.md) | parametric curves and their topology (PTOPO); implicit curves |
-| [`alcyon.Combinatorics`](../Combinatorics/index.md) | generating functions of polyhedra: Polyhedral Omega (with Symbolics.jl output), sums of cone terms; LattE formats |
-| [`alcyon.Optimization`](../Optimization/index.md) | a skeleton |
+| [`alcyon.Combinatorics`](../Combinatorics/index.md) | generating functions of polyhedra: Polyhedral Omega, `solve(::LinearSystem{ZZ,NN})` (also with Symbolics.jl output), sums of cone terms; LattE formats |
+| [`alcyon.Optimization`](../Optimization/index.md) | integer optimization by Polyhedral Omega with an objective row, `solve(::LinearSystem{ZZ,NN}, f, values)` |
 
 ## Visualization, data and tools
 

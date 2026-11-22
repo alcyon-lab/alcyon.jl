@@ -61,7 +61,7 @@ Brion/Barvinok) and of LattE's `.rat` files. Design:
 
 - terms (`RationalTerm`): numerator monomials with exact coefficients `C` (integers,
   rationals, Nemo numbers, `alcyon.Symbolic.Value`), and the denominator vectors `b_j`; the
-  function stores its variables (default `x1, …, xn`, the names of POGA's output);
+  function stores its variables (default `x1, …, xn`, the names of Polyhedral Omega's output);
 - kept combined: terms with the same denominator multiset merge, equal monomials add up, zero
   coefficients and empty terms disappear (so signed sums of cone generating functions cancel);
   no other simplification, `==` compares these combined forms;
@@ -71,29 +71,32 @@ Brion/Barvinok) and of LattE's `.rat` files. Design:
   `alcyon.Geometry.count_lattice_points(f)` = the value at `1` (in alcyon.Algebra until the
   concept-placement pass; `alcyon.Algebra.count_lattice_points` remains as a deprecated
   binding); `common_denominator(f)`;
-- conversions: `to_fraction` (AbstractAlgebra fraction over QQ, POGA's `ComputeRationalFunction`
-  output), `to_expression(f, X)` (in given variables, e.g. Symbolics, POGASymbolic's output),
-  [`CallableRationalFunction`](@ref)`(f, X)` (that expression, callable with values; moved here
-  from POGASymbolic in the concept-placement pass),
+- conversions: `to_fraction` (AbstractAlgebra fraction over QQ), `to_expression(f, X)` (in
+  given variables, e.g. Symbolics), [`CallableRationalFunction`](@ref)`(f, X)` (that
+  expression, callable with values; moved here from the Symbolics.jl version of the Polyhedral
+  Omega implementation in the concept-placement pass),
   `alcyon.Combinatorics.latte_string` (LattE syntax, read back by `read_latte_rat`; here until
   the concept-placement pass, `alcyon.Algebra.latte_string` remains as a deprecated binding),
-  `poga_string` (POGA's `ComputeRationalFunctionStr`), `show`; from a `MultivariatePolynomial`
+  [`expression_string`](@ref) (fully parenthesized, every exponent written), `show`; from a `MultivariatePolynomial`
   or a Dict of monomials;
 - simplification of a generating function that is a Laurent polynomial (one monomial per
   lattice point) by black-box sparse interpolation (`rational_function_simplification.jl`,
   GFPolyhedraArithmetic): `laurent_polynomial(f)`, `count_monomials(f)`, and the baseline
   `native_simplify_count(f)` in Nemo's rational function field.
 
-It replaces POGA's `ComputeRationalFunction` outputs (now compatibility wrappers in
-`src/Geometry/cones.jl`; `generating_function(cone)` returns the new type), POGASymbolic's
-`CallableRationalFunction` (now a thin wrapper, defined here) and GFPolyhedraArithmetic's
+It replaces the outputs of `ComputeRationalFunction` and `ComputeRationalFunctionStr` of
+İsmail Tapan's Polyhedral Omega implementation (`generating_function(cone)` of
+`alcyon.Geometry` returns the new type; the fraction, the expression and the string are its
+conversions `to_fraction`, `to_expression`, `expression_string`), the `CallableRationalFunction`
+of its Symbolics.jl version (now a thin wrapper, defined here) and GFPolyhedraArithmetic's
 `RatTerm`/`RatFunction` (the LattE parsers, now `alcyon.Combinatorics.read_latte_rat`).
 
 ```julia
 using alcyon
-gf = alcyon.Combinatorics.polyhedral_omega([1 1; -1 -1], [3, -3])   # x1 + x2 = 3, x ≥ 0
-alcyon.Geometry.count_lattice_points(gf)                            # 4
-alcyon.Algebra.to_fraction(gf)                                       # an AbstractAlgebra fraction
+S = alcyon.LinearAlgebra.LinearSystem{alcyon.Algebra.ZZ,alcyon.Algebra.NN}([1 1], [3], [true])   # x1 + x2 = 3
+gf = alcyon.Combinatorics.solve(S)          # the generating function of the solutions x ≥ 0
+alcyon.Geometry.count_lattice_points(gf)    # 4
+alcyon.Algebra.to_fraction(gf)              # an AbstractAlgebra fraction
 ```
 
 ## Credits
@@ -105,9 +108,10 @@ alcyon.Algebra.to_fraction(gf)                                       # an Abstra
 - Consolidation step 2 (2026): `backends.jl`; fixes of `Operation` / `is` / `OperationError`,
   `Neutral`, `Ring`/`Field` as wrappers.
 - Consolidation step 4 (2026): `rational_functions.jl`, unifying the rational-function outputs of
-  POGA and POGASymbolic (**İsmail Tapan**) and the `.rat` representation and printing of
+  the Polyhedral Omega implementation and its Symbolics.jl version (**İsmail Tapan**) and the `.rat` representation and printing of
   GFPolyhedraArithmetic (**Betsani**, **Zafeirakis Zafeirakopoulos**).
-- **İsmail Tapan**: `CallableRationalFunction` (POGASymbolic, `src/CallableRationalFunction.jl`),
+- **İsmail Tapan**: `CallableRationalFunction` (the Symbolics.jl version of his Polyhedral Omega
+  implementation, `src/CallableRationalFunction.jl`),
   in `rational_functions.jl` since the concept-placement pass (2026).
 - For the polynomial code see [Polynomials](Polynomials/index.md).
 

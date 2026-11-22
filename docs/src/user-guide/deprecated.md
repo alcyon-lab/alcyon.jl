@@ -10,9 +10,7 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Geometry.PTOPO` | [`alcyon.Geometry.Curves`](../Geometry/Curves/index.md) (and [`alcyon.Visualization`](../Visualization/index.md) for `draw`, `draw_svg`) |
 | `alcyon.Geometry.MinkowskiDecomposition` (and `VisualizeDecomposition`) | [`alcyon.Geometry`](../Geometry/index.md) (`minkowski_decomposition`, `CalculateSummands`, `chamber_complex`); [`alcyon.Visualization`](../Visualization/index.md) (`decomposition_drawing`, `visualize`) |
 | `alcyon.Geometry.GFPolyhedraArithmetic` (with `MatrixBOT`) | [`alcyon.Combinatorics`](../Combinatorics/index.md), [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) (sparse interpolation) |
-| `alcyon.LinearAlgebra.POGA` | [`alcyon.Combinatorics`](../Combinatorics/index.md) (`PolyhedralOmega`, `polyhedral_omega`), [`alcyon.Geometry`](../Geometry/index.md) (cones, `MacmahonLifting`) |
-| `alcyon.LinearAlgebra.POGASymbolic` | `alcyon.Combinatorics.PolyhedralOmega(A, b; output = :symbolics)` ([Combinatorics](../Combinatorics/index.md)), [`alcyon.Algebra`](../Algebra/index.md) (`CallableRationalFunction`) |
-| `alcyon.LinearAlgebra.PolyhedralOmega`, `.polyhedral_omega`, `.MacmahonLifting` (bindings) | [`alcyon.Combinatorics`](../Combinatorics/index.md) (`PolyhedralOmega`, `polyhedral_omega`), [`alcyon.Geometry`](../Geometry/index.md) (`MacmahonLifting`) |
+| `alcyon.LinearAlgebra.MacmahonLifting` (binding) | `MacmahonLifting` of [`alcyon.Geometry`](../Geometry/index.md) |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` (with `AlgebraicNumber`) | [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md), [`.RootIsolation`](../Algebra/Polynomials/RootIsolation/index.md), [`alcyon.Arithmetic`](../Arithmetic/index.md) |
 | `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility` (h sabri's names; also `RootIsolationBranch.PolynomialUtility`) | the operations of [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) (`taylor_shift`, `reversal`, `reflection`, `squarefree_part`, `sign_variations`, `kioustelidis_bound`, `cauchy_bound`, `cauchy_bound_II`, `positive_root_bounds`) and the number helpers of [`alcyon.Arithmetic`](../Arithmetic/index.md) |
 | `alcyon.Arithmetic.signCount`, `alcyon.Arithmetic.serializeVector` (not exported any more) | `sign_variations` of [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md); `PolynomialUtility.signCount`, `PolynomialUtility.serializeVector` |
@@ -34,8 +32,6 @@ Main.alcyon.Geometry.PTOPO
 Main.alcyon.Geometry.MinkowskiDecomposition
 Main.alcyon.Combinatorics.GFPolyhedraArithmetic
 Main.alcyon.Combinatorics.GFPolyhedraArithmetic.MatrixBOT
-Main.alcyon.Combinatorics.POGA
-Main.alcyon.Combinatorics.POGASymbolic
 Main.alcyon.Algebra.Polynomials.SLV
 Main.alcyon.Algebra.Polynomials.Milne
 Main.alcyon.Algebra.Polynomials.RootIsolationBranch
@@ -49,10 +45,30 @@ Names defined by the aliases themselves (the old type names):
 ```@autodocs
 Modules = [Main.alcyon.Polyhedra, Main.alcyon.Geometry.PTOPO, Main.alcyon.Geometry.MinkowskiDecomposition,
            Main.alcyon.Combinatorics.GFPolyhedraArithmetic, Main.alcyon.Combinatorics.GFPolyhedraArithmetic.MatrixBOT,
-           Main.alcyon.Combinatorics.POGA, Main.alcyon.Combinatorics.POGASymbolic, Main.alcyon.Algebra.Polynomials.SLV, Main.alcyon.Algebra.Polynomials.Milne,
+           Main.alcyon.Algebra.Polynomials.SLV, Main.alcyon.Algebra.Polynomials.Milne,
            Main.alcyon.Algebra.Polynomials.RootIsolationBranch,
            Main.alcyon.Algebra.Polynomials.RootIsolationBranch.PolynomialUtility,
            Main.alcyon.Algebra.Polynomials.RootIsolationBranch.AlgebraicNumber,
            Main.alcyon.ComputationGraphs.CompGraphEditor]
 Filter = t -> !(t isa Module)
 ```
+
+## Removed names
+
+These names were removed without a deprecated alias (the owner's decision, 2026): Polyhedral
+Omega is the method `solve(S::LinearSystem{ZZ,NN}; output)` of
+[`alcyon.Combinatorics`](../Combinatorics/index.md#Polyhedral-Omega), and its variant with an
+objective function, `solve(S, f, values; output)`, is integer optimization, in
+[`alcyon.Optimization`](../Optimization/index.md). A system `A x ≥ b` is
+`LinearSystem{ZZ,NN}(A, b)` (`alcyon.LinearAlgebra`, with `ZZ`, `NN` of `alcyon.Algebra`).
+
+| Removed | Use instead |
+|---|---|
+| `alcyon.Combinatorics.polyhedral_omega(A, b)` (also `alcyon.LinearAlgebra.polyhedral_omega`) | `solve(LinearSystem{ZZ,NN}(A, b))` (the default `output = :generating_function`) |
+| `alcyon.Combinatorics.PolyhedralOmega(A, b; output)` -> `(cones, fpps, r)` (also `alcyon.LinearAlgebra.PolyhedralOmega`) | `solve(LinearSystem{ZZ,NN}(A, b); output)` returns `r` (`:fraction`, `:string`, `:generating_function`, `:symbolics`); `output = :cones` returns `(cones, fpps)` |
+| `polyhedral_omega(A, b, f, values)`, `PolyhedralOmega(A, b, f, values; output)` | `alcyon.Optimization.solve(LinearSystem{ZZ,NN}(A, b), f, values; output)` (the vector of generating functions; `output = :cones` returns `(cones, fpps)`) |
+| the keywords `rf_as_string = true`, `as_generating_function = true` | `output = :string`, `output = :generating_function` |
+| `solve(S::LinearSystem{ZZ,NN})` -> `(cones, fpps, r)` (a changed return value, not a removed name) | `solve(S)` now returns the generating function; `solve(S; output = :cones)` the cones and parallelepipeds, `solve(S; output = :fraction)` the former `r` (in `x1, …, xn`) |
+| the alias modules `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (with `Cone`) | the names above; the cones (`PolyhedralCone` for `Cone`, `MacmahonLifting`, `EliminateCoordinates`, …) are [`alcyon.Geometry`](../Geometry/index.md)'s, `Value` is [`alcyon.Symbolic`](../Symbolic/index.md)'s, `CallableRationalFunction` [`alcyon.Algebra`](../Algebra/index.md)'s; `POGASymbolic.PolyhedralOmega(A, b)` is `solve(LinearSystem{ZZ,NN}(A, b); output = :symbolics)` |
+| `alcyon.Geometry.ComputeRationalFunction(cone, fpp)`, `ComputeRationalFunction(cone, fpp, X)`, `ComputeRationalFunctionStr(cone, fpp)` | `to_fraction`, `to_expression(·, X)`, `expression_string` (of [`alcyon.Algebra`](../Algebra/index.md)) of `generating_function(cone, fpp)` |
+| `alcyon.Algebra.poga_string` | `alcyon.Algebra.expression_string` |

@@ -84,7 +84,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   the clean-up of 2026, with the other licence files below `packages/`, and remains in the
   history). The vendored SmithNormalForm is scheduled for removal.
 
-### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `src/Combinatorics/polyhedral_omega.jl`)
+### POGA: `packages/LinearAlgebra/PolyhedralOmega/` and `packages/LinearAlgebra/POGASymbolic/` (now `src/Combinatorics/polyhedral_omega.jl` and `src/Optimization/integer_optimization.jl`)
 
 - **Author:** İsmail Tapan
 - **Upstream:** https://github.com/ismltpn/POGA
@@ -96,15 +96,18 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
   in `test/Combinatorics/prototype_cases.jl`.
 - `packages/LinearAlgebra/POGASymbolic/` (`alcyon.LinearAlgebra.POGASymbolic`): `symbolic.jl` branch (a Symbolics.jl variant). The two
   diverged, so they were kept side by side at the merge.
-- Where they are now (concept-placement pass, 2026): the algorithm (both variants, one
-  implementation: POGASymbolic is `output = :symbolics`) in
-  `src/Combinatorics/polyhedral_omega.jl` (`alcyon.Combinatorics.PolyhedralOmega`), the
-  cone code and `MacmahonLifting` in `src/Geometry/cones.jl`, `Value` in
-  `src/Symbolic/`, POGASymbolic's `CallableRationalFunction` in
-  `src/Algebra/rational_functions.jl`; the scripts and the tests (with the prototype's cases) in `scripts/Combinatorics/` and
-  `test/Combinatorics/`.
-  `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` are deprecated alias
-  modules (`src/Combinatorics/compat.jl`).
+- Where they are now (concept-placement pass, 2026, and the owner's decisions of 2026): the
+  algorithm (both variants, one implementation: POGASymbolic is `output = :symbolics`) in
+  `src/Combinatorics/polyhedral_omega.jl`, as the method `solve(S::LinearSystem{ZZ,NN};
+  output)` of `alcyon.LinearAlgebra.solve` (it was `alcyon.Combinatorics.PolyhedralOmega` /
+  `polyhedral_omega` until 2026); its variant with an objective function, integer
+  optimization, in `src/Optimization/integer_optimization.jl` (`solve(S, f, values)`); the
+  cone code and `MacmahonLifting` in `src/Geometry/cones.jl`, `Value` in `src/Symbolic/`,
+  POGASymbolic's `CallableRationalFunction` in `src/Algebra/rational_functions.jl`; the scripts
+  and the tests (with the prototype's cases) in `scripts/Combinatorics/`,
+  `test/Combinatorics/` and `test/Optimization/`. The deprecated alias modules
+  `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` were removed in 2026
+  (see merge.md, "Polyhedral Omega as solve").
 
 ### RootIsolation: `src/Algebra/Polynomials/RootIsolation/`, `src/Arithmetic/` and `data/rootisolation/`
 
@@ -173,7 +176,9 @@ each consolidated file lists the authors of its code in its header.
   Zafeirakopoulos). See `docs/src/Geometry/index.md`.
 - `packages/LinearAlgebra/polyhedral_omega.jl` (`alcyon.LinearAlgebra.PolyhedralOmega`):
   POGA's algorithm (İsmail Tapan); since the concept-placement pass
-  `src/Combinatorics/polyhedral_omega.jl`. See `docs/src/Combinatorics/index.md`.
+  `src/Combinatorics/polyhedral_omega.jl` (since 2026 `solve(::LinearSystem{ZZ,NN})`, the
+  objective variant in `src/Optimization/integer_optimization.jl`). See
+  `docs/src/Combinatorics/index.md` and `docs/src/Optimization/index.md`.
 
 ### Reorganized (consolidation step 2, 2026)
 
@@ -207,7 +212,8 @@ each consolidated file lists the authors of its code in its header.
 - `src/Algebra/rational_functions.jl` (`alcyon.Algebra.RationalGeneratingFunction`): one
   exact type for sums of `c x^a / Π (1 - x^b)`, unifying POGA's and POGASymbolic's rational
   functions (İsmail Tapan; `ComputeRationalFunction`, `ComputeRationalFunctionStr`,
-  `CallableRationalFunction` remain as compatibility wrappers) and GFPolyhedraArithmetic's
+  `CallableRationalFunction` remained as compatibility wrappers; in 2026 the first two were
+  removed, their outputs are `to_fraction` / `expression_string` of the generating function) and GFPolyhedraArithmetic's
   `.rat` representation (Betsani, Zafeirakis Zafeirakopoulos).
 - `src/Algebra/Polynomials/sparse_interpolation.jl`, `determinants.jl` (formerly
   `sparse_determinants.jl`): sparse interpolation of GFPolyhedraArithmetic (Betsani, Zafeirakis Zafeirakopoulos).
@@ -248,7 +254,8 @@ something is now are current; paths of earlier stages are marked as such ("forme
   ported to the explicit Flux API); tests from `test/core/ai.jl` and `test/ml_optimal_method/`.
 - `src/Optimization/` (`alcyon.Optimization`): `src/Optimization.jl` and
   `LinearOptimization.jl` (**Zafeirakis Zafeirakopoulos**'s skeleton) as `Optimization.jl`,
-  `linear_optimization.jl`.
+  `linear_optimization.jl` (empty; removed in 2026, when the module got
+  `integer_optimization.jl`, **İsmail Tapan**'s objective variant of Polyhedral Omega).
 - `src/Citation/Citation.jl` (**Abdullah Küsgülü**; split into `Citation.jl`, `dblp.jl`,
   `sources.jl` in the concept-placement pass), `src/MathData/MathData.jl`: flattened out
   of `src/`.

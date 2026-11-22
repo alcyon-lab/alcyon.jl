@@ -10,11 +10,13 @@ systems `LinearSystem{ZZ,NN}` by computing the generating function of their non-
 integer solutions, was here until the concept-placement pass (2026); it is in
 [`alcyon.Combinatorics`](../Combinatorics/index.md#Polyhedral-Omega) (the generating function of the
 lattice points of a polyhedron), and its steps on cones (`MacmahonLifting`, the elimination)
-in [`alcyon.Geometry`](../Geometry/index.md). `solve(::LinearSystem{ZZ,NN})` is a method that
-`alcyon.Combinatorics` adds to [`solve`](@ref). The old paths
-`alcyon.LinearAlgebra.PolyhedralOmega`, `polyhedral_omega`, `MacmahonLifting`, `POGA` and
-`POGASymbolic` are deprecated bindings (see [Deprecated aliases](../user-guide/deprecated.md)). Since
-LinearAlgebra no longer needs the cones it is loaded before `alcyon.Geometry`.
+in [`alcyon.Geometry`](../Geometry/index.md). `solve(S::LinearSystem{ZZ,NN}; output)` (Polyhedral
+Omega: the generating function of the solutions) is a method that `alcyon.Combinatorics` adds
+to [`solve`](@ref), and `solve(S::LinearSystem{ZZ,NN}, f, values; output)` (integer
+optimization) one that [`alcyon.Optimization`](../Optimization/index.md) adds. The old path
+`alcyon.LinearAlgebra.MacmahonLifting` is a deprecated binding (see
+[Deprecated aliases](../user-guide/deprecated.md)). Since LinearAlgebra no longer needs the
+cones it is loaded before `alcyon.Geometry`.
 
 | File / folder | Contents |
 |---|---|
@@ -66,8 +68,8 @@ F.S * SNF.diagm(F) * F.T == M
   into `symbolic_matrix.jl` in step 1.
 - Consolidation step 2 (2026): the shadowing placeholder types renamed, `LinearSystem`
   constructible, `solve(::LinearSystem{ZZ,NN})` through Polyhedral Omega.
-- Polyhedral Omega (İsmail Tapan's POGA and POGASymbolic; the prototype by Zafeirakis
-  Zafeirakopoulos) was a file of this module from consolidation step 1 to the
+- Polyhedral Omega (İsmail Tapan's implementation and its Symbolics.jl version; the prototype
+  by Zafeirakis Zafeirakopoulos) was a file of this module from consolidation step 1 to the
   concept-placement pass; see [Combinatorics](../Combinatorics/index.md#Polyhedral-Omega) for its
   credits.
 - **Art** (wildart): SmithNormalForm.jl (`SmithNormalForm/`), vendored.
