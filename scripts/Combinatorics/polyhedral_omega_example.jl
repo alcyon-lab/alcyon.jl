@@ -1,43 +1,50 @@
-# İsmail Tapan, POGA (https://github.com/ismltpn/POGA), example.jl.
-# Review of 2026: written for the standalone POGA package (`using POGA`); now on alcyon's API
-# (Polyhedral Omega in alcyon.Combinatorics, the cones in alcyon.Geometry, POGA's `Cone` is
-# `PolyhedralCone`, `rf_as_string = true` is `output = :string`). Runs in alcyon's environment:
+# İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA), example.jl.
+# Review of 2026: written for the standalone package; now on alcyon's API: Polyhedral Omega is
+# `solve(S::LinearSystem{ZZ,NN}; output)` (alcyon.Combinatorics), with an objective
+# `solve(S, f, values; output)` (alcyon.Optimization); the cones are alcyon.Geometry's (the
+# upstream `Cone` is `PolyhedralCone`), the string of a cone is `expression_string` of its
+# generating function (alcyon.Algebra). Runs in alcyon's environment:
 #   test/jl.sh --project=. scripts/Combinatorics/polyhedral_omega_example.jl
 # Heavy: the @benchmark sections run each computation many times (a full run took more than
 # 15 minutes and 3.6 GB in 2026); run the parts you need.
 using alcyon
-using alcyon.Combinatorics   # PolyhedralOmega
+using alcyon.Combinatorics: solve
+using alcyon.LinearAlgebra: LinearSystem
+using alcyon.Algebra: ZZ, NN, expression_string
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,
-    EnumerateFundamentalParallelepiped, ComputeRationalFunctionStr
+    EnumerateFundamentalParallelepiped, generating_function
 using alcyon.Symbolic: Value
 
-A = Matrix{Value}(
-    [
-        [1 0 0 0]
-        [-2 1 0 0]
-        [0 -3 2 0]
-        [0 0 -4 3]
-    ]
-);
-b = Vector{Value}([0, 0, 0, 0]);
+A = [
+    [1 0 0 0]
+    [-2 1 0 0]
+    [0 -3 2 0]
+    [0 0 -4 3]
+];
+b = [0, 0, 0, 0];
+S = LinearSystem{ZZ,NN}(A, b);   # A x ≥ b, x ∈ ℕ^4
 
 # Evaluation
 using AbstractAlgebra: AbstractAlgebra, QQ, polynomial_ring
-cones, fpps, r = PolyhedralOmega(A, b);
+r = solve(S; output = :fraction);
 q = polynomial_ring(QQ, ["q"])[1][1]
 AbstractAlgebra.evaluate(r, [q, q, q, q])
 
-cones, fpps, r_as_str = PolyhedralOmega(A, b; output = :string);
+r_as_str = solve(S; output = :string);
 
-f = Vector{Value}([10, 10, 10, 10]);
-cones, fpps, r = PolyhedralOmega(A, b, f, Vector{Number}([1]); output = :string);
-cones, fpps, r = PolyhedralOmega(A, b, f, Vector{Number}([1]));
+f = [10, 10, 10, 10];
+r = solve(S, f, [1]; output = :string);   # integer optimization (alcyon.Optimization)
+r = solve(S, f, [1]; output = :fraction);
 
 println(r_as_str)
 
+# the steps of the algorithm, on Value entries
+Av = Matrix{Value}(A);
+bv = Vector{Value}(b);
+
 using BenchmarkTools
 
-@benchmark (global macmahon_cone = MacmahonLifting(A, b))
+@benchmark (global macmahon_cone = MacmahonLifting(Av, bv))
 
 @benchmark (global list_of_cones = EliminateCoordinates(macmahon_cone, size(b, 1)))
 
@@ -56,7 +63,7 @@ function ComputeRationalFunctionOfAll(cc::CombinationOfCones, fpps::Dict{Polyhed
     r_str = ""
     for (cone, count) in cc.cones
         s_cone = PolyhedralCone{Number}(cone.rays, cone.apex, cone.openness, cone.sign)
-        cone_rf_str = ComputeRationalFunctionStr(s_cone, fpps[cone])
+        cone_rf_str = expression_string(generating_function(s_cone, fpps[cone]))
         if count != 1
             cone_rf_str = "($(count)*($(cone_rf_str)))"
         end
@@ -71,5 +78,5 @@ end
 @benchmark (global r = ComputeRationalFunctionOfAll(list_of_cones, fpps_of_cones))
 
 
-@benchmark PolyhedralOmega(A, b)
-@benchmark PolyhedralOmega(A, b, f, Vector{Number}([1, 2, 3, 4]))
+@benchmark solve(S; output = :cones)
+@benchmark solve(S, f, [1, 2, 3, 4]; output = :cones)
