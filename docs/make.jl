@@ -62,7 +62,6 @@ makedocs(;
         # one page per module, docs/src/<module path>/index.md (the API of the module)
         "Modules" => [
             "Concepts" => [
-                "Symbolic" => "Symbolic/index.md",
                 "Algebra" => "Algebra/index.md",
                 "Polynomials" => "Algebra/Polynomials/index.md",
                 "Root isolation" => "Algebra/Polynomials/RootIsolation/index.md",

@@ -7,7 +7,7 @@ using Test
 using alcyon
 
 const G = alcyon.Geometry
-const V = alcyon.Symbolic.Value
+const V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
 
 @testset "Fourier–Motzkin" begin
     @testset "projection" begin

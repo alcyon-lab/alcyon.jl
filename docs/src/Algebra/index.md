@@ -12,7 +12,7 @@ the polynomial types.
 | File / folder | Contents |
 |---|---|
 | `structures.jl` | [`Operation`](@ref) (with properties `Associative`, `Commutative`, `HasInverses`; `is(op, P)`), `OperationError`, [`Semigroup`](@ref), [`Monoid`](@ref), [`Group`](@ref), [`Neutral`](@ref), [`Ring`](@ref), [`Field`](@ref) and their abstract types |
-| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`AA`](@ref), the algebraic numbers (backend Nemo's `QQBarField()`, 2026); [`Symbolic`](@ref)`{D}`, the domain `D` with symbols (parameters), e.g. `Symbolic{ZZ}` (`LinearSystem{Symbolic{ZZ},NN}`: a symbolic right-hand side, 2026); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
+| `symbols.jl` | the number symbols [`NN`](@ref), [`ZZ`](@ref), [`QQ`](@ref), [`RR`](@ref), [`CC`](@ref) (abstract types, used as tags such as `LinearSystem{ZZ,NN}`); [`AA`](@ref), the algebraic numbers (backend Nemo's `QQBarField()`, 2026); the domains with symbols (parameters) are the values `Symbolic{D}` of [`alcyon.Arithmetic`](../Arithmetic/index.md), e.g. `LinearSystem{Symbolic{ZZ},NN}` (a symbolic right-hand side, 2026); [`QQRat`](@ref) = `Rational{BigInt}`, the values of `QQ` |
 | `backends.jl` | delegation to Nemo / AbstractAlgebra: `backend`, `Ring(R)`, `Field(F)`, `ZZ(3)`, `zero(QQ)`, `characteristic`, `elem_type` |
 | `rational_functions.jl` | [`RationalGeneratingFunction`](@ref), `RationalTerm` (consolidation step 4, see below), [`common_denominator`](@ref), [`CallableRationalFunction`](@ref) |
 | `rational_function_simplification.jl` | simplification and counting by black-box sparse interpolation: [`count_monomials`](@ref), [`laurent_polynomial`](@ref), [`native_simplify_count`](@ref) (Nemo's rational function field, the baseline), [`load_rat_blackbox`](@ref) (GFPolyhedraArithmetic; moved here from alcyon.Combinatorics in the concept-placement pass) |
@@ -60,7 +60,7 @@ the form of the generating functions of lattice points (of simplicial cones, of 
 Brion/Barvinok) and of LattE's `.rat` files. Design:
 
 - terms (`RationalTerm`): numerator monomials with exact coefficients `C` (integers,
-  rationals, Nemo numbers, `alcyon.Symbolic.Value`), and the denominator vectors `b_j`; the
+  rationals, Nemo numbers, `alcyon.Arithmetic.Symbolic` values), and the denominator vectors `b_j`; the
   function stores its variables (default `x1, …, xn`, the names of Polyhedral Omega's output);
 - kept combined: terms with the same denominator multiset merge, equal monomials add up, zero
   coefficients and empty terms disappear (so signed sums of cone generating functions cancel);

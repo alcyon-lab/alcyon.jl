@@ -1,4 +1,4 @@
-# alcyon.Arithmetic (src/Arithmetic): exact real arithmetic.
+# alcyon.Arithmetic (src/Arithmetic): exact real arithmetic and symbolic values.
 #   intervals.jl               exact rational intervals (Interval) and boxes (Box2D)
 #   numbers.jl                 integer / rational helpers (gcdNumber, lcmNumber, bit sizes,
 #                              primitive_integer_vector, ...)
@@ -6,10 +6,18 @@
 #                              sign_at_1, sign_at_2, refine
 #   continued_fractions.jl     continued fractions (ContinuedFraction, Gosper arithmetic,
 #                              convergents, continued_fraction, simplest_rational_between)
+#   expressions.jl             expressions: symbols, substitute, evaluate, getIndices,
+#                              getSymbols, ...; the arithmetic on expressions (2026, from the
+#                              dissolved alcyon.Symbolic)
+#   symbolic.jl                Symbolic{D}: elements of the domain D with symbols (parameters),
+#                              their arithmetic, affine forms (2026: alcyon.Symbolic's Value
+#                              merged with the tag Symbolic{D})
 # Authors: the SLV port (Julia port of the Maple library SLV, original author not recorded;
 # ported 2026 for alcyon): Interval, RootOf, compare, sign_at_1/2, simplest_rational_between;
 # h sabri (RootIsolation): ContinuedFraction (AlgebraicNumber), convergents, number helpers;
 # Christina Katsamaki (PTOPO): Box2D. Gathered here in consolidation step 2 (2026).
+# İsmail Tapan (his Polyhedral Omega implementation: Value, now Symbolic{D}; symbols,
+# substitute), Gizem Sungu (the expression utilities of the gizem branch), moved here in 2026.
 # See docs/src/Arithmetic/index.md (the documentation).
 #
 # Arithmetic depends on alcyon.Algebra.Polynomials (the defining polynomials), so it is loaded
@@ -23,7 +31,9 @@ Exact real arithmetic: real algebraic numbers in two representations, isolating 
 ([`RootOf`](@ref): `compare`, `sign_at_1`, `sign_at_2`, `refine!`) and continued fractions
 ([`ContinuedFraction`](@ref), lazy, with Gosper's arithmetic), with conversions
 (`continued_fraction(alpha, n)`, `ContinuedFraction(alpha)`, `rootof(r)`); exact rational
-intervals and boxes ([`Interval`](@ref), [`Box2D`](@ref)); integer and rational helpers.
+intervals and boxes ([`Interval`](@ref), [`Box2D`](@ref)); integer and rational helpers;
+symbolic values [`Symbolic`](@ref)`{D}` (elements of the domain `D` with parameters: arithmetic,
+`substitute`, `evaluate`, affine forms) and expression utilities.
 """
 module Arithmetic
 
@@ -35,6 +45,10 @@ using ..Algebra.Polynomials
 import ..Algebra.Polynomials
 using ..Algebra.Polynomials: MPoly, UPoly, evaluate
 using ..Algebra: QQRat                      # the exact rationals (src/Algebra/symbols.jl)
+import ..Algebra
+# the symbolic values (symbolic.jl, expressions.jl; alcyon.Symbolic until 2026): `symbols` and
+# `evaluate` of expressions are methods of the generic functions of the polynomials
+import ..Algebra.Polynomials: symbols, evaluate
 
 export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates
@@ -56,6 +70,10 @@ include("intervals.jl")
 include("numbers.jl")
 include("real_algebraic_numbers.jl")
 include("continued_fractions.jl")
+# 2026: the symbolic values Symbolic{D} and their expressions (the module alcyon.Symbolic,
+# src/Symbolic, dissolved: value.jl and expressions.jl moved here with git mv)
+include("expressions.jl")
+include("symbolic.jl")
 
 println("Using package Arithmetic.")
 end # module Arithmetic

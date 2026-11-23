@@ -40,7 +40,7 @@ export RationalGeneratingFunction, RationalTerm, nvars, nterms, common_denominat
 
 One term `(Σ_i c_i x^{a_i}) / Π_j (1 − x^{b_j})` of a [`RationalGeneratingFunction`](@ref):
 the numerator monomials `exponents[i]` (integer vectors, negative entries allowed) with
-`coefficients[i]` (exact: integers, rationals, Nemo numbers or `alcyon.Symbolic.Value`s), and
+`coefficients[i]` (exact: integers, rationals, Nemo numbers or numeric `alcyon.Arithmetic.Symbolic` values), and
 the denominator vectors `denominator[j] = b_j` (nonzero). The order of the monomials and of the
 denominator factors is kept (for printing); comparisons treat them as sets/multisets.
 """
@@ -412,7 +412,7 @@ _to_QQ(c::Nemo.ZZRingElem) = AbstractAlgebra.QQ(BigInt(c))
 `AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, string.(f.vars))`, which AbstractAlgebra
 caches), the `output = :fraction` of Polyhedral Omega (`alcyon.LinearAlgebra.solve`). Negative
 exponents are written as fractions `x^(a+) // x^(a-)`. The coefficients must be numbers
-(`Value`s with a numeric value are converted).
+(`Symbolic` values with a numeric value are converted).
 """
 function to_fraction(f::RationalGeneratingFunction; ring = nothing)
     S, X = ring === nothing ? AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, string.(f.vars)) :

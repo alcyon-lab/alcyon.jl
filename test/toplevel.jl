@@ -11,7 +11,7 @@ using alcyon
 
 @testset "alcyon: package and submodules" begin
     @test alcyon isa Module
-    for m in (:Symbolic, :Symbolics, :Algebra, :Arithmetic, :LinearAlgebra, :Geometry, :Polyhedra,
+    for m in (:Algebra, :Arithmetic, :LinearAlgebra, :Geometry, :Polyhedra,
               :Combinatorics, :Visualization, :Optimization, :Citation, :MathData,
               :ComputationGraphs, :AI)
         @test isdefined(alcyon, m)
@@ -19,7 +19,9 @@ using alcyon
     end
 
     # exported names of each submodule
-    @test issubset([:Case, :IndexSet, :Constraint], names(alcyon.Symbolics))
+    @test issubset([:Case, :IndexSet, :Constraint], names(alcyon.LinearAlgebra))   # alcyon.Symbolic until 2026
+    @test :Symbolic in names(alcyon.Arithmetic) && alcyon.Symbolic === alcyon.Arithmetic.Symbolic
+    @test !isdefined(alcyon, :Symbolics)          # the dissolved module's alias (2026)
     @test issubset([:Associative, :Commutative, :HasInverses, :NeutralElement, :Operation,
                     :OperationProperty, :Semigroup, :Monoid, :Group, :AbstractSemigroup,
                     :AbstractMonoid, :AbstractGroup, :Ring, :Field, :AbstractRing,
@@ -29,7 +31,7 @@ using alcyon
     @test issubset([:Vertex, :Polyhedron, :Polytope, :Cone, :Ray], names(alcyon.Polyhedra))
     @test :Autoencoder2 in names(alcyon.AI)
     # every exported name of every submodule is actually defined ...
-    for m in (alcyon.Symbolic, alcyon.Algebra, alcyon.Arithmetic, alcyon.Algebra.Polynomials,
+    for m in (alcyon.Algebra, alcyon.Arithmetic, alcyon.LinearAlgebra, alcyon.Algebra.Polynomials,
               alcyon.Algebra.Polynomials.RootIsolation, alcyon.Geometry, alcyon.Visualization,
               alcyon.ComputationGraphs, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))
@@ -77,7 +79,7 @@ using alcyon
     end
 
     # every deprecated alias module says so in its docstring (listed in the root README)
-    for (m, name) in [(alcyon, :Symbolics), (alcyon, :Polyhedra), (alcyon.Geometry, :PTOPO),
+    for (m, name) in [(alcyon, :Polyhedra), (alcyon.Geometry, :PTOPO),
                       (alcyon.Geometry, :MinkowskiDecomposition), (alcyon.Geometry, :GFPolyhedraArithmetic),
                       (alcyon.Algebra.Polynomials, :SLV),
                       (alcyon.Algebra.Polynomials, :Milne), (alcyon.Algebra.Polynomials, :RootIsolationBranch),
@@ -97,6 +99,11 @@ end
 # module-relative test or generator folder (`Curves/test/...`, `data_generators/`, the layout
 # before 2026) is stale unless listed too.
 const HISTORICAL_PATHS = Set([
+    # the module alcyon.Symbolic, dissolved in 2026 (now src/Arithmetic/symbolic.jl, expressions.jl
+    # and src/LinearAlgebra/piecewise.jl)
+    "src/Symbolic/", "src/Symbolic/value.jl", "src/Symbolic/expressions.jl",
+    "src/Symbolic/piecewise.jl", "test/Symbolic/", "test/Symbolic/expressions.jl",
+    "test/Symbolic/piecewise.jl", "scripts/Symbolic/piecewise_demo.jl",
     # Polyhedral Omega in alcyon.Combinatorics, from the concept-placement pass to 2026 (since then
     # src/LinearAlgebra/polyhedral_omega.jl)
     "src/Combinatorics/polyhedral_omega.jl",

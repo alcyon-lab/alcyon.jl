@@ -647,3 +647,29 @@ The user's decisions (2026-11-22, after the previous section):
   guards no values satisfy, and a condition implied by the guards decides the branch without a
   new guard. The check is over the rationals, a relaxation of integer parameters: a guard set
   such as `-1 < t < 0` is kept (no branch is ever wrongly dropped).
+
+## The module alcyon.Symbolic dissolved (2026)
+
+The user's decisions (2026-11-23): symbolic types and methods go to the modules of their
+concepts, and `Symbolic{D}` with its arithmetic to alcyon.Arithmetic.
+
+- **`Value` merged with `Symbolic{D}`**: `src/Symbolic/value.jl` moved with `git mv` to
+  `src/Arithmetic/symbolic.jl`. İsmail Tapan's `Value` is now the struct
+  `alcyon.Arithmetic.Symbolic{D}` (fields `val`, `free`, `bound` as before), an element of the
+  domain `D` with symbols. Arithmetic is defined within one domain (the domain is a tag, not
+  checked), `Symbolic{D}(v)` changes the domain. The domain tag `alcyon.Algebra.Symbolic{D}`
+  of the previous section is gone: `LinearSystem{Symbolic{ZZ},NN}` uses this type. The cones of
+  Polyhedral Omega (and the integer optimization) have `Symbolic{QQ}` entries.
+  `alcyon.Symbolic` is bound to the type.
+- **Expression utilities**: `src/Symbolic/expressions.jl` → `src/Arithmetic/expressions.jl`;
+  `symbols` and `evaluate` of expressions are methods of the generic functions of
+  alcyon.Algebra.Polynomials, `substitute` is Arithmetic's (Geometry extends it for cones).
+- **Piecewise structures** (`Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case`, the
+  `create*` constructors): `src/Symbolic/piecewise.jl` → `src/LinearAlgebra/piecewise.jl`, next
+  to their only user, `SymbolicMatrix`; exported by alcyon.LinearAlgebra.
+- **Removed**, without aliases: the module `alcyon.Symbolic` (`src/Symbolic/Symbolic.jl`) and its
+  deprecated alias `alcyon.Symbolics`; `alcyon.Value`. Listed in the docs ("Removed names").
+- Tests: `test/Symbolic/runtests.jl` → `test/Arithmetic/symbolic.jl` (on `Symbolic{QQ}`),
+  `expressions.jl` → `test/Arithmetic/`, `piecewise.jl` → `test/LinearAlgebra/`; the demo script
+  → `scripts/LinearAlgebra/piecewise_demo.jl`; the documentation page `docs/src/Symbolic/` merged
+  into the Arithmetic and LinearAlgebra pages.

@@ -23,10 +23,10 @@ using alcyon
         @test Al.backend(Al.AA) === Nemo.QQBarField() && Al.AA <: Al.AbstractField
         @test sqrt(Al.AA(2))^2 == Al.AA(2) && Al.Field(Al.AA) isa Al.Field
         @test Al.is_field(Al.AA) && Al.characteristic(Al.AA) == 0
-        # the tag of domains with parameters (2026): Symbolic{D}, one type per domain
-        @test Al.Symbolic{Al.ZZ} !== Al.Symbolic{Al.QQ} && Al.Symbolic{Al.AA} <: Al.Symbolic
-        @test Al.Symbolic !== alcyon.Symbolic        # alcyon.Symbolic is the module
-        @test :Symbolic in names(Al) && :AA in names(Al)   # public
+        # the domains with parameters (2026): Symbolic{D} of alcyon.Arithmetic, one type per domain
+        Sy = alcyon.Arithmetic.Symbolic
+        @test Sy{Al.ZZ} !== Sy{Al.QQ} && Sy{Al.AA} <: Sy && !isdefined(Al, :Symbolic)
+        @test :AA in names(Al)   # public
         R = Al.Ring(Al.ZZ)
         @test R isa Al.AbstractRing && Al.backend(R) === Nemo.ZZ
         @test R(5) == 5 && zero(R) == 0

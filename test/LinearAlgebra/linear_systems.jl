@@ -34,8 +34,8 @@ using alcyon
         # right-hand side since 2026) and integer optimization (alcyon.Optimization, 2026; also
         # with a symbolic right-hand side)
         @test length(methods(L.solve)) == 5
-        @test hasmethod(L.solve, Tuple{L.LinearSystem{Al.Symbolic{Al.ZZ},Al.NN},Vector{Dict{Symbol,Int}}})
-        @test hasmethod(L.solve, Tuple{L.LinearSystem{Al.Symbolic{Al.ZZ},Al.NN},Vector{Int},Vector{Dict{Symbol,Int}}})
+        @test hasmethod(L.solve, Tuple{L.LinearSystem{alcyon.Arithmetic.Symbolic{Al.ZZ},Al.NN},Vector{Dict{Symbol,Int}}})
+        @test hasmethod(L.solve, Tuple{L.LinearSystem{alcyon.Arithmetic.Symbolic{Al.ZZ},Al.NN},Vector{Int},Vector{Dict{Symbol,Int}}})
         # Gaussian elimination over fields is a stub that always returns true
         F = Al.AbstractField
         S = L.LinearSystem{F,F}(zeros(Int, 0, 0), Int[], Bool[])

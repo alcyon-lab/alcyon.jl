@@ -89,8 +89,8 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         @test count_lattice_points(sq) == 4 * 3
         @test evaluate(sq, [1, 2]) == 4 * (1 // 2 + 1 + 2)
         @test evaluate(sq, [2, 1]) == (1 // 2 + 1 + 2 + 4) * 3
-        # symbolic coefficients (alcyon.Symbolic.Value)
-        V = alcyon.Symbolic.Value
+        # symbolic coefficients (alcyon.Arithmetic.Symbolic; alcyon.Symbolic.Value until 2026)
+        V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
         sv = RationalGeneratingFunction([RationalTerm(V(2), [0], [[1]]), RationalTerm(V(2), [3], [[-1]])])
         @test eltype(sv) == V
         @test count_lattice_points(sv) == V(8)

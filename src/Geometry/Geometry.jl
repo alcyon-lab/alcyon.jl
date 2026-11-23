@@ -43,8 +43,10 @@ module Geometry
     # Symbolics.jl (a dependency of alcyon): cone entries may be Symbolics `Num`s
     # (`substitute_entry`, cones.jl); imported, not `using`, so that its names do not clash
     import Symbolics
-    import ..Symbolic
-    using ..Symbolic: Value
+    # the symbolic values of alcyon.Arithmetic (alcyon.Symbolic's Value until 2026): symbolic apex
+    # entries, their substitution, the affine forms of the parametric elimination
+    import ..Arithmetic
+    using ..Arithmetic: Symbolic, issymbolic, substitute, affine_simplify, affine_form
     # consolidation step 3: `backend` of alcyon.Algebra, extended to polyhedra
     import ..Algebra: backend
     # consolidation step 4: the generating functions of cones are RationalGeneratingFunctions

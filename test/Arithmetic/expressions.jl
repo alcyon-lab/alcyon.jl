@@ -1,4 +1,5 @@
-# Tests for the expression utilities of alcyon.Symbolic (src/Symbolic/expressions.jl):
+# Tests for the expression utilities of alcyon.Arithmetic (src/Arithmetic/expressions.jl; in
+# alcyon.Symbolic, src/Symbolic/expressions.jl, until 2026, when that module was dissolved):
 # isIndex, isOperation, getSymbols, getIndices, getOperations, getExpressions.
 # Authors of the tested code: Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl,
 # 2021 (src/Types.jl); tests written for alcyon (2026) by Zafeirakis Zafeirakopoulos. Consolidation step 1: that code is part of alcyon.Symbolic, so these tests run
@@ -6,11 +7,15 @@
 # packages/Symbolic/test/gizem.jl (with the tests now in piecewise.jl) until the
 # concept-placement pass (2026).
 #
-# Included by test/Symbolic/runtests.jl (which defines `S` and `quietly`).
+# Run by test/Arithmetic/runtests.jl (until 2026 included by test/Symbolic/runtests.jl).
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
+
+const S = alcyon.Arithmetic
+# Some functions print while they work (gizem's getIndices); keep test output clean.
+quietly(f) = redirect_stdout(f, devnull)
 
 @testset "expression utilities" begin
 

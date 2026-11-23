@@ -13,7 +13,8 @@ using alcyon.LinearAlgebra: LinearSystem
 using alcyon.Algebra: ZZ, NN, expression_string
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,
     EnumerateFundamentalParallelepiped, generating_function
-using alcyon.Symbolic: Value
+using alcyon.Arithmetic: Symbolic
+const Value = Symbolic{alcyon.Algebra.QQ}   # the entries of the cones (alcyon.Symbolic.Value until 2026)
 
 A = [
     [1 0 0 0]

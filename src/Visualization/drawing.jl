@@ -56,7 +56,7 @@ function _coords(p, dim)
     return Vector{Float64}(Float64[_float(x) for x in p])
 end
 _float(x::Number) = Float64(x)
-_float(x) = Float64(convert(Number, x))      # alcyon.Symbolic.Value with a numeric value
+_float(x) = Float64(convert(Number, x))      # alcyon.Arithmetic.Symbolic with a numeric value
 
 Base.:(==)(a::Drawing, b::Drawing) = a.dim == b.dim && a.points == b.points &&
     a.segments == b.segments && a.polygons == b.polygons && a.box == b.box

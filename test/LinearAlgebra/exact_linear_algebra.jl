@@ -9,7 +9,7 @@ const L = alcyon.LinearAlgebra
 
 @testset "exact linear algebra" begin
     @test L._exact(3) isa Rational{BigInt} && L._exact(3) == 3 && L._exact(0.5) == 1//2
-    @test L._exact(alcyon.Symbolic.Value(2)) == 2
+    @test L._exact(alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(2)) == 2
     M = L._exact_matrix([1 2; 2 4])
     @test M isa Matrix{Rational{BigInt}} && M == [1 2; 2 4]
     @test L._rank(M) == 1

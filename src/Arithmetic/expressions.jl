@@ -1,9 +1,12 @@
-# Expression utilities of alcyon.Symbolic.
+# Expression utilities of alcyon.Arithmetic (alcyon.Symbolic until 2026, when that module was
+# dissolved: src/Symbolic/expressions.jl, moved here with git mv): the expressions of the
+# symbolic values `Symbolic{D}` (symbolic.jl).
 #
 # Authors / provenance:
 #  - Gizem Sungu (gizemsungu), `gizem` branch of alcyon-lab/alcyon.jl, 2021: src/Types.jl
 #    (isIndex, isOperation, getIndices, getOperations, getSymbols, getExpressions). The
-#    `module Types` wrapper was dropped; the functions now live in alcyon.Symbolic.
+#    `module Types` wrapper was dropped; the functions lived in alcyon.Symbolic, since 2026 in
+#    alcyon.Arithmetic.
 #  - İsmail Tapan, his Polyhedral Omega implementation (https://github.com/ismltpn/POGA),
 #    src/Value.jl: `symbols`,
 #    `substitute`.
@@ -180,7 +183,7 @@ end
 # https://discourse.julialang.org/t/get-a-symbol-vector-of-all-variable-names-in-an-expr/39391/3
 # The set of variable symbols of an expression (function names in calls are skipped). An
 # `Expr` with a symbol head and no arguments, e.g. `Expr(:α)`, counts as the symbol `:α`.
-function symbols(ex)
+function symbols(ex::Union{Symbol,Expr,Number})
     list = Symbol[]
     function walk!(ex)
         if ex isa Symbol
@@ -222,6 +225,8 @@ function substitute(e::Expr, pair::Pair)
 end
 
 # substitute all pairs of a dictionary (or any collection of pairs)
+# (`symbols` and `evaluate` are methods of the generic functions of alcyon.Algebra.Polynomials,
+# 2026: the variables of a polynomial, the value of a polynomial or of an expression)
 function substitute(e::Union{Number,Symbol,Expr}, subs)
     for pair in subs
         e = substitute(e, pair)

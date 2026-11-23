@@ -1,4 +1,6 @@
-# Piecewise (case) structures of alcyon.Symbolic: constraints, conditions, index sets, cases.
+# Piecewise (case) structures of alcyon.LinearAlgebra: constraints, conditions, index sets,
+# cases; the entries of a SymbolicMatrix (symbolic_matrix.jl), their only user. In alcyon.Symbolic
+# until 2026, when that module was dissolved (src/Symbolic/piecewise.jl, moved here with git mv).
 #
 # Authors / provenance:
 #  - alcyon src/Symbolics/Piecewise.jl (Constraint, CaseCondition, CaseValue, IndexSet, Case,
@@ -13,15 +15,18 @@
 # Consolidation step 1: the two sets of types were near-duplicates and are merged here.
 #  - Constraint, IndexSet, Case: identical in both; one type each.
 #  - gizem `Structures.Value` (expr, free_variables, bound_constants) is identical to
-#    `CaseValue`; merged into `CaseValue` (the name `Value` is the symbolic scalar of
-#    Polyhedral Omega, see value.jl). Conversions CaseValue <-> Value are provided.
+#    `CaseValue`; merged into `CaseValue` (the name `Value` was the symbolic scalar of
+#    Polyhedral Omega, since 2026 `alcyon.Arithmetic.Symbolic{D}`). Conversions
+#    CaseValue <-> Symbolic{D} are provided.
 #  - CONFLICT: gizem `Structures.Condition` held its system as `Array{Expr}`, alcyon's
 #    `CaseCondition` as `Array{Constraint}`. The merged type is `CaseCondition` with a system
 #    of Constraints; it can also be built from expressions (they are wrapped with
-#    `createConstraint`). `Symbolic.Condition` is an alias of `CaseCondition` (not exported:
+#    `createConstraint`). `Condition` is an alias of `CaseCondition` (not exported:
 #    Base exports a different `Condition`).
 #  - gizem `Structures.SymbolicMatrix` duplicated alcyon.LinearAlgebra.SymbolicMatrix (same
 #    fields); it is merged into that one (src/LinearAlgebra/SymbolicMatrix.jl).
+
+export Constraint, CaseCondition, CaseValue, IndexSet, Case
 
 # from alcyon src/Symbolics/Piecewise.jl and gizem src/Structures.jl (identical)
 """
@@ -53,7 +58,8 @@ mutable struct Constraint
       CaseValue(expr::Expr, free_variables, bound_constants)
 
   The value of a case: an expression with its free variables (the indices) and bound
-  constants (`createCaseValue`). Converts to and from the symbolic scalar [`Value`](@ref).
+  constants (`createCaseValue`). Converts to and from the symbolic values
+  `alcyon.Arithmetic.Symbolic{D}`.
   """
   mutable struct CaseValue
     expr::Expr
@@ -94,10 +100,12 @@ mutable struct Constraint
   # the expressions of the system of a condition
   expressions(c::CaseCondition) = Expr[con.expr for con in c.system]
 
-  # consolidation step 1: conversions between the case value and the symbolic scalar Value
-  Value(v::CaseValue) = Value(v.expr, Set{Symbol}(v.free_variables), Set{Symbol}(v.bound_constants))
-  CaseValue(v::Value) = CaseValue(v.val isa Expr ? v.val : Expr(:block, v.val),
-                                  sort!(collect(v.free)), sort!(collect(v.bound)))
+  # consolidation step 1: conversions between the case value and the symbolic scalar Value (since
+  # 2026 the symbolic values Symbolic{D} of alcyon.Arithmetic)
+  Arithmetic.Symbolic{D}(v::CaseValue) where {D} =
+    Symbolic{D}(v.expr, Set{Symbol}(v.free_variables), Set{Symbol}(v.bound_constants))
+  CaseValue(v::Symbolic) = CaseValue(v.val isa Expr ? v.val : Expr(:block, v.val),
+                                     sort!(collect(v.free)), sort!(collect(v.bound)))
 
   # TODO
   function simplify(IS::IndexSet)
@@ -164,7 +172,7 @@ end
 
 # a case value; its free variables are the indices of the expression
 # (gizem's Init.createValue; renamed createCaseValue in the concept-placement pass, 2026: it
-# builds a CaseValue, not the symbolic scalar Value)
+# builds a CaseValue, not the symbolic scalar Value, now Symbolic{D})
 function createCaseValue(expr::Expr, bounds::Array{Symbol})
     return CaseValue(expr, getIndices(expr), bounds)
 end

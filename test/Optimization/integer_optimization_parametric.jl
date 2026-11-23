@@ -9,7 +9,8 @@ using alcyon
 const O = alcyon.Optimization
 const G = alcyon.Geometry
 using alcyon.LinearAlgebra: LinearSystem
-using alcyon.Algebra: ZZ, NN, Symbolic   # the tag Symbolic{ZZ} (alcyon.Symbolic is the module)
+using alcyon.Algebra: ZZ, NN
+using alcyon.Arithmetic: Symbolic   # the coefficient domain Symbolic{ZZ}
 
 numeric(A, b, e, f, v) = O.solve(LinearSystem{ZZ,NN}(A, b, e), f, [v]; output = :fraction)[1]
 parametric(S, f, subs) = O.solve(S, f, [subs]; output = :fraction)[1]

@@ -1,7 +1,8 @@
-# Tests for the piecewise structures of alcyon.Symbolic (src/Symbolic/piecewise.jl):
+# Tests for the piecewise structures of alcyon.LinearAlgebra (src/LinearAlgebra/piecewise.jl; in
+# alcyon.Symbolic, src/Symbolic/piecewise.jl, until 2026, when that module was dissolved):
 # Constraint, CaseCondition, CaseValue, IndexSet, Case, their constructors createConstraint,
 # createCondition, createIndexSet, createCaseValue (alias createValue), and putUniqElement; and the demo
-# scripts/Symbolic/piecewise_demo.jl.
+# scripts/LinearAlgebra/piecewise_demo.jl.
 # Authors of the tested code: Zafeirakis Zafeirakopoulos (alcyon.jl; the piecewise structures,
 # formerly alcyon.Symbolics, src/Symbolics.jl and src/Symbolics/Piecewise.jl, first in Sena
 # Erdoğan's commit c74b82c, see CREDITS.md); Gizem Sungu (gizemsungu), `gizem` branch of
@@ -10,16 +11,19 @@
 # test/core/symbolics.jl until the concept-placement pass, 2026, and the tests of the gizem code
 # were in packages/Symbolic/test/gizem.jl.
 #
-# Included by test/Symbolic/runtests.jl (which defines `S` and `quietly`).
+# Run by test/LinearAlgebra/runtests.jl (until 2026 included by test/Symbolic/runtests.jl).
 # Run as part of the root suite:   test/jl.sh --project=. -e 'using Pkg; Pkg.test()'
 
 using Test
 using alcyon
 
-const SCRIPTS_DIR = normpath(joinpath(@__DIR__, "..", "..", "scripts", "Symbolic"))
+const S = alcyon.LinearAlgebra
+quietly(f) = redirect_stdout(f, devnull)
+
+const SCRIPTS_DIR = normpath(joinpath(@__DIR__, "..", "..", "scripts", "LinearAlgebra"))
 
 module PiecewiseDemoSandbox
-    # scripts/Symbolic/piecewise_demo.jl is Gizem Sungu's demo script (module SymbolicDemo)
+    # scripts/LinearAlgebra/piecewise_demo.jl is Gizem Sungu's demo script (module SymbolicDemo)
 end
 
 @testset "piecewise structures" begin
@@ -135,7 +139,7 @@ end
         @test S.putUniqElement(Any[1], Any[2, 1, 3]) == Any[1, 2, 3]
     end
 
-    @testset "demo script (scripts/Symbolic/piecewise_demo.jl) runs" begin
+    @testset "demo script (scripts/LinearAlgebra/piecewise_demo.jl) runs" begin
         ok = quietly() do
             try
                 Core.eval(PiecewiseDemoSandbox, :(include($(joinpath(SCRIPTS_DIR, "piecewise_demo.jl")))))
@@ -147,7 +151,7 @@ end
         end
         @test ok
         demo = PiecewiseDemoSandbox.SymbolicDemo
-        @test demo.condition1 isa alcyon.Symbolic.CaseCondition
+        @test demo.condition1 isa alcyon.LinearAlgebra.CaseCondition
         @test demo.indexSet1.dimension == 2
         @test demo.value.free_variables == [:i, :j]
     end

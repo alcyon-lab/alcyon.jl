@@ -57,8 +57,11 @@ Tests: `test/Geometry/compat.jl`.
   - Change: if the parameters are declared integer, tighten the strict guards
     (`a·p < c` with integer `a` is `a·p ≤ ⌈c⌉ − 1`) or use an integer feasibility test; merge
     the cones that are equal under complementary guards.
-- **Only `Symbolic{ZZ}` has algorithms.** `Symbolic{QQ}`, `Symbolic{RR}`, `Symbolic{AA}` are
-  tags without methods.
+- **Only `LinearSystem{Symbolic{ZZ},NN}` has a solver.** The symbolic values
+  `alcyon.Arithmetic.Symbolic{D}` have arithmetic in every domain, but the domain is only a
+  tag and is not checked: for example `Symbolic{ZZ}(:t) // 2` is still a `Symbolic{ZZ}`.
+  - Change: decide the semantics, either promote (`//` on `Symbolic{ZZ}` gives `Symbolic{QQ}`)
+    or check membership; then add solvers for the other domains.
 
 ### AI
 
@@ -98,7 +101,7 @@ Tests: `test/Geometry/compat.jl`.
 - **Remove the deprecated alias modules and names** after a transition period. Each is
   listed in `docs/src/user-guide/deprecated.md` and the README, with its tests in the modules'
   `test/<M>/compat.jl` files:
-  - `alcyon.Polyhedra`, `alcyon.Symbolics`, `Geometry.PTOPO`, `Geometry.MinkowskiDecomposition`,
+  - `alcyon.Polyhedra`, `Geometry.PTOPO`, `Geometry.MinkowskiDecomposition`,
     `Geometry.GFPolyhedraArithmetic`;
   - `Polynomials.SLV`, `Polynomials.Milne`, `RootIsolationBranch`,
     `RootIsolation.PolynomialUtility`;
@@ -125,7 +128,7 @@ Tests: `test/Geometry/compat.jl`.
 - **Brion's formula for non-simple polytopes:** `tangent_cones` /
   `generating_function(P)` (`src/Geometry/polytopes.jl`) raise an error at a vertex
   whose tangent cone is not simplicial. Triangulating the tangent cone is needed.
-- **`simplify(::IndexSet)`** (`src/Symbolic/piecewise.jl`) returns its argument
+- **`simplify(::IndexSet)`** (`src/LinearAlgebra/piecewise.jl`) returns its argument
   unchanged (`# TODO`).
 
 ## Open questions in the code (TODO comments)
@@ -137,7 +140,7 @@ Tests: `test/Geometry/compat.jl`.
   with `\` in floating point. Solve exactly over the rationals. The commented-out call
   `SolveRationalSystem` does not exist; use Nemo, or `LinearAlgebra`'s exact helpers
   (`_exact_matrix`).
-- **`src/Symbolic/value.jl`:** arithmetic on two `Value`s takes the union of their
+- **`src/Arithmetic/symbolic.jl`:** arithmetic on two `Symbolic` values takes the union of their
   bound constants (the upstream note: "not sure about taking the union of bounds"). Decide the
   semantics.
 - **`test/Algebra/Polynomials/RootIsolation/polynomial_utility.jl`:** no tests yet

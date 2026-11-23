@@ -17,7 +17,7 @@ using alcyon
         @test L.AlcyonMatrix{Int}() isa L.AbstractAlcyonMatrix
         @test L.AlcyonVector{Int}() isa L.AbstractAlcyonVector
         @test isabstracttype(L.AbstractSparseMatrix)
-        sm = L.SymbolicMatrix(alcyon.Symbolics.Case[], 2, 3)
+        sm = L.SymbolicMatrix(L.Case[], 2, 3)
         @test sm isa L.AbstractAlcyonMatrix
         @test (sm.m, sm.n) == (2, 3)
     end
@@ -25,7 +25,7 @@ using alcyon
     # from packages/Symbolic/test/gizem.jl (concept-placement pass, 2026): gizem's
     # Structures.SymbolicMatrix (Gizem Sungu) is merged into alcyon.LinearAlgebra.SymbolicMatrix
     @testset "SymbolicMatrix of a Case" begin
-        S = alcyon.Symbolic
+        S = alcyon.LinearAlgebra   # the piecewise structures (alcyon.Symbolic until 2026)
         @test isdefined(L, :SymbolicMatrix)
         cond = S.createCondition(S.createConstraint(:(i == j)))
         case = S.Case(S.createCaseValue(:(i + j), Symbol[]), S.createIndexSet(cond))

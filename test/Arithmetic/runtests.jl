@@ -1,5 +1,6 @@
 # Tests for alcyon.Arithmetic (src/Arithmetic): real algebraic numbers (RootOf), continued
-# fractions, exact intervals and the number helpers.
+# fractions, exact intervals and the number helpers; the symbolic values Symbolic{D}
+# (symbolic.jl) and the expression utilities (expressions.jl), from alcyon.Symbolic (2026).
 # Authors of the tested code: the SLV port (original Maple author not recorded), h sabri
 # (RootIsolation: continued fractions, number helpers), Christina Katsamaki (PTOPO: Box2D).
 # Written in consolidation step 2 (2026); continued_fractions.jl holds the former tests of
@@ -147,6 +148,16 @@ end
     m = Module(:ArithmeticCF)
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     Base.include(m, joinpath(@__DIR__, "continued_fractions.jl"))
+end
+
+# the symbolic values Symbolic{D} and the expression utilities (2026, from the dissolved
+# alcyon.Symbolic: test/Symbolic/runtests.jl and expressions.jl), each in its own module
+for f in ("symbolic.jl", "expressions.jl")
+    m = Module(Symbol("Arithmetic_test_", splitext(f)[1]))
+    Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
+    @testset "test/Arithmetic/$f" begin
+        Base.include(m, joinpath(@__DIR__, f))
+    end
 end
 
 end

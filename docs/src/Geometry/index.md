@@ -48,7 +48,7 @@ re-exports the old API of the MinkowskiDecomposition package (`CalculateSummands
 
 A `PolyhedralCone{T}` is `{apex + Σ λ_j rays[j] : λ_j ≥ 0, λ_j > 0 if openness[j]}` with a
 sign; its rays are kept primitive and sorted (canonical form), so `==` and `hash` compare
-cones by content. The entries may be numbers, `alcyon.Symbolic.Value` (a symbolic apex, as in
+cones by content. The entries may be numbers, `alcyon.Arithmetic.Symbolic` values (a symbolic apex, as in
 the MacMahon lifting with an objective) or Symbolics.jl `Num`. The H-representation
 `{x : A x ≥ b}` (`e[i] == false`: strict) is optional and computed on demand: exactly for
 full-dimensional simplicial cones, with the Polyhedra.jl backend for the other closed cones.
@@ -56,7 +56,7 @@ full-dimensional simplicial cones, with the Polyhedra.jl backend for the other c
 linear system, the elimination of coordinates and the enumeration of fundamental
 parallelepipeds are the steps of Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) on
 cones; the algorithm itself is in [Linear algebra](../LinearAlgebra/index.md#Polyhedral-Omega). Symbolic
-entries (`Value` or Symbolics.jl `Num`) are evaluated with `substitute_cone`.
+entries (`Symbolic` values or Symbolics.jl `Num`) are evaluated with `substitute_cone`.
 
 ```julia
 using alcyon; G = alcyon.Geometry

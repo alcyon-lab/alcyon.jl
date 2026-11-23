@@ -59,7 +59,7 @@ const PROTOTYPE_CASES = [
 
 const PO = alcyon.Geometry              # MacmahonLifting (LinearAlgebra until the concept-placement pass)
 const PG = alcyon.Geometry               # EliminateCoordinates
-const PV = alcyon.Symbolic               # Value
+const PV = (Value = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ},)   # the entries (alcyon.Symbolic.Value until 2026)
 
 torat(x::PV.Value) = torat(x.val)
 torat(x::Integer) = Rational{BigInt}(x)

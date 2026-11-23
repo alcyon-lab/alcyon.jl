@@ -12,8 +12,8 @@
 
 # from src/Geometry/cones.jl (_exact, _exact_matrix; concept-placement pass), original
 # author Zafeirakis Zafeirakopoulos (consolidation step 1)
-# the exact value of a number (or of a numeric `Symbolic.Value`) as a `Rational{BigInt}`
-_exact(x::Value) = _exact(convert(Number, x))
+# the exact value of a number (or of a numeric symbolic value `Symbolic{D}`) as a `Rational{BigInt}`
+_exact(x::Symbolic) = _exact(convert(Number, x))
 _exact(x::Number) = Rational{BigInt}(x)
 
 # the matrix `M` with its entries converted to `Rational{BigInt}` (see `_exact`)

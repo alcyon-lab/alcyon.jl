@@ -44,7 +44,7 @@ const sols = [(3, 0), (2, 1), (1, 2), (0, 3)]
         end
         # the eliminated cones still carry the symbol α in their apex
         cones, fpps = O.solve(system(A, b), [1, 2], [0, 1]; output = :cones)
-        @test any(c -> any(v -> v isa alcyon.Symbolic.Value && !isempty(v.free), c.apex),
+        @test any(c -> any(v -> v isa alcyon.Symbolic && !isempty(v.free), c.apex),
                   first.(cones.cones))
         @test length(fpps) == 2 && all(d -> d isa Dict, fpps)
         # the equation given as an equation of the system: the same

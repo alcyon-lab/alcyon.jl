@@ -1,6 +1,8 @@
 # alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems, Smith normal form.
 #   matrix.jl            placeholder matrix/vector types of alcyon
 #   linear_system.jl     LinearSystem{coefficient domain, solution domain} and `solve`
+#   piecewise.jl         piecewise structures: Constraint, CaseCondition, CaseValue, IndexSet,
+#                        Case (the entries of a SymbolicMatrix; alcyon.Symbolic until 2026)
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases)
 #   exact_linear_algebra.jl  exact conversion to Rational{BigInt} and rank over QQ (internal
 #                        helpers of alcyon.Geometry; from Geometry/cones.jl, concept-placement pass)
@@ -33,12 +35,15 @@ over a `LinearSystem{ZZ,NN}` (`solve(S, f, values)`) in `alcyon.Optimization`.
 """
 module LinearAlgebra
 
-    using ..Symbolic
+    import ..Arithmetic
+    # the symbolic values (alcyon.Symbolic until 2026) and the expression utilities of the cases
+    using ..Arithmetic: Symbolic, issymbolic, getIndices, getSymbols
     using ..Algebra
     import ..Algebra
 
     include("matrix.jl")
     include("linear_system.jl")
+    include("piecewise.jl")        # Case, IndexSet, ... (alcyon.Symbolic until 2026)
     include("symbolic_matrix.jl")
     include("exact_linear_algebra.jl")   # _exact, _exact_matrix, _rank (used by alcyon.Geometry)
 

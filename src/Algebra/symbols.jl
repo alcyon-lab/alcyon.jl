@@ -1,5 +1,5 @@
-# The number "symbols" NN, ZZ, QQ, RR, CC, AA (2026) of alcyon, and the tag Symbolic{D} of
-# domains with parameters (2026). Part of alcyon.Algebra.
+# The number "symbols" NN, ZZ, QQ, RR, CC, AA (2026) of alcyon. Part of alcyon.Algebra.
+# (The domains with parameters, Symbolic{D}, are alcyon.Arithmetic's symbolic values, 2026.)
 # Author: Zafeirakis Zafeirakopoulos (alcyon core, 2021: src/Algebra/Symbols.jl, moved here with
 # git mv). Consolidation step 2 (2026): they stay abstract types (used as type tags, e.g.
 # LinearSystem{ZZ,NN}), and are thin wrappers of the Nemo rings, see backends.jl:
@@ -17,7 +17,7 @@
 # concept). It does not clash with Nemo and is exported.
 
 export NN, RR, CC, QQRat
-public ZZ, QQ, AA, Symbolic
+public ZZ, QQ, AA
 
 """
     NN
@@ -59,25 +59,6 @@ exported: `AA` is a common alias of AbstractAlgebra (`const AA = AbstractAlgebra
 Zafeirakis Zafeirakopoulos)
 """
 abstract type AA <: AbstractField end
-"""
-    Symbolic{D}
-
-Elements of the domain `D` with symbols (parameters), as a type tag: `Symbolic{ZZ}`,
-`Symbolic{QQ}`, `Symbolic{RR}`, `Symbolic{AA}`, ... The entries are numbers of `D`, symbols or
-expressions in parameters (`Symbol`, `Expr` or `alcyon.Symbolic.Value`, e.g.
-`[:t, :(2s - 1)]`).
-
-`LinearSystem{Symbolic{ZZ},NN}` is a system `A x ≥ b` with an integer matrix `A` and a
-symbolic right-hand side `b`, solved for non-negative integer `x` by Polyhedral Omega for
-given values of the parameters: `solve(S, values)` (alcyon.Combinatorics) and, with an
-objective function, `solve(S, f, values)` (alcyon.Optimization). The other domains have no
-algorithms yet.
-
-Public, not exported: `alcyon.Symbolic` is the module of symbolic values, so write
-`alcyon.Algebra.Symbolic{ZZ}` or `using alcyon.Algebra: Symbolic`. (2026, Zafeirakis
-Zafeirakopoulos)
-"""
-abstract type Symbolic{D} end
 """
     RR
 

@@ -11,16 +11,15 @@ use it, with examples, who wrote it, and documents its functions (the API).
 
 | Module | What it is |
 |---|---|
-| [`alcyon.Symbolic`](../Symbolic/index.md) | symbolic scalars (`Value`), expression utilities, piecewise structures |
 | [`alcyon.Algebra`](../Algebra/index.md) | algebraic structures (wrappers of Nemo / AbstractAlgebra), rational generating functions |
 | [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) | alcyon's polynomial types (dense univariate, sparse multivariate; Nemo / AbstractAlgebra backend), resultants and subresultants, sparse interpolation |
 | [`alcyon.Algebra.Polynomials.RootIsolation`](../Algebra/Polynomials/RootIsolation/index.md) | real root isolation (Descartes, Sturm, Vincent) and real solving of bivariate systems (SLV, Milne) |
-| [`alcyon.Arithmetic`](../Arithmetic/index.md) | real algebraic numbers, continued fractions, exact intervals |
-| [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) | matrices, linear systems, exact rational linear algebra, the vendored `SmithNormalForm` (scheduled for removal) |
+| [`alcyon.Arithmetic`](../Arithmetic/index.md) | real algebraic numbers, continued fractions, exact intervals; symbolic values `Symbolic{D}` (with parameters) and expression utilities (from `alcyon.Symbolic`, dissolved in 2026) |
+| [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) | matrices, linear systems and their solution by Polyhedral Omega (`solve`; also with a symbolic right-hand side), piecewise structures and `SymbolicMatrix`, exact rational linear algebra, the vendored `SmithNormalForm` (scheduled for removal) |
 | [`alcyon.Geometry`](../Geometry/index.md) | points, vertices, polyhedral cones, polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function, fans, chamber complexes, type cones and Minkowski decompositions |
 | [`alcyon.Geometry.Curves`](../Geometry/Curves/index.md) | parametric curves and their topology (PTOPO); implicit curves |
-| [`alcyon.Combinatorics`](../Combinatorics/index.md) | generating functions of polyhedra: Polyhedral Omega, `solve(::LinearSystem{ZZ,NN})` (also with Symbolics.jl output), sums of cone terms; LattE formats |
-| [`alcyon.Optimization`](../Optimization/index.md) | integer optimization by Polyhedral Omega with an objective row, `solve(::LinearSystem{ZZ,NN}, f, values)` |
+| [`alcyon.Combinatorics`](../Combinatorics/index.md) | generating functions of polyhedra: sums of cone terms; LattE formats |
+| [`alcyon.Optimization`](../Optimization/index.md) | integer optimization by Polyhedral Omega with an objective row, `solve(::LinearSystem{ZZ,NN}, f, values)` (also with a symbolic right-hand side) |
 
 ## Visualization, data and tools
 

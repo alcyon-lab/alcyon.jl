@@ -10,9 +10,10 @@ using alcyon
 
 const LA = alcyon.LinearAlgebra   # Polyhedral Omega: LA.solve
 const G = alcyon.Geometry
-const V = alcyon.Symbolic.Value
+const V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
 using alcyon.LinearAlgebra: LinearSystem
-using alcyon.Algebra: ZZ, NN, Symbolic   # the tag Symbolic{ZZ} (alcyon.Symbolic is the module)
+using alcyon.Algebra: ZZ, NN
+using alcyon.Arithmetic: Symbolic   # the coefficient domain Symbolic{ZZ}
 
 # the parametric solve at `subs` equals the numeric solve of the system with the values `b`
 numeric(A, b, e) = LA.solve(LinearSystem{ZZ,NN}(A, b, e); output = :fraction)
@@ -36,7 +37,7 @@ parametric(S, subs) = LA.solve(S, [subs]; output = :fraction)[1]
         to_fraction = alcyon.Algebra.to_fraction
         @test to_fraction(G.generating_function(G.substitute_combination(cones, Dict(:t => 3)); nvars = 2)) ==
               numeric([1 1], [3], [true])
-        @test alcyon.Symbolic.substitute(cones, Dict(:t => 3)) isa G.CombinationOfCones
+        @test alcyon.Arithmetic.substitute(cones, Dict(:t => 3)) isa G.CombinationOfCones
         @test occursin("t ≥ 0", sprint(show, cones))
     end
 
@@ -104,7 +105,7 @@ parametric(S, subs) = LA.solve(S, [subs]; output = :fraction)[1]
         used = falses(length(P.cones))
         for t in -5:1//2:5
             for (i, (g, _, _)) in enumerate(P.cones)
-                all(((e, nonneg),) -> (v = alcyon.Symbolic.evaluate(alcyon.Symbolic.substitute(e, Dict(:t => t)));
+                all(((e, nonneg),) -> (v = alcyon.Arithmetic.evaluate(alcyon.Arithmetic.substitute(e, Dict(:t => t)));
                                       nonneg ? v >= 0 : v < 0), g) && (used[i] = true)
             end
         end

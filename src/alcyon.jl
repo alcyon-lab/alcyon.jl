@@ -18,14 +18,10 @@ include("Citation/Citation.jl")   # submodule src/Citation
 using .Citation
 export Citation
 
-include("Symbolic/Symbolic.jl")   # submodule src/Symbolic (alcyon.Symbolic)
-using .Symbolic
-"""
-    alcyon.Symbolics
-
-Deprecated alias of `alcyon.Symbolic` (the old name of the module, src/Symbolics.jl).
-"""
-const Symbolics = Symbolic
+# (The module alcyon.Symbolic, src/Symbolic, and its deprecated alias alcyon.Symbolics were
+# removed in 2026: its Value merged with the tag Symbolic{D} into the symbolic values
+# alcyon.Arithmetic.Symbolic{D}, bound here as alcyon.Symbolic; the expression utilities are in
+# alcyon.Arithmetic, the piecewise structures in alcyon.LinearAlgebra.)
 
 include("Algebra/Algebra.jl")   # submodule src/Algebra (alcyon.Algebra)
 using .Algebra
@@ -38,6 +34,7 @@ using .Algebra: ZZ, QQ, Group, Ring, Field
 # after it (second loading stage of alcyon.Algebra.Polynomials, also the aliases SLV, Milne,
 # RootIsolationBranch).
 include("Arithmetic/Arithmetic.jl")
+using .Arithmetic: Symbolic   # alcyon.Symbolic{D}: the symbolic values (2026)
 Algebra.Polynomials._load_root_isolation()
 
 # alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems and the vendored

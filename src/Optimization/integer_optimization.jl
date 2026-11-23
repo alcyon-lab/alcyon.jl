@@ -33,7 +33,7 @@ solutions `x ∈ ℕ^n` of the linear Diophantine system `S` (`A x ≥ b`, row `
 * `f`: the coefficients of the objective function, a vector of length `n` (integers).
 * `values`: values of the shift `α` of the objective (integers). The MacMahon lifting gets an
   extra coordinate between the variables and the constraints, `f·x + α`, whose apex entry is a
-  symbol `α` (an `alcyon.Symbolic.Value`): the elimination of the constraint coordinates is
+  symbol `α` (an `alcyon.Arithmetic.Symbolic{QQ}`): the elimination of the constraint coordinates is
   done once, symbolically, and the cones are then evaluated at `α = v` for each `v` in `values`
   (`alcyon.Geometry.substitute_cone`).
 
@@ -91,7 +91,7 @@ end
 function _polyhedral_omega_objective(A::Base.Matrix, b::Base.Vector, f::AbstractVector,
                                      values::AbstractVector; output::Symbol = :generating_function)
     α = Symbol("α")
-    macmahon_cone = MacmahonLifting(Base.Matrix{Value}(A), Base.Vector{Value}(b), Base.Vector{Value}(f);
+    macmahon_cone = MacmahonLifting(Base.Matrix{Symbolic{Algebra.QQ}}(A), Base.Vector{Symbolic{Algebra.QQ}}(b), Base.Vector{Symbolic{Algebra.QQ}}(f);
                                     symbol = α)
     list_of_cones = EliminateCoordinates(macmahon_cone, length(b))
     n = size(A, 2) + 1
@@ -123,7 +123,7 @@ end
 
 Integer optimization of `f·x` over the non-negative integer solutions of `A x ≥ b` with a
 symbolic right-hand side `b` (entries integers or symbols / expressions in parameters, see
-`alcyon.Algebra.Symbolic`), by Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) with an
+`alcyon.Arithmetic.Symbolic`), by Polyhedral Omega [DBLP:journals/corr/BreuerZ15](@cite) with an
 objective row (implementation by İsmail Tapan, [DBLP:journals/cca/AyyildizDTZ24](@cite)).
 
 `values` is a vector of assignments (Dicts `symbol => value`), each with a value for every
@@ -146,13 +146,14 @@ NamedTuple `(cones, fpps)` with `cones` the guarded `ParametricCombinationOfCone
 ```julia
 using alcyon
 using alcyon.LinearAlgebra: LinearSystem
-using alcyon.Algebra: Symbolic, ZZ, NN
+using alcyon.Arithmetic: Symbolic
+using alcyon.Algebra: ZZ, NN
 S = LinearSystem{Symbolic{ZZ},NN}([1 1], [:t], [true])              # x1 + x2 = t, x ≥ 0
 Fs = alcyon.Optimization.solve(S, [1, 2], [Dict(:t => 3), Dict(:t => 3, :α => 1)])
 alcyon.Algebra.evaluate(Fs[1], [1, 1, 2])   # Σ 2^(a + 2b) over a + b = 3: 2^3 + 2^4 + 2^5 + 2^6
 ```
 """
-function solve(S::LinearSystem{Algebra.Symbolic{ZZ},NN}, f::AbstractVector{<:Number},
+function solve(S::LinearSystem{Symbolic{ZZ},NN}, f::AbstractVector{<:Number},
                values::AbstractVector{<:AbstractDict}; shift::Symbol = :α,
                output::Symbol = :generating_function)
     cite("DBLP:journals/corr/BreuerZ15")      # Polyhedral Omega
@@ -164,7 +165,7 @@ function solve(S::LinearSystem{Algebra.Symbolic{ZZ},NN}, f::AbstractVector{<:Num
     params = _parameters(b)
     shift in params &&
         throw(ArgumentError("the shift symbol $(shift) is a parameter of b: choose another `shift`"))
-    cone = MacmahonLifting(Base.Matrix{Value}(A), b, Base.Vector{Value}(f), Value(shift))
+    cone = MacmahonLifting(Base.Matrix{Symbolic{Algebra.QQ}}(A), b, Base.Vector{Symbolic{Algebra.QQ}}(f), Symbolic{Algebra.QQ}(shift))
     P = parametric_eliminate_coordinates(cone, length(b))
     n = size(A, 2) + 1
     x = output === :symbolics ? _symbolics_variables(n) : nothing

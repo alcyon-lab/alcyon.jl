@@ -27,16 +27,16 @@ ring(n) = AbstractAlgebra.polynomial_ring(AbstractAlgebra.QQ, ["x$(i)" for i in 
 
 @testset "Polyhedral Omega (consolidation step 1)" begin
     @testset "MacmahonLifting" begin
-        A = alcyon.Symbolic.Value[1 1]
-        b = alcyon.Symbolic.Value[3]
+        A = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}[1 1]
+        b = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}[3]
         c = G.MacmahonLifting(A, b)
-        @test c isa G.PolyhedralCone{alcyon.Symbolic.Value}
+        @test c isa G.PolyhedralCone{alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}}
         @test [r.direction for r in c.rays] == [[0, 1, 1], [1, 0, 1]]
         @test c.apex == [0, 0, -3]
         @test c.openness == [false, false]
         # with an objective: a symbolic apex entry
-        cf = G.MacmahonLifting(A, b, alcyon.Symbolic.Value[2, 5]; symbol = :t)
-        @test cf.apex[3] == alcyon.Symbolic.Value(:t) && cf.apex[3].free == Set([:t])
+        cf = G.MacmahonLifting(A, b, alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}[2, 5]; symbol = :t)
+        @test cf.apex[3] == alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(:t) && cf.apex[3].free == Set([:t])
         @test [r.direction for r in cf.rays] == [[0, 1, 5, 1], [1, 0, 2, 1]]
     end
 

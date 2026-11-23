@@ -34,11 +34,10 @@ end
         include(joinpath(@__DIR__, "MathData", "runtests.jl"))
     end
     for (name, dir) in [
-            ("Symbolic", "Symbolic"),
             ("Algebra (structures, Nemo wrappers, rational generating functions)", "Algebra"),
             ("Algebra.Polynomials (with sparse interpolation)", "Algebra/Polynomials"),
             ("Algebra.Polynomials.RootIsolation (with SLV, Milne)", "Algebra/Polynomials/RootIsolation"),
-            ("Arithmetic", "Arithmetic"),
+            ("Arithmetic (with the symbolic values Symbolic{D})", "Arithmetic"),
             ("Geometry (points, lines, cones, polyhedra, fans, chamber complex, Minkowski decomposition, Polyhedra alias, Curves (PTOPO))", "Geometry"),
             ("LinearAlgebra (matrices, linear systems)", "LinearAlgebra"),
             ("LinearAlgebra.SmithNormalForm (vendored SmithNormalForm.jl)", "LinearAlgebra/SmithNormalForm"),

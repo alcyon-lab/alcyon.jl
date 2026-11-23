@@ -4,7 +4,7 @@
 # cones it uses (src/Geometry/cones.jl). Consolidation step 1: moved from
 # packages/LinearAlgebra/PolyhedralOmega/test/runtests.jl; the names come from their new homes
 # (alcyon.Geometry: PolyhedralCone (was the implementation's Cone), CombinationOfCones,
-# MacmahonLifting, EliminateCoordinates; alcyon.Symbolic: Value).
+# MacmahonLifting, EliminateCoordinates; alcyon.Arithmetic: Symbolic{QQ}, alcyon.Symbolic: Value until 2026).
 using alcyon
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones
 using Test

@@ -5,7 +5,6 @@ use the current names. Each alias re-exports the old API from its new home.
 
 | Deprecated | Use instead |
 |---|---|
-| `alcyon.Symbolics` | [`alcyon.Symbolic`](../Symbolic/index.md) |
 | `alcyon.Polyhedra` (with `Cone`, `Fan`) | [`alcyon.Geometry`](../Geometry/index.md) (`PolyhedralCone`, `PolyhedralFan`) |
 | `alcyon.Geometry.PTOPO` | [`alcyon.Geometry.Curves`](../Geometry/Curves/index.md) (and [`alcyon.Visualization`](../Visualization/index.md) for `draw`, `draw_svg`) |
 | `alcyon.Geometry.MinkowskiDecomposition` (and `VisualizeDecomposition`) | [`alcyon.Geometry`](../Geometry/index.md) (`minkowski_decomposition`, `CalculateSummands`, `chamber_complex`); [`alcyon.Visualization`](../Visualization/index.md) (`decomposition_drawing`, `visualize`) |
@@ -20,13 +19,12 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Geometry.mgcd` (binding of the curve code of consolidation step 3) | `mgcd` of [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) |
 | `alcyon.Geometry.PTOPO.QQ` (PTOPO's name of `Rational{BigInt}`; defined only in the alias module since the concept-placement pass) | `QQRat` of [`alcyon.Algebra`](../Algebra/index.md) |
 | `alcyon.Combinatorics.AbstractComplex`, `alcyon.Combinatorics.PolyhedralComplex` (compatibility names) | `AbstractComplex`, `AbstractPolyhedralComplex` of [`alcyon.Geometry`](../Geometry/index.md) |
-| `alcyon.Symbolic.createValue` (Gizem Sungu's name; it builds a `CaseValue`) | `createCaseValue` of [`alcyon.Symbolic`](../Symbolic/index.md) |
+| `alcyon.LinearAlgebra.createValue` (Gizem Sungu's name; it builds a `CaseValue`; `alcyon.Symbolic.createValue` until 2026) | `createCaseValue` of [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](../LinearAlgebra/index.md)); the vendored SmithNormalForm is scheduled for removal; do not build new code on it |
 
 ## The alias modules
 
 ```@docs
-Main.alcyon.Symbolics
 Main.alcyon.Polyhedra
 Main.alcyon.Geometry.PTOPO
 Main.alcyon.Geometry.MinkowskiDecomposition
@@ -68,8 +66,11 @@ objective function, `solve(S, f, values; output)`, is integer optimization, in
 | `alcyon.Combinatorics.PolyhedralOmega(A, b; output)` -> `(cones, fpps, r)` (also `alcyon.LinearAlgebra.PolyhedralOmega`) | `solve(LinearSystem{ZZ,NN}(A, b); output)` returns `r` (`:fraction`, `:string`, `:generating_function`, `:symbolics`); `output = :cones` returns `(cones, fpps)` |
 | `polyhedral_omega(A, b, f, values)`, `PolyhedralOmega(A, b, f, values; output)` | `alcyon.Optimization.solve(LinearSystem{ZZ,NN}(A, b), f, values; output)` (the vector of generating functions; `output = :cones` returns `(cones, fpps)`) |
 | `alcyon.Combinatorics.solve` (Polyhedral Omega, in alcyon.Combinatorics from the concept-placement pass to 2026) | [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md#Polyhedral-Omega)`.solve` (also exported by `alcyon`): it solves a linear Diophantine system |
+| the module `alcyon.Symbolic` and its alias `alcyon.Symbolics` (dissolved in 2026; `alcyon.Symbolic` is now the type below) | its contents moved by concept: the symbolic scalar `Value` and the expression utilities to [`alcyon.Arithmetic`](../Arithmetic/index.md), the piecewise structures (`Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case`, `create*`) to [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) |
+| `alcyon.Symbolic.Value` (`alcyon.Value`) | `alcyon.Arithmetic.Symbolic{D}` (also `alcyon.Symbolic{D}`), a value of the domain `D` with symbols, e.g. `Symbolic{QQ}(:t)`; it merged with the domain tag `alcyon.Algebra.Symbolic{D}` of 2026 |
+| `alcyon.Algebra.Symbolic{D}` (the domain tag, briefly in 2026) | `alcyon.Arithmetic.Symbolic{D}`, e.g. `LinearSystem{Symbolic{ZZ},NN}` |
 | the keywords `rf_as_string = true`, `as_generating_function = true` | `output = :string`, `output = :generating_function` |
 | `solve(S::LinearSystem{ZZ,NN})` -> `(cones, fpps, r)` (a changed return value, not a removed name) | `solve(S)` now returns the generating function; `solve(S; output = :cones)` the cones and parallelepipeds, `solve(S; output = :fraction)` the former `r` (in `x1, …, xn`) |
-| the alias modules `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (with `Cone`) | the names above; the cones (`PolyhedralCone` for `Cone`, `MacmahonLifting`, `EliminateCoordinates`, …) are [`alcyon.Geometry`](../Geometry/index.md)'s, `Value` is [`alcyon.Symbolic`](../Symbolic/index.md)'s, `CallableRationalFunction` [`alcyon.Algebra`](../Algebra/index.md)'s; `POGASymbolic.PolyhedralOmega(A, b)` is `solve(LinearSystem{ZZ,NN}(A, b); output = :symbolics)` |
+| the alias modules `alcyon.LinearAlgebra.POGA` and `alcyon.LinearAlgebra.POGASymbolic` (with `Cone`) | the names above; the cones (`PolyhedralCone` for `Cone`, `MacmahonLifting`, `EliminateCoordinates`, …) are [`alcyon.Geometry`](../Geometry/index.md)'s, `Value` (now `Symbolic{D}`) is [`alcyon.Arithmetic`](../Arithmetic/index.md)'s, `CallableRationalFunction` [`alcyon.Algebra`](../Algebra/index.md)'s; `POGASymbolic.PolyhedralOmega(A, b)` is `solve(LinearSystem{ZZ,NN}(A, b); output = :symbolics)` |
 | `alcyon.Geometry.ComputeRationalFunction(cone, fpp)`, `ComputeRationalFunction(cone, fpp, X)`, `ComputeRationalFunctionStr(cone, fpp)` | `to_fraction`, `to_expression(·, X)`, `expression_string` (of [`alcyon.Algebra`](../Algebra/index.md)) of `generating_function(cone, fpp)` |
 | `alcyon.Algebra.poga_string` | `alcyon.Algebra.expression_string` |

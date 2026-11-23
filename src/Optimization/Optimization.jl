@@ -27,7 +27,7 @@ module Optimization
     import ..LinearAlgebra: solve
     using ..LinearAlgebra: LinearSystem
     using ..Algebra: ZZ, NN, to_fraction, to_expression
-    using ..Symbolic: Value
+    using ..Arithmetic: Symbolic   # the symbolic values (alcyon.Symbolic's Value until 2026)
     import ..Algebra
     using ..Geometry: MacmahonLifting, EliminateCoordinates, substitute_cone,
         cone_generating_functions, _signed_sum, _signed_sum_string,

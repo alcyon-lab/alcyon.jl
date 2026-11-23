@@ -117,11 +117,11 @@ function Base.:*(scalar::Number, ray::Ray{T}) where {T}
     return ray * scalar
 end
 
-function Base.:*(ray::Ray{T}, scalar::Value) where {T}
+function Base.:*(ray::Ray{T}, scalar::Symbolic) where {T}
     return Ray{T}(ray.direction .* scalar.val, ray.apex)
 end
 
-function Base.:*(scalar::Value, ray::Ray{T}) where {T}
+function Base.:*(scalar::Symbolic, ray::Ray{T}) where {T}
     return ray * scalar
 end
 
@@ -235,7 +235,7 @@ abstract type AbstractCone <: AbstractPolyhedron end
 
 A (half-open, signed) polyhedral cone `{apex + Σ λ_j rays[j] : λ_j ≥ 0, λ_j > 0 if openness[j]}`.
 `rays` are vectors or `Ray`s; they are stored primitive and sorted (canonical form). The entry
-type `T` can be numeric, `alcyon.Symbolic.Value` (symbolic apex) or Symbolics.jl `Num`.
+type `T` can be numeric, `alcyon.Arithmetic.Symbolic{QQ}` (symbolic apex) or Symbolics.jl `Num`.
 
 `PolyhedralCone(A, b; e)` builds the cone `{x : A x ≥ b}` (row i strict when `e[i]` is false;
 `e` defaults to all true) from an H-representation; `A` must be square and invertible
@@ -647,7 +647,7 @@ end
     MacmahonLifting(A, b, f; symbol = :a)
 
 The MacMahon lifting with an objective row `f`: an extra coordinate between the variables and
-the constraints, with the symbolic apex entry `sym` (a `Value` symbol, or e.g. a Symbolics.jl
+the constraints, with the symbolic apex entry `sym` (a `Symbolic` symbol, or e.g. a Symbolics.jl
 variable). From İsmail Tapan's Polyhedral Omega implementation (keyword `symbol`; consolidation
 step 1: the apex entry is `Value(symbol)` instead of an `Expr(symbol)`) and its Symbolics.jl
 version (positional `sym`). The objective form is used by the integer optimization of
@@ -663,8 +663,8 @@ function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}
     return PolyhedralCone{T}(rays, apex, openness)
 end
 
-function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}; symbol::Symbol=Symbol('a'))::PolyhedralCone{T} where {T<:Value}
-    return MacmahonLifting(A, b, f, Value(symbol))
+function MacmahonLifting(A::Base.Matrix{T}, b::Base.Vector{T}, f::Base.Vector{T}; symbol::Symbol=Symbol('a'))::PolyhedralCone{T} where {T<:Symbolic}
+    return MacmahonLifting(A, b, f, T(symbol))
 end
 
 # =============================================================================================
@@ -785,7 +785,7 @@ ParametricCombinationOfCones{T}() where {T} =
 Base.length(P::ParametricCombinationOfCones) = length(P.cones)
 Base.isempty(P::ParametricCombinationOfCones) = isempty(P.cones)
 
-_guard_string(e) = string(e isa Value ? e.val : e)
+_guard_string(e) = string(e isa Symbolic ? e.val : e)
 function Base.show(io::IO, P::ParametricCombinationOfCones{T}) where {T}
     println(io, "ParametricCombinationOfCones{$(T)}: ")
     for (guards, cone, count) in P.cones
@@ -815,12 +815,12 @@ function _add!(P::ParametricCombinationOfCones{T}, guards::Vector{Pair{T,Bool}},
 end
 
 _issymbolic_entry(x) = false
-_issymbolic_entry(x::Value) = Symbolic.issymbolic(x)
+_issymbolic_entry(x::Symbolic) = issymbolic(x)
 
-# the apex entries in the affine normal form of alcyon.Symbolic (constant entries become numbers,
+# the apex entries in the affine normal form of alcyon.Arithmetic (constant entries become numbers,
 # equal entries `==`), so that the guards are recognized and cones merge
 _simplify_entry(x) = x
-_simplify_entry(x::Value) = Symbolic.affine_simplify(x)
+_simplify_entry(x::Symbolic) = affine_simplify(x)
 _simplify_apex(cone::PolyhedralCone{T}) where {T} =
     PolyhedralCone{T}(cone.rays, T[_simplify_entry(x) for x in cone.apex], cone.openness, cone.sign)
 
@@ -841,9 +841,9 @@ end
     consistent_guards(guards) -> Bool
 
 Whether the guards `e => nonneg` (`e ≥ 0` when `nonneg`, `e < 0` otherwise; `e` affine
-`Value`s in the parameters, as in a [`ParametricCombinationOfCones`](@ref)) have a common
+`Symbolic` values in the parameters, as in a [`ParametricCombinationOfCones`](@ref)) have a common
 rational solution: the guards as a linear system in the parameters
-(`alcyon.Symbolic.affine_form`), decided by [`fourier_motzkin_feasible`](@ref). `false` means
+(`alcyon.Arithmetic.affine_form`), decided by [`fourier_motzkin_feasible`](@ref). `false` means
 that no values of the parameters satisfy them (integer values neither). Undecided cases (a
 non-affine guard, or more than 5000 rows in an elimination step) give `true`, the safe answer
 for the elimination: a branch is kept, never wrongly dropped. (2026, Zafeirakis
@@ -851,7 +851,7 @@ Zafeirakopoulos)
 """
 function consistent_guards(guards)
     isempty(guards) && return true
-    forms = [Symbolic.affine_form(e) for (e, _) in guards]
+    forms = [affine_form(e) for (e, _) in guards]
     any(isnothing, forms) && return true
     params = sort!(collect(union(Set{Symbol}(), (keys(f[1]) for f in forms)...)))
     # e = a·p + c: e ≥ 0 is a·p ≥ -c; e < 0 is -a·p > c
@@ -880,7 +880,7 @@ end
     parametric_eliminate_coordinates(cone, k) -> ParametricCombinationOfCones
 
 Eliminate the last `k` coordinates of `cone`, as [`EliminateCoordinates`](@ref), when the
-apex entries of these coordinates may be symbolic (`Value`s with symbols, e.g. the MacMahon
+apex entries of these coordinates may be symbolic (`Symbolic` values with symbols, e.g. the MacMahon
 lifting of `A x ≥ b` with a symbolic `b`). An elimination step needs the sign of the last apex
 entry: when it is symbolic and not decided by the guards of the cone, both branches are kept,
 guarded by `entry ≥ 0` and `entry < 0`. The conditions are checked for consistency
@@ -923,7 +923,7 @@ end
 The lattice points of the fundamental parallelepiped of a simplicial cone, translated by the
 apex and respecting the openness: `{apex + Σ λ_j rays[j] : 0 ≤ λ_j < 1}` (with `0 < λ_j ≤ 1` on
 open rays). Their number is the index of the lattice spanned by the rays. The result is
-cached in `cone.FP` and its size in `cone.det`. A cone with `Value` entries (numeric ones)
+cached in `cone.FP` and its size in `cone.det`. A cone with `Symbolic` entries (numeric ones)
 is converted to `PolyhedralCone{Number}` first.
 """
 function EnumerateFundamentalParallelepiped(cone::PolyhedralCone)
@@ -1171,19 +1171,19 @@ end
 # from İsmail Tapan's Polyhedral Omega implementation, src/SubstituteUtils.jl, and its
 # Symbolics.jl version, src/SymbolicUtils.jl
 # (merged: the entry substitution is the extensible function `substitute_entry`, with methods
-# for alcyon's `Value` and for Symbolics.jl's `Num`)
+# for alcyon's `Symbolic` values (`Value` until 2026) and for Symbolics.jl's `Num`)
 # =============================================================================================
 
 "the value of one cone entry after the substitution `subs` (entries without symbols: unchanged)"
 substitute_entry(x, subs) = x
-substitute_entry(x::Value, subs) = Symbolic.evaluate(Symbolic.substitute(x, subs))
+substitute_entry(x::Symbolic, subs) = evaluate(substitute(x, subs))
 # from packages/LinearAlgebra/POGASymbolic/SymbolicUtils.jl (concept-placement pass, 2026),
 # original author İsmail Tapan, the Symbolics.jl version of his Polyhedral Omega
 # implementation, src/SymbolicUtils.jl
 substitute_entry(x::Symbolics.Num, subs) = Symbolics.value(Symbolics.substitute(x, subs))
 
 _substituted_eltype(::Type{T}) where {T} = T
-_substituted_eltype(::Type{Value}) = Number
+_substituted_eltype(::Type{<:Symbolic}) = Number
 
 substitute_vector(vector::AbstractVector, subs, ::Type{S}) where {S} = S[substitute_entry(x, subs) for x in vector]
 
@@ -1196,7 +1196,7 @@ end
     substitute_cone(cone, subs)
 
 The cone with the symbols of its entries replaced by `subs` (a Dict `symbol => value`). A
-`PolyhedralCone{Value}` becomes a `PolyhedralCone{Number}`; the rays are put back in
+`PolyhedralCone{<:Symbolic}` becomes a `PolyhedralCone{Number}`; the rays are put back in
 canonical form.
 """
 function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
@@ -1209,7 +1209,7 @@ function substitute_cone(cone::PolyhedralCone{T}, subs) where {T}
     )
 end
 
-Symbolic.substitute(cone::PolyhedralCone, subs) = substitute_cone(cone, subs)
+Arithmetic.substitute(cone::PolyhedralCone, subs) = substitute_cone(cone, subs)
 
 """
     substitute_combination(P::ParametricCombinationOfCones, subs) -> CombinationOfCones
@@ -1236,7 +1236,7 @@ function _guard_holds((e, nonneg)::Pair, subs)
     return nonneg ? v >= 0 : v < 0
 end
 
-Symbolic.substitute(P::ParametricCombinationOfCones, subs) = substitute_combination(P, subs)
+Arithmetic.substitute(P::ParametricCombinationOfCones, subs) = substitute_combination(P, subs)
 
 # =============================================================================================
 # Containment (consolidation step 3); the conversions between cones and polyhedra,

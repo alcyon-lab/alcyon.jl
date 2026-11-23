@@ -10,7 +10,7 @@ using alcyon
 const AbstractAlgebra = alcyon.Algebra.AbstractAlgebra   # (not in the test environment)
 
 const G = alcyon.Geometry
-const Sy = alcyon.Symbolic
+const Sy = (Value = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}, substitute = alcyon.Arithmetic.substitute)   # alcyon.Symbolic until 2026
 using alcyon.Geometry: PolyhedralCone, Ray, CombinationOfCones
 
 dirs(c) = [r.direction for r in c.rays]
