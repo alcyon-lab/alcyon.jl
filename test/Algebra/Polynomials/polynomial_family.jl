@@ -110,4 +110,35 @@ const Univariate, Multivariate = PF.Univariate, PF.Multivariate
         @test g4(2) == 15 && g4(3 // 1) == 40
         @test PF.coefficient_domain(g) === QQ && PF.exponent_domain(g) === SZ
     end
+
+    @testset "simplify with symbolic exponents (the powers lifted to new variables)" begin
+        x = PF.sparse_polyvar(:x; exponents = SZ)
+        y = PF.sparse_polyvar(:y; exponents = SZ)
+        n, m = SZ(:n), SZ(:m)
+        @test PF.simplify((x^SZ(:(n + 2)) - x^n) // (x^2 - 1)) == x^n
+        @test PF.simplify((x^SZ(:(2n)) - 1) // (x^n - 1)) == x^n + 1
+        @test PF.simplify((x^SZ(:(3n)) - 1) // (x^n - 1)) == x^SZ(:(2n)) + x^n + 1
+        s = PF.simplify((x^SZ(:(2n)) - y^SZ(:(2n))) // (x^n - y^n))
+        @test s == x^n + y^n && PF.variables_kind(s) === Multivariate
+        # a common monomial (the shift of the exponents)
+        t = PF.simplify((x^SZ(:(n + 1)) * y^m) // (x^n * y^SZ(:(m + 2))))
+        @test numerator(t) == x && denominator(t) == y^2
+        # a result with a symbolic number of terms is not found: unchanged
+        u = (x^n - y^n) // (x - y)
+        @test PF.simplify(u) === u
+        # the sum of three rational functions: (x - 1) cancels, for all values of n and m
+        r = x^n // (x - 1) + (-1) // (x - 1) + x^m // (x + 1)
+        sr = PF.simplify(r)
+        @test denominator(sr) == x^2 - 1
+        for (nv, mv) in ((3, 2), (5, 1), (0, 4)), v in (2 // 1, 3 // 1, -5 // 2)
+            vals = Dict(:n => nv, :m => mv)
+            @test Ar.substitute(r, vals)(v) == Ar.substitute(sr, vals)(v)
+        end
+        # Laurent polynomials
+        L = PF.sparse_polyvar(:z; exponents = ZZ)
+        @test PF.simplify((L - L^-1) // (L^2 - 1)) == 1 // L
+        # non-affine exponents and symbolic coefficients: unchanged
+        w = x^SZ(:(n * m)) // x
+        @test PF.simplify(w) === w
+    end
 end

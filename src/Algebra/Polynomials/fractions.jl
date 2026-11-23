@@ -138,14 +138,112 @@ _exact_quotient(a, b) = a / b
 """
     simplify(r::RationalFunction) -> RationalFunction
 
-`r` with the gcd of its numerator and denominator divided out (Nemo-backed polynomials,
-exponents in `NN`); the denominator is made monic in its leading coefficient when that is a
-nonzero number.
+`r` with the gcd of its numerator and denominator divided out.
+
+* Nemo-backed polynomials (exponents in `NN`): the gcd of Nemo.
+* Sparse polynomials (exponents in `ZZ`, symbolic exponents in `Symbolic{ZZ}`): every exponent
+  is written as an affine form ``c_0 + \\sum_i c_i t_i`` in its parameters ``t_i`` (integer
+  coefficients), and each power ``v^{t_i}`` of a variable becomes a new variable, so that
+  ``x^{2n+3} = (x^n)^2 x^3``; the numerator and the denominator, multiplied by the same monomial
+  to make all exponents non-negative, are then ordinary polynomials, whose gcd (Nemo) is divided
+  out before the powers are put back. A factor found this way cancels for every value of the
+  parameters: ``(x^{n+2} - x^n)/(x^2 - 1) = x^n``, ``(x^{2n} - 1)/(x^n - 1) = x^n + 1``,
+  ``(x^{2n} - y^{2n})/(x^n - y^n) = x^n + y^n``. Cancellations that hold only for some values,
+  or whose result has a symbolic number of terms, such as
+  ``(x^n - y^n)/(x - y) = \\sum_{k=0}^{n-1} x^k y^{n-1-k}``, are not found: `r` is returned
+  unchanged. So is `r` when an exponent is not affine with integer coefficients, or a
+  coefficient is symbolic.
 """
-function simplify(r::RationalFunction{C,_Algebra.NN}) where {C}
+function simplify(r::RationalFunction{C,E,V,N,D}) where {C,E,V,N<:Union{UnivariatePolynomial,MultivariatePolynomial},
+                                                          D<:Union{UnivariatePolynomial,MultivariatePolynomial}}
     g = gcd(r.num, r.den)
     num, den = divide_exact(r.num, g), divide_exact(r.den, g)
     return num // den
+end
+
+# the sparse case: lift the symbolic powers to new variables (see the docstring)
+_to_sparse(p::SparsePolynomial) = p
+_to_sparse(p::UnivariatePolynomial) = SparsePolynomial{coefficient_domain(p),_Algebra.NN,Univariate}(p)
+_to_sparse(p::MultivariatePolynomial) = SparsePolynomial{coefficient_domain(p),_Algebra.NN,Multivariate}(p)
+
+# hooks: an exponent as (c0, Dict(parameter => coefficient)) with integers, or nothing; and back
+# (alcyon.Arithmetic adds the methods for the symbolic exponents)
+_exponent_parts(k::Integer) = (Int(k), Dict{Symbol,Int}())
+_exponent_parts(k) = nothing
+_exponent_from_parts(::Type{X}, c0::Integer, d::Dict) where {X<:Integer} =
+    isempty(d) ? X(c0) : throw(ArgumentError("a symbolic exponent for the exponent type $X"))
+
+function simplify(r::RationalFunction{C,E,V}) where {C,E,V}
+    num, den = _to_sparse(r.num), _to_sparse(r.den)
+    vars = sort!(union(num.vars, den.vars))
+    lifted = _lift_terms.((_embed(num, vars), _embed(den, vars)))
+    any(isnothing, lifted) && return r
+    (ln, ld) = lifted
+    # the new variables: one per (variable, parameter)
+    keys_ = sort!(unique([k for t in vcat(ln, ld) for k in keys(t[3])]); by = k -> (k[1], string(k[2])))
+    names = vcat(vars, [Symbol("__", vars[i], "_pow_", t) for (i, t) in keys_])
+    allunique(names) || return r
+    expvec(t) = vcat(t[2], [get(t[3], k, 0) for k in keys_])
+    all_e = [expvec(t) for t in vcat(ln, ld)]
+    shift = isempty(all_e) ? zeros(Int, length(names)) : [minimum(e[j] for e in all_e) for j in eachindex(names)]
+    K = _nemo_ring(C)
+    xs = [polyvar(v; base = K) for v in names]
+    tonemo(ts) = sum((t[1] * prod((x^k for (x, k) in zip(xs, expvec(t) .- shift)); init = MultivariatePolynomial(1; base = K))
+                      for t in ts); init = MultivariatePolynomial(0; base = K))
+    Nn, Dn = tonemo(ln), tonemo(ld)
+    g = gcd(Nn, Dn)
+    isconstant(g) && iszero(shift) && return r               # nothing to cancel (a common monomial goes with the shift)
+    Nq, Dq = divide_exact(Nn, g), divide_exact(Dn, g)
+    X = _exponent_type(E)
+    kind = length(vars) == 1 && V === Univariate ? Univariate : Multivariate
+    back(q) = SparsePolynomial{C,E,kind}(vars, _unlift_terms(q, vars, keys_, X))
+    return RationalFunction(back(Nq), back(Dq))
+end
+
+# the terms as (coefficient, constant parts of the exponents, Dict((variable index, parameter)
+# => coefficient)); nothing when a coefficient is symbolic or an exponent not affine
+function _lift_terms(ts)
+    out = Tuple{Any,Vector{Int},Dict{Tuple{Int,Symbol},Int}}[]
+    for (c, e) in ts
+        n = _numeric_or_nothing(c)
+        n === nothing && return nothing
+        base = Int[]
+        sym = Dict{Tuple{Int,Symbol},Int}()
+        for (i, k) in enumerate(e)
+            parts = _exponent_parts(k)
+            parts === nothing && return nothing
+            push!(base, parts[1])
+            for (t, a) in parts[2]
+                iszero(a) || (sym[(i, t)] = a)
+            end
+        end
+        push!(out, (n, base, sym))
+    end
+    return out
+end
+
+# a Nemo polynomial in the variables and the lifted powers, back to terms over `vars`
+function _unlift_terms(q::MultivariatePolynomial, vars, keys_, ::Type{X}) where {X}
+    sv = collect(Symbol, AA.symbols(parent(q.p)))
+    names = vcat(vars, [Symbol("__", vars[i], "_pow_", t) for (i, t) in keys_])
+    where_ = Dict(s => findfirst(==(s), names) for s in sv)
+    terms_ = Pair{Any,Vector{X}}[]
+    for (c, e) in zip(AA.coefficients(q.p), AA.exponent_vectors(q.p))
+        c0 = zeros(Int, length(vars))
+        d = [Dict{Symbol,Int}() for _ in vars]
+        for (s, k) in zip(sv, e)
+            iszero(k) && continue
+            j = where_[s]
+            if j <= length(vars)
+                c0[j] += k
+            else
+                (i, t) = keys_[j - length(vars)]
+                d[i][t] = get(d[i], t, 0) + k
+            end
+        end
+        push!(terms_, _tojulia(c) => X[_exponent_from_parts(X, c0[i], d[i]) for i in eachindex(vars)])
+    end
+    return terms_
 end
 
 function Base.show(io::IO, r::RationalFunction)

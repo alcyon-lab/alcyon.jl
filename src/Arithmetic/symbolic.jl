@@ -299,3 +299,15 @@ Base.:*(c::Symbolic, p::_SparsePolynomial{C,E,V}) where {C,E,V} =
 Base.:*(p::_SparsePolynomial, c::Symbolic) = c * p
 Base.:+(p::_SparsePolynomial, c::Symbolic) = p + Polynomials._constant_like(p, c)
 Base.:+(c::Symbolic, p::_SparsePolynomial) = p + c
+
+# the affine parts of a symbolic exponent, for the simplification of rational functions with
+# symbolic exponents (Polynomials.simplify: the powers v^t become new variables)
+function Polynomials._exponent_parts(k::Symbolic)
+    f = affine_form(k)
+    f === nothing && return nothing
+    coeffs, c = f
+    (isinteger(c) && all(isinteger, values(coeffs))) || return nothing
+    return (Int(c), Dict{Symbol,Int}(s => Int(a) for (s, a) in coeffs))
+end
+Polynomials._exponent_from_parts(::Type{Symbolic{D}}, c0::Integer, d::Dict) where {D} =
+    affine_simplify(Symbolic{D}(Expr(:call, :+, c0, (Expr(:call, :*, a, t) for (t, a) in d)...)))

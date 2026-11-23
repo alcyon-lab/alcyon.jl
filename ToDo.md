@@ -117,6 +117,13 @@ Tests: `test/Geometry/compat.jl`.
     order; Laurent polynomials could get them);
   - `RationalGeneratingFunction` (`src/Algebra/rational_functions.jl`) is not a member of
     `RationalFunction{C,ZZ,Multivariate}`; decide whether it should be.
+  - `simplify` with symbolic exponents lifts the powers `v^t` to new variables and cancels
+    their gcd, which holds for all values of the parameters. Not found:
+    - quotients whose result has a symbolic number of terms, e.g.
+      `(x^n - y^n)/(x - y) = Σ_{k=0}^{n-1} x^k y^(n-1-k)`; this needs a representation of
+      symbolic sums;
+    - cancellations that hold only for some values of the parameters;
+    - symbolic coefficients, which could also be lifted to variables.
 
 - **Implicit curves** (`src/Geometry/Curves/implicit_curves.jl`): `implicitize(c)` is
   not implemented and raises "not implemented yet". Implicitization of parametric curves, and
