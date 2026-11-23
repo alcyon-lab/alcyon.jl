@@ -1,6 +1,7 @@
-# Piecewise (case) structures of alcyon.LinearAlgebra: constraints, conditions, index sets,
-# cases; the entries of a SymbolicMatrix (symbolic_matrix.jl), their only user. In alcyon.Symbolic
-# until 2026, when that module was dissolved (src/Symbolic/piecewise.jl, moved here with git mv).
+# Piecewise (case) structures of alcyon.Functions: constraints, conditions, index sets, cases
+# (the entries of alcyon.LinearAlgebra.SymbolicMatrix). In alcyon.Symbolic until 2026
+# (src/Symbolic/piecewise.jl), when that module was dissolved, briefly in alcyon.LinearAlgebra
+# (src/LinearAlgebra/piecewise.jl), then in the new module alcyon.Functions (git mv).
 #
 # Authors / provenance:
 #  - alcyon src/Symbolics/Piecewise.jl (Constraint, CaseCondition, CaseValue, IndexSet, Case,
@@ -24,7 +25,7 @@
 #    `createConstraint`). `Condition` is an alias of `CaseCondition` (not exported:
 #    Base exports a different `Condition`).
 #  - gizem `Structures.SymbolicMatrix` duplicated alcyon.LinearAlgebra.SymbolicMatrix (same
-#    fields); it is merged into that one (src/LinearAlgebra/SymbolicMatrix.jl).
+#    fields); it is merged into that one (src/LinearAlgebra/symbolic_matrix.jl).
 
 export Constraint, CaseCondition, CaseValue, IndexSet, Case
 

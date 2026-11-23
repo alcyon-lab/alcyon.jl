@@ -11,7 +11,7 @@ using alcyon
 
 @testset "alcyon: package and submodules" begin
     @test alcyon isa Module
-    for m in (:Algebra, :Arithmetic, :LinearAlgebra, :Geometry, :Polyhedra,
+    for m in (:Algebra, :Arithmetic, :Functions, :LinearAlgebra, :Geometry, :Polyhedra,
               :Combinatorics, :Visualization, :Optimization, :Citation, :MathData,
               :ComputationGraphs, :AI)
         @test isdefined(alcyon, m)
@@ -19,7 +19,7 @@ using alcyon
     end
 
     # exported names of each submodule
-    @test issubset([:Case, :IndexSet, :Constraint], names(alcyon.LinearAlgebra))   # alcyon.Symbolic until 2026
+    @test issubset([:Case, :IndexSet, :Constraint], names(alcyon.Functions))   # alcyon.Symbolic until 2026
     @test :Symbolic in names(alcyon.Arithmetic) && alcyon.Symbolic === alcyon.Arithmetic.Symbolic
     @test !isdefined(alcyon, :Symbolics)          # the dissolved module's alias (2026)
     @test issubset([:Associative, :Commutative, :HasInverses, :NeutralElement, :Operation,
@@ -31,7 +31,7 @@ using alcyon
     @test issubset([:Vertex, :Polyhedron, :Polytope, :Cone, :Ray], names(alcyon.Polyhedra))
     @test :Autoencoder2 in names(alcyon.AI)
     # every exported name of every submodule is actually defined ...
-    for m in (alcyon.Algebra, alcyon.Arithmetic, alcyon.LinearAlgebra, alcyon.Algebra.Polynomials,
+    for m in (alcyon.Algebra, alcyon.Arithmetic, alcyon.Functions, alcyon.LinearAlgebra, alcyon.Algebra.Polynomials,
               alcyon.Algebra.Polynomials.RootIsolation, alcyon.Geometry, alcyon.Visualization,
               alcyon.ComputationGraphs, alcyon.AI)
         @test all(n -> isdefined(m, n), names(m))

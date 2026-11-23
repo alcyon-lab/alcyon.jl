@@ -2,8 +2,6 @@
 # module. SmithNormalForm has its own suite (SmithNormalForm/runtests.jl).
 #   matrices.jl        matrix.jl, symbolic_matrix.jl
 #   linear_systems.jl  linear_system.jl
-#   piecewise.jl       piecewise.jl (the piecewise structures, the demo script
-#                      scripts/LinearAlgebra/piecewise_demo.jl; test/Symbolic/piecewise.jl until 2026)
 #   exact_linear_algebra.jl  exact_linear_algebra.jl (conversion to Rational{BigInt}, rank over QQ)
 #   polyhedral_omega.jl      Polyhedral Omega, solve(::LinearSystem{ZZ,NN}) (with
 #                            polyhedral_omega_prototype.jl and prototype_cases.jl); in
@@ -19,7 +17,7 @@
 using Test
 using alcyon
 
-for f in ("matrices.jl", "linear_systems.jl", "piecewise.jl", "exact_linear_algebra.jl", "polyhedral_omega.jl",
+for f in ("matrices.jl", "linear_systems.jl", "exact_linear_algebra.jl", "polyhedral_omega.jl",
           "polyhedral_omega_symbolics.jl", "polyhedral_omega_parametric.jl")
     m = Module(Symbol("LinearAlgebra_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))

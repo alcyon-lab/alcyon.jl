@@ -125,7 +125,7 @@ Tests: `test/Geometry/compat.jl`.
 - **Brion's formula for non-simple polytopes:** `tangent_cones` /
   `generating_function(P)` (`src/Geometry/polytopes.jl`) raise an error at a vertex
   whose tangent cone is not simplicial. Triangulating the tangent cone is needed.
-- **`simplify(::IndexSet)`** (`src/LinearAlgebra/piecewise.jl`) returns its argument
+- **`simplify(::IndexSet)`** (`src/Functions/piecewise.jl`) returns its argument
   unchanged (`# TODO`).
 
 ## Open questions in the code (TODO comments)

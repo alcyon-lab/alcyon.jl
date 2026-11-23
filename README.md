@@ -19,7 +19,8 @@ concept, are the folders of `src/`, and the module path follows the folder
 | Module | What it is | Page |
 |---|---|---|
 | `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](docs/src/Algebra/index.md), [polynomials](docs/src/Algebra/Polynomials/index.md), [rootisolation](docs/src/Algebra/Polynomials/RootIsolation/index.md) |
-| `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals; symbolic values `Symbolic{D}` (elements of a domain with parameters) and expression utilities (the module `alcyon.Symbolic` was dissolved in 2026: these, and the piecewise structures in `alcyon.LinearAlgebra`) | [arithmetic](docs/src/Arithmetic/index.md) |
+| `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals; symbolic values `Symbolic{D}` (elements of a domain with parameters) and expression utilities (the module `alcyon.Symbolic` was dissolved in 2026: these, and the piecewise structures in `alcyon.Functions`) | [arithmetic](docs/src/Arithmetic/index.md) |
+| `alcyon.Functions` | piecewise (case) definitions: `Case`, `IndexSet`, `CaseCondition`, `Constraint`, `CaseValue` (the entries of `SymbolicMatrix`) | [functions](docs/src/Functions/index.md) |
 | `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems and their solution by Polyhedral Omega (`solve(::LinearSystem{ZZ,NN}; output)`, also Symbolics.jl output; with a symbolic right-hand side `solve(::LinearSystem{Symbolic{ZZ},NN}, values)`), exact rational linear algebra, the vendored Smith normal form (**the vendored SmithNormalForm is scheduled for removal; do not build new code on it**; see [ToDo.md](ToDo.md)) | [linearalgebra](docs/src/LinearAlgebra/index.md) |
 | `alcyon.Geometry` (+ `Curves`) | points, cones (MacMahon lifting, elimination, generating functions), polyhedra and polytopes (Polyhedra.jl backend), lattice points and Brion's generating function of polytopes, complexes, fans, Minkowski decompositions, chamber complexes; parametric curves and their topology (PTOPO) | [geometry](docs/src/Geometry/index.md), [curves](docs/src/Geometry/Curves/index.md) |
 | `alcyon.Combinatorics` | generating functions of polyhedra: sums of cone terms; LattE formats | [combinatorics](docs/src/Combinatorics/index.md) |
@@ -75,7 +76,7 @@ page has the details); new code should use the current names:
 | `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string`; Brion / lattice points / sparse-interpolation names re-exported by `alcyon.Combinatorics` | `alcyon.Geometry` (`count_lattice_points`, `generating_function(P)`, `tangent_cones`, `lattice_points`), `alcyon.Combinatorics.latte_string`, `alcyon.Algebra` (`count_monomials`, `laurent_polynomial`) |
 | `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`; `alcyon.Arithmetic.signCount`, `serializeVector` | the operations of `alcyon.Algebra.Polynomials` (`sign_variations`, root bounds, ...) |
 | `alcyon.Geometry.mgcd`, `alcyon.Geometry.PTOPO.QQ`; `alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` | `alcyon.Algebra.Polynomials.mgcd`, `alcyon.Algebra.QQRat`; `alcyon.Geometry` (`AbstractComplex`, `AbstractPolyhedralComplex`) |
-| `alcyon.LinearAlgebra.createValue` | `alcyon.LinearAlgebra.createCaseValue` |
+| `alcyon.Functions.createValue` | `alcyon.Functions.createCaseValue` |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` | `alcyon.Algebra.Polynomials`, `.RootIsolation`, `alcyon.Arithmetic` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | `alcyon.ComputationGraphs` |
 

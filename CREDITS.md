@@ -61,7 +61,7 @@ their history. Their tips are also kept as local `alcyon-lab/*` branches.
 | `ComputationGraphs` | Haktan Bilgehan Dilber | Web-based computation graph editor (Genie), 2023 | since consolidation step 5: `src/ComputationGraphs/` (`alcyon.ComputationGraphs`: `graphs.jl`, `editor.jl`, `assets/`; web server in `ext/AlcyonGenieExt.jl`; `alcyon.ComputationGraphs.CompGraphEditor` is a deprecated alias); formerly the subpackage `packages/ComputationGraphs/CompGraphEditor/` |
 | `minkDecomp` | XLVII-47 (git name; email mucahitucer) | Earlier Minkowski decomposition and chamber complex implementation (Oscar), 2022 | since the clean-up of 2026: ported off Oscar, as `minkowski_decomposition(P; method = :normal_fan / :chamber)` and `chamber_complex(A; method = :subsets)`, in `src/Geometry/type_cones.jl` (the type cone from the normal fan), `src/Geometry/chamber_complex.jl` (U(A), the basis cones, the chamber of b, the chamber complex by subsets) and `src/Geometry/cones.jl` (generic helpers on Polyhedra.jl polyhedra), tests in `test/Geometry/chamber_complex.jl` and `test/Geometry/minkowski_decomposition.jl` (first in `packages/Geometry/minkowski_alternatives.jl` and `packages/Geometry/test/minkowski_alternatives.jl`); from consolidation step 3 until then `packages/Geometry/alternatives/` (not loaded; tests with their own environment in `alternatives/test/`, which was `test/minkdecomp/` until step 5); formerly `src/MinkowskiDecomp/`, `src/ChamberComplex/` |
 | `ML-optimal-method` | jin Hussein | ML-based optimal method selection (Flux), 2022 | since consolidation step 5: `src/AI/method_selection.jl` (a topic file of `alcyon.AI`, `ml_optimal_method.jl` until the concept-placement pass; tests in `test/AI/method_selection.jl`); formerly `src/ml_optimal_method/combined.jl` (tests in `test/ml_optimal_method/`) |
-| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `src/Symbolic/`: `expressions.jl`, `piecewise.jl` (with `putUniqElement`, `Util.jl` until the concept-placement pass), the demo `scripts/Symbolic/piecewise_demo.jl`, tests `test/Symbolic/expressions.jl`, `test/Symbolic/piecewise.jl`; since 2026, when alcyon.Symbolic was dissolved, `src/Arithmetic/expressions.jl`, `src/LinearAlgebra/piecewise.jl`, `scripts/LinearAlgebra/piecewise_demo.jl`, `test/Arithmetic/expressions.jl`, `test/LinearAlgebra/piecewise.jl`) |
+| `gizem` | Gizem Sungu (gizemsungu) | Types, index sets, expression utilities, 2021 | `src/{Init,Structures,Types,Util,Test}.jl` (reorganized into `src/Symbolic/`: `expressions.jl`, `piecewise.jl` (with `putUniqElement`, `Util.jl` until the concept-placement pass), the demo `scripts/Symbolic/piecewise_demo.jl`, tests `test/Symbolic/expressions.jl`, `test/Symbolic/piecewise.jl`; since 2026, when alcyon.Symbolic was dissolved, `src/Arithmetic/expressions.jl`, `src/Functions/piecewise.jl`, `scripts/Functions/piecewise_demo.jl`, `test/Arithmetic/expressions.jl`, `test/Functions/piecewise.jl`) |
 | `PO` | Zafeirakis Zafeirakopoulos | Restructuring into `packages/`, a Polyhedral Omega (`PO`) draft, 2023 | n/a: `packages/` was dissolved in the layout restructure of 2026 (into `src/<M>/`, `test/<M>/`, ...); the root-level draft `alcyon.jl` (every include but Geometry commented out) was removed from the tree in consolidation step 5 and is kept in the history (`git log -- alcyon.jl`) |
 | `devtools` | Zafeirakis Zafeirakopoulos | Package-creation tooling, 2023 | `devtools/createPackage.jl`, a PkgTemplates script for standalone packages; removed after the layout restructure (not in use: alcyon is one package), kept in the history |
 | `master` | Zafeirakis Zafeirakopoulos | Old release branch, 2021 (nothing beyond `dev`) | n/a |
@@ -174,8 +174,9 @@ each consolidated file lists the authors of its code in its header.
 - `src/Symbolic/` (`alcyon.Symbolic`): POGA's `Value` (İsmail Tapan), the `gizem` files
   (Gizem Sungu) and alcyon's `src/Symbolics/`. Dissolved in 2026: `Value` (merged with the tag
   `Symbolic{D}`) and the expression utilities in `src/Arithmetic/` (`symbolic.jl`,
-  `expressions.jl`), the piecewise structures in `src/LinearAlgebra/piecewise.jl`. See
-  `docs/src/Arithmetic/index.md` and `docs/src/LinearAlgebra/index.md`.
+  `expressions.jl`), the piecewise structures in the new module alcyon.Functions,
+  `src/Functions/piecewise.jl`. See `docs/src/Arithmetic/index.md` and
+  `docs/src/Functions/index.md`.
 - `src/Geometry/cones.jl` (`alcyon.Geometry.PolyhedralCone`, `Ray`, ...): the cone code of
   POGA and POGASymbolic (İsmail Tapan) and alcyon's `Cone`/`Ray` (Zafeirakis
   Zafeirakopoulos). See `docs/src/Geometry/index.md`.
@@ -329,8 +330,8 @@ unchanged, every moved function carries a "from …, original author …" commen
   Zafeirakopoulos**), the `SymbolicMatrix` checks into
   `test/LinearAlgebra/matrices.jl`; the module's `scripts/gizem_demo.jl` renamed
   `piecewise_demo.jl` (`scripts/Symbolic/piecewise_demo.jl`, since 2026
-  `scripts/LinearAlgebra/piecewise_demo.jl`; the tests since 2026 `test/Arithmetic/` and
-  `test/LinearAlgebra/piecewise.jl`); `putUniqElement` from `Util.jl` (removed) into `piecewise.jl`;
+  `scripts/Functions/piecewise_demo.jl`; the tests since 2026 `test/Arithmetic/` and
+  `test/Functions/piecewise.jl`); `putUniqElement` from `Util.jl` (removed) into `piecewise.jl`;
   `createValue` renamed `createCaseValue` (`createValue` a deprecated alias); the arithmetic on
   expressions (`_add`, `_sub`, `_mul`, ..., consolidation step 1) from `value.jl` to
   `expressions.jl`.

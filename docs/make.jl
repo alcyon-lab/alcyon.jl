@@ -66,6 +66,7 @@ makedocs(;
                 "Polynomials" => "Algebra/Polynomials/index.md",
                 "Root isolation" => "Algebra/Polynomials/RootIsolation/index.md",
                 "Arithmetic" => "Arithmetic/index.md",
+                "Functions" => "Functions/index.md",
                 "Linear algebra" => "LinearAlgebra/index.md",
                 "Geometry" => "Geometry/index.md",
                 "Curves" => "Geometry/Curves/index.md",

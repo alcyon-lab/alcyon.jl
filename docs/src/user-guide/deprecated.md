@@ -19,7 +19,7 @@ use the current names. Each alias re-exports the old API from its new home.
 | `alcyon.Geometry.mgcd` (binding of the curve code of consolidation step 3) | `mgcd` of [`alcyon.Algebra.Polynomials`](../Algebra/Polynomials/index.md) |
 | `alcyon.Geometry.PTOPO.QQ` (PTOPO's name of `Rational{BigInt}`; defined only in the alias module since the concept-placement pass) | `QQRat` of [`alcyon.Algebra`](../Algebra/index.md) |
 | `alcyon.Combinatorics.AbstractComplex`, `alcyon.Combinatorics.PolyhedralComplex` (compatibility names) | `AbstractComplex`, `AbstractPolyhedralComplex` of [`alcyon.Geometry`](../Geometry/index.md) |
-| `alcyon.LinearAlgebra.createValue` (Gizem Sungu's name; it builds a `CaseValue`; `alcyon.Symbolic.createValue` until 2026) | `createCaseValue` of [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) |
+| `alcyon.Functions.createValue` (Gizem Sungu's name; it builds a `CaseValue`; `alcyon.Symbolic.createValue` until 2026) | `createCaseValue` of [`alcyon.Functions`](../Functions/index.md) |
 | `alcyon.SmithNormalForm` (the former load-order binding) | `alcyon.LinearAlgebra.SmithNormalForm` ([Linear algebra](../LinearAlgebra/index.md)); the vendored SmithNormalForm is scheduled for removal; do not build new code on it |
 
 ## The alias modules
@@ -66,7 +66,7 @@ objective function, `solve(S, f, values; output)`, is integer optimization, in
 | `alcyon.Combinatorics.PolyhedralOmega(A, b; output)` -> `(cones, fpps, r)` (also `alcyon.LinearAlgebra.PolyhedralOmega`) | `solve(LinearSystem{ZZ,NN}(A, b); output)` returns `r` (`:fraction`, `:string`, `:generating_function`, `:symbolics`); `output = :cones` returns `(cones, fpps)` |
 | `polyhedral_omega(A, b, f, values)`, `PolyhedralOmega(A, b, f, values; output)` | `alcyon.Optimization.solve(LinearSystem{ZZ,NN}(A, b), f, values; output)` (the vector of generating functions; `output = :cones` returns `(cones, fpps)`) |
 | `alcyon.Combinatorics.solve` (Polyhedral Omega, in alcyon.Combinatorics from the concept-placement pass to 2026) | [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md#Polyhedral-Omega)`.solve` (also exported by `alcyon`): it solves a linear Diophantine system |
-| the module `alcyon.Symbolic` and its alias `alcyon.Symbolics` (dissolved in 2026; `alcyon.Symbolic` is now the type below) | its contents moved by concept: the symbolic scalar `Value` and the expression utilities to [`alcyon.Arithmetic`](../Arithmetic/index.md), the piecewise structures (`Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case`, `create*`) to [`alcyon.LinearAlgebra`](../LinearAlgebra/index.md) |
+| the module `alcyon.Symbolic` and its alias `alcyon.Symbolics` (dissolved in 2026; `alcyon.Symbolic` is now the type below) | its contents moved by concept: the symbolic scalar `Value` and the expression utilities to [`alcyon.Arithmetic`](../Arithmetic/index.md), the piecewise structures (`Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case`, `create*`) to the new module [`alcyon.Functions`](../Functions/index.md) |
 | `alcyon.Symbolic.Value` (`alcyon.Value`) | `alcyon.Arithmetic.Symbolic{D}` (also `alcyon.Symbolic{D}`), a value of the domain `D` with symbols, e.g. `Symbolic{QQ}(:t)`; it merged with the domain tag `alcyon.Algebra.Symbolic{D}` of 2026 |
 | `alcyon.Algebra.Symbolic{D}` (the domain tag, briefly in 2026) | `alcyon.Arithmetic.Symbolic{D}`, e.g. `LinearSystem{Symbolic{ZZ},NN}` |
 | the keywords `rf_as_string = true`, `as_generating_function = true` | `output = :string`, `output = :generating_function` |

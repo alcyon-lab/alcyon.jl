@@ -673,3 +673,15 @@ concepts, and `Symbolic{D}` with its arithmetic to alcyon.Arithmetic.
   `expressions.jl` → `test/Arithmetic/`, `piecewise.jl` → `test/LinearAlgebra/`; the demo script
   → `scripts/LinearAlgebra/piecewise_demo.jl`; the documentation page `docs/src/Symbolic/` merged
   into the Arithmetic and LinearAlgebra pages.
+
+## The module alcyon.Functions (2026)
+
+The user's decision (2026-11-23): the piecewise structures go to a new module `alcyon.Functions`.
+`src/LinearAlgebra/piecewise.jl` (until the previous section `src/Symbolic/piecewise.jl`) moved
+with `git mv` to `src/Functions/piecewise.jl`, with the new module file `src/Functions/Functions.jl`;
+its tests to `test/Functions/` (with a new `runtests.jl`), the demo script to
+`scripts/Functions/piecewise_demo.jl`, and a documentation page `docs/src/Functions/index.md`.
+alcyon.Functions is loaded after alcyon.Arithmetic (it uses `getIndices`, `getSymbols` and
+`Symbolic{D}`) and before alcyon.LinearAlgebra, whose `SymbolicMatrix` holds `Case`s. It exports
+`Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case` (no longer exported by
+alcyon.LinearAlgebra).

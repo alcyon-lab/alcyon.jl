@@ -60,7 +60,7 @@ the parameters (inconsistent branches dropped, by Fourier–Motzkin), and the sh
 coordinate is never eliminated, needs no guards.
 
 ```julia
-using alcyon.Algebra: Symbolic
+using alcyon.Arithmetic: Symbolic
 S = LinearSystem{Symbolic{ZZ},NN}([1 1], [:t], [true])            # x1 + x2 = t, x ≥ 0
 Fs = O.solve(S, [1, 2], [Dict(:t => 3), Dict(:t => 3, :α => 1)])  # = O.solve(LinearSystem{ZZ,NN}([1 1], [3], [true]), [1, 2], [0, 1])
 alcyon.Algebra.evaluate(Fs[1], [1, 1, 2])                         # 8 + 16 + 32 + 64

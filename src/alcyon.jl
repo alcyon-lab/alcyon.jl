@@ -21,7 +21,7 @@ export Citation
 # (The module alcyon.Symbolic, src/Symbolic, and its deprecated alias alcyon.Symbolics were
 # removed in 2026: its Value merged with the tag Symbolic{D} into the symbolic values
 # alcyon.Arithmetic.Symbolic{D}, bound here as alcyon.Symbolic; the expression utilities are in
-# alcyon.Arithmetic, the piecewise structures in alcyon.LinearAlgebra.)
+# alcyon.Arithmetic, the piecewise structures in alcyon.Functions.)
 
 include("Algebra/Algebra.jl")   # submodule src/Algebra (alcyon.Algebra)
 using .Algebra
@@ -36,6 +36,11 @@ using .Algebra: ZZ, QQ, Group, Ring, Field
 include("Arithmetic/Arithmetic.jl")
 using .Arithmetic: Symbolic   # alcyon.Symbolic{D}: the symbolic values (2026)
 Algebra.Polynomials._load_root_isolation()
+
+# alcyon.Functions (src/Functions, 2026): piecewise (case) definitions. It needs the expression
+# utilities of alcyon.Arithmetic; alcyon.LinearAlgebra's SymbolicMatrix needs its cases.
+include("Functions/Functions.jl")
+using .Functions
 
 # alcyon.LinearAlgebra (src/LinearAlgebra): matrices, linear systems and the vendored
 # SmithNormalForm. Loaded before Geometry, whose cones use the Smith normal form; Polyhedral

@@ -6,7 +6,7 @@
 """
     SymbolicMatrix(cases, m, n)
 
-An `m × n` matrix given by cases ([`Case`](@ref), piecewise.jl).
+An `m × n` matrix given by cases (`alcyon.Functions.Case`).
 """
 mutable struct SymbolicMatrix <: AbstractAlcyonMatrix
 	cases:: Array{Case}

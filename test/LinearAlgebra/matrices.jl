@@ -25,7 +25,7 @@ using alcyon
     # from packages/Symbolic/test/gizem.jl (concept-placement pass, 2026): gizem's
     # Structures.SymbolicMatrix (Gizem Sungu) is merged into alcyon.LinearAlgebra.SymbolicMatrix
     @testset "SymbolicMatrix of a Case" begin
-        S = alcyon.LinearAlgebra   # the piecewise structures (alcyon.Symbolic until 2026)
+        S = alcyon.Functions   # the piecewise structures (alcyon.Symbolic until 2026)
         @test isdefined(L, :SymbolicMatrix)
         cond = S.createCondition(S.createConstraint(:(i == j)))
         case = S.Case(S.createCaseValue(:(i + j), Symbol[]), S.createIndexSet(cond))

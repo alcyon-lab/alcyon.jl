@@ -23,8 +23,7 @@ after Geometry). The old path `alcyon.LinearAlgebra.MacmahonLifting` is a deprec
 | `linear_system.jl` | [`LinearSystem`](@ref)`{C,S}(A, b, e)`: `A x ≥ b` (row `i` an equation when `e[i]`), coefficients in `C`, solutions in `S`; [`solve`](@ref): `solve(::LinearSystem{AbstractField,AbstractField})` is a stub, `solve(::LinearSystem{ZZ,NN})` runs Polyhedral Omega (`polyhedral_omega.jl`) |
 | `polyhedral_omega.jl` | Polyhedral Omega: [`solve`](@ref)`(S::LinearSystem{ZZ,NN}; output)`, the generating function of the non-negative integer solutions (`output = :generating_function / :fraction / :string / :symbolics / :cones`), and `solve(S::LinearSystem{Symbolic{ZZ},NN}, values; output)`, with a symbolic right-hand side; the second loading stage of the module (after alcyon.Geometry). In `src/Combinatorics/` from the concept-placement pass to 2026. With an objective function it is integer optimization: [`alcyon.Optimization`](../Optimization/index.md) |
 | `matrix.jl` | placeholder types [`AbstractAlcyonMatrix`](@ref), [`AbstractAlcyonVector`](@ref), [`AlcyonMatrix`](@ref), [`AlcyonVector`](@ref), [`AbstractSparseMatrix`](@ref) (formerly `AbstractMatrix`, `Matrix`, ..., which shadowed Base's) |
-| `piecewise.jl` | piecewise structures, the entries of a `SymbolicMatrix`: [`Constraint`](@ref), [`CaseCondition`](@ref) (alias `Condition`), [`CaseValue`](@ref) (converts to and from `Symbolic{D}`), [`IndexSet`](@ref), [`Case`](@ref), `simplify`; constructors `createConstraint`, `createCondition`, `createIndexSet`, `createCaseValue` (alias `createValue`, deprecated); the helper `putUniqElement`. In `alcyon.Symbolic` (`src/Symbolic/piecewise.jl`) until 2026 |
-| `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases) |
+| `symbolic_matrix.jl` | [`SymbolicMatrix`](@ref) (a matrix given by cases, `Case`s of [`alcyon.Functions`](../Functions/index.md)) |
 | `exact_linear_algebra.jl` | internal helpers of exact linear algebra used by [`alcyon.Geometry`](../Geometry/index.md): `_exact`, `_exact_matrix` (entries as `Rational{BigInt}`), `_rank` (rank by Gaussian elimination over QQ); in `Geometry/cones.jl` until the concept-placement pass |
 | `SmithNormalForm/` | [`alcyon.LinearAlgebra.SmithNormalForm`](@ref): the vendored SmithNormalForm.jl (Art; own tests and benchmark), Smith normal forms of integer matrices, used by the cones (fundamental parallelepipeds). Moved here from `packages/SmithNormalForm/` in consolidation step 5; included by `LinearAlgebra.jl` since the concept-placement pass (before, by `src/alcyon.jl` ahead of Geometry; `alcyon.SmithNormalForm` remains as a deprecated binding) |
 | `test/LinearAlgebra/` | `matrices.jl`, `linear_systems.jl` (formerly the root `test/core/linearalgebra.jl`), `exact_linear_algebra.jl`, `polyhedral_omega.jl` (with `polyhedral_omega_prototype.jl` and `prototype_cases.jl`), `polyhedral_omega_symbolics.jl` (`output = :symbolics`; the former tests of the Symbolics.jl version of the Polyhedral Omega implementation), `polyhedral_omega_parametric.jl` (a symbolic right-hand side); the tests with an objective are in `test/Optimization/` |
@@ -174,13 +173,7 @@ F.S * SNF.diagm(F) * F.T == M
   `src/LinearAlgebra/{Matrix,LinearSystem,SymbolicMatrix}.jl`, moved here with `git mv` in
   consolidation step 2 (`LinearAlgebra.jl`, `matrix.jl`, `linear_system.jl`,
   `symbolic_matrix.jl`). **Gizem Sungu**: the `SymbolicMatrix` of the `gizem` branch, merged
-  into `symbolic_matrix.jl` in step 1; the expression utilities, the index-set structures and
-  their constructors, `putUniqElement` and the demo `scripts/LinearAlgebra/piecewise_demo.jl`
-  (`src/Structures.jl`, `src/Init.jl`, `src/Util.jl`, `src/Test.jl` of the `gizem` branch).
-- alcyon's `src/Symbolics.jl` and `src/Symbolics/Piecewise.jl` (the piecewise structures):
-  first appear in Sena Erdoğan's commit `c74b82c` (2022); the original author is not certain
-  from git alone (see [Credits](../developer-guide/credits.md)). Merged with the gizem
-  duplicates in consolidation step 1 (alcyon.Symbolic); here since 2026.
+  into `symbolic_matrix.jl` in step 1 (its cases are in [`alcyon.Functions`](../Functions/index.md)).
 - Consolidation step 2 (2026): the shadowing placeholder types renamed, `LinearSystem`
   constructible, `solve(::LinearSystem{ZZ,NN})` through Polyhedral Omega.
 - **İsmail Tapan**: Polyhedral Omega, https://github.com/ismltpn/POGA, `master` branch up to

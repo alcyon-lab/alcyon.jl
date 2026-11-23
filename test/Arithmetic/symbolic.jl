@@ -12,7 +12,7 @@ using Test
 using alcyon
 
 const S = alcyon.Arithmetic
-const L = alcyon.LinearAlgebra
+const L = alcyon.Functions   # the piecewise structures
 const QQ, ZZ = alcyon.Algebra.QQ, alcyon.Algebra.ZZ
 const V = S.Symbolic{QQ}
 
@@ -143,7 +143,7 @@ const V = S.Symbolic{QQ}
         @test af(V(:(t * s))) === nothing
     end
 
-    @testset "CaseValue <-> Symbolic (the piecewise structures of alcyon.LinearAlgebra)" begin
+    @testset "CaseValue <-> Symbolic (the piecewise structures of alcyon.Functions)" begin
         cv = L.createCaseValue(:(i + j), [:m])
         v = V(cv)
         @test v.val == :(i + j) && v.free == Set([:i, :j]) && v.bound == Set([:m])
