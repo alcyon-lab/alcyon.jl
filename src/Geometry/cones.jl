@@ -1008,7 +1008,8 @@ function EnumerateFundamentalParallelepiped(cone::PolyhedralCone{T}) where {T<:N
     # CartesianProduct( *[xrange(s[i]) for i in 1:k] )
     L = Vector{Int}[]
 
-    for v in IterTools.product([(0:diagonals[i]-1) for i in 1:dimension]...)
+    # (2026: Base's Iterators.product, the same tuples in the same order; IterTools.product is deprecated)
+    for v in Iterators.product([(0:diagonals[i]-1) for i in 1:dimension]...)
         innerRes = []
         j = 1
         for qj in qint

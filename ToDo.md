@@ -107,9 +107,6 @@ Tests: `test/Geometry/compat.jl`.
     `RootIsolation.PolynomialUtility`;
   - the single renamed or moved names (`createValue`, `mgcd`, `PTOPO.QQ`, `signCount`,
     `serializeVector`, ...).
-- **`IterTools.product` is deprecated.** `EnumerateFundamentalParallelepiped`
-  (`src/Geometry/cones.jl`) still calls it, which gives a runtime warning in the
-  suite. Change it to `Iterators.product`.
 
 ## Missing pieces (placeholders)
 
