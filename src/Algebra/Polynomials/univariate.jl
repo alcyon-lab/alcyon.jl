@@ -23,12 +23,17 @@ A dense univariate polynomial in a named variable, a thin wrapper of a Nemo
 polynomial in another variable, or with a `MultivariatePolynomial`, the result is a
 `MultivariatePolynomial`. `UPoly` is the type over the rationals.
 """
-struct UnivariatePolynomial{E<:AA.PolyRingElem} <: AbstractAlcyonPolynomial
+struct UnivariatePolynomial{E<:AA.PolyRingElem,C} <: Polynomial{C,_Algebra.NN,Univariate}
     p::E
+    # 2026: the coefficient domain C (an alcyon domain tag: QQ, ZZ, ...) is a type parameter, so
+    # that the polynomial is a Polynomial{C,NN,Univariate}; the backend type E stays the first
+    # parameter (UnivariatePolynomial{Nemo.QQPolyRingElem} keeps its meaning)
+    UnivariatePolynomial{E,C}(p::E) where {E<:AA.PolyRingElem,C} = new{E,C}(p)
 end
+UnivariatePolynomial(p::E) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E,_coefficient_tag(p)}(p)
 
 """The univariate polynomials over the rationals."""
-const UPoly = UnivariatePolynomial{Nemo.QQPolyRingElem}
+const UPoly = UnivariatePolynomial{Nemo.QQPolyRingElem,_Algebra.QQ}
 
 _ubase_of(::Type{Nemo.QQPolyRingElem}) = Nemo.QQ
 _ubase_of(::Type{Nemo.ZZPolyRingElem}) = Nemo.ZZ
@@ -40,11 +45,11 @@ function UnivariatePolynomial(cs::AbstractVector, v::Symbol = :x; base = Nemo.QQ
     return UnivariatePolynomial(R([_toring(K, c) for c in cs]))
 end
 UnivariatePolynomial(c::_Scalar, v::Symbol = :x; base = Nemo.QQ) = UnivariatePolynomial([c], v; base)
-UnivariatePolynomial{E}(cs::AbstractVector, v::Symbol = :x) where {E<:AA.PolyRingElem} = UnivariatePolynomial(cs, v; base = _ubase_of(E))
-UnivariatePolynomial{E}(c::_Scalar, v::Symbol = :x) where {E<:AA.PolyRingElem} = UnivariatePolynomial([c], v; base = _ubase_of(E))
-UnivariatePolynomial{E}(u::UnivariatePolynomial{E}) where {E<:AA.PolyRingElem} = u
-UnivariatePolynomial{E}(u::UnivariatePolynomial) where {E<:AA.PolyRingElem} = _uchange_base(u, _ubase_of(E))
-UnivariatePolynomial{E}(p::MultivariatePolynomial) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E}(univariate(p))
+UnivariatePolynomial{E,C}(cs::AbstractVector, v::Symbol = :x) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial(cs, v; base = _ubase_of(E))
+UnivariatePolynomial{E,C}(c::_Scalar, v::Symbol = :x) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial([c], v; base = _ubase_of(E))
+UnivariatePolynomial{E,C}(u::UnivariatePolynomial{E,C}) where {E<:AA.PolyRingElem,C} = u
+UnivariatePolynomial{E,C}(u::UnivariatePolynomial) where {E<:AA.PolyRingElem,C} = _uchange_base(u, _ubase_of(E))
+UnivariatePolynomial{E,C}(p::MultivariatePolynomial) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(univariate(p))
 UnivariatePolynomial(u::UnivariatePolynomial) = u
 
 """
@@ -157,15 +162,15 @@ Base.:(==)(a::MultivariatePolynomial, b::UnivariatePolynomial) = a == multivaria
 Base.isequal(a::UnivariatePolynomial, b::UnivariatePolynomial) = a == b
 Base.hash(u::UnivariatePolynomial, h::UInt) = hash(multivariate(u), h)
 
-Base.zero(::Type{UnivariatePolynomial{E}}) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E}(0)
-Base.one(::Type{UnivariatePolynomial{E}}) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E}(1)
+Base.zero(::Type{UnivariatePolynomial{E,C}}) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(0)
+Base.one(::Type{UnivariatePolynomial{E,C}}) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(1)
 Base.zero(u::UnivariatePolynomial) = UnivariatePolynomial(zero(u.p))
 Base.one(u::UnivariatePolynomial) = UnivariatePolynomial(one(u.p))
 Base.iszero(u::UnivariatePolynomial) = iszero(u.p)
 Base.isone(u::UnivariatePolynomial) = isone(u.p)
 Base.copy(u::UnivariatePolynomial) = UnivariatePolynomial(deepcopy(u.p))
-Base.convert(::Type{UnivariatePolynomial{E}}, c::_Scalar) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E}(c)
-Base.promote_rule(::Type{UnivariatePolynomial{E}}, ::Type{<:Number}) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E}
+Base.convert(::Type{UnivariatePolynomial{E,C}}, c::_Scalar) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(c)
+Base.promote_rule(::Type{UnivariatePolynomial{E,C}}, ::Type{<:Number}) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}
 
 isconstant(u::UnivariatePolynomial) = degree(u) <= 0
 constant_value(u::UnivariatePolynomial) =

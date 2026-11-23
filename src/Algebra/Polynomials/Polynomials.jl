@@ -73,6 +73,8 @@ const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
 import ..Algebra: backend, QQRat     # QQRat: src/Algebra/symbols.jl
 
 export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
+       Polynomial, Univariate, Multivariate, SparsePolynomial, RationalFunction,
+       coefficient_domain, exponent_domain, variables_kind, sparse_polyvar, terms,
        PolynomialRing, polynomial_ring, polyvar, polyvars, gens
 export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from_coefficients,
        lcoeff, leading_coefficient, constant_value, isconstant, subs, evaluate, derivative,
@@ -99,6 +101,57 @@ abstract type AbstractAlcyonPolynomial end
 # reorganization by concept: it is a method of the abstract type, not of one polynomial type)
 Base.broadcastable(p::AbstractAlcyonPolynomial) = Ref(p)
 
+# ---------------------------------------------------------------------------------------------
+# The family Polynomial{C,E,V} (2026, Zafeirakis Zafeirakopoulos)
+
+"""The tag of the univariate polynomials, the `V` of [`Polynomial`](@ref)`{C,E,V}`."""
+abstract type Univariate end
+"""The tag of the multivariate polynomials, the `V` of [`Polynomial`](@ref)`{C,E,V}`."""
+abstract type Multivariate end
+
+"""
+    Polynomial{C,E,V}
+
+The polynomials with coefficients in the domain `C`, exponents in the domain `E` and variables
+`V` (`Univariate` or `Multivariate`), all as alcyon domain tags: e.g.
+`Polynomial{QQ,NN,Univariate}`, `Polynomial{ZZ,NN,Multivariate}`, `Polynomial{QQ,ZZ,Multivariate}`
+(Laurent polynomials), `Polynomial{QQ,Symbolic{ZZ},Univariate}` (symbolic exponents, such as
+``x^n``). An abstract type; its concrete types are
+
+* [`UnivariatePolynomial`](@ref)`{B,C} <: Polynomial{C,NN,Univariate}` and
+  [`MultivariatePolynomial`](@ref)`{B,C} <: Polynomial{C,NN,Multivariate}`, wrappers of a Nemo /
+  AbstractAlgebra polynomial of type `B` (exponents in `NN`);
+* [`SparsePolynomial`](@ref)`{C,E,V}`, a list of terms, for the exponents that Nemo cannot hold
+  (`ZZ`, `Symbolic{ZZ}`, ...) and coefficients such as `Symbolic{QQ}`.
+
+[`RationalFunction`](@ref)`{C,E,V}` is the corresponding family of quotients. For other
+AbstractAlgebra coefficient rings `C` is the Julia type of the coefficients.
+"""
+abstract type Polynomial{C,E,V} <: AbstractAlcyonPolynomial end
+
+# the alcyon domain tag of a coefficient ring (the C of Polynomial{C,E,V})
+_domain_tag(::Nemo.QQField) = _Algebra.QQ
+_domain_tag(::Nemo.ZZRing) = _Algebra.ZZ
+_domain_tag(::Nemo.QQBarField) = _Algebra.AA
+_domain_tag(::Nemo.RealField) = _Algebra.RR
+_domain_tag(::Nemo.ComplexField) = _Algebra.CC
+_domain_tag(::AA.Rationals{BigInt}) = _Algebra.QQ
+_domain_tag(::AA.Integers{BigInt}) = _Algebra.ZZ
+_domain_tag(R) = AA.elem_type(R)
+_coefficient_tag(p) = _domain_tag(AA.base_ring(p))
+
+"""
+    coefficient_domain(p) / exponent_domain(p) / variables_kind(p)
+
+The parameters `C`, `E`, `V` of a [`Polynomial`](@ref)`{C,E,V}` (or of a
+[`RationalFunction`](@ref)`{C,E,V}`).
+"""
+coefficient_domain(::Polynomial{C,E,V}) where {C,E,V} = C
+exponent_domain(::Polynomial{C,E,V}) where {C,E,V} = E
+variables_kind(::Polynomial{C,E,V}) where {C,E,V} = V
+@doc (@doc coefficient_domain) exponent_domain
+@doc (@doc coefficient_domain) variables_kind
+
 include("rings.jl")
 include("multivariate.jl")
 include("univariate.jl")
@@ -113,6 +166,10 @@ include("printing.jl")
 include("linear_recurrences.jl")   # Berlekamp–Massey (reorganization by concept)
 include("sparse_interpolation.jl")
 include("determinants.jl")    # bareiss_det (used by resultant and subresultant at run time) too
+# 2026: the polynomials with exponents that Nemo cannot hold (symbolic, negative) and the
+# rational functions of the family Polynomial{C,E,V}
+include("sparse_polynomials.jl")
+include("fractions.jl")
 
 # The root-isolation algorithms (RootIsolation/) return real algebraic numbers of
 # alcyon.Arithmetic, which itself needs the polynomial types above. So they are loaded in a

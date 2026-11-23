@@ -1,5 +1,6 @@
 # Tests for the polynomial types of alcyon.Algebra.Polynomials (src/Algebra/Polynomials):
-# UnivariatePolynomial, MultivariatePolynomial, their rings, operations and conversions.
+# UnivariatePolynomial, MultivariatePolynomial, their rings, operations and conversions;
+# polynomial_family.jl: the family Polynomial{C,E,V}, SparsePolynomial, RationalFunction (2026).
 # Written in consolidation step 2 (2026); the expected values of the SLV-derived operations
 # (prem, resultant, subresultants, StHa) are those of the SLV port's tests.
 # Authors of the tested code: the SLV port (original Maple author not recorded) and Zafeirakis
@@ -280,3 +281,6 @@ end
 
 # consolidation step 4: sparse interpolation (GFPolyhedraArithmetic)
 include("sparse_interpolation.jl")
+# 2026: the family Polynomial{C,E,V}, sparse polynomials (symbolic and negative exponents),
+# rational functions
+include("polynomial_family.jl")

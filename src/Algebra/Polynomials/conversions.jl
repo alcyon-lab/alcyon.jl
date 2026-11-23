@@ -46,14 +46,14 @@ Wrap a Nemo / AbstractAlgebra polynomial. Polynomials over AbstractAlgebra's `QQ
 function UnivariatePolynomial(p::AA.PolyRingElem, ::Val{:convert})
     K = AA.base_ring(p)
     L = _nemo_base(K)
-    L === K && return UnivariatePolynomial{typeof(p)}(p)
+    L === K && return UnivariatePolynomial{typeof(p),_coefficient_tag(p)}(p)
     R = _uring(L, AA.var(parent(p)))
     return UnivariatePolynomial(R([L(c) for c in AA.coefficients(p)]))
 end
 function MultivariatePolynomial(p::AA.MPolyRingElem, ::Val{:convert})
     K = AA.base_ring(p)
     L = _nemo_base(K)
-    L === K && return MultivariatePolynomial{typeof(p)}(p)
+    L === K && return MultivariatePolynomial{typeof(p),_coefficient_tag(p)}(p)
     return MultivariatePolynomial(_lift_base(p, _ring_of(L, AA.symbols(parent(p)))))
 end
 function _lift_base(p, R)

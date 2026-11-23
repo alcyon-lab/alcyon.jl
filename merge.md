@@ -685,3 +685,28 @@ alcyon.Functions is loaded after alcyon.Arithmetic (it uses `getIndices`, `getSy
 `Symbolic{D}`) and before alcyon.LinearAlgebra, whose `SymbolicMatrix` holds `Case`s. It exports
 `Constraint`, `CaseCondition`, `CaseValue`, `IndexSet`, `Case` (no longer exported by
 alcyon.LinearAlgebra).
+
+## The polynomial family Polynomial{C,E,V}; rational functions (2026)
+
+The user's decisions (2026-11-23): polynomials are parametrized as `Polynomial{C,E,V}` (coefficient
+domain, exponent domain, `Univariate` / `Multivariate`), with symbolic exponents as a member, an
+abstract family with concrete types under it, `C` an alcyon domain tag; rational functions of the
+same type.
+
+- `src/Algebra/Polynomials/Polynomials.jl`: the tags `Univariate`, `Multivariate`, the abstract
+  type `Polynomial{C,E,V} <: AbstractAlcyonPolynomial`, `coefficient_domain`, `exponent_domain`,
+  `variables_kind`.
+- `UnivariatePolynomial{B,C} <: Polynomial{C,NN,Univariate}`, `MultivariatePolynomial{B,C} <:
+  Polynomial{C,NN,Multivariate}`: the coefficient domain added as a second parameter, computed
+  from the ring of the backend (`QQ`, `ZZ`, `AA`, `RR`, `CC`, or the element type); the backend
+  type stays first, so `UnivariatePolynomial{Nemo.QQPolyRingElem}` and the tests keep their
+  meaning; `UPoly`, `MPoly` are the types over `QQ`.
+- New `sparse_polynomials.jl`: `SparsePolynomial{C,E,V}` (terms `coefficient => exponents`),
+  for `E = Symbolic{ZZ}` (symbolic exponents) and `E = ZZ` (Laurent polynomials), symbolic
+  coefficients; `sparse_polyvar`, `terms`, conversions with the Nemo-backed types. Arithmetic is
+  loaded after Polynomials, so the methods for `Symbolic` values (affine normal form of exponents,
+  `substitute`, `issymbolic`, symbolic scalars) are added by `src/Arithmetic/symbolic.jl` to
+  hooks of the polynomials.
+- New `fractions.jl`: `RationalFunction{C,E,V}` (numerator and denominator of the family),
+  `num // den`, arithmetic, evaluation, `simplify` (gcd, exponents in `NN`).
+- Tests: `test/Algebra/Polynomials/polynomial_family.jl`.

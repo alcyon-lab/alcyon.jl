@@ -12,6 +12,8 @@ alcyon, used by all alcyon code.
 | `rings.jl` | coefficient rings, [`PolynomialRing`](@ref), [`polynomial_ring`](@ref), [`polyvar`](@ref); the ring cache |
 | `multivariate.jl` | [`MultivariatePolynomial`](@ref) (`MPoly` over QQ) and its operations; [`normalize_fraction`](@ref) (lowest terms of a fraction in one variable) and [`mobius_substitution`](@ref) (the homogenized linear fractional substitution), from the PTOPO port (reorganization by concept) |
 | `univariate.jl` | [`UnivariatePolynomial`](@ref) (`UPoly` over QQ) and its operations |
+| `sparse_polynomials.jl` | [`SparsePolynomial`](@ref)`{C,E,V}`: polynomials as lists of terms, for the exponents Nemo cannot hold (symbolic `Symbolic{ZZ}`, negative `ZZ`) and symbolic coefficients; [`sparse_polyvar`](@ref), [`terms`](@ref), conversions to and from the Nemo-backed types (2026) |
+| `fractions.jl` | [`RationalFunction`](@ref)`{C,E,V}`: quotients of polynomials of the family, `num // den`, arithmetic, evaluation, `simplify` (2026) |
 | `numerical_roots.jl` | [`complex_roots`](@ref): numerical approximation of all complex roots (Aberth-Ehrlich in `BigFloat`; from the PTOPO port, reorganization by concept) |
 | `root_bounds.jl` | bounds on the roots of univariate polynomials: [`cauchy_bound`](@ref), [`cauchy_bound_II`](@ref), [`kioustelidis_bound`](@ref), [`positive_root_bounds`](@ref), [`root_bound`](@ref) (h sabri's `Kioustelidis_Float`, `cauchyI_Float`, `cauchyII_Float`, `PLB`, `PUB` and the SLV port's `root_bound`, one copy each; reorganization by concept) |
 | `subresultants.jl` | [`sylvester_matrix`](@ref), [`subresultant`](@ref), [`subresultants`](@ref), module `PRS` (`StHa`: Sylvester-Habicht sequence; `Var`, `per`: sign variations and permanences) |
@@ -22,7 +24,7 @@ alcyon, used by all alcyon code.
 | `determinants.jl` | determinants of polynomial matrices: [`bareiss_det`](@ref) (fraction free, of a matrix of alcyon polynomials; SLV port) and by sparse interpolation (of a matrix of Nemo / AbstractAlgebra polynomials; GFPolyhedraArithmetic's MatrixBOT): [`sparse_determinant`](@ref), `find_det`, `SymDet`, `alexprocess` (formerly `sparse_determinants.jl`) |
 | `RootIsolation/` | [`alcyon.Algebra.Polynomials.RootIsolation`](RootIsolation/index.md): Descartes, Sturm, Vincent, bivariate solving, Milne |
 | `compat.jl` | deprecated alias modules `SLV`, `Milne`, `RootIsolationBranch` (the former module paths, see [Deprecated aliases](../../user-guide/deprecated.md)) |
-| `test/Algebra/Polynomials/` | tests of the types (`runtests.jl`) and of the sparse interpolation (`sparse_interpolation.jl`) |
+| `test/Algebra/Polynomials/` | tests of the types (`runtests.jl`), of the sparse interpolation (`sparse_interpolation.jl`) and of the family `Polynomial{C,E,V}`, the sparse polynomials and the rational functions (`polynomial_family.jl`) |
 
 ## Design
 
@@ -81,6 +83,54 @@ concept: `normalize_fraction` (was `_reduce`), `mobius_substitution` (was `_homs
 any linear fractional map; `taylor_shift`, `scale`, `reversal`, `reflection` are its special
 cases) and `complex_roots` (was `_complex_roots`). Root bounds: `cauchy_bound`,
 `cauchy_bound_II`, `kioustelidis_bound`, `positive_root_bounds`, `root_bound`.
+
+## The family `Polynomial{C,E,V}`
+
+Every polynomial of alcyon is a [`Polynomial`](@ref)`{C,E,V}`: coefficients in the domain `C`,
+exponents in the domain `E`, variables `V` ([`Univariate`](@ref) or [`Multivariate`](@ref)), with
+the domains as alcyon's tags (`ZZ`, `QQ`, `RR`, `AA`, `NN` of `alcyon.Algebra`, the symbolic
+values `Symbolic{D}` of `alcyon.Arithmetic`). It is an abstract type, so code can dispatch on
+any part of it, e.g. `f(p::Polynomial{C,NN}) where {C}` or `g(p::Polynomial{QQ,<:Symbolic})`.
+
+| Concrete type | In the family | For |
+|---|---|---|
+| `UnivariatePolynomial{B,C}` | `Polynomial{C,NN,Univariate}` | dense univariate polynomials, a Nemo / AbstractAlgebra polynomial of type `B` (`UPoly`: over QQ) |
+| `MultivariatePolynomial{B,C}` | `Polynomial{C,NN,Multivariate}` | sparse multivariate polynomials, Nemo / AbstractAlgebra (`MPoly`: over QQ) |
+| `SparsePolynomial{C,E,V}` | `Polynomial{C,E,V}` | exponents Nemo cannot hold: symbolic (`E = Symbolic{ZZ}`, e.g. ``x^n``), negative (`E = ZZ`, Laurent polynomials); symbolic coefficients (`C = Symbolic{QQ}`) |
+
+The coefficient domain of a Nemo-backed polynomial follows from its ring (`QQ`, `ZZ`, `AA` for
+`QQBarField`, `RR`, `CC`; the Julia element type for other AbstractAlgebra rings);
+`coefficient_domain(p)`, `exponent_domain(p)`, `variables_kind(p)` give the parameters. The
+backend type stays the first parameter of the two Nemo-backed types, so
+`UnivariatePolynomial{Nemo.QQPolyRingElem}` keeps its meaning.
+
+[`RationalFunction`](@ref)`{C,E,V}` is the family of quotients `num // den` of two polynomials
+with the same `C` and `E` (a univariate and a multivariate polynomial, or univariate
+polynomials in different variables, give `Multivariate`).
+
+```julia
+using alcyon
+using alcyon.Algebra.Polynomials: sparse_polyvar, UnivariatePolynomial, simplify
+using alcyon.Arithmetic: Symbolic, substitute
+using alcyon.Algebra: ZZ
+const SZ = Symbolic{ZZ}
+x = sparse_polyvar(:x; exponents = SZ)    # a Polynomial{QQ,Symbolic{ZZ},Univariate}
+p = x^SZ(:n) - 1                          # x^n - 1
+x^SZ(:n) * x == x^SZ(:(n + 1))            # true: the exponents in their affine normal form
+g = p // (x - 1)                          # a RationalFunction{QQ,Symbolic{ZZ},Univariate}
+substitute(g, :n => 4)(2)                 # 15//1
+UnivariatePolynomial(substitute(p, :n => 3))   # x^3 - 1, a UPoly
+L = sparse_polyvar(:y; exponents = ZZ)    # Laurent: (L^-1 + L) * L == L^2 + 1
+u = UnivariatePolynomial([0, 1])
+simplify((u^2 - 1) // (u - 1))            # (x + 1) // (1)
+```
+
+The symbolic values are defined in `alcyon.Arithmetic`, which is loaded after this module: the
+sparse polynomials are generic in their exponent and coefficient types, and Arithmetic adds the
+methods for `Symbolic` values (the affine normal form of the exponents, `substitute`,
+`issymbolic`). Rational functions are not reduced automatically; `simplify` divides out the gcd
+for exponents in `NN`. (The rational generating functions of `alcyon.Algebra`, sums of
+`c x^a / Π (1 - x^b)`, are a separate representation.)
 
 ## Sparse interpolation
 

@@ -254,3 +254,48 @@ function affine_form(e)
     coeffs, c = f
     return (filter(p -> !iszero(p.second), coeffs), c)
 end
+
+# ---------------------------------------------------------------------------------------------
+# Symbolic exponents and coefficients of the sparse polynomials of alcyon.Algebra.Polynomials
+# (Polynomial{C,Symbolic{ZZ},V}, rational functions of them; 2026, Zafeirakis Zafeirakopoulos).
+# The polynomials are loaded before this module, so they leave these hooks to it.
+
+const _SparsePolynomial = Polynomials.SparsePolynomial
+const _RationalFunction = Polynomials.RationalFunction
+
+Polynomials._canonical_exponent(x::Symbolic) = affine_simplify(x)
+Polynomials._numeric(x::Symbolic) = convert(Number, affine_simplify(x))
+Polynomials._iszero_coefficient(c::Symbolic) = (v = affine_simplify(c); !issymbolic(v) && iszero(v.val))
+Polynomials._show_exponent(k::Symbolic) = string(k.val)
+
+"""
+    issymbolic(p::SparsePolynomial)
+
+Whether an exponent or a coefficient of the polynomial `p` still holds symbols.
+"""
+issymbolic(p::_SparsePolynomial) = Polynomials._has_symbols(p)
+
+_substitute_entry(x::Symbolic, subs) = substitute(x, subs)
+_substitute_entry(x, subs) = x
+
+"""
+    substitute(p::SparsePolynomial, subs)
+    substitute(r::RationalFunction, subs)
+
+`p` (or the numerator and the denominator of `r`) with the parameters of its coefficients and
+exponents substituted (`subs` a pair or a Dict, as for a `Symbolic` value): a polynomial of the
+same type. Once no symbol is left, `UnivariatePolynomial(p)` / `MultivariatePolynomial(p)`
+convert it to a Nemo-backed polynomial and `p(x...)` evaluates it.
+"""
+substitute(p::_SparsePolynomial{C,E,V}, subs) where {C,E,V} =
+    _SparsePolynomial{C,E,V}(p.vars, [_substitute_entry(c, subs) => [_substitute_entry(k, subs) for k in e]
+                                      for (c, e) in p.terms])
+substitute(p::Polynomials.Polynomial, subs) = p              # no parameters (Nemo-backed)
+substitute(r::_RationalFunction, subs) = substitute(r.num, subs) // substitute(r.den, subs)
+
+# symbolic coefficients times a polynomial with symbolic coefficients
+Base.:*(c::Symbolic, p::_SparsePolynomial{C,E,V}) where {C,E,V} =
+    _SparsePolynomial{C,E,V}(p.vars, [c * k => e for (k, e) in p.terms])
+Base.:*(p::_SparsePolynomial, c::Symbolic) = c * p
+Base.:+(p::_SparsePolynomial, c::Symbolic) = p + Polynomials._constant_like(p, c)
+Base.:+(c::Symbolic, p::_SparsePolynomial) = p + c

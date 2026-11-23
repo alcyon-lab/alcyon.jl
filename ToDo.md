@@ -110,6 +110,14 @@ Tests: `test/Geometry/compat.jl`.
 
 ## Missing pieces (placeholders)
 
+- **The family `Polynomial{C,E,V}`** (2026, `src/Algebra/Polynomials/`): not done yet:
+  - mixing coefficient domains (a `ZZ` and a `QQ` polynomial in one `RationalFunction`, a
+    `SparsePolynomial` with a Nemo-backed one) needs promotion rules;
+  - `gcd`, `simplify`, `degree` and division for `SparsePolynomial` (symbolic exponents have no
+    order; Laurent polynomials could get them);
+  - `RationalGeneratingFunction` (`src/Algebra/rational_functions.jl`) is not a member of
+    `RationalFunction{C,ZZ,Multivariate}`; decide whether it should be.
+
 - **Implicit curves** (`src/Geometry/Curves/implicit_curves.jl`): `implicitize(c)` is
   not implemented and raises "not implemented yet". Implicitization of parametric curves, and
   the topology of implicit curves, are still to do.

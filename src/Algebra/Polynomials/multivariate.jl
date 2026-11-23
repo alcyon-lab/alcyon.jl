@@ -18,12 +18,16 @@ different variables (different rings) are combined in the ring over the union of
 variables; polynomials over `ZZ` and `QQ` are combined over `QQ`. `MPoly` is the type over
 the rationals.
 """
-struct MultivariatePolynomial{E<:AA.MPolyRingElem} <: AbstractAlcyonPolynomial
+struct MultivariatePolynomial{E<:AA.MPolyRingElem,C} <: Polynomial{C,_Algebra.NN,Multivariate}
     p::E
+    # 2026: the coefficient domain C (an alcyon domain tag) is a type parameter, see
+    # UnivariatePolynomial
+    MultivariatePolynomial{E,C}(p::E) where {E<:AA.MPolyRingElem,C} = new{E,C}(p)
 end
+MultivariatePolynomial(p::E) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E,_coefficient_tag(p)}(p)
 
 """The multivariate polynomials over the rationals (the type of the SLV port)."""
-const MPoly = MultivariatePolynomial{Nemo.QQMPolyRingElem}
+const MPoly = MultivariatePolynomial{Nemo.QQMPolyRingElem,_Algebra.QQ}
 
 _base_of(::Type{Nemo.QQMPolyRingElem}) = Nemo.QQ
 _base_of(::Type{Nemo.ZZMPolyRingElem}) = Nemo.ZZ
@@ -32,18 +36,18 @@ _base_of(T::Type) = throw(ArgumentError("give the coefficient ring of a constant
 # constants live in the ring without variables
 _mconst(K, c) = MultivariatePolynomial(_mring(K, Symbol[])(_toring(K, c)))
 
-MultivariatePolynomial{E}(c::_Scalar) where {E<:AA.MPolyRingElem} = _mconst(_base_of(E), c)
-MultivariatePolynomial{E}(p::MultivariatePolynomial{E}) where {E<:AA.MPolyRingElem} = p
-MultivariatePolynomial{E}() where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(0)   # SLV: MPoly() is zero
-MultivariatePolynomial{E}(p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem} =
-    MultivariatePolynomial{E}(_change_base(MultivariatePolynomial(p), _base_of(E)).p)
+MultivariatePolynomial{E,C}(c::_Scalar) where {E<:AA.MPolyRingElem,C} = _mconst(_base_of(E), c)
+MultivariatePolynomial{E,C}(p::MultivariatePolynomial{E,C}) where {E<:AA.MPolyRingElem,C} = p
+MultivariatePolynomial{E,C}() where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(0)   # SLV: MPoly() is zero
+MultivariatePolynomial{E,C}(p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem,C} =
+    MultivariatePolynomial(_change_base(MultivariatePolynomial(p), _base_of(E)).p)
 MultivariatePolynomial(c::_Scalar; base = Nemo.QQ) = _mconst(_coefficient_ring(base), c)
 MultivariatePolynomial(p::MultivariatePolynomial) = p
 
-Base.convert(::Type{MultivariatePolynomial{E}}, c::_Scalar) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(c)
-Base.convert(::Type{MultivariatePolynomial{E}}, p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(p)
+Base.convert(::Type{MultivariatePolynomial{E,C}}, c::_Scalar) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(c)
+Base.convert(::Type{MultivariatePolynomial{E,C}}, p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(p)
 Base.convert(::Type{MultivariatePolynomial}, p::AbstractAlcyonPolynomial) = MultivariatePolynomial(p)
-Base.promote_rule(::Type{MultivariatePolynomial{E}}, ::Type{<:Number}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}
+Base.promote_rule(::Type{MultivariatePolynomial{E,C}}, ::Type{<:Number}) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}
 # Base.broadcastable(p::AbstractAlcyonPolynomial) is in Polynomials.jl, backend(p) and
 # base_ring(p) of every AbstractAlcyonPolynomial in rings.jl (reorganization by concept)
 
@@ -151,8 +155,8 @@ function Base.hash(a::MultivariatePolynomial, h::UInt)
     return hash(sort!(terms; by = t -> (string(t[1]), t[2] isa Real ? t[2] : 0)), hash(:MultivariatePolynomial, h))
 end
 
-Base.zero(::Type{MultivariatePolynomial{E}}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(0)
-Base.one(::Type{MultivariatePolynomial{E}}) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E}(1)
+Base.zero(::Type{MultivariatePolynomial{E,C}}) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(0)
+Base.one(::Type{MultivariatePolynomial{E,C}}) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(1)
 Base.zero(a::MultivariatePolynomial) = MultivariatePolynomial(zero(a.p))
 Base.one(a::MultivariatePolynomial) = MultivariatePolynomial(one(a.p))
 Base.iszero(a::MultivariatePolynomial) = iszero(a.p)
