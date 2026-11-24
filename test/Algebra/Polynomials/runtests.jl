@@ -284,3 +284,5 @@ include("sparse_interpolation.jl")
 # 2026: the family Polynomial{C,E,V}, sparse polynomials (symbolic and negative exponents),
 # rational functions
 include("polynomial_family.jl")
+# 2026: gcd, factorization, simplification of symbolic polynomials (Watt)
+include("symbolic_factorization.jl")
