@@ -290,7 +290,7 @@ end
 
 # generalized terms (rational, Dict(variable => exponent polynomial)) -> a SparsePolynomial of
 # the type of `like`: the base variables `_base_r` go back into the coefficients as r^e
-function _from_general(::Type{SparsePolynomial{C,E,V}}, vars, terms) where {C,E,V}
+function _from_general(::Type{<:SparsePolynomial{C,E,V}}, vars, terms) where {C,E,V}
     X = _exponent_type(E)
     grouped = Dict{Vector{Any},Any}()
     order = Vector{Any}[]
@@ -556,7 +556,7 @@ end
 # Exponents in NN: ordinary polynomials (monomials are not units), by Nemo
 
 # a Nemo-backed polynomial as a SparsePolynomial over `vars`, of kind V
-function _sparse_over(::Type{SparsePolynomial{C,E,V}}, vars, q::MultivariatePolynomial) where {C,E,V}
+function _sparse_over(::Type{<:SparsePolynomial{C,E,V}}, vars, q::MultivariatePolynomial) where {C,E,V}
     s = SparsePolynomial{C,E,Multivariate}(q)
     allv = sort!(unique!(vcat(collect(Symbol, vars), s.vars)))
     kind = V === Univariate && length(allv) == 1 ? Univariate : Multivariate

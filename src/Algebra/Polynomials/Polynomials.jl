@@ -75,7 +75,8 @@ import ..Algebra: backend, QQRat     # QQRat: src/Algebra/symbols.jl
 export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
        Polynomial, Univariate, Multivariate, SparsePolynomial, RationalFunction,
        coefficient_domain, exponent_domain, variables_kind, sparse_polyvar, terms,
-       factorization, coprime_basis,
+       factorization, coprime_basis, FactoredRationalFunction, cyclotomic_form,
+       generating_function_form, cyclotomic_kind,
        PolynomialRing, polynomial_ring, polyvar, polyvars, gens
 export vars, symbols, var, base_ring, degree, ldegree, coeff, coefficients, from_coefficients,
        lcoeff, leading_coefficient, constant_value, isconstant, subs, evaluate, derivative,
@@ -188,6 +189,7 @@ function _load_root_isolation()
     # 2026: the algorithms on symbolic polynomials (exponents in the parameters), which need
     # the symbolic values of alcyon.Arithmetic: gcd, factorization, simplification
     Base.include(@__MODULE__, joinpath(@__DIR__, "symbolic_factorization.jl"))
+    Base.include(@__MODULE__, joinpath(@__DIR__, "factored_fractions.jl"))   # the factored forms
     return nothing
 end
 

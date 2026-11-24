@@ -186,7 +186,10 @@ function Base.:(==)(a::SparsePolynomial{C,E}, b::SparsePolynomial{C,E}) where {C
 end
 Base.:(==)(a::SparsePolynomial, c::Number) = a == _constant_like(a, c)
 Base.:(==)(c::Number, a::SparsePolynomial) = a == c
-Base.hash(a::SparsePolynomial, h::UInt) = hash(Set(t for t in a.terms), hash(:SparsePolynomial, h))
+# (independent of variables that do not occur, as ==)
+Base.hash(a::SparsePolynomial, h::UInt) =
+    hash(Set((c, Dict(v => k for (v, k) in zip(a.vars, e) if !_is_zero_exponent(k))) for (c, e) in a.terms),
+         hash(:SparsePolynomial, h))
 
 # whether some exponent or coefficient of `p` still holds symbols (`issymbolic(p)` of
 # alcyon.Arithmetic)
