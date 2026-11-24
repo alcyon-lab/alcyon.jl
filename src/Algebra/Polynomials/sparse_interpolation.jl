@@ -1132,7 +1132,7 @@ function ben_or_tiwari(blackbox, n::Integer; zero_::Integer = 4, method::Symbol 
 end
 
 """
-    sparse_interpolation(blackbox, vars::Vector{Symbol}; zero_ = 4, method = :bm) -> MPoly
+    sparse_interpolation(blackbox, vars::Vector{Symbol}; zero_ = 4, method = :bm) -> MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}
     sparse_interpolation(p::MultivariatePolynomial; kw...)
 
 The polynomial (over QQ, in the variables `vars`) computed by [`ben_or_tiwari`](@ref) from the
@@ -1146,9 +1146,9 @@ function sparse_interpolation(blackbox, vars::AbstractVector{Symbol}; kw...)
     any(e -> any(<(0), e), keys(terms)) &&
         throw(ArgumentError("the black box is a Laurent polynomial (negative exponents); use ben_or_tiwari"))
     xs = [polyvar(v) for v in vars]
-    r = zero(MPoly)
+    r = zero(MultivariatePolynomial{Nemo.QQMPolyRingElem,_Algebra.QQ})
     for (e, c) in terms
-        m = one(MPoly)
+        m = one(MultivariatePolynomial{Nemo.QQMPolyRingElem,_Algebra.QQ})
         for j in eachindex(e)
             e[j] > 0 && (m *= xs[j]^e[j])
         end
@@ -1158,6 +1158,6 @@ function sparse_interpolation(blackbox, vars::AbstractVector{Symbol}; kw...)
 end
 function sparse_interpolation(p::MultivariatePolynomial; kw...)
     vs = vars(p)
-    bb(pt) = evaluate(p, (vs[j] => QQRat(pt[j]) for j in eachindex(vs))...)
+    bb(pt) = evaluate(p, (vs[j] => Rational{BigInt}(pt[j]) for j in eachindex(vs))...)
     return sparse_interpolation(bb, vs; kw...)
 end

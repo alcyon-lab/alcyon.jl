@@ -735,3 +735,25 @@ simplified.
 - Citations: `DBLP:conf/dagstuhl/Watt06a`, `DBLP:journals/jal/BachDS93`, `DBLP:conf/mkm/Watt09`,
   `DBLP:journals/jsc/KozenL89`, `arXiv:0710.1902`, `DBLP:conf/iccsa/Watt08`; the papers without
   a DBLP entry are listed in ToDo.md.
+
+## No type aliases (2026)
+
+The user's decision (2026-11-24): the code names its types; an alias such as
+`const _SQ = Symbolic{Algebra.QQ}` hides the actual type from the developer and the user. All
+type aliases were inlined, in the sources, tests, docstrings, documentation examples and
+scripts:
+
+- removed public names: `QQRat` (`alcyon.Algebra`, re-exported by `alcyon.Arithmetic`), now
+  `Rational{BigInt}`; `UPoly`, `MPoly` (`alcyon.Algebra.Polynomials`), now
+  `UnivariatePolynomial{Nemo.QQPolyRingElem,QQ}`, `MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}`;
+  `AlgebraicStructure` (`alcyon.Algebra`), now the `Union` of the five abstract structure types;
+- private aliases: `_SQ`, `_Symbols`, `_Delegating`, `_Scalar`, `_Sym`, `_SymOrNumber`,
+  `_AffineForm`, `_PolyForm`, `_Monomial` (and `_PForm`, `_Mono`), `_LTerms`, `_FMRow`,
+  `AlgNum`, `PJPoly`, `AnyPoly`, `HVPolyhedron{T}`, `_SparsePolynomial`, `_RationalFunction`,
+  and the local `S = SparsePolynomial{C,E,V}` of the symbolic polynomial algorithms;
+- in the tests and examples: `SZ`, `SQ`, `AZ`, `V`, `Value`.
+
+Kept: the deprecated names of the alias modules (`SLV.MPoly`, `SLV.QQ`, `PTOPO.QQ`, `Cone`,
+`Fan`, ...), which exist only so that old code keeps working, and module shortcuts such as
+`const G = alcyon.Geometry` (not types). The removed names are listed in
+`docs/src/user-guide/deprecated.md`.

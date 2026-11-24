@@ -47,9 +47,8 @@
 
 using ..Geometry: MacmahonLifting, EliminateCoordinates, cone_generating_functions, _signed_sum,
     _signed_sum_string, parametric_eliminate_coordinates, substitute_combination
-# the symbolic values of alcyon.Arithmetic (alcyon.Symbolic's Value until 2026): the entries of
-# the cones are Symbolic{QQ} (the elimination divides)
-const _SQ = Symbolic{Algebra.QQ}
+# the entries of the cones are Symbolic{Algebra.QQ}, the symbolic values of alcyon.Arithmetic
+# (alcyon.Symbolic's Value until 2026), since the elimination divides
 using ..Algebra: to_fraction, CallableRationalFunction
 import Symbolics             # the variables of `output = :symbolics`
 using ..Algebra: NN          # (ZZ is alcyon's, linear_system.jl)
@@ -96,7 +95,7 @@ end
 # of İsmail Tapan's Polyhedral Omega implementation (github.com/ismltpn/POGA), src/POGA.jl, and
 # of its Symbolics.jl version.
 function _polyhedral_omega(A::Base.Matrix, b::Base.Vector; output::Symbol = :generating_function)
-    macmahon_cone = MacmahonLifting(Base.Matrix{_SQ}(A), Base.Vector{_SQ}(b))
+    macmahon_cone = MacmahonLifting(Base.Matrix{Symbolic{Algebra.QQ}}(A), Base.Vector{Symbolic{Algebra.QQ}}(b))
     list_of_cones = EliminateCoordinates(macmahon_cone, length(b))
     # the fundamental parallelepipeds and generating functions of the cones (Geometry)
     items = cone_generating_functions(list_of_cones)
@@ -189,9 +188,9 @@ _integer_entry(x::Symbolics.Num) = _no_num(x)
 _integer_entry(x) = throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: unsupported entry $(x) of A"))
 
 # the entries of b: integers or symbols / expressions in the parameters, as `Symbolic{QQ}`s
-_rhs_entry(x::Union{Symbol,Expr}) = _SQ(x)
-_rhs_entry(x::Symbolic) = x.val isa Number ? _SQ(_integer_entry(x.val)) : _SQ(x)
-_rhs_entry(x::Number) = _SQ(_integer_entry(x))
+_rhs_entry(x::Union{Symbol,Expr}) = Symbolic{Algebra.QQ}(x)
+_rhs_entry(x::Symbolic) = x.val isa Number ? Symbolic{Algebra.QQ}(_integer_entry(x.val)) : Symbolic{Algebra.QQ}(x)
+_rhs_entry(x::Number) = Symbolic{Algebra.QQ}(_integer_entry(x))
 _rhs_entry(x::Symbolics.Num) = _no_num(x)
 _rhs_entry(x) = throw(ArgumentError("LinearSystem{Symbolic{ZZ},NN}: unsupported entry $(x) of b"))
 
@@ -251,7 +250,7 @@ end
 # the entries checked (also used by alcyon.Optimization)
 function _parametric_inequalities(S::LinearSystem)
     A = Base.Matrix{Int}(map(_integer_entry, S.A))
-    b = Base.Vector{_SQ}(map(_rhs_entry, S.b))
+    b = Base.Vector{Symbolic{Algebra.QQ}}(map(_rhs_entry, S.b))
     return _inequalities(A, b, S.e)
 end
 
@@ -271,9 +270,9 @@ end
 # _polyhedral_omega). Returns (P, fpps, rs): the ParametricCombinationOfCones, for each
 # assignment the Dict cone => fundamental parallelepiped, and the results in the form `output`
 # (an empty vector for `:cones`).
-function _parametric_polyhedral_omega(A::Base.Matrix{Int}, b::Base.Vector{_SQ}, values;
+function _parametric_polyhedral_omega(A::Base.Matrix{Int}, b::Base.Vector{Symbolic{Algebra.QQ}}, values;
                                       output::Symbol = :generating_function)
-    P = parametric_eliminate_coordinates(MacmahonLifting(Base.Matrix{_SQ}(A), b), length(b))
+    P = parametric_eliminate_coordinates(MacmahonLifting(Base.Matrix{Symbolic{Algebra.QQ}}(A), b), length(b))
     params = _parameters(b)
     n = size(A, 2)
     x = output === :symbolics ? _symbolics_variables(n) : nothing

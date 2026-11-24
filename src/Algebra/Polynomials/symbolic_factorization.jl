@@ -20,15 +20,13 @@ using ...Arithmetic: Symbolic, AffineSymbolic, SymbolicExpression, polynomial_fo
 import ...Arithmetic
 using ...Citation: cite
 
-const _PForm = Arithmetic._PolyForm
-const _Mono = Arithmetic._Monomial
 
 # ---------------------------------------------------------------------------------------------
 # Coefficients: a rational times powers of integers with symbolic exponents
 
 # a coefficient as a sum of terms (rational, Dict(base => exponent polynomial)); nothing if it
 # has other symbols
-_coef_terms(c::Union{Integer,Rational}) = [(Rational{BigInt}(c), Dict{BigInt,_PForm}())]
+_coef_terms(c::Union{Integer,Rational}) = [(Rational{BigInt}(c), Dict{BigInt,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}())]
 _coef_terms(c::Nemo.QQFieldElem) = _coef_terms(Rational{BigInt}(c))
 _coef_terms(c::Nemo.ZZRingElem) = _coef_terms(BigInt(c))
 function _coef_terms(c::AffineSymbolic)
@@ -48,7 +46,7 @@ function _cparse(e::Expr)
         b > 0 || return nothing
         x = polynomial_form(e.args[3])
         x === nothing && return nothing
-        d = Dict{BigInt,_PForm}()
+        d = Dict{BigInt,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}()
         numerator(b) > 1 && (d[numerator(b)] = x)
         denominator(b) > 1 && (d[denominator(b)] = Arithmetic._pscale(x, -1))
         return [(one(Rational{BigInt}), d)]
@@ -59,7 +57,7 @@ function _cparse(e::Expr)
     op === :- && length(parts) == 1 && return [(-c, d) for (c, d) in parts[1]]
     op === :- && length(parts) == 2 && return vcat(parts[1], [(-c, d) for (c, d) in parts[2]])
     if op === :*
-        r = [(one(Rational{BigInt}), Dict{BigInt,_PForm}())]
+        r = [(one(Rational{BigInt}), Dict{BigInt,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}())]
         for p in parts
             r = [(c1 * c2, mergewith(Arithmetic._padd, d1, d2)) for (c1, d1) in r for (c2, d2) in p]
         end
@@ -130,11 +128,11 @@ end
 # powers r^e
 _base_var(r) = Symbol("_base_", r)
 function _general_terms(p::SparsePolynomial, basis_ref)
-    out = Tuple{Rational{BigInt},Dict{Symbol,_PForm}}[]
+    out = Tuple{Rational{BigInt},Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}}[]
     for (c, e) in p.terms
         ct = _coef_terms(c)
         ct === nothing && throw(ArgumentError("symbolic coefficients other than powers of integers ($c) are not supported"))
-        ex = Dict{Symbol,_PForm}()
+        ex = Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}()
         for (v, k) in zip(p.vars, e)
             f = polynomial_form(k)
             f === nothing && throw(ArgumentError("the exponent $k is not a polynomial in the parameters"))
@@ -142,16 +140,17 @@ function _general_terms(p::SparsePolynomial, basis_ref)
         end
         for (q, d) in ct
             union!(basis_ref, keys(d))
-            push!(out, (q, merge(ex, Dict{Symbol,_PForm}(Symbol("_rawbase_", b) => x for (b, x) in d))))
+            push!(out, (q, merge(ex, Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}(Symbol("_rawbase_", b) => x
+                                                      for (b, x) in d))))
         end
     end
     return out
 end
 # the raw integer bases rewritten in the coprime basis: b^x = Π r_j^(k_j x)
 function _rebase(terms, basis)
-    out = Tuple{Rational{BigInt},Dict{Symbol,_PForm}}[]
+    out = Tuple{Rational{BigInt},Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}}[]
     for (q, d) in terms
-        nd = Dict{Symbol,_PForm}()
+        nd = Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}()
         for (v, x) in d
             s = string(v)
             if startswith(s, "_rawbase_")
@@ -159,7 +158,7 @@ function _rebase(terms, basis)
                 for (r, k) in zip(basis, _in_basis(b, basis))
                     k == 0 && continue
                     w = _base_var(r)
-                    nd[w] = Arithmetic._padd(get(nd, w, _PForm()), Arithmetic._pscale(x, k))
+                    nd[w] = Arithmetic._padd(get(nd, w, Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()), Arithmetic._pscale(x, k))
                 end
             else
                 nd[v] = x
@@ -174,32 +173,32 @@ end
 # non-constant basis element; (:sparse) the exponents times L = (d!)^p in the power basis
 struct _Lift
     method::Symbol
-    keys::Dict{Symbol,Vector{_Mono}}      # variable => its non-constant basis elements
+    keys::Dict{Symbol,Vector{Vector{Pair{Symbol,Int}}}}      # variable => its non-constant basis elements
     L::Dict{Symbol,BigInt}                # variable => multiplier (1 for :binomial)
 end
-_lifted_name(v, key::_Mono) = isempty(key) ? v :
+_lifted_name(v, key::Vector{Pair{Symbol,Int}}) = isempty(key) ? v :
     Symbol("_", v, "__", join(("$(s)$(j)" for (s, j) in key), "_"))
 
 # the coordinates of an exponent polynomial x of the variable v in the lifting
-function _coords(l::_Lift, v, x::_PForm)
+function _coords(l::_Lift, v, x::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}})
     if l.method === :binomial
         b = binomial_basis(x)
         all(isinteger, values(b)) || throw(ArgumentError("the exponent $(Arithmetic._polyform_expr(x)) of $v is not integer-valued"))
-        return Dict{_Mono,BigInt}(k => numerator(c) for (c, k) in ((c, k) for (k, c) in b))
+        return Dict{Vector{Pair{Symbol,Int}},BigInt}(k => numerator(c) for (c, k) in ((c, k) for (k, c) in b))
     else
         y = Arithmetic._pscale(x, l.L[v])
         all(isinteger, values(y)) || throw(ArgumentError("internal: (d!)^p times $(Arithmetic._polyform_expr(x)) is not integral"))
-        return Dict{_Mono,BigInt}(k => numerator(c) for (k, c) in y)
+        return Dict{Vector{Pair{Symbol,Int}},BigInt}(k => numerator(c) for (k, c) in y)
     end
 end
 
 function _make_lift(method, termsets)
     method in (:binomial, :sparse) || throw(ArgumentError("method must be :binomial or :sparse, not :$method"))
-    keys_ = Dict{Symbol,Set{_Mono}}()
+    keys_ = Dict{Symbol,Set{Vector{Pair{Symbol,Int}}}}()
     deg = Dict{Symbol,Int}()
     params = Dict{Symbol,Set{Symbol}}()
     for ts in termsets, (_, d) in ts, (v, x) in d
-        s = get!(keys_, v, Set{_Mono}())
+        s = get!(keys_, v, Set{Vector{Pair{Symbol,Int}}}())
         P = get!(params, v, Set{Symbol}())
         for (m, _) in x
             for (n, k) in m
@@ -223,11 +222,11 @@ function _make_lift(method, termsets)
 end
 
 # all lifted variable names, sorted
-_lifted_vars(l::_Lift) = sort!(unique!(vcat([vcat(_lifted_name(v, _Mono()), [_lifted_name(v, k) for k in ks])
+_lifted_vars(l::_Lift) = sort!(unique!(vcat([vcat(_lifted_name(v, Vector{Pair{Symbol,Int}}()), [_lifted_name(v, k) for k in ks])
                                              for (v, ks) in l.keys]...)))
 
 # a term as a lifted exponent Dict(lifted name => integer)
-function _lift_term(l::_Lift, d::Dict{Symbol,_PForm})
+function _lift_term(l::_Lift, d::Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}})
     out = Dict{Symbol,BigInt}()
     for (v, x) in d
         for (k, c) in _coords(l, v, x)
@@ -261,10 +260,10 @@ end
 # a lifted exponent Dict -> Dict(variable => exponent polynomial) (rational coefficients for
 # :sparse before the regrouping)
 function _unlift_exponent(l::_Lift, e::Dict{Symbol,BigInt})
-    out = Dict{Symbol,_PForm}()
+    out = Dict{Symbol,Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}}()
     for (v, ks) in l.keys
-        acc = Dict{_Mono,Rational{BigInt}}()
-        for k in vcat([_Mono()], ks)
+        acc = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
+        for k in vcat([Vector{Pair{Symbol,Int}}()], ks)
             c = get(e, _lifted_name(v, k), big(0))
             iszero(c) || (acc[k] = c)
         end
@@ -296,7 +295,7 @@ function _from_general(::Type{<:SparsePolynomial{C,E,V}}, vars, terms) where {C,
     grouped = Dict{Vector{Any},Any}()
     order = Vector{Any}[]
     for (q, d) in terms
-        ex = Any[_exponent_value(X, get(d, v, _PForm())) for v in vars]
+        ex = Any[_exponent_value(X, get(d, v, Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}())) for v in vars]
         coef = _coefficient_value(C, q, Dict(parse(BigInt, string(v)[length("_base_")+1:end]) => x
                                                for (v, x) in d if startswith(string(v), "_base_")))
         if haskey(grouped, ex)
@@ -311,7 +310,7 @@ function _from_general(::Type{<:SparsePolynomial{C,E,V}}, vars, terms) where {C,
     return SparsePolynomial{C,E,kind}(collect(Symbol, vars), [convert(T, grouped[ex]) => ex for ex in order])
 end
 
-function _exponent_value(::Type{X}, x::_PForm) where {X}
+function _exponent_value(::Type{X}, x::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}) where {X}
     if X <: Integer
         Arithmetic._pisconstant(x) || throw(ArgumentError("a symbolic exponent in a polynomial with exponents in $X"))
         return X(Arithmetic._pconstant_value(x))
@@ -375,7 +374,8 @@ function _regroup(l::_Lift, factors::Vector)
         e0 = _unlift_exponent(l, ts[1][2])
         all(ts) do (_, e)
             ex = _unlift_exponent(l, e)
-            all(Arithmetic.is_integer_valued(Arithmetic._padd(get(ex, v, _PForm()), get(e0, v, _PForm()), -1))
+            all(Arithmetic.is_integer_valued(Arithmetic._padd(get(ex, v, Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()),
+                                                              get(e0, v, Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()), -1))
                 for v in union(keys(ex), keys(e0)))
         end
     end
@@ -443,7 +443,6 @@ exponents, e.g. `16^n - 81^m`, through a coprime basis of the bases ([`coprime_b
 """
 function factorization(p::SparsePolynomial{C,E,V}; method::Symbol = :binomial) where {C,E,V}
     cite("DBLP:conf/dagstuhl/Watt06a")   # the extension algorithm for the factorization
-    S = SparsePolynomial{C,E,V}
     vars = _all_vars([p])
     l, names, nemo = _lift_all([p]; method)
     P, shift = nemo[1]
@@ -465,10 +464,10 @@ function factorization(p::SparsePolynomial{C,E,V}; method::Symbol = :binomial) w
         push!(flist, (fm, k))
     end
     c = Rational{BigInt}(_tojulia(AA.constant_coefficient(AA.unit(F))))
-    factors = Tuple{S,Int}[]
+    factors = Tuple{SparsePolynomial{C,E,V},Int}[]
     if method === :binomial
         for (fm, k) in flist
-            push!(factors, (_back(S, vars, l, fm), k))
+            push!(factors, (_back(SparsePolynomial{C,E,V}, vars, l, fm), k))
         end
     else
         expanded = vcat([fill(fm, k) for (fm, k) in flist]...)
@@ -477,7 +476,7 @@ function factorization(p::SparsePolynomial{C,E,V}; method::Symbol = :binomial) w
         counts = Dict{Any,Int}()
         for G in groups
             Pg, gneg, _ = _normalized_group(l, G)
-            g = _canonical(S, vars, _back(S, vars, l, Pg, gneg))
+            g = _canonical(SparsePolynomial{C,E,V}, vars, _back(SparsePolynomial{C,E,V}, vars, l, Pg, gneg))
             counts[g] = get(counts, g, 0) + 1
         end
         append!(factors, [(g, k) for (g, k) in counts])
@@ -485,7 +484,7 @@ function factorization(p::SparsePolynomial{C,E,V}; method::Symbol = :binomial) w
         unit = divide_exact(p, prod(g^k for (g, k) in factors; init = one(p)))
         return (unit = unit, factors = sort!(factors; by = f -> string(f[1])))
     end
-    unit = _from_general(S, vars, [(c, _unlift_exponent(l, neg))])
+    unit = _from_general(SparsePolynomial{C,E,V}, vars, [(c, _unlift_exponent(l, neg))])
     return (unit = unit, factors = sort!(factors; by = f -> string(f[1])))
 end
 
@@ -531,19 +530,18 @@ function Base.gcd(a::SparsePolynomial{C,E,V1}, b::SparsePolynomial{C,E,V2}; meth
     cite("DBLP:conf/dagstuhl/Watt06a")   # the extension algorithm for the GCD
     vars = _all_vars([a, b])
     V = length(vars) == 1 && V1 === Univariate && V2 === Univariate ? Univariate : Multivariate
-    S = SparsePolynomial{C,E,V}
     (iszero(a) || iszero(b)) && return iszero(a) ? b : a
     l, names, nemo = _lift_all([a, b]; method)
     G = gcd(nemo[1][1], nemo[2][1])
     if method === :binomial
-        return _back(S, vars, l, G)
+        return _back(SparsePolynomial{C,E,V}, vars, l, G)
     end
     F = Nemo.factor(G.p)
     expanded = vcat([fill(MultivariatePolynomial(f), k) for (f, k) in F if !AA.is_constant(f) && length(AA.terms(f)) > 1]...)
     groups, _ = _regroup(l, expanded)      # factors of the image only: dropped
     isempty(groups) && return one(SparsePolynomial{C,E,V}(vars, [one(_coefficient_type(C)) => zeros(_exponent_type(E), length(vars))]))
     gs = [(_normalized_group(l, Gp)) for Gp in groups]
-    return _canonical(S, vars, prod(_back(S, vars, l, Pg, neg) for (Pg, neg, _) in gs))
+    return _canonical(SparsePolynomial{C,E,V}, vars, prod(_back(SparsePolynomial{C,E,V}, vars, l, Pg, neg) for (Pg, neg, _) in gs))
 end
 
 # the canonical representative of a symbolic polynomial up to monomials (units): its binomial
@@ -565,20 +563,20 @@ function _sparse_over(::Type{<:SparsePolynomial{C,E,V}}, vars, q::MultivariatePo
 end
 
 function factorization(p::SparsePolynomial{C,_Algebra.NN,V}; method::Symbol = :binomial) where {C,V}
-    S = SparsePolynomial{C,_Algebra.NN,V}
     q = MultivariatePolynomial(p)
     iszero(q) && throw(ArgumentError("the factorization of zero"))
     F = Nemo.factor(q.p)
     c = Rational{BigInt}(_tojulia(AA.constant_coefficient(AA.unit(F))))
-    factors = Tuple{SparsePolynomial,Int}[(_sparse_over(S, p.vars, MultivariatePolynomial(f)), k)
+    factors = Tuple{SparsePolynomial,Int}[(_sparse_over(SparsePolynomial{C,_Algebra.NN,V}, p.vars, MultivariatePolynomial(f)), k)
                                           for (f, k) in F if !AA.is_constant(f)]
     unit = _constant_like(p, c)
     return (unit = unit, factors = factors)
 end
 function Base.gcd(a::SparsePolynomial{C,_Algebra.NN,V1}, b::SparsePolynomial{C,_Algebra.NN,V2};
                   method::Symbol = :binomial) where {C,V1,V2}
-    S = SparsePolynomial{C,_Algebra.NN,length(_all_vars([a, b])) == 1 && V1 === V2 === Univariate ? Univariate : Multivariate}
-    return _sparse_over(S, _all_vars([a, b]), gcd(MultivariatePolynomial(a), MultivariatePolynomial(b)))
+    vs = _all_vars([a, b])
+    kind = length(vs) == 1 && V1 === V2 === Univariate ? Univariate : Multivariate
+    return _sparse_over(SparsePolynomial{C,_Algebra.NN,kind}, vs, gcd(MultivariatePolynomial(a), MultivariatePolynomial(b)))
 end
 
 # ---------------------------------------------------------------------------------------------
@@ -621,7 +619,7 @@ function simplify(r::RationalFunction{C,E,V,N,D}) where {C,E,V,N<:SparsePolynomi
     E === _Algebra.NN && return _simplify_nn(r)
     num, den = r.num, r.den
     vars = _all_vars([num, den])
-    S = SparsePolynomial{C,E,length(vars) == 1 && V === Univariate ? Univariate : Multivariate}
+    kind = length(vars) == 1 && V === Univariate ? Univariate : Multivariate
     l, names, nemo = try
         _lift_all([num, den])
     catch err
@@ -642,6 +640,7 @@ function simplify(r::RationalFunction{C,E,V,N,D}) where {C,E,V,N<:SparsePolynomi
     nz(d) = filter(kv -> !iszero(kv.second), d)
     # nothing to cancel: no gcd and the given numerator and denominator have no monomial part
     isconstant(G) && isempty(nz(sa)) && isempty(nz(sb)) && return r
-    return RationalFunction(_back(S, vars, l, A2, pos), _back(S, vars, l, B2, neg))
+    return RationalFunction(_back(SparsePolynomial{C,E,kind}, vars, l, A2, pos),
+                            _back(SparsePolynomial{C,E,kind}, vars, l, B2, neg))
 end
 _simplify_nn(r) = (g = gcd(r.num, r.den); RationalFunction(divide_exact(r.num, g), divide_exact(r.den, g)))

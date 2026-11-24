@@ -1,6 +1,6 @@
 # alcyon.Algebra (src/Algebra): algebraic structures and polynomials.
 #   structures.jl   Operation, Semigroup, Monoid, Group, Ring, Field
-#   symbols.jl      the number symbols NN, ZZ, QQ, RR, CC; QQRat = Rational{BigInt}
+#   symbols.jl      the number symbols NN, ZZ, QQ, RR, CC
 #   backends.jl     delegation of the structures to Nemo / AbstractAlgebra (`backend`)
 #   Polynomials/    alcyon.Algebra.Polynomials (with sparse interpolation, consolidation step 4)
 #   rational_functions.jl  RationalGeneratingFunction (consolidation step 4),

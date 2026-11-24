@@ -10,7 +10,6 @@ using alcyon
 const P = alcyon.Algebra.Polynomials
 const Ar = alcyon.Arithmetic
 const ZZ = alcyon.Algebra.ZZ
-const AZ = Ar.AffineSymbolic{ZZ}
 
 # r and s agree under several evaluations of the parameters, at several points
 function agree(r, s, vals, pts)
@@ -21,23 +20,23 @@ function agree(r, s, vals, pts)
 end
 
 @testset "factored rational functions" begin
-    x = P.sparse_polyvar(:x; exponents = AZ); y = P.sparse_polyvar(:y; exponents = AZ)
-    n, m = AZ(:n), AZ(:m)
+    x = P.sparse_polyvar(:x; exponents = Ar.AffineSymbolic{ZZ}); y = P.sparse_polyvar(:y; exponents = Ar.AffineSymbolic{ZZ})
+    n, m = Ar.AffineSymbolic{ZZ}(:n), Ar.AffineSymbolic{ZZ}(:m)
     vals = [Dict(:n => 2, :m => 3), Dict(:n => 3, :m => 1), Dict(:n => 1, :m => 0)]
     pts = [(:x => big(3) // 2, :y => big(5) // 7), (:x => big(-2), :y => big(1) // 3)]
 
     @testset "cyclotomic polynomials of monomials" begin
         @test P.cyclotomic_kind(x^n - 1)[1] == 1 && P.cyclotomic_kind(x^n + 1)[1] == 2
-        @test P.cyclotomic_kind(x^AZ(:(2n)) + x^n + 1)[1] == 3
-        @test P.cyclotomic_kind(x^AZ(:(2n)) - x^n + 1)[1] == 6
+        @test P.cyclotomic_kind(x^Ar.AffineSymbolic{ZZ}(:(2n)) + x^n + 1)[1] == 3
+        @test P.cyclotomic_kind(x^Ar.AffineSymbolic{ZZ}(:(2n)) - x^n + 1)[1] == 6
         @test P.cyclotomic_kind(1 - x^n)[1] == 1                  # -Φ_1(x^n)
-        @test P.cyclotomic_kind(x^AZ(:(2n + 1)) + x)[1] == 2      # x · Φ_2(x^(2n))
+        @test P.cyclotomic_kind(x^Ar.AffineSymbolic{ZZ}(:(2n + 1)) + x)[1] == 2      # x · Φ_2(x^(2n))
         @test P.cyclotomic_kind(x^n * y^m - 1)[1] == 1            # Φ_1(x^n y^m)
         @test P.cyclotomic_kind(x^n + 2) === nothing && P.cyclotomic_kind(x^n + 2y) === nothing
         @test P.cyclotomic_kind(x^n + y)[1] == 2                  # y · Φ_2(x^n y^-1): monomials are units
     end
 
-    r = x^n // (1 - x^n) + 1 // (1 - x^AZ(:(2n))) + x^m // ((1 - x^n) * (1 - y))
+    r = x^n // (1 - x^n) + 1 // (1 - x^Ar.AffineSymbolic{ZZ}(:(2n))) + x^m // ((1 - x^n) * (1 - y))
     @testset "the three forms; simplify" begin
         for form in (:irreducible, :cyclotomic, :generating_function)
             F = P.factor(r; form)
@@ -52,7 +51,7 @@ end
         @test_throws ArgumentError P.factor(r; form = :partial_fractions)
         # the generating-function form: binomials 1 - x^a and the expanded numerator
         gf = P.generating_function_form(P.simplify(P.factor(r; form = :generating_function)))
-        @test Set(gf.binomials) == Set([(1 - x^AZ(:(2n)), 1), (1 - y, 1)]) && isempty(gf.others)
+        @test Set(gf.binomials) == Set([(1 - x^Ar.AffineSymbolic{ZZ}(:(2n)), 1), (1 - y, 1)]) && isempty(gf.others)
         D = prod(g^k for (g, k) in gf.binomials)
         @test agree(r, gf.numerator // D, vals, pts)
         # the cyclotomic form
@@ -63,10 +62,10 @@ end
     @testset "binomial covering, non-cyclotomic factors, NN exponents" begin
         # 1 / ((1 + x^n)(1 + x^n + x^(2n))): binomials 1 - x^(6n) cover Φ_2, Φ_3 (with Φ_1, Φ_6 in
         # the numerator)
-        q = 1 // ((1 + x^n) * (1 + x^n + x^AZ(:(2n))))
+        q = 1 // ((1 + x^n) * (1 + x^n + x^Ar.AffineSymbolic{ZZ}(:(2n))))
         gf = P.generating_function_form(P.factor(q; form = :generating_function))
-        @test gf.binomials == [(1 - x^AZ(:(6n)), 1)]
-        @test agree(q, gf.numerator // (1 - x^AZ(:(6n))), vals, pts)
+        @test gf.binomials == [(1 - x^Ar.AffineSymbolic{ZZ}(:(6n)), 1)]
+        @test agree(q, gf.numerator // (1 - x^Ar.AffineSymbolic{ZZ}(:(6n))), vals, pts)
         # a non-cyclotomic factor stays
         q2 = 1 // ((x^n + 2) * (1 - x^n))
         gf2 = P.generating_function_form(P.factor(q2; form = :generating_function))

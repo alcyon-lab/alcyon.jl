@@ -21,7 +21,7 @@ A dense univariate polynomial in a named variable, a thin wrapper of a Nemo
 
 `u(x)` evaluates `u` (exactly at rationals; also at floats and intervals). Combined with a
 polynomial in another variable, or with a `MultivariatePolynomial`, the result is a
-`MultivariatePolynomial`. `UPoly` is the type over the rationals.
+`MultivariatePolynomial`.
 """
 struct UnivariatePolynomial{E<:AA.PolyRingElem,C} <: Polynomial{C,_Algebra.NN,Univariate}
     p::E
@@ -32,9 +32,6 @@ struct UnivariatePolynomial{E<:AA.PolyRingElem,C} <: Polynomial{C,_Algebra.NN,Un
 end
 UnivariatePolynomial(p::E) where {E<:AA.PolyRingElem} = UnivariatePolynomial{E,_coefficient_tag(p)}(p)
 
-"""The univariate polynomials over the rationals."""
-const UPoly = UnivariatePolynomial{Nemo.QQPolyRingElem,_Algebra.QQ}
-
 _ubase_of(::Type{Nemo.QQPolyRingElem}) = Nemo.QQ
 _ubase_of(::Type{Nemo.ZZPolyRingElem}) = Nemo.ZZ
 _ubase_of(T::Type) = throw(ArgumentError("give the coefficient ring of a constant of type $T"))
@@ -44,9 +41,10 @@ function UnivariatePolynomial(cs::AbstractVector, v::Symbol = :x; base = Nemo.QQ
     R = _uring(K, v)
     return UnivariatePolynomial(R([_toring(K, c) for c in cs]))
 end
-UnivariatePolynomial(c::_Scalar, v::Symbol = :x; base = Nemo.QQ) = UnivariatePolynomial([c], v; base)
+UnivariatePolynomial(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, v::Symbol = :x; base = Nemo.QQ) = UnivariatePolynomial([c], v; base)
 UnivariatePolynomial{E,C}(cs::AbstractVector, v::Symbol = :x) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial(cs, v; base = _ubase_of(E))
-UnivariatePolynomial{E,C}(c::_Scalar, v::Symbol = :x) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial([c], v; base = _ubase_of(E))
+UnivariatePolynomial{E,C}(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, v::Symbol = :x) where {E<:AA.PolyRingElem,C} =
+    UnivariatePolynomial([c], v; base = _ubase_of(E))
 UnivariatePolynomial{E,C}(u::UnivariatePolynomial{E,C}) where {E<:AA.PolyRingElem,C} = u
 UnivariatePolynomial{E,C}(u::UnivariatePolynomial) where {E<:AA.PolyRingElem,C} = _uchange_base(u, _ubase_of(E))
 UnivariatePolynomial{E,C}(p::MultivariatePolynomial) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(univariate(p))
@@ -124,8 +122,8 @@ for op in (:+, :-, :*)
         xy === nothing && return $op(multivariate(a), multivariate(b))
         return UnivariatePolynomial($op(xy[1], xy[2]))
     end
-    @eval Base.$op(a::UnivariatePolynomial, c::_Scalar) = $op(a, _uscalar_like(a, c))
-    @eval Base.$op(c::_Scalar, a::UnivariatePolynomial) = $op(_uscalar_like(a, c), a)
+    @eval Base.$op(a::UnivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = $op(a, _uscalar_like(a, c))
+    @eval Base.$op(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, a::UnivariatePolynomial) = $op(_uscalar_like(a, c), a)
     @eval Base.$op(a::UnivariatePolynomial, b::MultivariatePolynomial) = $op(multivariate(a), b)
     @eval Base.$op(a::MultivariatePolynomial, b::UnivariatePolynomial) = $op(a, multivariate(b))
 end
@@ -147,16 +145,16 @@ function _uscale(a::UnivariatePolynomial, c)
     K isa AA.Field || (K = Nemo.QQ)
     return UnivariatePolynomial(_uchange_base(a, K).p * inv(_toring(K, c)))
 end
-Base.:/(a::UnivariatePolynomial, c::_Scalar) = _uscale(a, c)
-Base.://(a::UnivariatePolynomial, c::_Scalar) = _uscale(a, c)
+Base.:/(a::UnivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = _uscale(a, c)
+Base.://(a::UnivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = _uscale(a, c)
 
 function Base.:(==)(a::UnivariatePolynomial, b::UnivariatePolynomial)
     xy = _uunify(a, b)
     xy === nothing && return false      # different variables, both non-constant
     return xy[1] == xy[2]
 end
-Base.:(==)(a::UnivariatePolynomial, c::_Scalar) = degree(a) <= 0 && _tojulia(AA.coeff(a.p, 0)) == c
-Base.:(==)(c::_Scalar, a::UnivariatePolynomial) = a == c
+Base.:(==)(a::UnivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = degree(a) <= 0 && _tojulia(AA.coeff(a.p, 0)) == c
+Base.:(==)(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, a::UnivariatePolynomial) = a == c
 Base.:(==)(a::UnivariatePolynomial, b::MultivariatePolynomial) = multivariate(a) == b
 Base.:(==)(a::MultivariatePolynomial, b::UnivariatePolynomial) = a == multivariate(b)
 Base.isequal(a::UnivariatePolynomial, b::UnivariatePolynomial) = a == b
@@ -169,7 +167,8 @@ Base.one(u::UnivariatePolynomial) = UnivariatePolynomial(one(u.p))
 Base.iszero(u::UnivariatePolynomial) = iszero(u.p)
 Base.isone(u::UnivariatePolynomial) = isone(u.p)
 Base.copy(u::UnivariatePolynomial) = UnivariatePolynomial(deepcopy(u.p))
-Base.convert(::Type{UnivariatePolynomial{E,C}}, c::_Scalar) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}(c)
+Base.convert(::Type{UnivariatePolynomial{E,C}}, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) where {E<:AA.PolyRingElem,C} =
+    UnivariatePolynomial{E,C}(c)
 Base.promote_rule(::Type{UnivariatePolynomial{E,C}}, ::Type{<:Number}) where {E<:AA.PolyRingElem,C} = UnivariatePolynomial{E,C}
 
 isconstant(u::UnivariatePolynomial) = degree(u) <= 0
@@ -253,7 +252,7 @@ function divide_exact(a::UnivariatePolynomial, b::UnivariatePolynomial)
     ok || error("divide_exact: division is not exact")
     return UnivariatePolynomial(q)
 end
-divide_exact(a::UnivariatePolynomial, c::_Scalar) = a / c
+divide_exact(a::UnivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = a / c
 function divides(a::UnivariatePolynomial, b::UnivariatePolynomial)
     iszero(b) && return iszero(a)
     x, y = _uunify!(a, b)

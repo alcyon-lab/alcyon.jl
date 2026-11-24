@@ -57,5 +57,5 @@ end
     @test_throws ArgumentError real_root_intervals(x^2 - 2; method = :newton)
     # univariate input as UnivariatePolynomial or Polynomials.jl-free constants
     @test descartes(UnivariatePolynomial([-2, 0, 1])) == descartes(x^2 - 2)
-    @test isempty(descartes(MPoly(5)))
+    @test isempty(descartes(MultivariatePolynomial(5)))
 end

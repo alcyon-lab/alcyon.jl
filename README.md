@@ -77,7 +77,7 @@ page has the details); new code should use the current names:
 | `alcyon.LinearAlgebra.MacmahonLifting`; `alcyon.SmithNormalForm` | `alcyon.Geometry`; `alcyon.LinearAlgebra.SmithNormalForm` |
 | `alcyon.Algebra.count_lattice_points`, `alcyon.Algebra.latte_string`; Brion / lattice points / sparse-interpolation names re-exported by `alcyon.Combinatorics` | `alcyon.Geometry` (`count_lattice_points`, `generating_function(P)`, `tangent_cones`, `lattice_points`), `alcyon.Combinatorics.latte_string`, `alcyon.Algebra` (`count_monomials`, `laurent_polynomial`) |
 | `alcyon.Algebra.Polynomials.RootIsolation.PolynomialUtility`; `alcyon.Arithmetic.signCount`, `serializeVector` | the operations of `alcyon.Algebra.Polynomials` (`sign_variations`, root bounds, ...) |
-| `alcyon.Geometry.mgcd`, `alcyon.Geometry.PTOPO.QQ`; `alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` | `alcyon.Algebra.Polynomials.mgcd`, `alcyon.Algebra.QQRat`; `alcyon.Geometry` (`AbstractComplex`, `AbstractPolyhedralComplex`) |
+| `alcyon.Geometry.mgcd`, `alcyon.Geometry.PTOPO.QQ`; `alcyon.Combinatorics.AbstractComplex`, `PolyhedralComplex` | `alcyon.Algebra.Polynomials.mgcd`, `Rational{BigInt}`; `alcyon.Geometry` (`AbstractComplex`, `AbstractPolyhedralComplex`) |
 | `alcyon.Functions.createValue` | `alcyon.Functions.createCaseValue` |
 | `alcyon.Algebra.Polynomials.SLV`, `.Milne`, `.RootIsolationBranch` | `alcyon.Algebra.Polynomials`, `.RootIsolation`, `alcyon.Arithmetic` |
 | `alcyon.ComputationGraphs.CompGraphEditor` | `alcyon.ComputationGraphs` |

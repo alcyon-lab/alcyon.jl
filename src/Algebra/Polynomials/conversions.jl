@@ -85,9 +85,9 @@ univariate(p::PolynomialsJL.AbstractPolynomial) = UnivariatePolynomial(p)
 
 `u` as a Polynomials.jl `Polynomial` with coefficients of type `T`.
 """
-to_polynomials_jl(u::UnivariatePolynomial, ::Type{T} = QQRat) where {T} =
+to_polynomials_jl(u::UnivariatePolynomial, ::Type{T} = Rational{BigInt}) where {T} =
     PolynomialsJL.Polynomial(T[T(c) for c in coefficients(u)], var(u))
-to_polynomials_jl(p::MultivariatePolynomial, ::Type{T} = QQRat) where {T} = to_polynomials_jl(univariate(p), T)
+to_polynomials_jl(p::MultivariatePolynomial, ::Type{T} = Rational{BigInt}) where {T} = to_polynomials_jl(univariate(p), T)
 
 # `u` converted back to the polynomial type of `p` (a Polynomials.jl `Polynomial` for a
 # Polynomials.jl `p`, `u` itself for an alcyon `p`): functions that accept both kinds of

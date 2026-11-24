@@ -16,7 +16,7 @@
 #  - Consolidation step 2 (2026): moved onto the polynomial types of alcyon.Algebra.Polynomials,
 #    the real algebraic numbers of alcyon.Arithmetic (RootOf, Box2D) and the solvers of
 #    alcyon.Algebra.Polynomials.RootIsolation (formerly all in the SLV port); the coefficient
-#    type QQ is Rational{BigInt} (QQRat; the name QQ only in the PTOPO alias module since the
+#    type QQ is Rational{BigInt} (Rational{BigInt}; the name QQ only in the PTOPO alias module since the
 #    concept-placement pass).
 #  - Consolidation step 3 (2026): split by concept into packages/Geometry/curves.jl (the curve
 #    code, in alcyon.Geometry) and packages/Geometry/ptopo.jl (the topology, module
@@ -37,9 +37,9 @@
 
 using ...Citation: cite      # the papers implemented here, cited inside the functions
 
-# PTOPO's name QQ for the coefficient type QQRat (Rational{BigInt}) was `const QQ = QQRat` here;
+# PTOPO's name QQ for the coefficient type Rational{BigInt} (Rational{BigInt}) was `const QQ = Rational{BigInt}` here;
 # since the concept-placement pass it is defined only in the deprecated alias module
-# alcyon.Geometry.PTOPO (Geometry.jl), and this file writes QQRat.
+# alcyon.Geometry.PTOPO (Geometry.jl), and this file writes Rational{BigInt}.
 
 """
     Curve
@@ -61,10 +61,10 @@ mutable struct Curve
     T::Symbol
     S::Symbol
     n::Int
-    NP::Vector{MPoly}
-    DP::Vector{MPoly}
-    h::Vector{MPoly}
-    p_inf::Union{Nothing,Vector{QQRat}}
+    NP::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}
+    DP::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}
+    h::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}
+    p_inf::Union{Nothing,Vector{Rational{BigInt}}}
     box::Union{Nothing,Box2D}
     Ht::Vector{RootOf}
     Pt::Vector{RootOf}
@@ -101,22 +101,22 @@ _log(c::Curve, args...) = c.verbose && print(args...)
 # from `_phi_at` of this file (the PTOPO port, Christina Katsamaki's PTOPO; Julia port 2026),
 # made public as `point_at` in the concept-placement pass (2026); the RootOf method replaces
 # the `coords` helper of the Curves tests and Visualization's `_par` (the helper _evalq(p, T, r)
-# was evaluate(p, T => QQRat(r)) of alcyon.Algebra.Polynomials, called directly since the
+# was evaluate(p, T => Rational{BigInt}(r)) of alcyon.Algebra.Polynomials, called directly since the
 # reorganization by concept)
 """
-    point_at(c::Curve, t) -> Vector{QQRat}
+    point_at(c::Curve, t) -> Vector{Rational{BigInt}}
     point_at(c::Curve, t::RootOf; width = big"1e-30") -> Vector{Float64}
 
 The point φ(t) = (p_1(t)/q_1(t), …, p_n(t)/q_n(t)) of the parametric curve `c` at the parameter
 `t` (not a pole of `c`).
 
-For an integer or rational `t` the point is exact: a vector of `QQRat` (`Rational{BigInt}`).
+For an integer or rational `t` the point is exact: a vector of `Rational{BigInt}` (`Rational{BigInt}`).
 For a real algebraic number `t::RootOf` it is an approximation: the isolating interval of `t`
 is first refined in place until it is no wider than `width` (`refine!(t; width)`; `width =
 nothing` does not refine), then φ is evaluated exactly at its midpoint and converted to
 `Float64`.
 """
-point_at(c::Curve, t) = [evaluate(c.NP[i], c.T => QQRat(t)) / evaluate(c.DP[i], c.T => QQRat(t)) for i in 1:c.n]
+point_at(c::Curve, t) = [evaluate(c.NP[i], c.T => Rational{BigInt}(t)) / evaluate(c.DP[i], c.T => Rational{BigInt}(t)) for i in 1:c.n]
 function point_at(c::Curve, t::RootOf; width = big"1e-30")
     width === nothing || refine!(t; width = width)
     return Float64.(point_at(c, get_midpoint(t)))
@@ -135,15 +135,18 @@ parametrization is not proper it is made proper (algorithm of Perez-Diaz).
 """
 function parametrization(p::AbstractVector, q::AbstractVector; T::Symbol = :t, S::Symbol = :s,
                          t0 = nothing, verbose::Bool = true)
-    c = Curve(T, S, 0, MPoly[], MPoly[], MPoly[], nothing, nothing, RootOf[], RootOf[], RootOf[],
+    c = Curve(T, S, 0, MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[], MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[],
+              MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[], nothing, nothing, RootOf[], RootOf[], RootOf[],
               RootOf[], RootOf[], RootOf[], RootOf[], Vector{RootOf}[], Vector{Float64}[],
               Vector{Int}[], Vector{Vector{Int}}[], Int[], Int[], verbose)
-    initialize!(c, MPoly.(collect(p)), MPoly.(collect(q)); t0)
+    initialize!(c, MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}.(collect(p)),
+                MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}.(collect(q)); t0)
 end
 parametrization(phi::AbstractVector{<:Tuple}; kw...) =
     parametrization([f[1] for f in phi], [f[2] for f in phi]; kw...)
 
-function initialize!(c::Curve, p1::Vector{MPoly}, q1::Vector{MPoly}; t0 = nothing)
+function initialize!(c::Curve, p1::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}},
+                     q1::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}; t0 = nothing)
     T, S = c.T, c.S
     if is_there_point_at_infinity(p1, q1, T)
         _log(c, "\t \t  There is a point at infinity. We reparametrize.... \n\n \n")
@@ -152,7 +155,8 @@ function initialize!(c::Curve, p1::Vector{MPoly}, q1::Vector{MPoly}; t0 = nothin
         p, q = p1, q1
     end
     c.n = length(p)
-    NP = MPoly[]; DP = MPoly[]
+    NP = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[]
+    DP = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[]
     for i in 1:c.n
         a, b = normalize_fraction(p[i], q[i], T)
         push!(NP, a); push!(DP, b)
@@ -178,7 +182,8 @@ end
 
 """true if every coordinate has deg p_i <= deg q_i (the curve has an affine point at T = infinity)."""
 is_there_point_at_infinity(p::AbstractVector, q::AbstractVector, T::Symbol = :t) =
-    all(degree(MPoly(p[i]), T) <= degree(MPoly(q[i]), T) for i in eachindex(p))
+    all(degree(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(p[i]), T) <= degree(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(q[i]), T)
+        for i in eachindex(p))
 
 # f((t0*T+1)/(T-t0)) * (T-t0)^d: the helper _homsubs of the PTOPO port is
 # alcyon.Algebra.Polynomials.mobius_substitution with (a, b, c, d) = (t0, 1, 1, -t0) since the
@@ -194,11 +199,13 @@ The parametrization `(p_i/q_i)(T)` of a curve reparametrized by the Möbius tran
 curve, `T = t0` the former point at infinity. Returns the new numerators `P` and denominators
 `Q`.
 """
-function random_reparametrization(p::Vector{MPoly}, q::Vector{MPoly}, T::Symbol; t0 = nothing)
+function random_reparametrization(p::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}},
+                                  q::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}, T::Symbol; t0 = nothing)
     cite("DBLP:journals/jsc/KatsamakiRTZ23"); cite("DBLP:conf/issac/KatsamakiRTZ20")   # PTOPO
     t0 = t0 === nothing ? rand(1:15) : t0
     Tv = polyvar(T)
-    P = MPoly[]; Q = MPoly[]
+    P = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[]
+    Q = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[]
     for i in eachindex(p)
         dp, dq = max(degree(p[i], T), 0), max(degree(q[i], T), 0)
         a = mobius_substitution(p[i], T, (t0, 1, 1, -t0); degree = dp)
@@ -240,7 +247,7 @@ function make_proper(c::Curve)
     Sv, Tv = polyvar(S), polyvar(T)
     TH = _gcd_h(c) * (Sv - Tv)
     m = degree(TH, S)
-    m == 1 && return [(c.NP[i], c.DP[i]) for i in 1:c.n], (Tv, MPoly(1))
+    m == 1 && return [(c.NP[i], c.DP[i]) for i in 1:c.n], (Tv, MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(1))
     CoeffList = [coeff(TH, S, i) for i in 0:m]
     idx = nothing
     for i in 1:length(CoeffList)-1
@@ -256,7 +263,7 @@ function make_proper(c::Curve)
     G = Sv * Cl - Ck
     xs = Symbol("_x_ptopo")
     X = polyvar(xs)
-    Q = Tuple{MPoly,MPoly}[]
+    Q = Tuple{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ},MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}[]
     for i in 1:c.n
         L = resultant(X * c.DP[i] - c.NP[i], G, T)
         a = coeff(L, xs, m - 1); b = coeff(L, xs, m)
@@ -280,7 +287,7 @@ function example(n::Integer)
     t = polyvar(:t)
     curves = [
         ([t^5 * (2t - 1), (2t - 1)^3], [t^7, t^7]),
-        ([t^2 + 1, MPoly(1)], [t^4 + 1, t^3]),
+        ([t^2 + 1, MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(1)], [t^4 + 1, t^3]),
         ([(t^2 - 1) * (t^4 - 1 + 9t^2), -(t^8 - 2t^6 + 2t^2 - 1 - 54t^4)], [9t^2 * (t^2 + 1), 27 * (t^2 + 1) * t^3]),
         ([44 + 37t^3 - 23t^2 + 87t, 95 - 61t^3 - 8t^2 - 29t], [10 + 29t^3 + 98t^2 - 23t, 40 + 11t^3 - 49t^2 - 47t]),
         ([(t^2 - 1) * (t^4 - 1 + 9t^2), -(t^8 - 2t^6 + 2t^2 - 1 - 54t^4)], [9t^2 * (t^2 + 1), 27 * (t^2 + 1) * t^3]),
@@ -327,7 +334,7 @@ end
 function compute_point_at_infinity(c::Curve)
     _log(c, " * Computing point at infinity... ")
     if is_there_point_at_infinity(c.NP, c.DP, c.T)
-        c.p_inf = [degree(c.NP[i], c.T) < degree(c.DP[i], c.T) ? QQRat(0) :
+        c.p_inf = [degree(c.NP[i], c.T) < degree(c.DP[i], c.T) ? Rational{BigInt}(0) :
                    constant_value(lcoeff(c.NP[i], c.T)) / constant_value(lcoeff(c.DP[i], c.T)) for i in 1:c.n]
     end
     _log(c, "                   -- END\n")
@@ -415,8 +422,8 @@ end
 
 function compute_bounding_box(c::Curve)
     _log(c, " * Computing intersections with bounding box 2D... ")
-    LSP = Vector{QQRat}[]
-    pushpt!(r) = all(!iszero(evaluate(d, c.T => QQRat(r))) for d in c.DP) && push!(LSP, point_at(c, r))
+    LSP = Vector{Rational{BigInt}}[]
+    pushpt!(r) = all(!iszero(evaluate(d, c.T => Rational{BigInt}(r))) for d in c.DP) && push!(LSP, point_at(c, r))
     if !isempty(c.Pt)
         pushpt!(get_midpoint(c.Pt[1]) - 1)       # a rational before the first pole
         for i in 1:length(c.Pt)-1
@@ -426,7 +433,7 @@ function compute_bounding_box(c::Curve)
     end
     foreach(e -> pushpt!(get_midpoint(e)), c.Et)
     foreach(g -> pushpt!(get_midpoint(c.Ht[g[1][1]])), c.idxSPt)
-    isempty(LSP) && push!(LSP, zeros(QQRat, c.n))   # (Maple would fail on an empty list)
+    isempty(LSP) && push!(LSP, zeros(Rational{BigInt}, c.n))   # (Maple would fail on an empty list)
     mx, Mx = extrema(p[1] for p in LSP)
     my, My = extrema(p[2] for p in LSP)
     r = 1
@@ -484,7 +491,8 @@ function compute_isolated_points(c::Curve; eps = 1e-10)
     (iszero(R) || isconstant(R)) && return c.IP_lst
     setprecision(BigFloat, 256) do
         NPu = [univariate(f, c.T) for f in c.NP]; DPu = [univariate(f, c.T) for f in c.DP]
-        for (g, _) in squarefree_factorization(UPoly(univariate(R, c.T))), tt in complex_roots(g)
+        for (g, _) in squarefree_factorization(UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(R, c.T))),
+            tt in complex_roots(g)
             abs(imag(tt)) < 1e-30 && continue                # real parameter
             ev = [evaluate(NPu[i], tt) / evaluate(DPu[i], tt) for i in 1:c.n]
             if all(abs(imag(v)) < eps for v in ev)

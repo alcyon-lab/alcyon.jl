@@ -8,22 +8,21 @@ using alcyon
 
 const A = alcyon.Arithmetic
 const QQ = alcyon.Algebra.QQ
-const V = A.Symbolic{QQ}
 
 @testset "integer-valued polynomials" begin
     @testset "polynomial normal form" begin
-        t, u = V(:t), V(:u)
+        t, u = A.Symbolic{QQ}(:t), A.Symbolic{QQ}(:u)
         # canonical: equal polynomials are equal values; degree ≤ 1 is affine
-        @test V(:(t * u)) - V(:(t * u)) + t isa A.AffineSymbolic
-        @test V(:((n + 1)^2 - n^2)) == 2V(:n) + 1
-        @test V(:(n^2 + n)) == V(:(n * (n + 1))) && hash(V(:(n^2 + n))) == hash(V(:(n * (n + 1))))
-        @test V(:(n^2 + n)) isa A.SymbolicExpression
-        @test A.polynomial_simplify(V(:(t^2))) == V(:(t * t))
+        @test A.Symbolic{QQ}(:(t * u)) - A.Symbolic{QQ}(:(t * u)) + t isa A.AffineSymbolic
+        @test A.Symbolic{QQ}(:((n + 1)^2 - n^2)) == 2A.Symbolic{QQ}(:n) + 1
+        @test A.Symbolic{QQ}(:(n^2 + n)) == A.Symbolic{QQ}(:(n * (n + 1))) && hash(A.Symbolic{QQ}(:(n^2 + n))) == hash(A.Symbolic{QQ}(:(n * (n + 1))))
+        @test A.Symbolic{QQ}(:(n^2 + n)) isa A.SymbolicExpression
+        @test A.polynomial_simplify(A.Symbolic{QQ}(:(t^2))) == A.Symbolic{QQ}(:(t * t))
         @test A.polynomial_form(:(2n^2 - n + 1 // 2)) ==
               Dict([:n => 2] => 2, [:n => 1] => -1, Pair{Symbol,Int}[] => 1 // 2)
         @test A.polynomial_form(:(n^m)) === nothing && A.polynomial_form(:(1 // n)) === nothing
         # substitution keeps the normal form
-        @test A.substitute(V(:(n^2 + m)), :m => :(n - n^2)) == V(:n)
+        @test A.substitute(A.Symbolic{QQ}(:(n^2 + m)), :m => :(n - n^2)) == A.Symbolic{QQ}(:n)
     end
 
     @testset "binomial basis, integer values, fixed divisors" begin

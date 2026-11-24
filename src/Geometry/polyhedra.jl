@@ -94,9 +94,8 @@ mutable struct Polytope{T<:Real} <: AbstractPolytope
 end
 
 # the code below works on both types
-const HVPolyhedron{T} = Union{Polyhedron{T},Polytope{T}}
 
-Base.eltype(::HVPolyhedron{T}) where {T} = T
+Base.eltype(::Union{Polyhedron{T},Polytope{T}}) where {T} = T
 
 # ---------------------------------------------------------------------------------------------
 # construction
@@ -168,7 +167,7 @@ function _check_bounded(P::Polytope)
 end
 
 # copies between the two types (the caches are shared by value, not the backend object)
-function _convert(::Type{P}, Q::HVPolyhedron{T}) where {P,T}
+function _convert(::Type{P}, Q::Union{Polyhedron{T},Polytope{T}}) where {P,T}
     return P{T}(Q.n, Q.vertices, Q.rays, Q.lines, Q.inequalities, Q.equations, Q.lib,
                 nothing, Q.hirredundant, Q.virredundant)
 end
@@ -236,7 +235,7 @@ end
 The Polyhedra.jl polyhedron (of library `library(P)`) behind `P`, built on first use from the
 representations `P` has and cached; conversions run on it.
 """
-function backend(P::HVPolyhedron{T}) where {T}
+function backend(P::Union{Polyhedron{T},Polytope{T}}) where {T}
     if P.backend === nothing
         rep = if P.inequalities !== nothing
             _backend_hrep(P.inequalities..., P.equations...)
@@ -249,38 +248,38 @@ function backend(P::HVPolyhedron{T}) where {T}
 end
 
 """    library(P)  the Polyhedra.jl library used for the conversions of P"""
-library(P::HVPolyhedron) = P.lib
+library(P::Union{Polyhedron,Polytope}) = P.lib
 
-function _set_h!(P::HVPolyhedron, A, b, C, d)
+function _set_h!(P::Union{Polyhedron,Polytope}, A, b, C, d)
     P.inequalities = (A, b); P.equations = (C, d); P.hirredundant = true
     return P
 end
-function _set_v!(P::HVPolyhedron, V, R, L)
+function _set_v!(P::Union{Polyhedron,Polytope}, V, R, L)
     P.vertices = V; P.rays = R; P.lines = L; P.virredundant = true
     return P
 end
 
 # make sure the H-representation is known (and irredundant)
-function _hrep!(P::HVPolyhedron{T}) where {T}
+function _hrep!(P::Union{Polyhedron{T},Polytope{T}}) where {T}
     P.hirredundant || _set_h!(P, _read_hrep(backend(P), T, P.n)...)
     return P
 end
 # make sure the V-representation is known (and irredundant)
-function _vrep!(P::HVPolyhedron{T}) where {T}
+function _vrep!(P::Union{Polyhedron{T},Polytope{T}}) where {T}
     P.virredundant || _set_v!(P, _read_vrep(backend(P), T)...)
     return P
 end
 
 """    vertices(P)  the vertices of P (for a polyhedron with lines: one point of each minimal face)"""
-vertices(P::HVPolyhedron) = _vrep!(P).vertices
+vertices(P::Union{Polyhedron,Polytope}) = _vrep!(P).vertices
 """    rays(P)  the extreme rays of P (modulo its lineality space)"""
-rays(P::HVPolyhedron) = _vrep!(P).rays
+rays(P::Union{Polyhedron,Polytope}) = _vrep!(P).rays
 """    lines(P)  a basis of the lineality space of P"""
-lines(P::HVPolyhedron) = _vrep!(P).lines
+lines(P::Union{Polyhedron,Polytope}) = _vrep!(P).lines
 """    inequalities(P) -> (A, b)  the irredundant inequalities `A x ≤ b` (the facets)"""
-inequalities(P::HVPolyhedron) = _hrep!(P).inequalities
+inequalities(P::Union{Polyhedron,Polytope}) = _hrep!(P).inequalities
 """    equations(P) -> (C, d)  the equations `C x = d` of the affine hull"""
-equations(P::HVPolyhedron) = _hrep!(P).equations
+equations(P::Union{Polyhedron,Polytope}) = _hrep!(P).equations
 
 """
     hrepresentation(P) -> (A, b, C, d)     P = {x : A x ≤ b, C x = d}
@@ -288,20 +287,20 @@ equations(P::HVPolyhedron) = _hrep!(P).equations
 
 Both irredundant.
 """
-hrepresentation(P::HVPolyhedron) = (inequalities(P)..., equations(P)...)
+hrepresentation(P::Union{Polyhedron,Polytope}) = (inequalities(P)..., equations(P)...)
 """    vrepresentation(P) -> (vertices, rays, lines)   the irredundant V-representation of P"""
-vrepresentation(P::HVPolyhedron) = (vertices(P), rays(P), lines(P))
+vrepresentation(P::Union{Polyhedron,Polytope}) = (vertices(P), rays(P), lines(P))
 
-Base.convert(::Type{Polyhedra.Polyhedron}, P::HVPolyhedron) = backend(P)
+Base.convert(::Type{Polyhedra.Polyhedron}, P::Union{Polyhedron,Polytope}) = backend(P)
 
 # ---------------------------------------------------------------------------------------------
 # basic properties
 
 """    ambient_dimension(P)  the n of R^n"""
-ambient_dimension(P::HVPolyhedron) = P.n
+ambient_dimension(P::Union{Polyhedron,Polytope}) = P.n
 
 """    dim(P)  the dimension of P (-1 for the empty set), computed exactly from the V-representation"""
-function dim(P::HVPolyhedron)
+function dim(P::Union{Polyhedron,Polytope})
     V, R, L = vrepresentation(P)
     isempty(V) && return -1
     dirs = vcat([v - V[1] for v in V[2:end]], R, L)
@@ -310,12 +309,12 @@ function dim(P::HVPolyhedron)
 end
 
 """    isempty(P)  whether P has no point"""
-Base.isempty(P::HVPolyhedron) = P.vertices !== nothing ? isempty(P.vertices) : isempty(vertices(P))
+Base.isempty(P::Union{Polyhedron,Polytope}) = P.vertices !== nothing ? isempty(P.vertices) : isempty(vertices(P))
 """    isbounded(P)  whether P has no rays and no lines (a polytope)"""
-isbounded(P::HVPolyhedron) = isempty(rays(P)) && isempty(lines(P))
+isbounded(P::Union{Polyhedron,Polytope}) = isempty(rays(P)) && isempty(lines(P))
 isbounded(::Polytope) = true
 """    ispointed(P)  whether P has a vertex (no lines)"""
-ispointed(P::HVPolyhedron) = isempty(lines(P))
+ispointed(P::Union{Polyhedron,Polytope}) = isempty(lines(P))
 
 """
     facets(P) -> Vector{Tuple{Vector{T},T}}
@@ -323,12 +322,12 @@ ispointed(P::HVPolyhedron) = isempty(lines(P))
 The facet-defining inequalities `(a, β)` (`a x ≤ β`) of P, irredundant. (General version of
 GetFacetsOfCone of MinkowskiDecomposition, İsmail Tapan.)
 """
-function facets(P::HVPolyhedron)
+function facets(P::Union{Polyhedron,Polytope})
     A, b = inequalities(P)
     return [(A[i, :], b[i]) for i in 1:size(A, 1)]
 end
 """    nfacets(P)  the number of facets"""
-nfacets(P::HVPolyhedron) = size(inequalities(P)[1], 1)
+nfacets(P::Union{Polyhedron,Polytope}) = size(inequalities(P)[1], 1)
 
 # from src/Geometry/minkowski_decomposition.jl (_integral_facet_system, its polyhedral
 # part; concept-placement pass, 2026), original author Zafeirakis Zafeirakopoulos
@@ -337,7 +336,7 @@ nfacets(P::HVPolyhedron) = size(inequalities(P)[1], 1)
 # primitive integer vector and β along (`_primitive_inequality`, cones.jl); A is a
 # Matrix{BigInt}, b a Vector{Rational{BigInt}}. For any polyhedron (no boundedness or
 # dimension check; see `_polytope_facet_input` below for the algorithms on A x ≤ b).
-function _integral_facet_system(P::HVPolyhedron)
+function _integral_facet_system(P::Union{Polyhedron,Polytope})
     fs = [_primitive_inequality(a, β) for (a, β) in facets(P)]
     A = _rows([f[1] for f in fs], ambient_dimension(P), BigInt)
     return A, Rational{BigInt}[f[2] for f in fs]
@@ -350,7 +349,7 @@ end
 # the chamber complex, ChamberComplex) for a full-dimensional polytope P: its integral facet
 # system (`_integral_facet_system`), narrowed to Matrix{Int} and Vector{Int} or
 # Vector{Rational{Int}}. `what` names the algorithm in the error messages.
-function _polytope_facet_input(P::HVPolyhedron, what::AbstractString = "the Minkowski decomposition")
+function _polytope_facet_input(P::Union{Polyhedron,Polytope}, what::AbstractString = "the Minkowski decomposition")
     isbounded(P) || throw(ArgumentError("$(what) needs a polytope"))
     dim(P) == ambient_dimension(P) || throw(ArgumentError(
         "$(what) needs a full-dimensional polytope (dimension $(dim(P)) in R^$(ambient_dimension(P)))"))
@@ -371,7 +370,7 @@ _polytope_facet_input(p::Polyhedra.Polyhedron, what::AbstractString = "the Minko
 Whether the point `x` is in P (exactly for exact coefficients; with a tolerance of 1e-9 for
 floating-point ones).
 """
-function Base.in(x::AbstractVector, P::HVPolyhedron)
+function Base.in(x::AbstractVector, P::Union{Polyhedron,Polytope})
     length(x) == P.n || throw(DimensionMismatch("point of length $(length(x)) in a polyhedron of R^$(P.n)"))
     if P.inequalities === nothing
         _hrep!(P)
@@ -383,7 +382,7 @@ function Base.in(x::AbstractVector, P::HVPolyhedron)
 end
 
 # a direction r with A r ≤ 0, C r = 0 (rays), or A r = 0, C r = 0 (lines)
-function _in_recession(r, P::HVPolyhedron; line::Bool = false)
+function _in_recession(r, P::Union{Polyhedron,Polytope}; line::Bool = false)
     A, b, C, d = hrepresentation(P)
     z = zero(eltype(P))
     all(i -> (a = LinearAlgebra.dot(A[i, :], r); line ? _eq(a, z) : _leq(a, z)), 1:size(A, 1)) &&
@@ -397,7 +396,7 @@ Whether every vertex of P is in Q, every ray in the recession cone of Q and ever
 lineality space. (General version of IsInsideAnotherCone of MinkowskiDecomposition, İsmail
 Tapan.)
 """
-function Base.issubset(P::HVPolyhedron, Q::HVPolyhedron)
+function Base.issubset(P::Union{Polyhedron,Polytope}, Q::Union{Polyhedron,Polytope})
     P.n == Q.n || return false
     V, R, L = vrepresentation(P)
     return all(v -> v in Q, V) && all(r -> _in_recession(r, Q), R) &&
@@ -405,16 +404,16 @@ function Base.issubset(P::HVPolyhedron, Q::HVPolyhedron)
 end
 
 """    P == Q  the same set (P ⊆ Q and Q ⊆ P), for polyhedra and polytopes alike"""
-Base.:(==)(P::HVPolyhedron, Q::HVPolyhedron) = issubset(P, Q) && issubset(Q, P)
+Base.:(==)(P::Union{Polyhedron,Polytope}, Q::Union{Polyhedron,Polytope}) = issubset(P, Q) && issubset(Q, P)
 # == compares sets, so the hash can only use what equal sets share
-Base.hash(P::HVPolyhedron, h::UInt) = hash(P.n, hash(:alcyon_Polyhedron, h))
+Base.hash(P::Union{Polyhedron,Polytope}, h::UInt) = hash(P.n, hash(:alcyon_Polyhedron, h))
 
 """
     intersect(P, Q)   P ∩ Q
 
 The intersection, from the union of the H-representations (a Polytope if P or Q is one).
 """
-function Base.intersect(P::HVPolyhedron, Q::HVPolyhedron)
+function Base.intersect(P::Union{Polyhedron,Polytope}, Q::Union{Polyhedron,Polytope})
     P.n == Q.n || throw(DimensionMismatch("polyhedra of R^$(P.n) and R^$(Q.n)"))
     T = promote_type(eltype(P), eltype(Q))
     P.inequalities === nothing && _hrep!(P)
@@ -436,7 +435,7 @@ end
 The Minkowski sum `{p + q : p ∈ P, q ∈ Q}`, computed by Polyhedra.jl from the
 V-representations (a Polytope if both are polytopes).
 """
-function Base.:+(P::HVPolyhedron, Q::HVPolyhedron)
+function Base.:+(P::Union{Polyhedron,Polytope}, Q::Union{Polyhedron,Polytope})
     P.n == Q.n || throw(DimensionMismatch("polyhedra of R^$(P.n) and R^$(Q.n)"))
     s = Polyhedra.polyhedron(Polyhedra.vrep(backend(P)) + Polyhedra.vrep(backend(Q)), P.lib)
     T = promote_type(eltype(P), eltype(Q))
@@ -446,7 +445,7 @@ function Base.:+(P::HVPolyhedron, Q::HVPolyhedron)
 end
 
 """    translate(P, v), P + v  the translate of P by the vector v"""
-function translate(P::HVPolyhedron, v::AbstractVector)
+function translate(P::Union{Polyhedron,Polytope}, v::AbstractVector)
     length(v) == P.n || throw(DimensionMismatch("translation vector of length $(length(v)) for R^$(P.n)"))
     T = promote_type(eltype(P), _coefftype(v))
     w = Vector{T}(v)
@@ -459,11 +458,11 @@ function translate(P::HVPolyhedron, v::AbstractVector)
     return typeof(P).name.wrapper{T}(P.n, vs, conv(P.rays), conv(P.lines), h, e, P.lib, nothing,
                                      P.hirredundant, P.virredundant)
 end
-Base.:+(P::HVPolyhedron, v::AbstractVector{<:Real}) = translate(P, v)
-Base.:+(v::AbstractVector{<:Real}, P::HVPolyhedron) = translate(P, v)
+Base.:+(P::Union{Polyhedron,Polytope}, v::AbstractVector{<:Real}) = translate(P, v)
+Base.:+(v::AbstractVector{<:Real}, P::Union{Polyhedron,Polytope}) = translate(P, v)
 
 """    λ * P  the dilate {λ x : x ∈ P} (λ ≥ 0)"""
-function Base.:*(λ::Real, P::HVPolyhedron)
+function Base.:*(λ::Real, P::Union{Polyhedron,Polytope})
     λ >= 0 || throw(DomainError(λ, "only non-negative dilations are supported"))
     iszero(λ) && return typeof(P).name.wrapper([zeros(eltype(P), P.n)]; lib = P.lib)
     T = promote_type(eltype(P), _coefftype(λ))
@@ -472,12 +471,12 @@ function Base.:*(λ::Real, P::HVPolyhedron)
                                      [Vector{T}(l) for l in lines(P)], nothing, nothing, P.lib,
                                      nothing, false, true)
 end
-Base.:*(P::HVPolyhedron, λ::Real) = λ * P
+Base.:*(P::Union{Polyhedron,Polytope}, λ::Real) = λ * P
 
 # ---------------------------------------------------------------------------------------------
 # display
 
-function Base.show(io::IO, P::HVPolyhedron{T}) where {T}
+function Base.show(io::IO, P::Union{Polyhedron{T},Polytope{T}}) where {T}
     name = P isa Polytope ? "Polytope" : "Polyhedron"
     print(io, name, "{", T, "} in R^", P.n)
     if P.vertices !== nothing

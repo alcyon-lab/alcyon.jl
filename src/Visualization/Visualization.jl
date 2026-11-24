@@ -43,7 +43,7 @@ module Visualization
 using Printf
 import LinearAlgebra
 using ..Geometry: Geometry, AbstractPoint, Point, Vertex, Ray, PolyhedralCone, PolyhedralFan, Polyhedron,
-    Polytope, HVPolyhedron, maximal_cones, ambient_dimension, vertices, rays, lines, faces, dim,
+    Polytope, maximal_cones, ambient_dimension, vertices, rays, lines, faces, dim,
     isbounded, facets, CalculateSummands, DefaultLib
 import ..Geometry.Polyhedra
 import ..Geometry: JuliaPolyhedra      # the Polyhedra.jl package (not alcyon.Polyhedra)

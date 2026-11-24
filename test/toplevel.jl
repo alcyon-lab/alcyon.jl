@@ -25,7 +25,7 @@ using alcyon
     @test issubset([:Associative, :Commutative, :HasInverses, :NeutralElement, :Operation,
                     :OperationProperty, :Semigroup, :Monoid, :Group, :AbstractSemigroup,
                     :AbstractMonoid, :AbstractGroup, :Ring, :Field, :AbstractRing,
-                    :AbstractField, :AlgebraicStructure, :NN, :ZZ, :QQ, :RR, :CC],
+                    :AbstractField, :NN, :ZZ, :QQ, :RR, :CC],
                    names(alcyon.Algebra))
     @test issubset([:Point, :Line], names(alcyon.Geometry))
     @test issubset([:Vertex, :Polyhedron, :Polytope, :Cone, :Ray], names(alcyon.Polyhedra))

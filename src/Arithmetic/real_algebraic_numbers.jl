@@ -31,9 +31,9 @@ If `J[1] == J[2]` the number is rational and equal to `J[1]`.
 """
 mutable struct RootOf
     XX::Symbol
-    poly::UPoly
-    J::Vector{QQRat}
-    sJ::Vector{QQRat}
+    poly::UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}
+    J::Vector{Rational{BigInt}}
+    sJ::Vector{Rational{BigInt}}
     mult::Int
     other::String
     sgnL::Int
@@ -53,18 +53,19 @@ function rootof(poly::AbstractAlcyonPolynomial, interval, multiplicity::Integer 
     rootof(univariate(poly, vs[1]), vs[1], interval, multiplicity)
 end
 function rootof(p::UnivariatePolynomial, XX::Symbol, interval, multiplicity::Integer = 1)
-    p = normalize(UPoly(univariate(p, XX)))
-    J = QQRat[interval[1], interval[2]]
+    p = normalize(UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(p, XX)))
+    J = Rational{BigInt}[interval[1], interval[2]]
     if degree(p) == 1
         cs = coefficients(p)
         ta = -cs[1] / cs[2]
-        J = QQRat[ta, ta]
+        J = Rational{BigInt}[ta, ta]
     end
     sgnL = J[1] == J[2] ? 0 : _usign(p, J[1])
     RootOf(XX, p, J, copy(J), multiplicity, "", sgnL)
 end
 """    rootof(r::Rational) -- the rational number `r` as a RootOf (of x - r)"""
-rootof(r::Union{Integer,Rational}, XX::Symbol = :x) = rootof(UPoly([-QQRat(r), 1], XX), XX, (r, r))
+rootof(r::Union{Integer,Rational}, XX::Symbol = :x) =
+    rootof(UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}([-Rational{BigInt}(r), 1], XX), XX, (r, r))
 
 """    get_poly(a::RootOf) -- the defining (square-free, integer) polynomial of `a`, as a `MultivariatePolynomial` in its variable"""
 get_poly(a::RootOf) = multivariate(univariate(a.poly, a.XX))
@@ -100,11 +101,11 @@ function refine_once!(a::RootOf)
     m = get_midpoint(a)
     fm = _usign(a.poly, m)
     if fm == 0
-        a.J = QQRat[m, m]
+        a.J = Rational{BigInt}[m, m]
     elseif fm * a.sgnL < 0
-        a.J = QQRat[a.J[1], m]
+        a.J = Rational{BigInt}[a.J[1], m]
     else
-        a.J = QQRat[m, a.J[2]]
+        a.J = Rational{BigInt}[m, a.J[2]]
     end
     a
 end
@@ -151,8 +152,6 @@ Base.copy(a::RootOf) = copy_rootof(a)
 # ---------------------------------------------------------------------------
 # Comparison of (a, b):  a < b  -1,  a > b  1,  a = b  0   (from the SLV port, src/SLV.jl)
 
-const AlgNum = Union{RootOf,Integer,Rational}
-
 compare_rational_rational(a, b) = a < b ? -1 : (a > b ? 1 : 0)
 
 function compare_rootof_rational(alpha::RootOf, q)
@@ -174,7 +173,7 @@ function compare_rootof_rational(alpha::RootOf, q)
     end
 end
 
-get_rational(a::Union{Integer,Rational}) = QQRat(a)
+get_rational(a::Union{Integer,Rational}) = Rational{BigInt}(a)
 get_rational(a::RootOf) = get_midpoint(a)
 is_rational(a::Union{Integer,Rational}) = true
 
@@ -184,7 +183,7 @@ is_rational(a::Union{Integer,Rational}) = true
 Compare two real algebraic numbers (or rationals).  Isolating intervals are
 refined in place.
 """
-function compare(alpha::AlgNum, beta::AlgNum)
+function compare(alpha::Union{RootOf,Integer,Rational}, beta::Union{RootOf,Integer,Rational})
     if is_rational(alpha)
         is_rational(beta) && return compare_rational_rational(get_rational(alpha), get_rational(beta))
         return -compare_rootof_rational(beta, get_rational(alpha))
@@ -221,8 +220,8 @@ function compare(alpha::AlgNum, beta::AlgNum)
     a >= b && error("something is very wrong!!!!")
 
     # update the isolating intervals; both alpha and beta lie in [a, b]
-    alpha.J = QQRat[a, b]
-    beta.J = QQRat[a, b]
+    alpha.J = Rational{BigInt}[a, b]
+    beta.J = Rational{BigInt}[a, b]
 
     g = gcd(alpha.poly, univariate(beta.poly, var(alpha.poly)))
     sL = _usign(g, a); sR = _usign(g, b)
@@ -256,7 +255,7 @@ function compare_by_refinement_only(alpha, beta)
     end
 end
 _J(a::RootOf) = a.J
-_J(a) = (QQRat(a), QQRat(a))
+_J(a) = (Rational{BigInt}(a), Rational{BigInt}(a))
 _refine(a::RootOf, n) = refine!(a, n)
 _refine(a, n) = a
 
@@ -318,19 +317,19 @@ sort_algebraic(v) = _msort(v, (a, b) -> compare(a, b) == -1)
 
 Sign of the univariate polynomial `f` at the real algebraic number `alpha`.
 """
-function sign_at_1(f_in, alpha::AlgNum)
-    f_in = MPoly(f_in)
+function sign_at_1(f_in, alpha::Union{RootOf,Integer,Rational})
+    f_in = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(f_in)
     iszero(f_in) && return 0
     isconstant(f_in) && return Int(sign(constant_value(f_in)))
     vs = vars(f_in)
     length(vs) == 1 || error("sign_at_1: $f_in is not univariate")
-    f = UPoly(univariate(f_in, vs[1]))
+    f = UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(f_in, vs[1]))
     c = content(f_in)          # positive content (see "The SLV port" in docs/src/Algebra/Polynomials/index.md)
     sign_at_1_internal(f / c, alpha)
 end
 
-function sign_at_1_internal(f::UnivariatePolynomial, alpha::AlgNum)
-    alpha isa RootOf || return _usign(f, QQRat(alpha))
+function sign_at_1_internal(f::UnivariatePolynomial, alpha::Union{RootOf,Integer,Rational})
+    alpha isa RootOf || return _usign(f, Rational{BigInt}(alpha))
     is_rational(alpha) && return _usign(f, alpha.J[1])
     g = gcd(f, univariate(alpha.poly, var(f)))
     sL = _usign(g, alpha.J[1]); sR = _usign(g, alpha.J[2])
@@ -349,9 +348,9 @@ end
 Sign of the bivariate polynomial `f(XX, YY)` at the point `(alpha, beta)` of real
 algebraic numbers.
 """
-function sign_at_2(f_in, alpha::AlgNum, beta::AlgNum, XX::Symbol = :x, YY::Symbol = :y)
+function sign_at_2(f_in, alpha::Union{RootOf,Integer,Rational}, beta::Union{RootOf,Integer,Rational}, XX::Symbol = :x, YY::Symbol = :y)
     cite("DBLP:journals/jsc/DiochnosET09")   # the sign of a bivariate polynomial at real algebraic numbers
-    f = MPoly(f_in)
+    f = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(f_in)
     vs = vars(f)
     isempty(vs) && return Int(sign(constant_value(f)))  # Maple raises an error here
     if length(vs) == 1
@@ -385,7 +384,7 @@ function sign_at_2(f_in, alpha::AlgNum, beta::AlgNum, XX::Symbol = :x, YY::Symbo
     end
 end
 get_left_q(a::RootOf) = a.J[1]
-get_left_q(a) = QQRat(a)
+get_left_q(a) = Rational{BigInt}(a)
 
 _isign2(f, alpha, beta, XX, YY) =
     sgn_intvl(ieval(f, Dict(XX => Interval(alpha.J[1], alpha.J[2]), YY => Interval(beta.J[1], beta.J[2]))))
@@ -431,9 +430,9 @@ function compute_rational_in_between(alpha, beta, nb::Integer = 1)
     end
     N = 2^nb
     if !(alpha isa RootOf)
-        alpha = QQRat(alpha)
+        alpha = Rational{BigInt}(alpha)
         if !(beta isa RootOf)
-            beta = QQRat(beta)
+            beta = Rational{BigInt}(beta)
             if compare(alpha, beta) <= 0
                 h = (beta - alpha) / (N + 1); return [alpha + h * k for k in 1:N]
             else
@@ -448,7 +447,7 @@ function compute_rational_in_between(alpha, beta, nb::Integer = 1)
         end
     else
         if !(beta isa RootOf)
-            beta = QQRat(beta)
+            beta = Rational{BigInt}(beta)
             if compare(alpha, beta) <= 0
                 h = (beta - alpha.J[2]) / (N + 1); return [alpha.J[2] + h * k for k in 1:N]
             else

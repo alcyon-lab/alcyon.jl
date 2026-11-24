@@ -7,7 +7,6 @@ using Test
 using alcyon
 
 const G = alcyon.Geometry
-const V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
 
 @testset "Fourier–Motzkin" begin
     @testset "projection" begin
@@ -51,15 +50,15 @@ const V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
 
     @testset "consistent_guards" begin
         cg = G.consistent_guards
-        t, s = V(:t), V(:s)
-        @test cg(Pair{V,Bool}[])
+        t, s = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(:t), alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(:s)
+        @test cg(Pair{alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ},Bool}[])
         @test !cg([t => true, t => false])                          # t ≥ 0, t < 0
         @test cg([t => true, -t => true])                           # t = 0
         @test !cg([(t - 1) => true, (t - 1 // 2) => false])         # t ≥ 1, t < 1/2
         @test !cg([(s + t) => false, s => true, t => true])
         @test !cg([(s - 2t) => true, (t - 1) => true, (s - 1) => false])   # s ≥ 2t ≥ 2 > s
         @test cg([(s - 2t) => true, (t - 1) => true, (s - 3) => true])
-        @test !cg([V(-1) => true]) && !cg([V(0) => false]) && cg([V(0) => true])
-        @test cg([V(:(t * t)) => false])                            # not affine: undecided
+        @test !cg([alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(-1) => true]) && !cg([alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(0) => false]) && cg([alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(0) => true])
+        @test cg([alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}(:(t * t)) => false])                            # not affine: undecided
     end
 end

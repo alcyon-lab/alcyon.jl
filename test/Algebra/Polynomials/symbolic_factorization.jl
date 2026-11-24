@@ -10,7 +10,6 @@ using alcyon
 const P = alcyon.Algebra.Polynomials
 const Ar = alcyon.Arithmetic
 const QQ, ZZ = alcyon.Algebra.QQ, alcyon.Algebra.ZZ
-const SZ, AZ, SQ = Ar.Symbolic{ZZ}, Ar.AffineSymbolic{ZZ}, Ar.Symbolic{QQ}
 
 # p == unit · Π f^k, checked under several evaluations of the parameters
 function check_factorization(p, F, vals, pts)
@@ -23,27 +22,27 @@ end
 
 @testset "symbolic polynomials: gcd, factorization, simplification" begin
     @testset "affine exponents" begin
-        x = P.sparse_polyvar(:x; exponents = AZ); y = P.sparse_polyvar(:y; exponents = AZ)
-        n = AZ(:n)
-        F = P.factorization(x^AZ(:(2n)) - 1)
+        x = P.sparse_polyvar(:x; exponents = Ar.AffineSymbolic{ZZ}); y = P.sparse_polyvar(:y; exponents = Ar.AffineSymbolic{ZZ})
+        n = Ar.AffineSymbolic{ZZ}(:n)
+        F = P.factorization(x^Ar.AffineSymbolic{ZZ}(:(2n)) - 1)
         @test Set(first.(F.factors)) == Set([x^n - 1, x^n + 1]) && F.unit == 1
-        @test Set(first.(P.factor(x^AZ(:(2n)) - y^AZ(:(2n))))) == Set([x^n - y^n, x^n + y^n])
-        @test gcd(x^AZ(:(2n)) - y^AZ(:(2n)), x^AZ(:(3n)) - y^AZ(:(3n))) == x^n - y^n
+        @test Set(first.(P.factor(x^Ar.AffineSymbolic{ZZ}(:(2n)) - y^Ar.AffineSymbolic{ZZ}(:(2n))))) == Set([x^n - y^n, x^n + y^n])
+        @test gcd(x^Ar.AffineSymbolic{ZZ}(:(2n)) - y^Ar.AffineSymbolic{ZZ}(:(2n)), x^Ar.AffineSymbolic{ZZ}(:(3n)) - y^Ar.AffineSymbolic{ZZ}(:(3n))) == x^n - y^n
         # x^n - 1 is irreducible uniformly (it factors further only for particular n)
         @test length(P.factor(x^n - 1)) == 1
         # multiplicities, square-free decomposition, a monomial unit
-        p = x^AZ(:(n + 3)) * (x^n - 1)^2 * (x^n + 1)
+        p = x^Ar.AffineSymbolic{ZZ}(:(n + 3)) * (x^n - 1)^2 * (x^n + 1)
         F = P.factorization(p)
         @test check_factorization(p, F, [Dict(:n => k) for k in 1:3], [(big(2) // 1,), (big(3) // 1,)])
         @test sort(last.(F.factors)) == [1, 2]
         @test Set(P.squarefree_factorization(p)) == Set([(x^n + 1, 1), (x^n - 1, 2)])
-        @test P.divide_exact(x^AZ(:(2n)) - 1, x^n - 1) == x^n + 1
+        @test P.divide_exact(x^Ar.AffineSymbolic{ZZ}(:(2n)) - 1, x^n - 1) == x^n + 1
         @test_throws ArgumentError P.divide_exact(x^n - 1, x + 1)
     end
 
     @testset "integer-valued polynomial exponents (Watt's examples)" begin
-        X = P.sparse_polyvar(:x; exponents = SZ); Y = P.sparse_polyvar(:y; exponents = SZ)
-        e(s) = SZ(s)
+        X = P.sparse_polyvar(:x; exponents = Ar.Symbolic{ZZ}); Y = P.sparse_polyvar(:y; exponents = Ar.Symbolic{ZZ})
+        e(s) = Ar.Symbolic{ZZ}(s)
         # fixed divisor: n^2 + n is even, so x^(n^2 + n) - 1 is a difference of squares
         F = P.factorization(X^e(:(n^2 + n)) - 1)
         @test Set(first.(F.factors)) == Set([X^e(:(n * (n + 1) // 2)) - 1, X^e(:(n * (n + 1) // 2)) + 1])
@@ -69,8 +68,8 @@ end
     @testset "symbolic powers of integer coefficients" begin
         @test P.coprime_basis([70, 105]) == [2, 3, 35] && P.coprime_basis([16, 81, 12]) == [2, 3]
         @test P.coprime_basis([1, 7, 49]) == [7]
-        Z = P.sparse_polyvar(:z; coefficients = SQ, exponents = SZ)
-        F = P.factorization(one(Z) * SQ(:(16^n)) - one(Z) * SQ(:(81^m)))
+        Z = P.sparse_polyvar(:z; coefficients = Ar.Symbolic{QQ}, exponents = Ar.Symbolic{ZZ})
+        F = P.factorization(one(Z) * Ar.Symbolic{QQ}(:(16^n)) - one(Z) * Ar.Symbolic{QQ}(:(81^m)))
         @test length(F.factors) == 3
         for v in (Dict(:n => 1, :m => 1), Dict(:n => 2, :m => 3)), (f, _) in F.factors
             @test 16^v[:n] - 81^v[:m] isa Integer
@@ -80,12 +79,12 @@ end
     end
 
     @testset "simplify with the gcd" begin
-        x = P.sparse_polyvar(:x; exponents = AZ); y = P.sparse_polyvar(:y; exponents = AZ)
-        n, m = AZ(:n), AZ(:m)
-        @test P.simplify((x^AZ(:(2n)) - y^AZ(:(2n))) // (x^n - y^n)) == x^n + y^n
-        s = P.simplify((x^AZ(:(n + 1)) * y^m) // (x^n * y^AZ(:(m + 2))))
+        x = P.sparse_polyvar(:x; exponents = Ar.AffineSymbolic{ZZ}); y = P.sparse_polyvar(:y; exponents = Ar.AffineSymbolic{ZZ})
+        n, m = Ar.AffineSymbolic{ZZ}(:n), Ar.AffineSymbolic{ZZ}(:m)
+        @test P.simplify((x^Ar.AffineSymbolic{ZZ}(:(2n)) - y^Ar.AffineSymbolic{ZZ}(:(2n))) // (x^n - y^n)) == x^n + y^n
+        s = P.simplify((x^Ar.AffineSymbolic{ZZ}(:(n + 1)) * y^m) // (x^n * y^Ar.AffineSymbolic{ZZ}(:(m + 2))))
         @test numerator(s) == x && denominator(s) == y^2
-        X = P.sparse_polyvar(:x; exponents = SZ)
-        @test P.simplify((X^SZ(:(n^2 + n)) - 1) // (X^SZ(:(n * (n + 1) // 2)) - 1)) == X^SZ(:(n * (n + 1) // 2)) + 1
+        X = P.sparse_polyvar(:x; exponents = Ar.Symbolic{ZZ})
+        @test P.simplify((X^Ar.Symbolic{ZZ}(:(n^2 + n)) - 1) // (X^Ar.Symbolic{ZZ}(:(n * (n + 1) // 2)) - 1)) == X^Ar.Symbolic{ZZ}(:(n * (n + 1) // 2)) + 1
     end
 end

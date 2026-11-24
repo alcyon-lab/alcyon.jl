@@ -70,9 +70,9 @@ import LinearAlgebra: normalize          # extended for polynomials (multivariat
 using Printf
 
 const _Algebra = parentmodule(@__MODULE__)    # alcyon.Algebra
-import ..Algebra: backend, QQRat     # QQRat: src/Algebra/symbols.jl
+import ..Algebra: backend
 
-export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial, MPoly, UPoly,
+export AbstractAlcyonPolynomial, UnivariatePolynomial, MultivariatePolynomial,
        Polynomial, Univariate, Multivariate, SparsePolynomial, RationalFunction,
        coefficient_domain, exponent_domain, variables_kind, sparse_polyvar, terms,
        factorization, coprime_basis, FactoredRationalFunction, cyclotomic_form,

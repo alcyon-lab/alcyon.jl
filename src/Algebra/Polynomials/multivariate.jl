@@ -15,8 +15,8 @@ A sparse polynomial in named variables (`Symbol`s), a thin wrapper of a Nemo
 (`QQMPolyRingElem`, `ZZMPolyRingElem`) or AbstractAlgebra multivariate polynomial `p.p`.
 Create variables with [`polyvar`](@ref) or [`polynomial_ring`](@ref). Polynomials in
 different variables (different rings) are combined in the ring over the union of their
-variables; polynomials over `ZZ` and `QQ` are combined over `QQ`. `MPoly` is the type over
-the rationals.
+variables; polynomials over `ZZ` and `QQ` are combined over `QQ`.
+The type over the rationals is `MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}`.
 """
 struct MultivariatePolynomial{E<:AA.MPolyRingElem,C} <: Polynomial{C,_Algebra.NN,Multivariate}
     p::E
@@ -26,9 +26,6 @@ struct MultivariatePolynomial{E<:AA.MPolyRingElem,C} <: Polynomial{C,_Algebra.NN
 end
 MultivariatePolynomial(p::E) where {E<:AA.MPolyRingElem} = MultivariatePolynomial{E,_coefficient_tag(p)}(p)
 
-"""The multivariate polynomials over the rationals (the type of the SLV port)."""
-const MPoly = MultivariatePolynomial{Nemo.QQMPolyRingElem,_Algebra.QQ}
-
 _base_of(::Type{Nemo.QQMPolyRingElem}) = Nemo.QQ
 _base_of(::Type{Nemo.ZZMPolyRingElem}) = Nemo.ZZ
 _base_of(T::Type) = throw(ArgumentError("give the coefficient ring of a constant of type $T"))
@@ -36,15 +33,16 @@ _base_of(T::Type) = throw(ArgumentError("give the coefficient ring of a constant
 # constants live in the ring without variables
 _mconst(K, c) = MultivariatePolynomial(_mring(K, Symbol[])(_toring(K, c)))
 
-MultivariatePolynomial{E,C}(c::_Scalar) where {E<:AA.MPolyRingElem,C} = _mconst(_base_of(E), c)
+MultivariatePolynomial{E,C}(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) where {E<:AA.MPolyRingElem,C} = _mconst(_base_of(E), c)
 MultivariatePolynomial{E,C}(p::MultivariatePolynomial{E,C}) where {E<:AA.MPolyRingElem,C} = p
-MultivariatePolynomial{E,C}() where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(0)   # SLV: MPoly() is zero
+MultivariatePolynomial{E,C}() where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(0)   # the zero polynomial (as in SLV)
 MultivariatePolynomial{E,C}(p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem,C} =
     MultivariatePolynomial(_change_base(MultivariatePolynomial(p), _base_of(E)).p)
-MultivariatePolynomial(c::_Scalar; base = Nemo.QQ) = _mconst(_coefficient_ring(base), c)
+MultivariatePolynomial(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}; base = Nemo.QQ) = _mconst(_coefficient_ring(base), c)
 MultivariatePolynomial(p::MultivariatePolynomial) = p
 
-Base.convert(::Type{MultivariatePolynomial{E,C}}, c::_Scalar) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(c)
+Base.convert(::Type{MultivariatePolynomial{E,C}}, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) where {E<:AA.MPolyRingElem,C} =
+    MultivariatePolynomial{E,C}(c)
 Base.convert(::Type{MultivariatePolynomial{E,C}}, p::AbstractAlcyonPolynomial) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}(p)
 Base.convert(::Type{MultivariatePolynomial}, p::AbstractAlcyonPolynomial) = MultivariatePolynomial(p)
 Base.promote_rule(::Type{MultivariatePolynomial{E,C}}, ::Type{<:Number}) where {E<:AA.MPolyRingElem,C} = MultivariatePolynomial{E,C}
@@ -113,8 +111,8 @@ for op in (:+, :-, :*)
         x, y = _unify(a.p, b.p)
         return MultivariatePolynomial($op(x, y))
     end
-    @eval Base.$op(a::MultivariatePolynomial, c::_Scalar) = $op(a, _scalar_like(a, c))
-    @eval Base.$op(c::_Scalar, a::MultivariatePolynomial) = $op(_scalar_like(a, c), a)
+    @eval Base.$op(a::MultivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = $op(a, _scalar_like(a, c))
+    @eval Base.$op(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, a::MultivariatePolynomial) = $op(_scalar_like(a, c), a)
 end
 Base.:-(a::MultivariatePolynomial) = MultivariatePolynomial(-a.p)
 
@@ -136,15 +134,15 @@ function _scale(a::MultivariatePolynomial, c)
     b = _change_base(a, K)
     return MultivariatePolynomial(b.p * inv(_toring(K, c)))
 end
-Base.:/(a::MultivariatePolynomial, c::_Scalar) = _scale(a, c)
-Base.://(a::MultivariatePolynomial, c::_Scalar) = _scale(a, c)
+Base.:/(a::MultivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = _scale(a, c)
+Base.://(a::MultivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = _scale(a, c)
 
 function Base.:(==)(a::MultivariatePolynomial, b::MultivariatePolynomial)
     x, y = _unify(a.p, b.p)
     return x == y
 end
-Base.:(==)(a::MultivariatePolynomial, c::_Scalar) = isconstant(a) && constant_value(a) == c
-Base.:(==)(c::_Scalar, a::MultivariatePolynomial) = a == c
+Base.:(==)(a::MultivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = isconstant(a) && constant_value(a) == c
+Base.:(==)(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, a::MultivariatePolynomial) = a == c
 Base.isequal(a::MultivariatePolynomial, b::MultivariatePolynomial) = a == b
 
 # a hash that only depends on the polynomial (not on its ring)
@@ -165,12 +163,12 @@ Base.copy(a::MultivariatePolynomial) = MultivariatePolynomial(deepcopy(a.p))
 
 """    isconstant(p) -- true if no variable occurs in `p`"""
 isconstant(p::MultivariatePolynomial) = AA.is_constant(p.p)
-isconstant(::_Scalar) = true
+isconstant(::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = true
 """Value of a constant polynomial (a Julia number for QQ / ZZ coefficients)."""
 constant_value(p::MultivariatePolynomial) =
     (isconstant(p) || error("polynomial $p is not constant"); _tojulia(AA.constant_coefficient(p.p)))
-constant_value(c::Number) = QQRat(c)
-constant_value(c::Union{Nemo.QQFieldElem,Nemo.ZZRingElem}) = QQRat(c)
+constant_value(c::Number) = Rational{BigInt}(c)
+constant_value(c::Union{Nemo.QQFieldElem,Nemo.ZZRingElem}) = Rational{BigInt}(c)
 
 """    vars(p) -> Vector{Symbol}
 The variables occurring in `p` (Maple's `indets`), in the order of the ring of `p`."""
@@ -182,7 +180,7 @@ function vars(p::MultivariatePolynomial)
     end
     return sv[used]
 end
-vars(::_Scalar) = Symbol[]
+vars(::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = Symbol[]
 
 """    degree(p, v::Symbol)
 Degree of `p` in `v` (-1 for the zero polynomial)."""
@@ -193,7 +191,7 @@ function degree(p::MultivariatePolynomial, v::Symbol)
 end
 """    degree(p)  -- total degree (Maple `degree(p)`), -1 for the zero polynomial"""
 degree(p::MultivariatePolynomial) = iszero(p) ? -1 : AA.total_degree(p.p)
-degree(c::_Scalar, args...) = iszero(c) ? -1 : 0
+degree(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, args...) = iszero(c) ? -1 : 0
 
 """    ldegree(p, v) -- the lowest degree of `v` in `p`"""
 function ldegree(p::MultivariatePolynomial, v::Symbol)
@@ -242,7 +240,7 @@ end
 
 """    lcoeff(p, v) -- the leading coefficient of `p` in `v` (a polynomial)"""
 lcoeff(p::MultivariatePolynomial, v::Symbol) = coeff(p, v, degree(p, v))
-lcoeff(c::_Scalar, args...) = QQRat(c)
+lcoeff(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, args...) = Rational{BigInt}(c)
 
 """Leading coefficient (a number) of a univariate (or constant) polynomial."""
 function lcoeff(p::MultivariatePolynomial)
@@ -268,12 +266,12 @@ function subs(p::MultivariatePolynomial, prs::Pair{Symbol}...)
     end
     return r
 end
-subs(c::_Scalar, prs::Pair{Symbol}...) = MultivariatePolynomial(c)
+subs(c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}, prs::Pair{Symbol}...) = MultivariatePolynomial(c)
 
 function _subs1(p::MultivariatePolynomial, v::Symbol, val)
     i = _varindex(p.p, v)
     (i === nothing || AA.degree(p.p, i) <= 0) && return p
-    if val isa _Scalar
+    if val isa Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}
         K = _base_for_scalar(AA.base_ring(p.p), val)
         q = _change_base(p, K)
         return MultivariatePolynomial(AA.evaluate(q.p, [i], [_toring(K, val)]))
@@ -334,7 +332,7 @@ function divide_exact(a::MultivariatePolynomial, b::MultivariatePolynomial)
     ok || error("divide_exact: division is not exact")
     return MultivariatePolynomial(q)
 end
-divide_exact(a::MultivariatePolynomial, c::_Scalar) = a / c
+divide_exact(a::MultivariatePolynomial, c::Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}) = a / c
 """    divides(a, b) -- true if `b` divides `a` exactly"""
 function divides(a::MultivariatePolynomial, b::MultivariatePolynomial)
     iszero(b) && return iszero(a)
@@ -426,10 +424,10 @@ backend's content. `p / content(p)` is a primitive integer polynomial.
 function content(p::MultivariatePolynomial)
     K = AA.base_ring(p.p)
     K isa Union{Nemo.QQField,Nemo.ZZRing} || return AA.content(p.p)
-    iszero(p) && return zero(QQRat)
+    iszero(p) && return zero(Rational{BigInt})
     g = zero(BigInt); l = one(BigInt)
     for c in AA.coefficients(p.p)
-        q = QQRat(c)
+        q = Rational{BigInt}(c)
         g = gcd(g, numerator(q)); l = lcm(l, denominator(q))
     end
     return g // l
@@ -526,7 +524,7 @@ function numer(p::MultivariatePolynomial)
     iszero(p) && return p
     l = one(BigInt)
     for c in AA.coefficients(p.p)
-        l = lcm(l, denominator(QQRat(c)))
+        l = lcm(l, denominator(Rational{BigInt}(c)))
     end
     return p * l
 end

@@ -30,7 +30,7 @@ Exact. (h sabri's `cauchyI_Float` is this bound as a `BigFloat`; the Milne port'
 """
 function cauchy_bound(u::UnivariatePolynomial)
     cs = _monic_coefficients(u)
-    return 1 + maximum((abs(QQRat(c)) for c in cs[1:end-1]); init = zero(QQRat))
+    return 1 + maximum((abs(Rational{BigInt}(c)) for c in cs[1:end-1]); init = zero(Rational{BigInt}))
 end
 
 """
@@ -104,5 +104,5 @@ function root_bound(p::UnivariatePolynomial)
     while big(2)^k <= B
         k += 1
     end
-    QQRat(big(2)^k)
+    Rational{BigInt}(big(2)^k)
 end

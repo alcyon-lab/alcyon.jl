@@ -167,11 +167,9 @@ function AffineSymbolic{D}(x::Union{Number,Expr,Symbol,Symbolic}) where {D}
 end
 SymbolicExpression{D}(x::Union{Number,Expr,Symbol}) where {D} =
     SymbolicExpression{D}(x, x isa Number ? Set{Symbol}() : symbols(x), Set{Symbol}())
-
-const _SymOrNumber = Union{Number,Expr,Symbol}
-Base.convert(::Type{Symbolic{D}}, x::_SymOrNumber) where {D} = Symbolic{D}(x)
+Base.convert(::Type{Symbolic{D}}, x::Union{Number,Expr,Symbol}) where {D} = Symbolic{D}(x)
 Base.convert(::Type{Symbolic{D}}, x::Symbolic) where {D} = Symbolic{D}(x)
-Base.convert(::Type{AffineSymbolic{D}}, x::Union{_SymOrNumber,Symbolic}) where {D} = AffineSymbolic{D}(x)
+Base.convert(::Type{AffineSymbolic{D}}, x::Union{Union{Number,Expr,Symbol},Symbolic}) where {D} = AffineSymbolic{D}(x)
 Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Number}) where {D} = Symbolic{D}
 Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Expr}) where {D} = Symbolic{D}
 Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Symbol}) where {D} = Symbolic{D}
@@ -218,14 +216,14 @@ Base.isless(a::Symbolic, b::Any) = isless(_cmpval(a), b)
 Base.isless(a::Any, b::Symbolic) = isless(a, _cmpval(b))
 
 _free(x::Symbolic) = x.free
-_free(x::_Sym) = symbols(x)
+_free(x::Union{Number,Symbol,Expr}) = symbols(x)
 
 for (op, f) in ((:+, :_add), (:-, :_sub), (:*, :_mul), (:/, :_div), (://, :_rdiv))
     @eval begin
         # from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl (the results
         # normalized: affine when possible, 2026)
-        Base.$op(a::Symbolic{D}, b::_Sym) where {D} = Symbolic{D}($f(a.val, b), union(a.free, _free(b)), a.bound)
-        Base.$op(b::_Sym, a::Symbolic{D}) where {D} = Symbolic{D}($f(b, a.val), union(a.free, _free(b)), a.bound)
+        Base.$op(a::Symbolic{D}, b::Union{Number,Symbol,Expr}) where {D} = Symbolic{D}($f(a.val, b), union(a.free, _free(b)), a.bound)
+        Base.$op(b::Union{Number,Symbol,Expr}, a::Symbolic{D}) where {D} = Symbolic{D}($f(b, a.val), union(a.free, _free(b)), a.bound)
         # TODO (upstream): not sure about taking the union of bounds
         Base.$op(a::Symbolic{D}, b::Symbolic{D}) where {D} =
             Symbolic{D}($f(a.val, b.val), union(a.free, b.free), union(a.bound, b.bound))
@@ -285,18 +283,17 @@ evaluate(v::Symbolic) = evaluate(v.val)
 # the parameters; in this form, an entry that is constant becomes a number and equal entries
 # are `==`.
 
-const _AffineForm = Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
-
-_affine_constant(c) = (Dict{Symbol,Rational{BigInt}}(), Rational{BigInt}(c))::_AffineForm
-_isconstant((coeffs, _)::_AffineForm) = all(iszero, values(coeffs))
-_affine_scale((coeffs, c0)::_AffineForm, c) =
-    (Dict{Symbol,Rational{BigInt}}(s => c * a for (s, a) in coeffs), c * c0)::_AffineForm
-function _affine_add((c1, k1)::_AffineForm, (c2, k2)::_AffineForm)
+_affine_constant(c) = (Dict{Symbol,Rational{BigInt}}(), Rational{BigInt}(c))::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
+_isconstant((coeffs, _)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}) = all(iszero, values(coeffs))
+_affine_scale((coeffs, c0)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}, c) =
+    (Dict{Symbol,Rational{BigInt}}(s => c * a for (s, a) in coeffs), c * c0)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
+function _affine_add((c1, k1)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}},
+                     (c2, k2)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}})
     coeffs = copy(c1)
     for (s, a) in c2
         coeffs[s] = get(coeffs, s, zero(Rational{BigInt})) + a
     end
-    return (coeffs, k1 + k2)::_AffineForm
+    return (coeffs, k1 + k2)::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
 end
 
 # the affine form `(coefficients, constant)` of an expression built from integers, rationals,
@@ -304,7 +301,7 @@ end
 # constant; `nothing` for any other expression
 _affine(e) = nothing
 _affine(e::Union{Integer,Rational}) = _affine_constant(e)
-_affine(e::Symbol) = (Dict{Symbol,Rational{BigInt}}(e => 1), zero(Rational{BigInt}))::_AffineForm
+_affine(e::Symbol) = (Dict{Symbol,Rational{BigInt}}(e => 1), zero(Rational{BigInt}))::Tuple{Dict{Symbol,Rational{BigInt}},Rational{BigInt}}
 function _affine(e::Expr)
     e.head isa Symbol && e.head !== :call && isempty(e.args) && return _affine(e.head)  # Expr(:α)
     (e.head === :call && length(e.args) >= 2) || return nothing
@@ -379,9 +376,6 @@ end
 # (Polynomial{C,Symbolic{ZZ},V}, rational functions of them; 2026, Zafeirakis Zafeirakopoulos).
 # The polynomials are loaded before this module, so they leave these hooks to it.
 
-const _SparsePolynomial = Polynomials.SparsePolynomial
-const _RationalFunction = Polynomials.RationalFunction
-
 Polynomials._canonical_exponent(x::Symbolic) = polynomial_simplify(x)
 Polynomials._numeric(x::Symbolic) = convert(Number, affine_simplify(x))
 Polynomials._iszero_coefficient(c::Symbolic) = (v = affine_simplify(c); !issymbolic(v) && iszero(v.val))
@@ -392,7 +386,7 @@ Polynomials._show_exponent(k::Symbolic) = string(k.val)
 
 Whether an exponent or a coefficient of the polynomial `p` still holds symbols.
 """
-issymbolic(p::_SparsePolynomial) = Polynomials._has_symbols(p)
+issymbolic(p::Polynomials.SparsePolynomial) = Polynomials._has_symbols(p)
 
 _substitute_entry(x::Symbolic, subs) = substitute(x, subs)
 _substitute_entry(x, subs) = x
@@ -406,15 +400,15 @@ exponents substituted (`subs` a pair or a Dict, as for a `Symbolic` value): a po
 same type. Once no symbol is left, `UnivariatePolynomial(p)` / `MultivariatePolynomial(p)`
 convert it to a Nemo-backed polynomial and `p(x...)` evaluates it.
 """
-substitute(p::_SparsePolynomial{C,E,V}, subs) where {C,E,V} =
-    _SparsePolynomial{C,E,V}(p.vars, [_substitute_entry(c, subs) => [_substitute_entry(k, subs) for k in e]
+substitute(p::Polynomials.SparsePolynomial{C,E,V}, subs) where {C,E,V} =
+    Polynomials.SparsePolynomial{C,E,V}(p.vars, [_substitute_entry(c, subs) => [_substitute_entry(k, subs) for k in e]
                                       for (c, e) in p.terms])
 substitute(p::Polynomials.Polynomial, subs) = p              # no parameters (Nemo-backed)
-substitute(r::_RationalFunction, subs) = substitute(r.num, subs) // substitute(r.den, subs)
+substitute(r::Polynomials.RationalFunction, subs) = substitute(r.num, subs) // substitute(r.den, subs)
 
 # symbolic coefficients times a polynomial with symbolic coefficients
-Base.:*(c::Symbolic, p::_SparsePolynomial{C,E,V}) where {C,E,V} =
-    _SparsePolynomial{C,E,V}(p.vars, [c * k => e for (k, e) in p.terms])
-Base.:*(p::_SparsePolynomial, c::Symbolic) = c * p
-Base.:+(p::_SparsePolynomial, c::Symbolic) = p + Polynomials._constant_like(p, c)
-Base.:+(c::Symbolic, p::_SparsePolynomial) = p + c
+Base.:*(c::Symbolic, p::Polynomials.SparsePolynomial{C,E,V}) where {C,E,V} =
+    Polynomials.SparsePolynomial{C,E,V}(p.vars, [c * k => e for (k, e) in p.terms])
+Base.:*(p::Polynomials.SparsePolynomial, c::Symbolic) = c * p
+Base.:+(p::Polynomials.SparsePolynomial, c::Symbolic) = p + Polynomials._constant_like(p, c)
+Base.:+(c::Symbolic, p::Polynomials.SparsePolynomial) = p + c

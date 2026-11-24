@@ -497,25 +497,25 @@ end
 The simplest rational number (smallest denominator, then smallest numerator in absolute
 value) in the closed interval `[a, b]` (Stern-Brocot / continued fractions).
 """
-function simplest_rational_between(a::QQRat, b::QQRat)
+function simplest_rational_between(a::Rational{BigInt}, b::Rational{BigInt})
     # simplest rational in the closed interval [a, b], a <= b (Stern-Brocot)
     a > b && ((a, b) = (b, a))
     if a <= 0 <= b
-        return zero(QQRat)
+        return zero(Rational{BigInt})
     end
     if b < 0
         return -simplest_rational_between(-b, -a)
     end
     fl = floor(a)
     if fl == a
-        return QQRat(fl)
+        return Rational{BigInt}(fl)
     end
     if fl + 1 <= b
-        return QQRat(fl + 1)
+        return Rational{BigInt}(fl + 1)
     end
     # a and b share integer part
     r = simplest_rational_between(inv(b - fl), inv(a - fl))
     return fl + inv(r)
 end
 simplest_rational_between(a::Union{Integer,Rational}, b::Union{Integer,Rational}) =
-    simplest_rational_between(QQRat(a), QQRat(b))
+    simplest_rational_between(Rational{BigInt}(a), Rational{BigInt}(b))

@@ -22,8 +22,9 @@ re-exported from `alcyon.Algebra.Polynomials` (polynomials, `PRS`),
 """
 module SLV
 
-using ...Algebra: QQRat
-using ..Polynomials: MPoly, UPoly, polyvar, polyvars, vars, degree, ldegree, coeff, coefficients,
+import ...Algebra
+import Nemo
+using ..Polynomials: MultivariatePolynomial, polyvar, polyvars, vars, degree, ldegree, coeff, coefficients,
     from_coefficients, lcoeff, subs, evaluate, derivative, resultant, prem, rem_exact, divide_exact,
     divides, numer, isconstant, constant_value, sylvester_matrix, subresultant, PRS, content,
     primitive_part, univariate, multivariate
@@ -39,8 +40,10 @@ using ....Arithmetic: Interval, ieval, sgn_intvl, RootOf, rootof, get_poly, get_
 import ....Arithmetic
 
 """`Rational{BigInt}` (the coefficient type of the SLV port; public, not exported)."""
-const QQ = QQRat
+const QQ = Rational{BigInt}
 public QQ
+"""`MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}` (the polynomial type of the SLV port; deprecated name)."""
+const MPoly = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}
 """Positive rational content (SLV name; now `content`)."""
 rcontent(p) = content(p)
 """Primitive integer polynomial (SLV name; now `primitive_part`)."""
@@ -114,12 +117,8 @@ using ....Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, coefficie
     leading_coefficient, taylor_shift, reversal, reflection, is_squarefree, var, univariate,
     squarefree_part, sign_variations, kioustelidis_bound, cauchy_bound, cauchy_bound_II,
     positive_root_bounds, constant_value, _convert_like
-using ....Algebra: QQRat
 using .....Arithmetic: gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient,
     getBitSizeOfVector
-
-const PJPoly = PolynomialsJL.AbstractPolynomial
-const AnyPoly = Union{UnivariatePolynomial,PJPoly}
 
 """lcm of numbers (alcyon.Arithmetic.lcmNumber; the name of PolynomialUtility)"""
 const lcm = lcmNumber
@@ -139,50 +138,55 @@ serializeVector(cfs) = join(map(item -> string(item), cfs), ", ")
 """
 Gives the leading coefficient of polynomial
 """
-leading(polynom::PJPoly) = polynom[lastindex(polynom)]
-leading(polynom::UnivariatePolynomial) = iszero(polynom) ? zero(QQRat) : leading_coefficient(polynom)
+leading(polynom::PolynomialsJL.AbstractPolynomial) = polynom[lastindex(polynom)]
+leading(polynom::UnivariatePolynomial) = iszero(polynom) ? zero(Rational{BigInt}) : leading_coefficient(polynom)
 
 """
 Divides polynomial to (x-a) and gives the quotient and the remainder
 """
-function syntheticDivision(polynom::AnyPoly, a)
+function syntheticDivision(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}, a)
   u = univariate(polynom)
   q, r = divrem(u, UnivariatePolynomial([-a, 1], var(u)))
-  return _convert_like(q, polynom), QQRat(constant_value(r))
+  return _convert_like(q, polynom), Rational{BigInt}(constant_value(r))
 end
 
 """
 Divides polynomial to divisor and return minus of remainder polynomial
 """
-minusRemainder(polynom::AnyPoly, divisor::AnyPoly) =
+minusRemainder(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial},
+               divisor::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
   _convert_like(-rem(univariate(polynom), univariate(divisor)), polynom)
 
 """
 Checks whether polynomial is squarefree
 """
-isSquareFree(polynom::AnyPoly) = is_squarefree(univariate(polynom))
+isSquareFree(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = is_squarefree(univariate(polynom))
 
 """
 Square-free part p / gcd(p, p') (the name is the original one; it is not a factorization):
 h sabri's name of `Polynomials.squarefree_part` (monic result)
 """
-squareFreeFactorization(polynom::AnyPoly) = _convert_like(squarefree_part(univariate(polynom)), polynom)
+squareFreeFactorization(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
+    _convert_like(squarefree_part(univariate(polynom)), polynom)
 
 """
 Converts to monic polynomial
 """
-toMonic(polynom::AnyPoly) = (u = univariate(polynom); _convert_like(u / leading_coefficient(u), polynom))
+toMonic(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
+    (u = univariate(polynom); _convert_like(u / leading_coefficient(u), polynom))
 
 """
 Returns the (monic) gcd of two input polynomials
 """
-gcd(polynom1::AnyPoly, polynom2::AnyPoly) =
+gcd(polynom1::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial},
+    polynom2::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
   _convert_like(Base.gcd(univariate(polynom1), univariate(polynom2)), polynom1)
 
 """
 Long division: (quotient, remainder), or nothing if the divisor has a larger degree
 """
-function divide(dividend::AnyPoly, divisor::AnyPoly)
+function divide(dividend::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial},
+                divisor::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial})
   u, w = univariate(dividend), univariate(divisor)
   degree(u) < degree(w) && return nothing
   q, r = divrem(u, w)
@@ -192,43 +196,45 @@ end
 """
 Divides polynomial by X assuming constant coefficient is zero
 """
-divideX(polynom::AnyPoly) =
+divideX(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
   (u = univariate(polynom); _convert_like(UnivariatePolynomial(coefficients(u)[2:end], var(u)), polynom))
 
 """
 Calculates p(x+a)
 """
-transformation(polynom::AnyPoly, a) = _convert_like(taylor_shift(univariate(polynom), a), polynom)
+transformation(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}, a) =
+    _convert_like(taylor_shift(univariate(polynom), a), polynom)
 """
 Calculates p(1/x)
 """
-revPolynomial(polynom::AnyPoly) = _convert_like(reversal(univariate(polynom)), polynom)
+revPolynomial(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = _convert_like(reversal(univariate(polynom)), polynom)
 """
 Calculates p(1/(x+a))
 """
-revTransformation(polynom::AnyPoly, a) = transformation(revPolynomial(polynom), a)
+revTransformation(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}, a) = transformation(revPolynomial(polynom), a)
 """
 Calculates p(-x)
 """
-minusPolynomial(polynom::AnyPoly) = _convert_like(reflection(univariate(polynom)), polynom)
+minusPolynomial(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) =
+    _convert_like(reflection(univariate(polynom)), polynom)
 
 """
 Calculates lower bound (reciprocal of reverse polynomial upper bound): the Kioustelidis bound
 of the positive roots, `Polynomials.kioustelidis_bound`
 """
-Kioustelidis_Float(poly::AnyPoly) = kioustelidis_bound(univariate(poly))
+Kioustelidis_Float(poly::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = kioustelidis_bound(univariate(poly))
 
 """the lower bound of the positive roots, `Polynomials.positive_root_bounds(p)[1]`"""
-PLB(polynom::AnyPoly) = positive_root_bounds(univariate(polynom))[1]
+PLB(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = positive_root_bounds(univariate(polynom))[1]
 
 """the upper bound of the positive roots (the Kioustelidis bound rounded up)"""
-PUB(polynom::AnyPoly) = ceil(BigInt, kioustelidis_bound(univariate(polynom)))
+PUB(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = ceil(BigInt, kioustelidis_bound(univariate(polynom)))
 
 """the second Cauchy bound of the roots, `Polynomials.cauchy_bound_II`"""
-cauchyII_Float(polynom::AnyPoly) = cauchy_bound_II(univariate(polynom))
+cauchyII_Float(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = cauchy_bound_II(univariate(polynom))
 
 """the Cauchy bound of the roots, `Polynomials.cauchy_bound`, as a `BigFloat`"""
-cauchyI_Float(polynom::AnyPoly) = BigFloat(cauchy_bound(univariate(polynom)))
+cauchyI_Float(polynom::Union{UnivariatePolynomial,PolynomialsJL.AbstractPolynomial}) = BigFloat(cauchy_bound(univariate(polynom)))
 
 end # module PolynomialUtility
 

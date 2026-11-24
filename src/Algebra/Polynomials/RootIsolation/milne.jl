@@ -26,13 +26,13 @@ Note that this is *not* a bound on the roots in general (e.g. `x^2 - 100`).
 """
 function MaxBoundRoots(p::AbstractAlcyonPolynomial; bound::Symbol = :maple)
     v = vars(p)
-    isempty(v) && return QQRat(1)
+    isempty(v) && return Rational{BigInt}(1)
     cs = [constant_value(c) for c in coefficients(p, v[1]) if !iszero(c)]
     lc = cs[end]
     # the Cauchy bound is Polynomials.cauchy_bound (root_bounds.jl, reorganization by concept)
     bound == :cauchy && return cauchy_bound(univariate(p, v[1]))
     bound == :maple || error("bound must be :maple or :cauchy")
-    tmp = QQRat(1)
+    tmp = Rational{BigInt}(1)
     for r in cs
         tmp = max(tmp, abs(lc / r))
     end
@@ -52,7 +52,8 @@ function computeVF(h1, h2; x::Symbol = :x, y::Symbol = :y, u::Symbol = :u, t::Sy
     cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
     X, Y, U, T, S = polyvar(x), polyvar(y), polyvar(u), polyvar(t), polyvar(s)
     upol = U + (X - T) * (Y - S)
-    S0 = resultant(resultant(MPoly(h1), upol, y), resultant(MPoly(h2), upol, y), x)
+    S0 = resultant(resultant(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h1), upol, y),
+                   resultant(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h2), upol, y), x)
     S0 = divide_exact(S0, U^ldegree(S0, u))
     S1 = derivative(S0, u)
     return S0, S1
@@ -69,15 +70,17 @@ Initial box `[-ceil(b1), ceil(b1)+1] x [-ceil(b2), ceil(b2)+1]` where `b1`, `b2`
 are [`MaxBoundRoots`](@ref) of the resultants eliminating `y` and `x`.
 """
 function computeInitialBox(h1, h2; x::Symbol = :x, y::Symbol = :y, bound::Symbol = :maple)
-    b1 = MaxBoundRoots(resultant(MPoly(h1), MPoly(h2), y); bound)
-    b2 = MaxBoundRoots(resultant(MPoly(h1), MPoly(h2), x); bound)
+    b1 = MaxBoundRoots(resultant(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h1),
+                                 MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h2), y); bound)
+    b2 = MaxBoundRoots(resultant(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h1),
+                                 MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h2), x); bound)
     # (the Maple code writes ceil(abs(b1)+1) for the x-range and ceil(abs(b2))+1
     # for the y-range; both are the same for rational b)
-    return QQRat[-ceil(abs(b1)), ceil(abs(b1) + 1), -ceil(abs(b2)), ceil(abs(b2)) + 1]
+    return Rational{BigInt}[-ceil(abs(b1)), ceil(abs(b1) + 1), -ceil(abs(b2)), ceil(abs(b2)) + 1]
 end
 
 """
-    computePRS(S0, S1, selector; u = :u) -> Vector{MPoly}
+    computePRS(S0, S1, selector; u = :u) -> Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}}
 
 Sylvester-Habicht sequence of `S0, S1` in `u`, evaluated at `u = 0`
 (selector 1).  Selectors 2 (subresultant PRS) and 3 (primitive PRS) call
@@ -92,7 +95,7 @@ function computePRS(S0::AbstractAlcyonPolynomial, S1::AbstractAlcyonPolynomial, 
 end
 
 """
-    subdiv2(M, bbox; t = :t, s = :s, max_loops = 10^6) -> Vector{Vector{QQRat}}
+    subdiv2(M, bbox; t = :t, s = :s, max_loops = 10^6) -> Vector{Vector{Rational{BigInt}}}
 
 Subdivision of `bbox = [a, b, c, d]`: a box is a solution box when
 `E = -(per(M1) + per(M2) - per(M3) - per(M4)) / 2 == 1`, where `Mi` is the
@@ -101,8 +104,8 @@ discarded, other boxes are split into four.
 """
 function subdiv2(M::AbstractVector{<:AbstractAlcyonPolynomial}, bbox; t::Symbol = :t, s::Symbol = :s, max_loops::Integer = 10^6)
     cite("DBLP:journals/jsc/BriandR09")   # Milne's volume function
-    sols = Vector{QQRat}[]
-    lob = [QQRat.(collect(bbox))]
+    sols = Vector{Rational{BigInt}}[]
+    lob = [Rational{BigInt}.(collect(bbox))]
     loops = 0
     ev(a, b) = [constant_value(subs(f, t => a, s => b)) for f in M]
     while !isempty(lob)
@@ -115,7 +118,7 @@ function subdiv2(M::AbstractVector{<:AbstractAlcyonPolynomial}, bbox; t::Symbol 
         M4 = ev(box[1], box[3])
         if iszero(M1[end]) || iszero(M2[end]) || iszero(M3[end]) || iszero(M4[end])
             @warn "FAIL! Last element was 0..."
-            return Vector{QQRat}[]
+            return Vector{Rational{BigInt}}[]
         end
         E = -(PRS.per(M1) + PRS.per(M2) - PRS.per(M3) - PRS.per(M4)) // 2
         if E != 0
@@ -160,7 +163,8 @@ end
 
 # auxiliary variable names that do not clash with those of h1, h2
 function _fresh(base::Symbol, h1, h2)
-    used = union(vars(MPoly(h1)), vars(MPoly(h2)))
+    used = union(vars(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h1)),
+                 vars(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h2)))
     v = base
     k = 0
     while v in used

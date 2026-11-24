@@ -9,7 +9,6 @@ using alcyon
 const P = alcyon.Algebra.Polynomials
 const Ar = alcyon.Arithmetic
 const ZZ = alcyon.Algebra.ZZ
-const SZ, AZ = Ar.Symbolic{ZZ}, Ar.AffineSymbolic{ZZ}
 
 @testset "functional decomposition" begin
     @testset "Laurent polynomials" begin
@@ -40,17 +39,17 @@ const SZ, AZ = Ar.Symbolic{ZZ}, Ar.AffineSymbolic{ZZ}
     end
 
     @testset "symbolic polynomials (Watt, Algorithm 1)" begin
-        X = P.sparse_polyvar(:X; exponents = SZ)
-        f = 2X^SZ(:(n^2 + n)) - 4X^SZ(:(n^2)) + 2X^SZ(:(n^2 - n)) + 1
+        X = P.sparse_polyvar(:X; exponents = Ar.Symbolic{ZZ})
+        f = 2X^Ar.Symbolic{ZZ}(:(n^2 + n)) - 4X^Ar.Symbolic{ZZ}(:(n^2)) + 2X^Ar.Symbolic{ZZ}(:(n^2 - n)) + 1
         g, h = P.decompose(f)
-        @test g == 2X^2 + 1 && h == X^SZ(:((n^2 + n) // 2)) - X^SZ(:((n^2 - n) // 2))
+        @test g == 2X^2 + 1 && h == X^Ar.Symbolic{ZZ}(:((n^2 + n) // 2)) - X^Ar.Symbolic{ZZ}(:((n^2 - n) // 2))
         @test P.compose(g, h) == f
         @test length(P.complete_decomposition(f)) == 2
         # affine exponents: a monomial inner factor; and an outer polynomial
-        x = P.sparse_polyvar(:x; exponents = AZ)
-        n = AZ(:n)
-        g1, h1 = P.decompose(x^AZ(:(2n)) + 3x^n + 1)
-        @test h1 == x^n && g1 == x^2 + 3x + 1 && P.compose(g1, h1) == x^AZ(:(2n)) + 3x^n + 1
+        x = P.sparse_polyvar(:x; exponents = Ar.AffineSymbolic{ZZ})
+        n = Ar.AffineSymbolic{ZZ}(:n)
+        g1, h1 = P.decompose(x^Ar.AffineSymbolic{ZZ}(:(2n)) + 3x^n + 1)
+        @test h1 == x^n && g1 == x^2 + 3x + 1 && P.compose(g1, h1) == x^Ar.AffineSymbolic{ZZ}(:(2n)) + 3x^n + 1
         f2 = (x^n + x^(-n))^2 + 5
         g2, h2 = P.decompose(f2)
         @test P.compose(g2, h2) == f2 && h2 == x^n + x^(-n)

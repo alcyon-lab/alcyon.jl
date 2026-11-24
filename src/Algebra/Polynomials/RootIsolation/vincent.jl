@@ -31,16 +31,13 @@ import Polynomials as PolynomialsJL
 using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, derivative, evaluate,
     divide_exact, sign_variations, univariate, var, squarefree_part, taylor_shift, reversal,
     reflection, positive_root_bounds, coefficients, constant_value
-using ....Algebra: QQRat
 using .....Arithmetic: recursiveFraction, getConvergents, getInterval
 using .....Citation: cite    # the papers implemented here, cited inside the functions
-
-const PJPoly = PolynomialsJL.AbstractPolynomial
 
 # h sabri's PolynomialUtility.syntheticDivision: p = q (x - a) + r, (q, r) with r a number
 function _synthetic_division(p::UnivariatePolynomial, a)
   q, r = divrem(p, UnivariatePolynomial([-a, 1], var(p)))
-  return q, QQRat(constant_value(r))
+  return q, Rational{BigInt}(constant_value(r))
 end
 
 """
@@ -132,7 +129,7 @@ function Vincent(polynom::UnivariatePolynomial)
   sortIntervals(intervals)
   return intervals
 end
-Vincent(polynom::PJPoly) = Vincent(univariate(polynom))
+Vincent(polynom::PolynomialsJL.AbstractPolynomial) = Vincent(univariate(polynom))
 Vincent(polynom::AbstractAlcyonPolynomial) = Vincent(univariate(polynom))
 
 end # module VincentModule
@@ -149,7 +146,7 @@ root bound).
 """
 function vincent(p::AbstractAlcyonPolynomial)
     cite("DBLP:conf/casc/AkritasSV07")   # the continued fractions (VAS) method
-    u = UPoly(univariate(p))
-    degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
+    u = UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(p))
+    degree(u) <= 0 && return Tuple{Rational{BigInt},Rational{BigInt}}[]
     return _normalize_intervals(VincentModule.Vincent(u), u)
 end

@@ -23,17 +23,18 @@ Real roots of the univariate polynomial `F` (with multiplicities stored in the
 """
 function solve_1(F)
     cite("DBLP:conf/issac/CollinsA76")   # real root isolation by Descartes' rule of signs
-    F = MPoly(F)
+    F = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(F)
     vs = vars(F)
     length(vs) > 1 && error("Not univariate polynomial")
     isempty(vs) && return RootOf[]
     XX = vs[1]
-    f = normalize(UPoly(univariate(F, XX)))   # positive leading coefficient, integer coefficients
+    # positive leading coefficient, integer coefficients
+    f = normalize(UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(F, XX)))
     sol = RootOf[]
     for (g, m) in squarefree_factorization(f)
         rats, ints, gd = isolate_real_roots(g)
         for r in rats
-            push!(sol, rootof(UPoly([-r, 1], XX), XX, (r, r), m))
+            push!(sol, rootof(UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}([-r, 1], XX), XX, (r, r), m))
         end
         for I in ints
             push!(sol, rootof(gd, XX, I, m))
@@ -51,7 +52,7 @@ lexicographically.  The system must have finitely many complex solutions.
 """
 function solve_2(F::AbstractVector, XX::Symbol = :x, YY::Symbol = :y)
     cite("DBLP:journals/jsc/DiochnosET09")   # bivariate real solving by resultant projection
-    f1, f2 = MPoly(F[1]), MPoly(F[2])
+    f1, f2 = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(F[1]), MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(F[2])
     Rx = resultant(f1, f2, YY)
     Ry = resultant(f1, f2, XX)
     (iszero(Rx) || iszero(Ry)) && error("solve_2: the system is not zero-dimensional")
@@ -77,7 +78,8 @@ in `(s, t)` (needed by PTOPO).  Returns `Tsol`, the real roots of
 function solve_h_2(h::AbstractVector, SS::Symbol = :s, TT::Symbol = :t)
     cite("DBLP:journals/jsc/KatsamakiRTZ23")   # PTOPO: the associated polynomials
     TSsols = solve_2(h, TT, SS)
-    Rt = resultant(MPoly(h[1]), MPoly(h[2]), SS)
+    Rt = resultant(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h[1]),
+                   MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(h[2]), SS)
     Tsol = solve_1(Rt)
     p = Vector{Int}[]
     for (i, tt) in enumerate(Tsol)
@@ -103,7 +105,7 @@ end
 # Documented in the ContinuedFraction docstring (alcyon.Arithmetic).
 import ....Arithmetic: ContinuedFraction
 function ContinuedFraction(p::UnivariatePolynomial)
-    pos = filter(r -> r > 0, solve_1(MPoly(p)))
+    pos = filter(r -> r > 0, solve_1(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(p)))
     isempty(pos) && throw(ArgumentError("ContinuedFraction: the polynomial $p has no positive real root"))
     return ContinuedFraction(last(pos))
 end

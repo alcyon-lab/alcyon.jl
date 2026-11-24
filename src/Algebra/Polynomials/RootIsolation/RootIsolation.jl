@@ -39,9 +39,10 @@ module RootIsolation
 using Printf
 import Polynomials as PolynomialsJL
 using ..Polynomials
-using ..Polynomials: MPoly, UPoly, PRS
+using ..Polynomials: PRS
 using ..Polynomials.PRS: per        # exported here (it was defined in milne.jl)
-using ...Algebra: QQRat
+import ...Algebra
+import Nemo
 using ....Arithmetic
 using ....Arithmetic: _msort, compare_by_refinement_only
 
@@ -84,8 +85,8 @@ end
 # step 2), moved here in the reorganization by concept: `sturm` and `vincent` both use it
 function _normalize_intervals(ivs, u::UnivariatePolynomial)
     B = root_bound(u)
-    fin(x) = iszero(denominator(x)) ? (x > 0 ? B : -B) : QQRat(x)
-    r = Tuple{QQRat,QQRat}[]
+    fin(x) = iszero(denominator(x)) ? (x > 0 ? B : -B) : Rational{BigInt}(x)
+    r = Tuple{Rational{BigInt},Rational{BigInt}}[]
     for iv in ivs
         a, b = fin(min(iv...)), fin(max(iv...))
         push!(r, (a, b))

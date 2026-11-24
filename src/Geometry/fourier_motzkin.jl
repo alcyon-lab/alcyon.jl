@@ -7,19 +7,21 @@
 export fourier_motzkin, fourier_motzkin_feasible
 
 # a row a·x ≥ c (a·x > c when strict)
-const _FMRow = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}
 
 _fm_rows(A::AbstractMatrix, b::AbstractVector, strict::AbstractVector{Bool}) =
-    _FMRow[(Rational{BigInt}.(A[i, :]), Rational{BigInt}(b[i]), Bool(strict[i])) for i in axes(A, 1)]
+    Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[(Rational{BigInt}.(A[i, :]), Rational{BigInt}(b[i]), Bool(strict[i]))
+                                                         for i in axes(A, 1)]
 
 # a row without variables that no point satisfies (0 ≥ c with c > 0, 0 > c with c ≥ 0)
-_fm_violated((a, c, strict)::_FMRow) = all(iszero, a) && (strict ? c >= 0 : c > 0)
+_fm_violated((a, c, strict)::Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}) = all(iszero, a) && (strict ? c >= 0 : c > 0)
 # a row without variables that every point satisfies
-_fm_trivial((a, c, strict)::_FMRow) = all(iszero, a) && (strict ? c < 0 : c <= 0)
+_fm_trivial((a, c, strict)::Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}) = all(iszero, a) && (strict ? c < 0 : c <= 0)
 
 # eliminate the variable `j` from `rows`; `nothing` when the result would exceed `maxrows`
-function _fm_eliminate(rows::Vector{_FMRow}, j::Int, maxrows)
-    pos = _FMRow[]; neg = _FMRow[]; rest = _FMRow[]
+function _fm_eliminate(rows::Vector{Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}}, j::Int, maxrows)
+    pos = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[]
+    neg = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[]
+    rest = Tuple{Vector{Rational{BigInt}},Rational{BigInt},Bool}[]
     for r in rows
         r[1][j] > 0 ? push!(pos, r) : r[1][j] < 0 ? push!(neg, r) : push!(rest, r)
     end

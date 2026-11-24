@@ -18,7 +18,7 @@ using ....Citation: cite     # the papers implemented here, cited inside the fun
 function descartes_count(p::UnivariatePolynomial, a, b)
     cite("DBLP:conf/issac/CollinsA76")   # Descartes' rule of signs on (a, b)
     q = scale(taylor_shift(p, a), b - a)  # roots in (0,1)
-    sign_variations(taylor_shift(reversal(q), one(QQRat)))
+    sign_variations(taylor_shift(reversal(q), one(Rational{BigInt})))
 end
 # (reorganization by concept: the port's reversal_full(q), "x^n q(1/x) keeping the degree", was
 # the same polynomial as Polynomials.reversal, rebuilt over QQ; it is replaced by reversal)
@@ -37,8 +37,8 @@ the intervals isolate the roots of `p_deflated` = p / prod (x - r) over the rati
 """
 function isolate_real_roots(p::UnivariatePolynomial)
     cite("DBLP:conf/issac/CollinsA76")   # real root isolation by Descartes' rule of signs
-    rats = QQRat[]
-    ints = Tuple{QQRat,QQRat}[]
+    rats = Rational{BigInt}[]
+    ints = Tuple{Rational{BigInt},Rational{BigInt}}[]
     degree(p) <= 0 && return rats, ints, p
     x = UnivariatePolynomial([0, 1], var(p))
     B = root_bound(p)
@@ -65,7 +65,7 @@ function isolate_real_roots(p::UnivariatePolynomial)
     # detect rational roots that sit strictly inside isolating intervals
     pz = primitive_part(p)
     L = abs(numerator(leading_coefficient(pz)))
-    keep = Tuple{QQRat,QQRat}[]
+    keep = Tuple{Rational{BigInt},Rational{BigInt}}[]
     for (a, b) in ints
         sa = Int(sign(evaluate(p, a)))
         while (b - a) * L * L >= 1
@@ -104,8 +104,8 @@ a rational root `r` and the open interval `(a, b)` for each other root.
 """
 function descartes(p::AbstractAlcyonPolynomial)
     cite("DBLP:conf/issac/CollinsA76")
-    u = UPoly(univariate(p))
-    degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
+    u = UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(p))
+    degree(u) <= 0 && return Tuple{Rational{BigInt},Rational{BigInt}}[]
     rats, ints, _ = isolate_real_roots(squarefree_part(u))
     return sort!(vcat([(r, r) for r in rats], ints))
 end

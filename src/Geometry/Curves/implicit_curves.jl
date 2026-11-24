@@ -28,10 +28,11 @@ plane curve, more for a space curve. (Placeholder of the implicit-curve concept;
 implicit_curves.jl.)
 """
 struct ImplicitCurve
-    equations::Vector{MPoly}
+    equations::Vector{MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}}
     vars::Vector{Symbol}
     function ImplicitCurve(equations::AbstractVector, vars::AbstractVector{Symbol})
-        eqs = MPoly[MPoly(f) for f in equations]
+        eqs = MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}[MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(f)
+                                                                    for f in equations]
         isempty(eqs) && throw(ArgumentError("an implicit curve needs at least one equation"))
         extra = setdiff(union((Polynomials.vars(f) for f in eqs)...), vars)
         isempty(extra) || throw(ArgumentError("the equations use variables $extra not in $vars"))
@@ -39,7 +40,8 @@ struct ImplicitCurve
     end
 end
 ImplicitCurve(f, vars::AbstractVector{Symbol}) = ImplicitCurve([f], vars)
-ImplicitCurve(f; vars::AbstractVector{Symbol} = Polynomials.vars(MPoly(f))) = ImplicitCurve([f], vars)
+ImplicitCurve(f; vars::AbstractVector{Symbol} = Polynomials.vars(MultivariatePolynomial{Nemo.QQMPolyRingElem,Algebra.QQ}(f))) =
+    ImplicitCurve([f], vars)
 
 equations(c::ImplicitCurve) = c.equations
 Base.show(io::IO, c::ImplicitCurve) =

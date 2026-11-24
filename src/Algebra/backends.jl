@@ -36,7 +36,6 @@ backend(::Type{<:Integer}) = Nemo.ZZ
 backend(::Type{<:Rational}) = Nemo.QQ
 
 # the symbols as wrappers: ZZ(3) == Nemo.ZZ(3), zero(QQ), ...
-const _Symbols = Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA}}
 (S::Type{ZZ})(x...) = backend(S)(x...)
 (S::Type{QQ})(x...) = backend(S)(x...)
 (S::Type{RR})(x...) = backend(S)(x...)
@@ -44,25 +43,24 @@ const _Symbols = Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA}}
 (S::Type{AA})(x...) = backend(S)(x...)
 
 # Ring(ZZ), Field(QQ): the wrappers of the Nemo rings behind the symbols
-Ring(S::_Symbols) = Ring(backend(S))
+Ring(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA}}) = Ring(backend(S))
 Field(S::Union{Type{QQ},Type{RR},Type{CC},Type{AA}}) = Field(backend(S))
 Field(::Type{ZZ}) = throw(ArgumentError("Field: ZZ is not a field"))
 
 # generic delegation (the fallbacks of the extension point)
-const _Delegating = Union{_Symbols,Ring,Field}
 (R::Ring)(x...) = backend(R)(x...)
 (F::Field)(x...) = backend(F)(x...)
-Base.zero(S::_Delegating) = zero(backend(S))
-Base.one(S::_Delegating) = one(backend(S))
+Base.zero(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA},Ring,Field}) = zero(backend(S))
+Base.one(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA},Ring,Field}) = one(backend(S))
 Base.in(x, S::Union{Ring,Field}) = AbstractAlgebra.parent(x) == backend(S)
 Base.:(==)(a::Union{Ring,Field}, b::Union{Ring,Field}) = typeof(a).name === typeof(b).name && a.backend == b.backend
 Base.hash(a::Union{Ring,Field}, h::UInt) = hash(a.backend, hash(typeof(a).name.name, h))
 
 """    characteristic(S)  -- delegated to Nemo"""
-characteristic(S::_Delegating) = Nemo.characteristic(backend(S))
+characteristic(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA},Ring,Field}) = Nemo.characteristic(backend(S))
 """    elem_type(S)  -- the Julia type of the elements (of the backend)"""
-elem_type(S::_Delegating) = AbstractAlgebra.elem_type(backend(S))
-is_field(S::_Delegating) = backend(S) isa AbstractAlgebra.Field
+elem_type(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA},Ring,Field}) = AbstractAlgebra.elem_type(backend(S))
+is_field(S::Union{Type{ZZ},Type{QQ},Type{RR},Type{CC},Type{AA},Ring,Field}) = backend(S) isa AbstractAlgebra.Field
 public characteristic, elem_type, is_field
 
 function Base.show(io::IO, S::Union{Ring,Field})

@@ -10,8 +10,8 @@ alcyon, used by all alcyon code.
 | File / folder | Contents |
 |---|---|
 | `rings.jl` | coefficient rings, [`PolynomialRing`](@ref), [`polynomial_ring`](@ref), [`polyvar`](@ref); the ring cache |
-| `multivariate.jl` | [`MultivariatePolynomial`](@ref) (`MPoly` over QQ) and its operations; [`normalize_fraction`](@ref) (lowest terms of a fraction in one variable) and [`mobius_substitution`](@ref) (the homogenized linear fractional substitution), from the PTOPO port (reorganization by concept) |
-| `univariate.jl` | [`UnivariatePolynomial`](@ref) (`UPoly` over QQ) and its operations |
+| `multivariate.jl` | [`MultivariatePolynomial`](@ref) and its operations; [`normalize_fraction`](@ref) (lowest terms of a fraction in one variable) and [`mobius_substitution`](@ref) (the homogenized linear fractional substitution), from the PTOPO port (reorganization by concept) |
+| `univariate.jl` | [`UnivariatePolynomial`](@ref) and its operations |
 | `sparse_polynomials.jl` | [`SparsePolynomial`](@ref)`{C,E,V}`: polynomials as lists of terms, for the exponents Nemo cannot hold (symbolic `Symbolic{ZZ}`, negative `ZZ`) and symbolic coefficients; [`sparse_polyvar`](@ref), [`terms`](@ref), conversions to and from the Nemo-backed types (2026) |
 | `fractions.jl` | [`RationalFunction`](@ref)`{C,E,V}`: quotients of polynomials of the family, `num // den`, arithmetic, evaluation, `simplify` (2026) |
 | `symbolic_factorization.jl` | symbolic polynomials (exponents in the parameters): `gcd`, [`factorization`](@ref) / `factor`, `squarefree_factorization`, `divide_exact`, `simplify` of their rational functions, by Watt's extension algorithms (`method = :binomial` or `:sparse`); symbolic powers of integer coefficients through [`coprime_basis`](@ref) (factor refinement). Second loading stage (2026) |
@@ -97,8 +97,8 @@ any part of it, e.g. `f(p::Polynomial{C,NN}) where {C}` or `g(p::Polynomial{QQ,<
 
 | Concrete type | In the family | For |
 |---|---|---|
-| `UnivariatePolynomial{B,C}` | `Polynomial{C,NN,Univariate}` | dense univariate polynomials, a Nemo / AbstractAlgebra polynomial of type `B` (`UPoly`: over QQ) |
-| `MultivariatePolynomial{B,C}` | `Polynomial{C,NN,Multivariate}` | sparse multivariate polynomials, Nemo / AbstractAlgebra (`MPoly`: over QQ) |
+| `UnivariatePolynomial{B,C}` | `Polynomial{C,NN,Univariate}` | dense univariate polynomials, a Nemo / AbstractAlgebra polynomial of type `B` |
+| `MultivariatePolynomial{B,C}` | `Polynomial{C,NN,Multivariate}` | sparse multivariate polynomials, Nemo / AbstractAlgebra |
 | `SparsePolynomial{C,E,V}` | `Polynomial{C,E,V}` | exponents Nemo cannot hold: symbolic (`E = Symbolic{ZZ}`, e.g. ``x^n``), negative (`E = ZZ`, Laurent polynomials); symbolic coefficients (`C = Symbolic{QQ}`) |
 
 The coefficient domain of a Nemo-backed polynomial follows from its ring (`QQ`, `ZZ`, `AA` for
@@ -116,16 +116,15 @@ using alcyon
 using alcyon.Algebra.Polynomials: sparse_polyvar, UnivariatePolynomial, simplify
 using alcyon.Arithmetic: Symbolic, substitute
 using alcyon.Algebra: ZZ
-const SZ = Symbolic{ZZ}
-x = sparse_polyvar(:x; exponents = SZ)    # a Polynomial{QQ,Symbolic{ZZ},Univariate}
-p = x^SZ(:n) - 1                          # x^n - 1
-x^SZ(:n) * x == x^SZ(:(n + 1))            # true: the exponents in their affine normal form
-g = p // (x - 1)                          # a RationalFunction{QQ,Symbolic{ZZ},Univariate}
-substitute(g, :n => 4)(2)                 # 15//1
-UnivariatePolynomial(substitute(p, :n => 3))   # x^3 - 1, a UPoly
-L = sparse_polyvar(:y; exponents = ZZ)    # Laurent: (L^-1 + L) * L == L^2 + 1
+x = sparse_polyvar(:x; exponents = Symbolic{ZZ})    # a Polynomial{QQ,Symbolic{ZZ},Univariate}
+p = x^Symbolic{ZZ}(:n) - 1                          # x^n - 1
+x^Symbolic{ZZ}(:n) * x == x^Symbolic{ZZ}(:(n + 1))  # true: the exponents in their affine normal form
+g = p // (x - 1)                                    # a RationalFunction{QQ,Symbolic{ZZ},Univariate}
+substitute(g, :n => 4)(2)                           # 15//1
+UnivariatePolynomial(substitute(p, :n => 3))        # x^3 - 1, a UnivariatePolynomial{Nemo.QQPolyRingElem,QQ}
+L = sparse_polyvar(:y; exponents = ZZ)              # Laurent: (L^-1 + L) * L == L^2 + 1
 u = UnivariatePolynomial([0, 1])
-simplify((u^2 - 1) // (u - 1))            # (x + 1) // (1)
+simplify((u^2 - 1) // (u - 1))                      # (x + 1) // (1)
 ```
 
 The symbolic values are defined in `alcyon.Arithmetic`, which is loaded after this module: the
@@ -161,16 +160,17 @@ methods of Watt's paper are not implemented.
 using alcyon
 const P = alcyon.Algebra.Polynomials
 using alcyon.Arithmetic: AffineSymbolic, substitute
-const AZ = AffineSymbolic{alcyon.Algebra.ZZ}
-x = P.sparse_polyvar(:x; exponents = AZ); y = P.sparse_polyvar(:y; exponents = AZ)
-n = AZ(:n)
-P.factor(x^AZ(:(2n)) - y^AZ(:(2n)))            # [(x^n - y^n, 1), (x^n + y^n, 1)]
-gcd(x^AZ(:(2n)) - 1, x^AZ(:(3n)) - 1)          # x^n - 1
-r = x^n // (1 - x^n) + 1 // (1 - x^AZ(:(2n)))
-F = P.factor(r; form = :generating_function)   # numerator / (1 - x^(2n)) · (1 - x^n)
-P.simplify(F)                                  # (x^n + 1 + …) / (1 - x^(2n)), common factors cancelled
-P.factor(r; form = :cyclotomic)                # … / (Φ_1(x^n) · Φ_2(x^n) …)
-P.decompose(x^AZ(:(2n)) + 3x^n + 1)            # (x^2 + 3x + 1, x^n)
+using alcyon.Algebra: ZZ
+x = P.sparse_polyvar(:x; exponents = AffineSymbolic{ZZ})
+y = P.sparse_polyvar(:y; exponents = AffineSymbolic{ZZ})
+n = AffineSymbolic{ZZ}(:n)
+P.factor(x^AffineSymbolic{ZZ}(:(2n)) - y^AffineSymbolic{ZZ}(:(2n)))    # [(x^n - y^n, 1), (x^n + y^n, 1)]
+gcd(x^AffineSymbolic{ZZ}(:(2n)) - 1, x^AffineSymbolic{ZZ}(:(3n)) - 1)  # x^n - 1
+r = x^n // (1 - x^n) + 1 // (1 - x^AffineSymbolic{ZZ}(:(2n)))
+F = P.factor(r; form = :generating_function)                           # numerator / (1 - x^(2n)) · (1 - x^n)
+P.simplify(F)                                                          # (x^n + 1 + …) / (1 - x^(2n)), common factors cancelled
+P.factor(r; form = :cyclotomic)                                        # … / (Φ_1(x^n) · Φ_2(x^n) …)
+P.decompose(x^AffineSymbolic{ZZ}(:(2n)) + 3x^n + 1)                    # (x^2 + 3x + 1, x^n)
 ```
 
 ## Sparse interpolation
@@ -181,7 +181,7 @@ monomials by Berlekamp–Massey (or Hankel determinants), the monomials as the r
 minimal polynomial (prime factorizations give the exponents; rational roots give negative
 exponents), the coefficients from a transposed Vandermonde system
 ([DBLP:conf/stoc/Ben-OrT88](@cite), [DBLP:journals/tit/Massey69](@cite)).
-`sparse_interpolation(blackbox, vars)` returns an `MPoly`. [`alcyon.Algebra`](../index.md)
+`sparse_interpolation(blackbox, vars)` returns a `MultivariatePolynomial{Nemo.QQMPolyRingElem,QQ}`. [`alcyon.Algebra`](../index.md)
 uses it to simplify generating functions of polytopes (`count_monomials`, `laurent_polynomial`,
 `rational_function_simplification.jl`).
 The functions of GFPolyhedraArithmetic are unchanged apart from qualified Nemo calls (and, since
@@ -237,7 +237,7 @@ re-exports all of them. Its tests are `test/Algebra/Polynomials/RootIsolation/sl
 
 Maple kernel functionality that SLV relies on was rewritten in the port's `src/poly.jl` and
 `src/upoly.jl` (since consolidation step 2: the polynomial types of this module, backed by
-Nemo): sparse multivariate polynomials (`MPoly`), `subs`, `coeff`, `prem`, exact `divide`,
+Nemo): sparse multivariate polynomials, `subs`, `coeff`, `prem`, exact `divide`,
 resultants (Bareiss determinant of the Sylvester matrix), determinantal subresultants,
 univariate gcd, square-free factorisation, and real-root isolation (Descartes' rule of signs
 with bisection).

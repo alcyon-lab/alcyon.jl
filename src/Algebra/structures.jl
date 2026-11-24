@@ -16,7 +16,6 @@ export Operation, OperationProperty, OperationError
 export Semigroup, Monoid
 export AbstractSemigroup, AbstractMonoid, AbstractGroup
 export AbstractRing, AbstractField
-export AlgebraicStructure
 # `Group`, `Ring` and `Field` are also exported by AbstractAlgebra/Nemo (and `ZZ`, `QQ`, see
 # symbols.jl). To avoid ambiguities in code that uses both alcyon.Algebra and Nemo, they are
 # public but not exported: write `Algebra.Ring`, or `using alcyon.Algebra: Ring`.
@@ -309,11 +308,4 @@ Field() = Field{Nothing}(nothing)
 #########                       General Tools                         #########
 ###############################################################################
 
-"""
-    AlgebraicStructure
-
-The union of the abstract structure types: `AbstractSemigroup`, `AbstractMonoid`,
-`AbstractGroup`, `AbstractRing`, `AbstractField`.
-"""
-const AlgebraicStructure = Union{AbstractSemigroup,AbstractMonoid,AbstractGroup,AbstractRing,AbstractField}
 

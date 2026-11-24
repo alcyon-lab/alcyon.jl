@@ -14,7 +14,6 @@ using alcyon.Algebra: ZZ, NN, expression_string
 using alcyon.Geometry: PolyhedralCone, CombinationOfCones, MacmahonLifting, EliminateCoordinates,
     EnumerateFundamentalParallelepiped, generating_function
 using alcyon.Arithmetic: Symbolic
-const Value = Symbolic{alcyon.Algebra.QQ}   # the entries of the cones (alcyon.Symbolic.Value until 2026)
 
 A = [
     [1 0 0 0]
@@ -39,9 +38,9 @@ r = solve(S, f, [1]; output = :fraction);
 
 println(r_as_str)
 
-# the steps of the algorithm, on Value entries
-Av = Matrix{Value}(A);
-bv = Vector{Value}(b);
+# the steps of the algorithm, on Symbolic{QQ} entries
+Av = Matrix{Symbolic{alcyon.Algebra.QQ}}(A);
+bv = Vector{Symbolic{alcyon.Algebra.QQ}}(b);
 
 using BenchmarkTools
 

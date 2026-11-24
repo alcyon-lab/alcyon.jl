@@ -27,8 +27,6 @@ using ...Polynomials: UnivariatePolynomial, AbstractAlcyonPolynomial, degree, de
     leading_coefficient, divide_exact, univariate, squarefree_part, sign_variations, reflection,
     kioustelidis_bound, _convert_like
 
-const PJPoly = PolynomialsJL.AbstractPolynomial
-
 """
     getSturmSequence(polynom)
 returns Sturm sequence of polynomial (alcyon `UnivariatePolynomial`s, or Polynomials.jl
@@ -57,12 +55,12 @@ function getSturmSequence(polynom::UnivariatePolynomial)
     push!(sturmSequence, p2)
     return sturmSequence
 end
-getSturmSequence(polynom::PJPoly) =
+getSturmSequence(polynom::PolynomialsJL.AbstractPolynomial) =
     [_convert_like(q, polynom) for q in getSturmSequence(univariate(polynom))]
 getSturmSequence(polynom::AbstractAlcyonPolynomial) = getSturmSequence(univariate(polynom))
 
 # value of a polynomial at a point, ±1//0 meaning ±infinity
-_value(p::PJPoly, point) = p(point)
+_value(p::PolynomialsJL.AbstractPolynomial, point) = p(point)
 function _value(p::UnivariatePolynomial, point)
     if point isa Rational && iszero(denominator(point))
         iszero(p) && return 0
@@ -173,7 +171,7 @@ function Sturm(polynom::UnivariatePolynomial)
     intervals = findIntervals(sturmSequence)
     return intervals
 end
-Sturm(polynom::PJPoly) = Sturm(univariate(polynom))
+Sturm(polynom::PolynomialsJL.AbstractPolynomial) = Sturm(univariate(polynom))
 Sturm(polynom::AbstractAlcyonPolynomial) = Sturm(univariate(polynom))
 function SturmOnlySequence(polynom)
     sturmSequence = getSturmSequence(polynom)
@@ -206,8 +204,8 @@ rational root, the open interval `(a, b)` otherwise (infinite endpoints replaced
 bound).
 """
 function sturm(p::AbstractAlcyonPolynomial)
-    u = UPoly(univariate(p))
-    degree(u) <= 0 && return Tuple{QQRat,QQRat}[]
+    u = UnivariatePolynomial{Nemo.QQPolyRingElem,Algebra.QQ}(univariate(p))
+    degree(u) <= 0 && return Tuple{Rational{BigInt},Rational{BigInt}}[]
     return _normalize_intervals(SturmModule.Sturm(u), u)
 end
 # (_normalize_intervals, which brings the interval lists of Sturm and Vincent into the common

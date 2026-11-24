@@ -10,12 +10,11 @@
 
 using ..Citation: cite       # the papers implemented here, cited inside the functions
 
-const _Monomial = Vector{Pair{Symbol,Int}}
-const _PolyForm = Dict{_Monomial,Rational{BigInt}}
 
-_pconst(c) = (iszero(c) ? _PolyForm() : _PolyForm(_Monomial() => Rational{BigInt}(c)))
-_pvar(s::Symbol) = _PolyForm([s => 1] => one(Rational{BigInt}))
-function _padd(a::_PolyForm, b::_PolyForm, sb = 1)
+_pconst(c) = iszero(c) ? Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}() :
+              Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}(Vector{Pair{Symbol,Int}}() => Rational{BigInt}(c))
+_pvar(s::Symbol) = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}([s => 1] => one(Rational{BigInt}))
+function _padd(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}, b::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}, sb = 1)
     r = copy(a)
     for (m, c) in b
         v = get(r, m, zero(Rational{BigInt})) + sb * c
@@ -23,16 +22,17 @@ function _padd(a::_PolyForm, b::_PolyForm, sb = 1)
     end
     return r
 end
-_pscale(a::_PolyForm, c) = iszero(c) ? _PolyForm() : _PolyForm(m => c * v for (m, v) in a)
-function _mmul(a::_Monomial, b::_Monomial)
+_pscale(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}, c) =
+    iszero(c) ? Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}() : Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}(m => c * v for (m, v) in a)
+function _mmul(a::Vector{Pair{Symbol,Int}}, b::Vector{Pair{Symbol,Int}})
     d = Dict{Symbol,Int}(a)
     for (s, k) in b
         d[s] = get(d, s, 0) + k
     end
     return sort!([s => k for (s, k) in d if k != 0]; by = first)
 end
-function _pmul(a::_PolyForm, b::_PolyForm)
-    r = _PolyForm()
+function _pmul(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}, b::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}})
+    r = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
     for (ma, ca) in a, (mb, cb) in b
         m = _mmul(ma, mb)
         v = get(r, m, zero(Rational{BigInt})) + ca * cb
@@ -40,16 +40,16 @@ function _pmul(a::_PolyForm, b::_PolyForm)
     end
     return r
 end
-function _ppow(a::_PolyForm, k::Integer)
+function _ppow(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}, k::Integer)
     r = _pconst(1)
     for _ in 1:k
         r = _pmul(r, a)
     end
     return r
 end
-_pisconstant(a::_PolyForm) = all(isempty, keys(a))
-_pconstant_value(a::_PolyForm) = get(a, _Monomial(), zero(Rational{BigInt}))
-_pdegree(a::_PolyForm) = maximum((sum(last, m; init = 0) for m in keys(a)); init = 0)
+_pisconstant(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}) = all(isempty, keys(a))
+_pconstant_value(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}) = get(a, Vector{Pair{Symbol,Int}}(), zero(Rational{BigInt}))
+_pdegree(a::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}) = maximum((sum(last, m; init = 0) for m in keys(a)); init = 0)
 
 # the polynomial form of an expression in the parameters: numbers, symbols, + - *, ^ by a
 # non-negative integer, / and // by a non-zero constant; nothing for any other expression
@@ -68,7 +68,7 @@ function _polyform(e::Expr)
     end
     fs = [_polyform(a) for a in e.args[2:end]]
     any(isnothing, fs) && return nothing
-    op === :+ && return reduce(_padd, fs; init = _PolyForm())
+    op === :+ && return reduce(_padd, fs; init = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}())
     op === :- && length(fs) == 1 && return _pscale(fs[1], -1)
     op === :- && length(fs) == 2 && return _padd(fs[1], fs[2], -1)
     op === :* && return reduce(_pmul, fs; init = _pconst(1))
@@ -88,12 +88,12 @@ polynomial (built from numbers, symbols, `+ - *`, `^` by a non-negative integer 
 by a non-zero constant). (2026, Zafeirakis Zafeirakopoulos)
 """
 polynomial_form(e::AffineSymbolic) =
-    _padd(_pconst(e.constant), _PolyForm(Pair{Symbol,Int}[s => 1] => c for (s, c) in e.coefficients))
+    _padd(_pconst(e.constant), Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}(Pair{Symbol,Int}[s => 1] => c for (s, c) in e.coefficients))
 polynomial_form(e::Symbolic) = _polyform(e.val)
 polynomial_form(e) = _polyform(e)
 
 # the canonical expression of a polynomial form: terms by decreasing degree, then by monomial
-function _polyform_expr(p::_PolyForm)
+function _polyform_expr(p::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}})
     isempty(p) && return 0
     ms = sort!(collect(keys(p)); by = m -> (-sum(last, m; init = 0), string(m)))
     terms = Any[]
@@ -126,7 +126,7 @@ function polynomial_simplify(v::SymbolicExpression{D}) where {D}
     p === nothing && return v
     return _from_polyform(D, p)
 end
-function _from_polyform(::Type{D}, p::_PolyForm) where {D}
+function _from_polyform(::Type{D}, p::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}) where {D}
     if _pdegree(p) <= 1
         return AffineSymbolic{D}([m[1].first => c for (m, c) in p if !isempty(m)], _pconstant_value(p))
     end
@@ -160,9 +160,9 @@ gcd; the change of basis of Watt's extension algorithms
 """
 function binomial_basis(e)
     cite("DBLP:conf/dagstuhl/Watt06a")   # integer-valued exponents in the binomial basis
-    p = e isa _PolyForm ? e : polynomial_form(e)
+    p = e isa Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}} ? e : polynomial_form(e)
     p === nothing && throw(ArgumentError("$e is not a polynomial in its symbols"))
-    r = _PolyForm()
+    r = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
     for (m, c) in p
         # Π_i n_i^{k_i} = Π_i Σ_j S(k_i, j) j! C(n_i, j)
         parts = [begin
@@ -185,8 +185,8 @@ end
 The polynomial form (power basis) of the coefficients `b` in the binomial basis, the inverse of
 [`binomial_basis`](@ref).
 """
-function from_binomial_basis(b::_PolyForm)
-    r = _PolyForm()
+function from_binomial_basis(b::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}})
+    r = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
     for (m, c) in b
         term = _pconst(c)
         for (s, j) in m

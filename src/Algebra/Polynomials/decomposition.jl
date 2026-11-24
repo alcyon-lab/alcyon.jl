@@ -15,10 +15,8 @@
 # ---------------------------------------------------------------------------------------------
 # Laurent polynomials as Dict(exponent vector => rational)
 
-const _LTerms = Dict{Vector{Int},Rational{BigInt}}
-
 function _lterms(p::SparsePolynomial)
-    d = _LTerms()
+    d = Dict{Vector{Int},Rational{BigInt}}()
     for (c, e) in p.terms
         v = _numeric_or_nothing(c)
         v === nothing && throw(ArgumentError("symbolic coefficients in a decomposition"))
@@ -32,7 +30,8 @@ function _lterms(p::SparsePolynomial)
     end
     return filter!(kv -> !iszero(kv.second), d)
 end
-_lpoly(vars, d::_LTerms) = SparsePolynomial{_Algebra.QQ,_Algebra.ZZ,Multivariate}(collect(Symbol, vars), [c => e for (e, c) in d])
+_lpoly(vars, d::Dict{Vector{Int},Rational{BigInt}}) =
+    SparsePolynomial{_Algebra.QQ,_Algebra.ZZ,Multivariate}(collect(Symbol, vars), [c => e for (e, c) in d])
 _lterms_l(p::SparsePolynomial) = _lterms(p)
 
 _grade(e, w) = sum(e .* w)
@@ -213,7 +212,7 @@ compose_coeffs(g::AbstractVector, h::SparsePolynomial) =
 _exps(f::SparsePolynomial) = [polynomial_form(e[1]) for (_, e) in f.terms]
 
 # a polynomial form as an alcyon polynomial in the parameters, and back
-function _pf_to_mpoly(x::_PForm)
+function _pf_to_mpoly(x::Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}})
     p = MultivariatePolynomial(0)
     for (m, c) in x
         term = MultivariatePolynomial(c)
@@ -226,7 +225,7 @@ function _pf_to_mpoly(x::_PForm)
 end
 function _mpoly_to_pf(p::MultivariatePolynomial)
     sv = collect(Symbol, AA.symbols(parent(p.p)))
-    out = _PForm()
+    out = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
     for (c, e) in zip(AA.coefficients(p.p), AA.exponent_vectors(p.p))
         m = sort!([sv[i] => k for (i, k) in enumerate(e) if k > 0]; by = first)
         out[m] = Rational{BigInt}(_tojulia(c))
@@ -280,7 +279,6 @@ A functional decomposition `f = g ∘ h` with `g`, `h` not linear (`c₁X + c₀
 """
 function decompose(f::SparsePolynomial{C,E,V}) where {C,E,V}
     cite("DBLP:conf/iccsa/Watt08")    # functional decomposition of symbolic polynomials
-    S = SparsePolynomial{C,E,V}
     X = _exponent_type(E)
     if length(f.vars) == 1 && any(e -> _numeric_or_nothing(e[1]) === nothing, (t.second for t in f.terms))
         return _decompose_symbolic(f)
@@ -296,7 +294,8 @@ function decompose(f::SparsePolynomial{C,E,V}) where {C,E,V}
         res === nothing && continue
         g, h = res
         _trivial(h) && continue
-        return _as_outer(S, f, g), _common(f.vars, S, _convert_laurent(S, h))
+        return _as_outer(SparsePolynomial{C,E,V}, f, g),
+               _common(f.vars, SparsePolynomial{C,E,V}, _convert_laurent(SparsePolynomial{C,E,V}, h))
     end
     return nothing
 end
@@ -317,7 +316,6 @@ function _convert_laurent(::Type{<:SparsePolynomial{C,E,V}}, h) where {C,E,V}
 end
 
 function _decompose_symbolic(f::SparsePolynomial{C,E,V}) where {C,E,V}
-    S = SparsePolynomial{C,E,V}
     X = _exponent_type(E)
     v = f.vars[1]
     es = _exps(f)
@@ -341,16 +339,17 @@ function _decompose_symbolic(f::SparsePolynomial{C,E,V}) where {C,E,V}
         hterms = Pair{Any,Vector{X}}[]
         ok = true
         for (c, e) in hl.terms
-            x = _PForm()
+            x = Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}()
             for (k, n) in zip(_ints(e), hl.vars)
                 j = findfirst(==(n), names)
-                x = Arithmetic._padd(x, Arithmetic._pscale(Arithmetic._PolyForm(monos[j] => one(Rational{BigInt})), k // L))
+                x = Arithmetic._padd(x, Arithmetic._pscale(Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}(monos[j] => one(Rational{BigInt})),
+                                                           k // L))
             end
             Arithmetic.is_integer_valued(x) || (ok = false; break)
             push!(hterms, convert(_coefficient_type(C), c) => X[_exponent_value(X, x)])
         end
         ok || continue
-        h = S([v], hterms)
+        h = SparsePolynomial{C,E,V}([v], hterms)
         gg = SparsePolynomial{C,E,Univariate}([v], [convert(_coefficient_type(C), c) => X[_exponent_value(X, polynomial_form(e[1]))] for (c, e) in g.terms])
         compose(gg, h) == f && return gg, h
     end
@@ -361,9 +360,9 @@ function _decompose_symbolic(f::SparsePolynomial{C,E,V}) where {C,E,V}
     if m !== nothing && !all(e -> Arithmetic._pisconstant(e) && Arithmetic._pconstant_value(e) in (0, 1),
                              (_mpoly_to_pf(divide_exact(_pf_to_mpoly(x), _pf_to_mpoly(m))) for x in es))
         mval = _exponent_value(X, m)
-        g = S([v], [c => X[_exponent_value(X, _mpoly_to_pf(divide_exact(_pf_to_mpoly(polynomial_form(e[1])), _pf_to_mpoly(m))))]
+        g = SparsePolynomial{C,E,V}([v], [c => X[_exponent_value(X, _mpoly_to_pf(divide_exact(_pf_to_mpoly(polynomial_form(e[1])), _pf_to_mpoly(m))))]
                     for (c, e) in f.terms])
-        h = S([v], [one(_coefficient_type(C)) => X[mval]])
+        h = SparsePolynomial{C,E,V}([v], [one(_coefficient_type(C)) => X[mval]])
         return g, h
     end
     return nothing

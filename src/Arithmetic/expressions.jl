@@ -256,7 +256,6 @@ end
 # Polyhedral Omega implementation.
 # Arithmetic on the symbolic part (numbers, Symbols, Exprs) without extending Base on Base
 # types (consolidation step 1; replaces its Base.:+(::Expr, ::Number) etc.).
-const _Sym = Union{Number,Symbol,Expr}
 
 _iszero(x) = x isa Number && iszero(x)
 _isone(x) = x isa Number && isone(x)
@@ -264,19 +263,19 @@ _isone(x) = x isa Number && isone(x)
 _neg(a::Number) = -a
 _neg(a::Union{Symbol,Expr}) = Expr(:call, :-, a)
 
-function _add(a::_Sym, b::_Sym)
+function _add(a::Union{Number,Symbol,Expr}, b::Union{Number,Symbol,Expr})
     a isa Number && b isa Number && return a + b
     _iszero(a) && return b
     _iszero(b) && return a
     return Expr(:call, :+, a, b)
 end
-function _sub(a::_Sym, b::_Sym)
+function _sub(a::Union{Number,Symbol,Expr}, b::Union{Number,Symbol,Expr})
     a isa Number && b isa Number && return a - b
     _iszero(b) && return a
     _iszero(a) && return _neg(b)
     return Expr(:call, :-, a, b)
 end
-function _mul(a::_Sym, b::_Sym)
+function _mul(a::Union{Number,Symbol,Expr}, b::Union{Number,Symbol,Expr})
     a isa Number && b isa Number && return a * b
     _iszero(a) && return a
     _iszero(b) && return b
@@ -284,12 +283,12 @@ function _mul(a::_Sym, b::_Sym)
     _isone(b) && return a
     return Expr(:call, :*, a, b)
 end
-function _div(a::_Sym, b::_Sym)
+function _div(a::Union{Number,Symbol,Expr}, b::Union{Number,Symbol,Expr})
     a isa Number && b isa Number && return a / b
     _isone(b) && return a
     return Expr(:call, :/, a, b)
 end
-function _rdiv(a::_Sym, b::_Sym)
+function _rdiv(a::Union{Number,Symbol,Expr}, b::Union{Number,Symbol,Expr})
     a isa Number && b isa Number && return a // b
     _isone(b) && return a
     _iszero(a) && return a

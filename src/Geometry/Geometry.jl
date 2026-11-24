@@ -148,8 +148,7 @@ module Geometry
             compute_isolated_points, random_reparametrization, initialize!
         # PTOPO's name of the coefficient type (in Curves until the concept-placement pass; not
         # exported, like SLV.QQ in alcyon.Algebra.Polynomials' compat.jl)
-        using ...Algebra: QQRat
-        const QQ = QQRat
+        const QQ = Rational{BigInt}
         # draw, draw_svg: bound by src/alcyon.jl (alcyon.Visualization, consolidation step 5)
         export Curve, Box2D, parametrization, is_proper, make_proper, is_there_point_at_infinity,
             compute_points, get_phi, get_assoc, get_box, topology, draw, draw_svg,

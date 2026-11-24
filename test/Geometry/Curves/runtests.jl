@@ -47,7 +47,7 @@ end
     @test sort(param.(c.Dt)) ≈ [-1.0, 1.0]
     @test all(r -> near(point_at(c, r), [0, 0]), c.Dt)
     @test all(r -> occursin("d", r.other), c.Dt)
-    # point_at at a rational parameter is exact (QQRat); at a RootOf, Float64 after refining
+    # point_at at a rational parameter is exact (Rational{BigInt}); at a RootOf, Float64 after refining
     @test point_at(c, 1//2) == [-3//4, -3//8] && eltype(point_at(c, 2)) == Rational{BigInt}
     @test point_at(c, c.Dt[1]; width = nothing) isa Vector{Float64}
     # extreme points: x' = 2t = 0 at t = 0 -> (-1, 0); y' = 3t^2 - 1 = 0 at t = ±1/sqrt3
@@ -154,7 +154,7 @@ end
     @test PTOPO.is_proper === G.is_proper && PTOPO.example === G.example
     @test issubset([:Curve, :parametrization, :is_proper, :make_proper], names(G))
     c = G.parametrization([t^2 - 1, t^3 - t], [1, 1]; verbose = false)
-    @test c isa G.Curve && G.is_proper(c) && G.get_phi(c) == [(t^2 - 1, MPoly(1)), (t^3 - t, MPoly(1))]
+    @test c isa G.Curve && G.is_proper(c) && G.get_phi(c) == [(t^2 - 1, 1), (t^3 - t, 1)]
     # a non-proper parametrization (t -> t^2) is made proper on construction
     d = G.parametrization([t^2, t^4 + 1], [1, 1]; verbose = false)
     @test G.is_proper(d) && maximum(degree(f, :t) for (f, _) in G.get_phi(d)) == 2
@@ -181,8 +181,8 @@ end
     @test PTOPO.mgcd === alcyon.Algebra.Polynomials.mgcd
     @test PTOPO.Box2D === alcyon.Arithmetic.Box2D
     # concept-placement pass: PTOPO's coefficient type QQ is defined only in the alias module
-    # (Curves writes QQRat), and the point of a curve at a parameter is the public point_at
-    @test PTOPO.QQ === alcyon.Algebra.QQRat === Rational{BigInt} && !isdefined(C, :QQ)
+    # (Curves writes Rational{BigInt}), and the point of a curve at a parameter is the public point_at
+    @test PTOPO.QQ === Rational{BigInt} && !isdefined(C, :QQ)
     @test :point_at in names(C) && !isdefined(C, :_phi_at)
     # the step-3 names of alcyon.Geometry are still exported
     @test issubset([:Curve, :ParametricCurve, :parametrization, :is_proper, :make_proper,

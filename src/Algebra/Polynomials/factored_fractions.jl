@@ -221,7 +221,8 @@ function _monomial_poly(::Type{<:SparsePolynomial{C,E,V}}, vars, coeffs, a, b = 
     end
     return SparsePolynomial{C,E,V}(collect(Symbol, vars), terms)
 end
-_unit_monomial(::Type{S}, vars, λ, b) where {S} = _monomial_poly(S, vars, [λ], [Arithmetic._PolyForm() for _ in vars], b)
+_unit_monomial(::Type{S}, vars, λ, b) where {S} =
+    _monomial_poly(S, vars, [λ], [Dict{Vector{Pair{Symbol,Int}},Rational{BigInt}}() for _ in vars], b)
 
 """
     cyclotomic_form(f::FactoredRationalFunction) -> (unit, num, den)

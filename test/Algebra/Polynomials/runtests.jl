@@ -22,21 +22,21 @@ const Al = alcyon.Algebra
 
 @testset "multivariate arithmetic" begin
     x, y = polyvar(:x), polyvar(:y)
-    @test x isa MultivariatePolynomial && x isa MPoly
+    @test x isa MultivariatePolynomial && x isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ}
     @test (x + 1)^3 == x^3 + 3x^2 + 3x + 1
     @test (x + y)^2 == x^2 + 2x * y + y^2
     @test x + y == y + x && hash(x + y) == hash(y + x)
     @test x - x == 0 && iszero(x - x) && isone(x^0)
     @test 2x / 4 == x // 2 == (1 // 2) * x
     @test degree(x^2 * y + y^3) == 3 && degree(x^2 * y + y^3, :x) == 2 && degree(x, :z) == 0
-    @test degree(zero(x)) == -1 && degree(MPoly(5)) == 0
-    @test vars(x * y + 1) == [:x, :y] && vars(MPoly(3)) == Symbol[]
-    @test coefficients(x^2 * y + 3x + y^2, :x) == [y^2, MPoly(3), y]
+    @test degree(zero(x)) == -1 && degree(MultivariatePolynomial(5)) == 0
+    @test vars(x * y + 1) == [:x, :y] && vars(MultivariatePolynomial(3)) == Symbol[]
+    @test coefficients(x^2 * y + 3x + y^2, :x) == [y^2, MultivariatePolynomial(3), y]
     @test coeff(x^2 * y + 3x * y, :x, 1) == 3y
     @test lcoeff(x^2 + y * x^2, :x) == y + 1
     @test lcoeff(3x^2 + 1) == 3
     @test leading_coefficient(3x^2 * y - y) == 3
-    @test constant_value(MPoly(3 // 2)) == 3 // 2 && isconstant(MPoly(1)) && !isconstant(x)
+    @test constant_value(MultivariatePolynomial(3 // 2)) == 3 // 2 && isconstant(MultivariatePolynomial(1)) && !isconstant(x)
     @test from_coefficients([1, 0, 2], :t) == 2polyvar(:t)^2 + 1
     @test subs(x^2 * y + y, :x => 2) == 5y
     @test subs(x^2 + y, :x => y + 1) == y^2 + 3y + 1
@@ -58,7 +58,7 @@ end
     @test m * (x^2 * y + x + y) == q * (y * x + 1) + r
     @test rem_exact(x^3 + y, x - 1, :x) == y + 1
     g = gcd((x + y) * (x - 1), (x + y) * (x + 2))
-    @test divide_exact(g, x + y) isa MPoly && degree(g) == 1
+    @test divide_exact(g, x + y) isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ} && degree(g) == 1
     @test lcm(x * y, x^2) == x^2 * y || lcm(x * y, x^2) == -x^2 * y
     @test content(6x^2 + 4x // 3) == 2 // 3
     @test primitive_part(6x^2 + 4) == 3x^2 + 2
@@ -74,9 +74,9 @@ end
     @test normalize(-7 * one(x)) == 1
     @test leading_coefficient(normalize(-2x * y + y)) > 0
     # reorganization by concept: the univariate method (formerly Arithmetic._uprim)
-    @test normalize(UPoly([2, -4], :x)) == UPoly([-1, 2], :x)
-    @test normalize(UPoly([1 // 2, -3 // 4], :x)) == UPoly([-2, 3], :x)
-    @test iszero(normalize(zero(UPoly([1], :x))))
+    @test normalize(UnivariatePolynomial([2, -4], :x)) == UnivariatePolynomial([-1, 2], :x)
+    @test normalize(UnivariatePolynomial([1 // 2, -3 // 4], :x)) == UnivariatePolynomial([-2, 3], :x)
+    @test iszero(normalize(zero(UnivariatePolynomial([1], :x))))
     @test content(2x * y + 4y, :x) == y
     @test content(x * y + x, :x) == y + 1
     @test content(x^2 + y, :x) == 1
@@ -108,11 +108,11 @@ end
     f, g = x^3 - 2x + 1, x^2 - 1
     Ss = subresultants(f, g, :x)
     @test length(Ss) == 2 && iszero(Ss[1])
-    @test divide_exact(Ss[2], x - 1) isa MPoly && degree(Ss[2], :x) == 1
+    @test divide_exact(Ss[2], x - 1) isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ} && degree(Ss[2], :x) == 1
     # the first subresultant of coprime polynomials is the resultant
     @test subresultant(x^2 - 2, x^2 - 3, 0, :x) == resultant(x^2 - 2, x^2 - 3, :x)
     # S_1 of two quadratics with a common root r: proportional to (x - r)
-    @test divide_exact(subresultant((x - 2) * (x + 5), (x - 2) * (x - 7), 1, :x), x - 2) isa MPoly
+    @test divide_exact(subresultant((x - 2) * (x + 5), (x - 2) * (x - 7), 1, :x), x - 2) isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ}
     # univariate versions
     @test subresultants(UnivariatePolynomial([1, -2, 0, 1]), UnivariatePolynomial([-1, 0, 1]))[2] ==
           univariate(Ss[2], :x)
@@ -141,7 +141,7 @@ end
 
 @testset "univariate polynomials" begin
     u = UnivariatePolynomial([-2, 0, 1], :t)
-    @test u isa UPoly && var(u) == :t && degree(u) == 2 && coefficients(u) == [-2, 0, 1]
+    @test u isa UnivariatePolynomial{Nemo.QQPolyRingElem,Al.QQ} && var(u) == :t && degree(u) == 2 && coefficients(u) == [-2, 0, 1]
     @test coeff(u, 0) == -2 && leading_coefficient(u) == 1
     @test u(3) == 7 && u(1 // 2) == -7 // 4 && u(1.5) == 0.25
     @test evaluate(u, :t => 2) == 2
@@ -185,7 +185,7 @@ end
 @testset "normalize_fraction, mobius_substitution, complex_roots" begin
     t = polyvar(:t)
     # (t^2 - 1)/(2t + 2) = (t - 1)/2; the joint content keeps the value of the fraction
-    @test normalize_fraction(t^2 - 1, 2t + 2, :t) == (t - 1, MPoly(2))
+    @test normalize_fraction(t^2 - 1, 2t + 2, :t) == (t - 1, MultivariatePolynomial(2))
     @test normalize_fraction(t // 3, -(t^2) // 6, :t) == (-2 * one(t), t)
     @test normalize_fraction(6t + 4, 4t^2 + 2, :t) == (3t + 2, 2t^2 + 1)
     @test normalize_fraction(zero(t), t + 1, :t) == (0, 1)
@@ -231,8 +231,8 @@ end
     Z, (m,) = polynomial_ring(Al.ZZ, [:m])
     @test m isa MultivariatePolynomial{Nemo.ZZMPolyRingElem}
     @test base_ring(m) === Nemo.ZZ && base_ring(a) === Nemo.QQ
-    @test (m + a) isa MPoly                            # ZZ and QQ combine over QQ
-    @test (m // 2) isa MPoly
+    @test (m + a) isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ}                            # ZZ and QQ combine over QQ
+    @test (m // 2) isa MultivariatePolynomial{Nemo.QQMPolyRingElem,Al.QQ}
     Zu, w = polynomial_ring(Al.ZZ, :w)
     @test w isa UnivariatePolynomial{Nemo.ZZPolyRingElem} && w(3) == 3
     @test polynomial_ring(Rational{BigInt}, :w)[1] == polynomial_ring(Nemo.QQ, :w)[1]

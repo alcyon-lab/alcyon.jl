@@ -30,7 +30,7 @@ using GLMakie
 using Polyhedra
 using alcyon.Visualization: Visualization, Drawing, DecompositionDrawing, register_backend!,
     bounds
-using alcyon.Geometry: Geometry, backend, HVPolyhedron
+using alcyon.Geometry: Geometry, backend, Polyhedron, Polytope
 
 # the axis of a drawing: Axis in the plane, Axis3 in space (İsmail Tapan)
 _axis(fig, pos, d::Drawing) = d.dim == 3 ? Axis3(pos) : Axis(pos)
@@ -60,7 +60,7 @@ as a triangle mesh; polygons of the plane with `poly!`; segments with `lines!`, 
 """
 function Visualization.makie_plot!(ax, d::Drawing; color = :red)
     if !isempty(d.polygons)
-        if d.dim == 3 && d.source isa HVPolyhedron && Geometry.dim(d.source) == 3
+        if d.dim == 3 && d.source isa Union{Polyhedron,Polytope} && Geometry.dim(d.source) == 3
             GLMakie.mesh!(ax, Polyhedra.Mesh(backend(d.source)), color = color, shading = true)   # İsmail Tapan
         elseif d.dim == 3
             verts, faces = _triangles(d.polygons)

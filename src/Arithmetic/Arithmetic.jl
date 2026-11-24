@@ -43,14 +43,13 @@ import AbstractAlgebra
 const AA = AbstractAlgebra
 using ..Algebra.Polynomials
 import ..Algebra.Polynomials
-using ..Algebra.Polynomials: MPoly, UPoly, evaluate
-using ..Algebra: QQRat                      # the exact rationals (src/Algebra/symbols.jl)
+using ..Algebra.Polynomials: evaluate
+import Nemo
 import ..Algebra
 # the symbolic values (symbolic.jl, expressions.jl; alcyon.Symbolic until 2026): `symbols` and
 # `evaluate` of expressions are methods of the generic functions of the polynomials
 import ..Algebra.Polynomials: symbols, evaluate
 
-export QQRat                                # re-exported from alcyon.Algebra
 export Interval, ieval, sgn_intvl, width, midpoint, Box2D, intervals, coordinates
 export gcdNumber, lcmNumber, toIntegerCoefficients, getBitSizeOfCoefficient, getBitSizeOfVector,
     primitive_integer_vector

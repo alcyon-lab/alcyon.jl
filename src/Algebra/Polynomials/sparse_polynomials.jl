@@ -12,7 +12,7 @@
 # the Julia type of the elements of a domain tag (QQ -> Rational{BigInt}, ZZ and NN -> Int for
 # exponents, BigInt for coefficients; a Symbolic{D} or a Julia type is its own)
 _coefficient_type(::Type{T}) where {T} = T
-_coefficient_type(::Type{_Algebra.QQ}) = QQRat
+_coefficient_type(::Type{_Algebra.QQ}) = Rational{BigInt}
 _coefficient_type(::Type{_Algebra.ZZ}) = BigInt
 _exponent_type(::Type{T}) where {T} = T
 _exponent_type(::Type{_Algebra.NN}) = Int
@@ -49,14 +49,13 @@ exponents and coefficients must be numeric: substitute the parameters first, `su
 # Examples
 ```julia
 using alcyon
-using alcyon.Algebra: QQ, NN
+using alcyon.Algebra: QQ, NN, ZZ
 using alcyon.Arithmetic: Symbolic, substitute
 using alcyon.Algebra.Polynomials: sparse_polyvar
-const SZ = Symbolic{alcyon.Algebra.ZZ}
-x = sparse_polyvar(:x; exponents = SZ)        # a SparsePolynomial{QQ,Symbolic{ZZ},Univariate}
-p = x^SZ(:n) - 1                              # x^n - 1
-q = substitute(p, :n => 3)                    # x^3 - 1, exponents still of type Symbolic{ZZ}
-UnivariatePolynomial(q)                       # x^3 - 1, a UPoly
+x = sparse_polyvar(:x; exponents = Symbolic{ZZ})   # a SparsePolynomial{QQ,Symbolic{ZZ},Univariate}
+p = x^Symbolic{ZZ}(:n) - 1                          # x^n - 1
+q = substitute(p, :n => 3)                          # x^3 - 1, exponents still of type Symbolic{ZZ}
+UnivariatePolynomial(q)                             # x^3 - 1, a UnivariatePolynomial{Nemo.QQPolyRingElem,QQ}
 ```
 """
 struct SparsePolynomial{C,E,V,T,X} <: Polynomial{C,E,V}

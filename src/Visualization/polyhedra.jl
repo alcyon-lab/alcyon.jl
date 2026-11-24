@@ -28,7 +28,7 @@ end
 # P clipped to the box (lo, hi) (Float64 corners, converted to the coefficient type of P). The
 # box polytope is alcyon.Geometry's `box` (this file's `_box_polytope` until the
 # concept-placement pass).
-function _clip(P::HVPolyhedron, (lo, hi))
+function _clip(P::Union{Polyhedron,Polytope}, (lo, hi))
     T = eltype(P)
     conv(x) = T <: AbstractFloat ? T(x) : T(rationalize(BigInt, x))
     return Polytope(P ∩ Geometry.box(conv.(lo), conv.(hi); lib = Geometry.library(P)))
@@ -134,7 +134,7 @@ end
 # ---------------------------------------------------------------------------------------------
 # polytopes and polyhedra
 
-_default_box(P::HVPolyhedron) = (V = vertices(P); n = ambient_dimension(P);
+_default_box(P::Union{Polyhedron,Polytope}) = (V = vertices(P); n = ambient_dimension(P);
     isempty(V) ? (fill(-1.0, n), fill(1.0, n)) :
     (_f64(reduce((a, b) -> min.(a, b), V)) .- 1, _f64(reduce((a, b) -> max.(a, b), V)) .+ 1))
 
@@ -147,7 +147,7 @@ its polygon (in the plane) or its facets as polygons (in space, the vertices of 
 cyclic order). Lower-dimensional polytopes give a segment or a point. An unbounded polyhedron
 is clipped to the `box` (default: the bounding box of its vertices enlarged by 1) first.
 """
-function drawing_data(P::HVPolyhedron; box = nothing, label::AbstractString = "")
+function drawing_data(P::Union{Polyhedron,Polytope}; box = nothing, label::AbstractString = "")
     n = ambient_dimension(P)
     n in (2, 3) || throw(ArgumentError("only polyhedra of the plane and of space are drawn (this one is in R^$n)"))
     Q = isbounded(P) ? Polytope(P) : _clip(P, _box(box, n, _default_box(P)))

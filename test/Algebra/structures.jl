@@ -34,10 +34,10 @@ using alcyon
         @test Al.CC <: Al.AbstractField
         for T in (Al.NN, Al.ZZ, Al.QQ, Al.RR, Al.CC)
             @test isabstracttype(T)
-            @test T <: Al.AlgebraicStructure
+            @test T <: Union{Al.AbstractSemigroup,Al.AbstractMonoid,Al.AbstractGroup,Al.AbstractRing,Al.AbstractField}
         end
-        @test Al.Group <: Al.AlgebraicStructure
-        @test !(Int <: Al.AlgebraicStructure)
+        @test Al.Group <: Union{Al.AbstractSemigroup,Al.AbstractMonoid,Al.AbstractGroup,Al.AbstractRing,Al.AbstractField}
+        @test !(Int <: Union{Al.AbstractSemigroup,Al.AbstractMonoid,Al.AbstractGroup,Al.AbstractRing,Al.AbstractField})
         @test Al.Ring() isa Al.AbstractRing
         @test Al.Field() isa Al.AbstractField
     end

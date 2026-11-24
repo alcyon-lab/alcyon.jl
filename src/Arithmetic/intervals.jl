@@ -13,9 +13,9 @@
 
 """Closed interval [lo, hi] with exact rational endpoints (Maple `INTERVAL(lo..hi)`)."""
 struct Interval
-    lo::QQRat
-    hi::QQRat
-    Interval(lo, hi) = (l = QQRat(lo); h = QQRat(hi); l <= h ? new(l, h) : new(h, l))
+    lo::Rational{BigInt}
+    hi::Rational{BigInt}
+    Interval(lo, hi) = (l = Rational{BigInt}(lo); h = Rational{BigInt}(hi); l <= h ? new(l, h) : new(h, l))
 end
 Interval(x) = Interval(x, x)
 Base.:(==)(a::Interval, b::Interval) = a.lo == b.lo && a.hi == b.hi
@@ -66,7 +66,7 @@ function ieval(p::MultivariatePolynomial, vals::Dict{Symbol,Interval})
     sv = AA.symbols(parent(p.p))
     r = Interval(0)
     for (c, e) in zip(AA.coefficients(p.p), AA.exponent_vectors(p.p))
-        t = Interval(QQRat(c))
+        t = Interval(Rational{BigInt}(c))
         for (i, k) in enumerate(e)
             k == 0 && continue
             t = t * (vals[sv[i]]^k)
@@ -103,10 +103,10 @@ Maple submodule Box2D). `Box2D(v)` reads Milne's `[a, b, c, d]` boxes; `interval
 the two `Interval`s.
 """
 struct Box2D
-    left::QQRat
-    right::QQRat
-    bottom::QQRat
-    top::QQRat
+    left::Rational{BigInt}
+    right::Rational{BigInt}
+    bottom::Rational{BigInt}
+    top::Rational{BigInt}
 end
 Box2D(v::AbstractVector) = (length(v) == 4 || throw(ArgumentError("a box needs 4 coordinates")); Box2D(v...))
 Box2D(I::Interval, J::Interval) = Box2D(I.lo, I.hi, J.lo, J.hi)

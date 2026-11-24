@@ -78,9 +78,8 @@ end
 @testset "LattE and Brion" begin
     CUBES = joinpath(DATA, "Benchmarks", "instances", "cubes")
     @testset "cube_$d.ine.rat (LattE) agrees with Brion" for d in (2, 3)
-        rat = A.RationalGeneratingFunction{Int}  # (type check below)
         latte = C.read_latte_rat(joinpath(CUBES, "cube_$d.ine.rat"))
-        @test latte isa rat
+        @test latte isa A.RationalGeneratingFunction{Int}
         P = C.latte_polytope(joinpath(CUBES, "cube_$d.ine"))     # [-1, 1]^d
         @test Set(G.vertices(P)) == Set(vec([collect(v) for v in Iterators.product(fill([-1, 1], d)...)]))
         brion = G.generating_function(P)

@@ -4,7 +4,7 @@
 # in a polynomial ring with its own variable set; the rings are created on demand and cached by
 # (coefficient ring, variable names). Results never depend on the order in which rings were created.
 
-# QQRat (= Rational{BigInt}) is defined in src/Algebra/symbols.jl (alcyon.Algebra) and
+# Rational{BigInt} (= Rational{BigInt}) is defined in src/Algebra/symbols.jl (alcyon.Algebra) and
 # imported by Polynomials.jl (it was defined here until the reorganization by concept).
 
 # ---------------------------------------------------------------------------------------
@@ -20,15 +20,13 @@ _coefficient_ring(R) = backend(R)
 
 # Julia value of a coefficient: Nemo's QQ / ZZ elements become Rational{BigInt} / BigInt;
 # elements of other rings are returned as they are.
-_tojulia(c::Nemo.QQFieldElem) = QQRat(c)
+_tojulia(c::Nemo.QQFieldElem) = Rational{BigInt}(c)
 _tojulia(c::Nemo.ZZRingElem) = BigInt(c)
 _tojulia(c) = c
 
 # a scalar (Julia number or Nemo/AbstractAlgebra coefficient) as an element of the ring K
 _toring(K, c) = K(c)
 _toring(K::Nemo.QQField, c::Rational) = K(numerator(c), denominator(c))
-
-const _Scalar = Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem}
 
 # the coefficient ring of two polynomials combined: equal, or ZZ and QQ -> QQ
 function _common_base(K1, K2)
@@ -155,7 +153,7 @@ gens(R::PolynomialRing) = R.backend isa AA.PolyRing ? [UnivariatePolynomial(AA.g
 function (R::PolynomialRing)(c)
     S = R.backend
     c isa AbstractAlcyonPolynomial && (c = c.p)
-    x = S(c isa _Scalar ? _toring(AA.base_ring(S), c) : c)
+    x = S(c isa Union{Number,Nemo.QQFieldElem,Nemo.ZZRingElem} ? _toring(AA.base_ring(S), c) : c)
     return S isa AA.PolyRing ? UnivariatePolynomial(x) : MultivariatePolynomial(x)
 end
 
