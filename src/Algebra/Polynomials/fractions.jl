@@ -4,6 +4,11 @@
 #
 # (The rational generating functions of alcyon.Algebra, sums of c x^a / Π (1 - x^b), are a
 # different representation: src/Algebra/rational_functions.jl.)
+# The simplification with symbolic exponents is the extension algorithm for the GCD of symbolic
+# polynomials of S. M. Watt, "Two Families of Algorithms for Symbolic Polynomials" (2006),
+# restricted to exponents affine in the parameters.
+
+using ...Citation: cite      # the papers implemented here, cited inside the functions
 
 """
     RationalFunction{C,E,V}
@@ -148,7 +153,11 @@ _exact_quotient(a, b) = a / b
   to make all exponents non-negative, are then ordinary polynomials, whose gcd (Nemo) is divided
   out before the powers are put back. A factor found this way cancels for every value of the
   parameters: ``(x^{n+2} - x^n)/(x^2 - 1) = x^n``, ``(x^{2n} - 1)/(x^n - 1) = x^n + 1``,
-  ``(x^{2n} - y^{2n})/(x^n - y^n) = x^n + y^n``. Cancellations that hold only for some values,
+  ``(x^{2n} - y^{2n})/(x^n - y^n) = x^n + y^n``. This is the extension algorithm for the GCD of
+  symbolic polynomials [DBLP:conf/dagstuhl/Watt06a](@cite) for exponents affine in the
+  parameters (power basis; Watt's algorithm also handles integer-valued polynomial exponents,
+  through the binomial basis); the result is Watt's maximal uniform gcd, the largest common
+  factor valid under every evaluation of the parameters. Cancellations that hold only for some values,
   or whose result has a symbolic number of terms, such as
   ``(x^n - y^n)/(x - y) = \\sum_{k=0}^{n-1} x^k y^{n-1-k}``, are not found: `r` is returned
   unchanged. So is `r` when an exponent is not affine with integer coefficients, or a
@@ -174,6 +183,7 @@ _exponent_from_parts(::Type{X}, c0::Integer, d::Dict) where {X<:Integer} =
     isempty(d) ? X(c0) : throw(ArgumentError("a symbolic exponent for the exponent type $X"))
 
 function simplify(r::RationalFunction{C,E,V}) where {C,E,V}
+    cite("DBLP:conf/dagstuhl/Watt06a")   # the extension algorithm for the GCD of symbolic polynomials
     num, den = _to_sparse(r.num), _to_sparse(r.den)
     vars = sort!(union(num.vars, den.vars))
     lifted = _lift_terms.((_embed(num, vars), _embed(den, vars)))
