@@ -174,6 +174,9 @@ implement published algorithms whose reference is in neither:
   - Gosper arithmetic on continued fractions: HAKMEM item 101 (1972).
   - Continued fraction of a `RootOf`: Cantor, Galyean, Zimmer, Math. Comp. 26 (1972).
   - `smith` / `snf`: H. J. S. Smith (1861).
+  - Integer-valued polynomials (`binomial_basis`, `is_integer_valued`, `fixed_divisor`,
+    `src/Arithmetic/integer_valued.jl`): A. Ostrowski and G. Pólya, J. Reine Angew. Math. 149
+    (1919); cited through Watt, `DBLP:conf/dagstuhl/Watt06a`.
   - The type cone, Minkowski decomposition and chamber complex (`BuildUAb`,
     `minkowski_decomposition`, `chamber_complex`, ...): I. Z. Emiris, A. Karasoulou,
     E. Tzanaki, Z. Zafeirakopoulos, "On the space of Minkowski summands of a convex polytope",

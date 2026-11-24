@@ -138,6 +138,9 @@ function _symbolic(::Type{D}, val, free, bound) where {D}
     if isempty(bound)
         f = _affine(val)
         f === nothing || return _from_affine(D, f)
+        # a polynomial in the symbols: its canonical form (integer_valued.jl)
+        q = _polyform(val)
+        q === nothing || return _from_polyform(D, q)
     end
     val isa Number && isempty(bound) && return AffineSymbolic{D}(Pair{Symbol,Rational{BigInt}}[], val)
     return SymbolicExpression{D}(val, free, bound)
@@ -379,7 +382,7 @@ end
 const _SparsePolynomial = Polynomials.SparsePolynomial
 const _RationalFunction = Polynomials.RationalFunction
 
-Polynomials._canonical_exponent(x::Symbolic) = affine_simplify(x)
+Polynomials._canonical_exponent(x::Symbolic) = polynomial_simplify(x)
 Polynomials._numeric(x::Symbolic) = convert(Number, affine_simplify(x))
 Polynomials._iszero_coefficient(c::Symbolic) = (v = affine_simplify(c); !issymbolic(v) && iszero(v.val))
 Polynomials._show_exponent(k::Symbolic) = string(k.val)

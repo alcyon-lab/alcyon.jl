@@ -152,7 +152,7 @@ end
 
 # the symbolic values Symbolic{D} and the expression utilities (2026, from the dissolved
 # alcyon.Symbolic: test/Symbolic/runtests.jl and expressions.jl), each in its own module
-for f in ("symbolic.jl", "expressions.jl")
+for f in ("symbolic.jl", "expressions.jl", "integer_valued.jl")
     m = Module(Symbol("Arithmetic_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "test/Arithmetic/$f" begin

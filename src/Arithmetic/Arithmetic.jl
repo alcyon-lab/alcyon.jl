@@ -74,6 +74,9 @@ include("continued_fractions.jl")
 # src/Symbolic, dissolved: value.jl and expressions.jl moved here with git mv)
 include("expressions.jl")
 include("symbolic.jl")
+include("integer_valued.jl")   # polynomial normal form, binomial basis, fixed divisors (2026)
+export polynomial_form, polynomial_simplify, binomial_basis, from_binomial_basis, is_integer_valued,
+    fixed_divisor
 
 println("Using package Arithmetic.")
 end # module Arithmetic
