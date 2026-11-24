@@ -710,3 +710,28 @@ same type.
 - New `fractions.jl`: `RationalFunction{C,E,V}` (numerator and denominator of the family),
   `num // den`, arithmetic, evaluation, `simplify` (gcd, exponents in `NN`).
 - Tests: `test/Algebra/Polynomials/polynomial_family.jl`.
+
+## Symbolic polynomials: affine exponents, factorization, factored forms, decomposition (2026)
+
+The user's decisions (2026-11-24): implement the methods of Watt's papers on symbolic
+polynomials (polynomials whose exponents are integer-valued polynomials in parameters) with
+their citations; affine exponents, the case of Polyhedral Omega with a symbolic right-hand side,
+get their own type; rational functions are factored in a form chosen by a parameter and then
+simplified.
+
+- `alcyon.Arithmetic.Symbolic{D}` is abstract, with `AffineSymbolic{D}` (exact affine forms,
+  canonical) and `SymbolicExpression{D}`; `Symbolic{D}(x)` builds the affine one when it can.
+- `src/Arithmetic/integer_valued.jl`: the polynomial normal form of symbolic values, the
+  binomial basis, `is_integer_valued`, `fixed_divisor`.
+- `src/Algebra/Polynomials/symbolic_factorization.jl`: gcd, factorization, square-free
+  factorization, exact division and `simplify` by Watt's extension algorithms (`:binomial`,
+  `:sparse`), coefficient powers through a coprime basis (factor refinement).
+- `src/Algebra/Polynomials/factored_fractions.jl`: `factor(r; form)` with the forms
+  `:irreducible`, `:cyclotomic`, `:generating_function`; `simplify` of a factored form.
+- `src/Algebra/Polynomials/decomposition.jl`: functional decomposition of Laurent polynomials
+  (Watt 2009, Kozen-Landau, Zieve) and of symbolic polynomials (Watt 2008).
+- The three files are the second loading stage of alcyon.Algebra.Polynomials (they need the
+  symbolic values of alcyon.Arithmetic, loaded after the polynomials).
+- Citations: `DBLP:conf/dagstuhl/Watt06a`, `DBLP:journals/jal/BachDS93`, `DBLP:conf/mkm/Watt09`,
+  `DBLP:journals/jsc/KozenL89`, `arXiv:0710.1902`, `DBLP:conf/iccsa/Watt08`; the papers without
+  a DBLP entry are listed in ToDo.md.

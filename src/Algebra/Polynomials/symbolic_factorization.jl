@@ -243,7 +243,8 @@ end
 # non-negative exponents; returns (polynomial, shift Dict)
 function _to_nemo(l::_Lift, terms, names)
     lifted = [(q, _lift_term(l, d)) for (q, d) in terms]
-    shift = Dict{Symbol,BigInt}(n => minimum((get(e, n, big(0)) for (_, e) in lifted); init = big(0)) for n in names)
+    # the true minimum (monomials are units: a common monomial is taken out entirely)
+    shift = Dict{Symbol,BigInt}(n => isempty(lifted) ? big(0) : minimum(get(e, n, big(0)) for (_, e) in lifted) for n in names)
     xs = Dict(n => polyvar(n) for n in names)
     P = MultivariatePolynomial(0)
     for (q, e) in lifted

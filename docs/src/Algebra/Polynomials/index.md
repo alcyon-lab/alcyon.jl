@@ -14,6 +14,9 @@ alcyon, used by all alcyon code.
 | `univariate.jl` | [`UnivariatePolynomial`](@ref) (`UPoly` over QQ) and its operations |
 | `sparse_polynomials.jl` | [`SparsePolynomial`](@ref)`{C,E,V}`: polynomials as lists of terms, for the exponents Nemo cannot hold (symbolic `Symbolic{ZZ}`, negative `ZZ`) and symbolic coefficients; [`sparse_polyvar`](@ref), [`terms`](@ref), conversions to and from the Nemo-backed types (2026) |
 | `fractions.jl` | [`RationalFunction`](@ref)`{C,E,V}`: quotients of polynomials of the family, `num // den`, arithmetic, evaluation, `simplify` (2026) |
+| `symbolic_factorization.jl` | symbolic polynomials (exponents in the parameters): `gcd`, [`factorization`](@ref) / `factor`, `squarefree_factorization`, `divide_exact`, `simplify` of their rational functions, by Watt's extension algorithms (`method = :binomial` or `:sparse`); symbolic powers of integer coefficients through [`coprime_basis`](@ref) (factor refinement). Second loading stage (2026) |
+| `factored_fractions.jl` | [`FactoredRationalFunction`](@ref): `factor(r; form)` with `form = :irreducible`, `:cyclotomic` ([`cyclotomic_form`](@ref), [`cyclotomic_kind`](@ref)) or `:generating_function` ([`generating_function_form`](@ref)), and `simplify` of the factored form. Second loading stage (2026) |
+| `decomposition.jl` | functional decomposition `f = g ∘ h`: [`decompose`](@ref), [`laurent_decompose`](@ref) (Laurent polynomials), [`compose`](@ref), [`complete_decomposition`](@ref) (Watt). Second loading stage (2026) |
 | `numerical_roots.jl` | [`complex_roots`](@ref): numerical approximation of all complex roots (Aberth-Ehrlich in `BigFloat`; from the PTOPO port, reorganization by concept) |
 | `root_bounds.jl` | bounds on the roots of univariate polynomials: [`cauchy_bound`](@ref), [`cauchy_bound_II`](@ref), [`kioustelidis_bound`](@ref), [`positive_root_bounds`](@ref), [`root_bound`](@ref) (h sabri's `Kioustelidis_Float`, `cauchyI_Float`, `cauchyII_Float`, `PLB`, `PUB` and the SLV port's `root_bound`, one copy each; reorganization by concept) |
 | `subresultants.jl` | [`sylvester_matrix`](@ref), [`subresultant`](@ref), [`subresultants`](@ref), module `PRS` (`StHa`: Sylvester-Habicht sequence; `Var`, `per`: sign variations and permanences) |
@@ -131,6 +134,44 @@ methods for `Symbolic` values (the affine normal form of the exponents, `substit
 `issymbolic`). Rational functions are not reduced automatically; `simplify` divides out the gcd
 for exponents in `NN`. (The rational generating functions of `alcyon.Algebra`, sums of
 `c x^a / Π (1 - x^b)`, are a separate representation.)
+
+## Symbolic polynomials: gcd, factorization, factored forms, decomposition
+
+The polynomials with symbolic exponents (Watt's *symbolic polynomials*: exponents that are
+integer-valued polynomials in parameters; the affine ones, `AffineSymbolic{ZZ}`, are the case of
+Polyhedral Omega with a symbolic right-hand side) form a unique factorization domain in which
+monomials are units [DBLP:conf/dagstuhl/Watt06a](@cite). The algorithms (the second loading
+stage of this module, since they need the symbolic values of `alcyon.Arithmetic`):
+
+| | Method | Reference |
+|---|---|---|
+| `gcd`, `factorization`, `factor`, `squarefree_factorization`, `divide_exact`, `simplify` | the extension algorithm: the exponents in the binomial basis (fixed divisors explicit), each power `x^C(n,j)` a new variable, Nemo, back (`method = :binomial`, default); or `x ↦ X^((d!)^p)` with power-basis monomials as new variables and regrouping of the factors (`method = :sparse`) | Watt, *Two Families of Algorithms for Symbolic Polynomials* (2006); Watt, *Symbolic Polynomials with Sparse Exponents* (2008) |
+| symbolic powers of integer coefficients (`16^n - 81^m`) | a coprime basis of the bases (factor refinement, integer gcds and roots only), its powers as new variables | Watt (2006); Bach, Driscoll, Shallit, *Factor refinement* (1993) |
+| `factor(r; form)`, `simplify` | the irreducible factors of numerator and denominator; the cyclotomic polynomials of monomials recognized; the denominator as binomials `1 - x^a` | (this module) |
+| `decompose`, `complete_decomposition` | Laurent polynomials: the two-ended algorithm (leading and trailing coefficients, triangular systems), multivariate by a weight vector; symbolic polynomials: Algorithm 1 (a monomial inner factor, or `X ↦ X^L` and the powers as new variables) | Watt, *Algorithms for the Functional Decomposition of Laurent Polynomials* (2009); Kozen, Landau (1989); Zieve (2007); Watt, *Functional Decomposition of Symbolic Polynomials* (2008) |
+
+The results are *uniform*: valid for every value of the parameters, and maximal with that
+property (Watt's maximal uniform gcd and factorization): `x^n - 1` is irreducible although it
+factors for every particular `n`, and `(x^n - y^n)/(x - y)` (a symbolic number of terms) is
+not simplified. Malenfant's comparison (MSc thesis, Western Ontario, 2007) found the
+extension (change of basis) method the fastest; the projection (evaluation and interpolation)
+methods of Watt's paper are not implemented.
+
+```julia
+using alcyon
+const P = alcyon.Algebra.Polynomials
+using alcyon.Arithmetic: AffineSymbolic, substitute
+const AZ = AffineSymbolic{alcyon.Algebra.ZZ}
+x = P.sparse_polyvar(:x; exponents = AZ); y = P.sparse_polyvar(:y; exponents = AZ)
+n = AZ(:n)
+P.factor(x^AZ(:(2n)) - y^AZ(:(2n)))            # [(x^n - y^n, 1), (x^n + y^n, 1)]
+gcd(x^AZ(:(2n)) - 1, x^AZ(:(3n)) - 1)          # x^n - 1
+r = x^n // (1 - x^n) + 1 // (1 - x^AZ(:(2n)))
+F = P.factor(r; form = :generating_function)   # numerator / (1 - x^(2n)) · (1 - x^n)
+P.simplify(F)                                  # (x^n + 1 + …) / (1 - x^(2n)), common factors cancelled
+P.factor(r; form = :cyclotomic)                # … / (Φ_1(x^n) · Φ_2(x^n) …)
+P.decompose(x^AZ(:(2n)) + 3x^n + 1)            # (x^2 + 3x + 1, x^n)
+```
 
 ## Sparse interpolation
 

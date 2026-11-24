@@ -18,7 +18,7 @@ concept, are the folders of `src/`, and the module path follows the folder
 
 | Module | What it is | Page |
 |---|---|---|
-| `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, the family `Polynomial{C,E,V}` (also with symbolic or negative exponents: `SparsePolynomial`) and its rational functions `RationalFunction{C,E,V}`, sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](docs/src/Algebra/index.md), [polynomials](docs/src/Algebra/Polynomials/index.md), [rootisolation](docs/src/Algebra/Polynomials/RootIsolation/index.md) |
+| `alcyon.Algebra` (+ `Polynomials`, `Polynomials.RootIsolation`) | algebraic structures (Nemo / AbstractAlgebra wrappers), rational generating functions; alcyon's polynomial types, the family `Polynomial{C,E,V}` (also with symbolic or negative exponents: `SparsePolynomial`) and its rational functions `RationalFunction{C,E,V}`; for symbolic exponents gcd, factorization, factored forms (irreducible, cyclotomic, generating-function) and functional decomposition (Watt's algorithms), sparse interpolation; real root isolation and bivariate solving (SLV, Milne, Descartes, Sturm, Vincent) | [algebra](docs/src/Algebra/index.md), [polynomials](docs/src/Algebra/Polynomials/index.md), [rootisolation](docs/src/Algebra/Polynomials/RootIsolation/index.md) |
 | `alcyon.Arithmetic` | real algebraic numbers, continued fractions, exact intervals; symbolic values `Symbolic{D}` (elements of a domain with parameters) and expression utilities (the module `alcyon.Symbolic` was dissolved in 2026: these, and the piecewise structures in `alcyon.Functions`) | [arithmetic](docs/src/Arithmetic/index.md) |
 | `alcyon.Functions` | piecewise (case) definitions: `Case`, `IndexSet`, `CaseCondition`, `Constraint`, `CaseValue` (the entries of `SymbolicMatrix`) | [functions](docs/src/Functions/index.md) |
 | `alcyon.LinearAlgebra` (+ `SmithNormalForm`) | matrices, linear systems and their solution by Polyhedral Omega (`solve(::LinearSystem{ZZ,NN}; output)`, also Symbolics.jl output; with a symbolic right-hand side `solve(::LinearSystem{Symbolic{ZZ},NN}, values)`), exact rational linear algebra, the vendored Smith normal form (**the vendored SmithNormalForm is scheduled for removal; do not build new code on it**; see [ToDo.md](ToDo.md)) | [linearalgebra](docs/src/LinearAlgebra/index.md) |
@@ -28,6 +28,7 @@ concept, are the folders of `src/`, and the module path follows the folder
 | `alcyon.Optimization` | integer optimization by Polyhedral Omega with an objective row, `solve(::LinearSystem{ZZ,NN}, f, values)` (also with a symbolic right-hand side, `LinearSystem{Symbolic{ZZ},NN}`) | [optimization](docs/src/Optimization/index.md) |
 | `alcyon.AI` | machine learning (Flux) | [ai](docs/src/AI/index.md) |
 | `alcyon.Citation` | cite your code inside your code (DBLP) | [citation](docs/src/Citation/index.md) |
+| `alcyon.Certification` | a Lean proof of correctness of each result (`certify`, `verify`; the Lean project `lean/`, with Mathlib); so far `LinearAlgebra._rank` | [certification](docs/src/Certification/index.md) |
 | `alcyon.MathData` | interface to math-data | [mathdata](docs/src/MathData/index.md) |
 | `alcyon.ComputationGraphs` | computation graphs and their web editor (Genie, package extension) | [computationgraphs](docs/src/ComputationGraphs/index.md) |
 
@@ -43,6 +44,7 @@ every module was a folder `packages/<Concept>/` with its sources, tests, scripts
 | `docs/` | the documentation (`docs/make.jl`); the page of each module is `docs/src/<M>/index.md`, besides `docs/src/user-guide/` and `docs/src/developer-guide/` |
 | `benchmarks/<M>/`, `scripts/<M>/` | code that is never loaded (benchmarks, demos, tools); it runs in alcyon's environment, `test/jl.sh --project=. <file>` |
 | `ext/` | the package extensions (GLMakie, Genie) |
+| `lean/` | the Lean project of alcyon.Certification (Mathlib): the specifications of alcyon's computations (`Alcyon/Spec/<M>.lean`) and the soundness theorems of their certificates (`Alcyon/Checker/<M>.lean`); run lake through `lean/lake.sh`, which keeps every cache inside `lean/` |
 | `data/` | the datasets, by source, with the programs that generate them (`data/rootisolation/generators/`, `data/alcyon-lab-RootIsolation/generators/`) |
 
 One package: one `Project.toml` and one `LICENSE`, at the root (no `*.toml`, `LICENSE`,

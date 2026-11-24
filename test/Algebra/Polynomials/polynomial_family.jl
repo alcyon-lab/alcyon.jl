@@ -137,8 +137,12 @@ const Univariate, Multivariate = PF.Univariate, PF.Multivariate
         # Laurent polynomials
         L = PF.sparse_polyvar(:z; exponents = ZZ)
         @test PF.simplify((L - L^-1) // (L^2 - 1)) == 1 // L
-        # non-affine exponents and symbolic coefficients: unchanged
+        # polynomial (non-affine) exponents: nothing to cancel, the same rational function
         w = x^SZ(:(n * m)) // x
-        @test PF.simplify(w) === w
+        @test PF.simplify(w) == w
+        # a symbolic coefficient other than a power of an integer: unchanged
+        z = PF.sparse_polyvar(:z; coefficients = Ar.Symbolic{alcyon.Algebra.QQ}, exponents = SZ)
+        wz = (Ar.Symbolic{alcyon.Algebra.QQ}(:a) * z) // z
+        @test PF.simplify(wz) === wz
     end
 end

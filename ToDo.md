@@ -110,20 +110,25 @@ Tests: `test/Geometry/compat.jl`.
 
 ## Missing pieces (placeholders)
 
-- **The family `Polynomial{C,E,V}`** (2026, `src/Algebra/Polynomials/`): not done yet:
+- **The family `Polynomial{C,E,V}` and symbolic polynomials** (2026, `src/Algebra/Polynomials/`):
+  not done yet:
   - mixing coefficient domains (a `ZZ` and a `QQ` polynomial in one `RationalFunction`, a
     `SparsePolynomial` with a Nemo-backed one) needs promotion rules;
-  - `gcd`, `simplify`, `degree` and division for `SparsePolynomial` (symbolic exponents have no
-    order; Laurent polynomials could get them);
+  - `degree` and division with remainder for `SparsePolynomial` (symbolic exponents have no
+    order);
   - `RationalGeneratingFunction` (`src/Algebra/rational_functions.jl`) is not a member of
-    `RationalFunction{C,ZZ,Multivariate}`; decide whether it should be.
-  - `simplify` with symbolic exponents lifts the powers `v^t` to new variables and cancels
-    their gcd, which holds for all values of the parameters. Not found:
-    - quotients whose result has a symbolic number of terms, e.g.
-      `(x^n - y^n)/(x - y) = Σ_{k=0}^{n-1} x^k y^(n-1-k)`; this needs a representation of
-      symbolic sums;
-    - cancellations that hold only for some values of the parameters;
-    - symbolic coefficients, which could also be lifted to variables.
+    `RationalFunction{C,ZZ,Multivariate}`; decide whether it should be;
+  - quotients with a symbolic number of terms, e.g. `(x^n - y^n)/(x - y) = Σ_{k=0}^{n-1} x^k
+    y^(n-1-k)`, need a representation of symbolic sums (outside Watt's ring);
+  - symbolic parameters in the coefficients (other than integer powers `b^e`) are not lifted;
+    `factor` / `simplify` leave such rational functions alone;
+  - Watt's projection (evaluation and interpolation) algorithms are not implemented (Malenfant
+    found the extension method faster);
+  - the `:sparse` gcd keeps the largest regroupable product of the factors of the image gcd;
+    that it is the maximal uniform gcd is Watt's claim, not checked here;
+  - the decomposition works over QQ: decompositions that need roots of unity in the
+    coefficients (Watt's Condition 2, over C) are not found;
+  - Gröbner bases of symbolic polynomials (term orders that specialize) are open (Watt 2017).
 
 - **Implicit curves** (`src/Geometry/Curves/implicit_curves.jl`): `implicitize(c)` is
   not implemented and raises "not implemented yet". Implicitization of parametric curves, and
@@ -177,6 +182,12 @@ implement published algorithms whose reference is in neither:
   - Integer-valued polynomials (`binomial_basis`, `is_integer_valued`, `fixed_divisor`,
     `src/Arithmetic/integer_valued.jl`): A. Ostrowski and G. Pólya, J. Reine Angew. Math. 149
     (1919); cited through Watt, `DBLP:conf/dagstuhl/Watt06a`.
+  - The sparse-exponent method of `factorization` / `gcd` (`method = :sparse`,
+    `src/Algebra/Polynomials/symbolic_factorization.jl`): S. M. Watt, "Symbolic Polynomials with
+    Sparse Exponents", Milestones in Computer Algebra (2008), not in DBLP; the code cites
+    `DBLP:conf/dagstuhl/Watt06a`.
+  - M. Malenfant, "A Comparison of Two Families of Algorithms for Symbolic Polynomials", MSc
+    thesis, Western Ontario (2007): mentioned in the docstrings, not in DBLP.
   - The type cone, Minkowski decomposition and chamber complex (`BuildUAb`,
     `minkowski_decomposition`, `chamber_complex`, ...): I. Z. Emiris, A. Karasoulou,
     E. Tzanaki, Z. Zafeirakopoulos, "On the space of Minkowski summands of a convex polytope",
