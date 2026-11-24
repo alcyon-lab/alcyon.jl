@@ -23,64 +23,164 @@
 # tag `Symbolic{D}` (of alcyon.Algebra) into this type, the element type of the domain `D` with
 # parameters: `Symbolic{ZZ}`, `Symbolic{QQ}`, ... Arithmetic is defined within one domain.
 
-export Symbolic, issymbolic, substitute, affine_simplify, affine_form
+export Symbolic, AffineSymbolic, SymbolicExpression, issymbolic, substitute, affine_simplify, affine_form
 
 # from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl (`Value`)
 """
+    Symbolic{D}
     Symbolic{D}(x)
 
 An element of the domain `D` (`ZZ`, `QQ`, `RR`, `AA`, ... of `alcyon.Algebra`) with symbols
-(parameters): a number, a `Symbol` or an `Expr` (`val`), with its free symbols (`free`) and
-bound symbols (`bound`). Arithmetic (`+ - * / //`) and numeric comparison are defined between
-elements of the same domain and with numbers, without extending Base on `Expr`/`Symbol`;
-[`substitute`](@ref)`(v, s => x)` and `evaluate(v)` give a symbolic value resp. a number,
-[`issymbolic`](@ref)`(v)` tells whether it still holds symbols; [`affine_simplify`](@ref) and
-[`affine_form`](@ref) handle the affine values. The type is also the coefficient domain of a
-linear system: `LinearSystem{Symbolic{ZZ},NN}` has a right-hand side with parameters
-(Polyhedral Omega, `alcyon.LinearAlgebra.solve`). The cones of Polyhedral Omega have
+(parameters). An abstract type with two concrete subtypes:
+
+* [`AffineSymbolic`](@ref)`{D}`: an affine function `c₁ t₁ + ⋯ + c_k t_k + c₀` of the parameters
+  (exact rational coefficients, canonical: equal values are `==`); the numbers too;
+* [`SymbolicExpression`](@ref)`{D}`: any other expression (a `Symbol` / `Expr` `val`, with its
+  free symbols `free` and bound symbols `bound`).
+
+`Symbolic{D}(x)` builds the affine one when `x` (a number, `Symbol`, `Expr` or symbolic value)
+is affine, the expression one otherwise; arithmetic keeps affine results affine. Both have the
+properties `val` (the number or expression), `free`, `bound`. Arithmetic (`+ - * / //`) and
+numeric comparison are defined between elements of the same domain and with numbers, without
+extending Base on `Expr`/`Symbol`; [`substitute`](@ref)`(v, s => x)` and `evaluate(v)` give a
+symbolic value resp. a number, [`issymbolic`](@ref)`(v)` tells whether it still holds symbols;
+[`affine_simplify`](@ref) and [`affine_form`](@ref) handle the affine values.
+
+The type is also the coefficient domain of a linear system: `LinearSystem{Symbolic{ZZ},NN}` has
+a right-hand side with parameters (Polyhedral Omega, `alcyon.LinearAlgebra.solve`), and the
+exponent domain of polynomials with symbolic exponents: `Polynomial{QQ,AffineSymbolic{ZZ},V}`
+(affine exponents, the case of Polyhedral Omega) or `Polynomial{QQ,Symbolic{ZZ},V}` (exponents
+that are integer-valued polynomials in the parameters). The cones of Polyhedral Omega have
 `Symbolic{QQ}` entries (the elimination divides).
 
 The domain is a tag: the arithmetic does not check that the values stay in `D`.
 `Symbolic{D}(v::Symbolic)` changes the domain of `v`.
 
 (İsmail Tapan's `Value`, from his Polyhedral Omega implementation; `alcyon.Symbolic.Value`
-until 2026, when it merged with the tag `Symbolic{D}`.)
+until 2026, when it merged with the tag `Symbolic{D}`; the affine subtype in 2026.)
 
 # Examples
 ```julia
-using alcyon.Arithmetic: Symbolic
+using alcyon.Arithmetic: Symbolic, AffineSymbolic
 using alcyon.Algebra: QQ
-t = Symbolic{QQ}(:t)
-v = (t - 3) // 2                 # Symbolic{QQ}(:((t - 3) // 2))
-evaluate(substitute(v, :t => 5)) # 1//1
+t = Symbolic{QQ}(:t)              # an AffineSymbolic{QQ}
+v = (t - 3) // 2                  # Symbolic{QQ}(:(1//2 * t + -3//2)), affine
+evaluate(substitute(v, :t => 5))  # 1//1
+Symbolic{QQ}(:(t * t))            # a SymbolicExpression{QQ}
 ```
 """
-mutable struct Symbolic{D}
+abstract type Symbolic{D} end
+
+"""
+    SymbolicExpression{D}(val, free, bound)
+
+A [`Symbolic`](@ref)`{D}` value that is not affine in its symbols: an expression `val` (a
+`Symbol` or an `Expr`; a number only when bound symbols are attached) with its free symbols
+`free` and bound symbols `bound`. Built by `Symbolic{D}(x)` for non-affine `x`.
+"""
+mutable struct SymbolicExpression{D} <: Symbolic{D}
     val::Union{Number,Expr,Symbol}
     free::Set{Base.Symbol}
     bound::Set{Base.Symbol}
 end
 
-Symbolic{D}(a::Number) where {D} = Symbolic{D}(a, Set{Symbol}(), Set{Symbol}())
-Symbolic{D}(a::Expr) where {D} = Symbolic{D}(a, symbols(a), Set{Symbol}())
-Symbolic{D}(a::Symbol) where {D} = Symbolic{D}(a, Set{Symbol}([a]), Set{Symbol}())
+"""
+    AffineSymbolic{D}(coefficients, constant)
+    AffineSymbolic{D}(x)
+
+A [`Symbolic`](@ref)`{D}` value affine in its symbols: `Σ c_s s + c₀`, with `coefficients` the
+sorted pairs `symbol => c_s` (no zero coefficient) and `constant` `c₀`, all `Rational{BigInt}`.
+Canonical, so equal values are `==` and hash alike; numbers are affine values without symbols.
+`AffineSymbolic{D}(x)` converts `x` (a number, `Symbol`, `Expr` or symbolic value) and throws
+an `ArgumentError` if it is not affine. As the exponent domain of polynomials,
+`AffineSymbolic{ZZ}` (integer coefficients: the integer-valued affine functions) is the case of
+the generating functions of Polyhedral Omega with a symbolic right-hand side. (2026, Zafeirakis
+Zafeirakopoulos)
+"""
+struct AffineSymbolic{D} <: Symbolic{D}
+    coefficients::Vector{Pair{Symbol,Rational{BigInt}}}
+    constant::Rational{BigInt}
+    function AffineSymbolic{D}(coeffs::AbstractVector, c0) where {D}
+        cs = Pair{Symbol,Rational{BigInt}}[s => Rational{BigInt}(a) for (s, a) in coeffs if !iszero(a)]
+        sort!(cs; by = first)
+        allunique(first.(cs)) || throw(ArgumentError("repeated symbols in an affine form"))
+        return new{D}(cs, Rational{BigInt}(c0))
+    end
+end
+
+# the affine form (Dict, constant) <-> AffineSymbolic
+_from_affine(::Type{D}, (coeffs, c0)::Tuple) where {D} = AffineSymbolic{D}(collect(coeffs), c0)
+_affine_tuple(a::AffineSymbolic) =
+    (Dict{Symbol,Rational{BigInt}}(a.coefficients), a.constant)
+
+# the expression of an affine value (the canonical form, as affine_simplify gave it before 2026)
+function _affine_val(a::AffineSymbolic)
+    terms = Any[]
+    for (s, c) in getfield(a, :coefficients)
+        push!(terms, isone(c) ? s : isone(-c) ? Expr(:call, :-, s) : Expr(:call, :*, _plain(c), s))
+    end
+    c0 = getfield(a, :constant)
+    isempty(terms) && return _plain(c0)
+    iszero(c0) || push!(terms, _plain(c0))
+    return length(terms) == 1 ? terms[1] : Expr(:call, :+, terms...)
+end
+
+function Base.getproperty(a::AffineSymbolic, f::Symbol)
+    f === :val && return _affine_val(a)
+    f === :free && return Set{Symbol}(first.(getfield(a, :coefficients)))
+    f === :bound && return Set{Symbol}()
+    return getfield(a, f)
+end
+Base.propertynames(::AffineSymbolic) = (:coefficients, :constant, :val, :free, :bound)
+
+# the value of an expression in the domain D: affine when possible
+function _symbolic(::Type{D}, val, free, bound) where {D}
+    if isempty(bound)
+        f = _affine(val)
+        f === nothing || return _from_affine(D, f)
+    end
+    val isa Number && isempty(bound) && return AffineSymbolic{D}(Pair{Symbol,Rational{BigInt}}[], val)
+    return SymbolicExpression{D}(val, free, bound)
+end
+
+Symbolic{D}(a::Number) where {D} =
+    a isa Union{Integer,Rational} ? AffineSymbolic{D}(Pair{Symbol,Rational{BigInt}}[], a) :
+                                     SymbolicExpression{D}(a, Set{Symbol}(), Set{Symbol}())
+Symbolic{D}(a::Expr) where {D} = _symbolic(D, a, symbols(a), Set{Symbol}())
+Symbolic{D}(a::Symbol) where {D} = AffineSymbolic{D}([a => 1], 0)
 Symbolic{D}(a::Symbolic{D}) where {D} = a
-Symbolic{D}(a::Symbolic) where {D} = Symbolic{D}(a.val, a.free, a.bound)   # another domain
+Symbolic{D}(a::AffineSymbolic{D}) where {D} = a
+Symbolic{D}(a::SymbolicExpression{D}) where {D} = a
+Symbolic{D}(a::AffineSymbolic) where {D} = AffineSymbolic{D}(a.coefficients, a.constant)   # another domain
+Symbolic{D}(a::SymbolicExpression) where {D} = SymbolicExpression{D}(a.val, a.free, a.bound)
+# the three fields of the former struct (val, free, bound): affine when possible
+Symbolic{D}(val, free, bound) where {D} = _symbolic(D, val, Set{Symbol}(free), Set{Symbol}(bound))
+
+AffineSymbolic{D}(a::AffineSymbolic{D}) where {D} = a
+function AffineSymbolic{D}(x::Union{Number,Expr,Symbol,Symbolic}) where {D}
+    v = Symbolic{D}(x)
+    v isa AffineSymbolic || throw(ArgumentError("$(x isa Symbolic ? x.val : x) is not affine in its symbols"))
+    return v
+end
+SymbolicExpression{D}(x::Union{Number,Expr,Symbol}) where {D} =
+    SymbolicExpression{D}(x, x isa Number ? Set{Symbol}() : symbols(x), Set{Symbol}())
 
 const _SymOrNumber = Union{Number,Expr,Symbol}
 Base.convert(::Type{Symbolic{D}}, x::_SymOrNumber) where {D} = Symbolic{D}(x)
 Base.convert(::Type{Symbolic{D}}, x::Symbolic) where {D} = Symbolic{D}(x)
-Base.promote_rule(::Type{Symbolic{D}}, ::Type{<:Number}) where {D} = Symbolic{D}
-Base.promote_rule(::Type{Symbolic{D}}, ::Type{<:Expr}) where {D} = Symbolic{D}
-Base.promote_rule(::Type{Symbolic{D}}, ::Type{<:Symbol}) where {D} = Symbolic{D}
+Base.convert(::Type{AffineSymbolic{D}}, x::Union{_SymOrNumber,Symbolic}) where {D} = AffineSymbolic{D}(x)
+Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Number}) where {D} = Symbolic{D}
+Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Expr}) where {D} = Symbolic{D}
+Base.promote_rule(::Type{<:Symbolic{D}}, ::Type{<:Symbol}) where {D} = Symbolic{D}
 
 function Base.convert(::Type{Number}, x::Symbolic)
-    x.val isa Number || throw(ArgumentError("the symbolic value $(x.val) is not a number"))
-    return x.val
+    v = x.val
+    v isa Number || throw(ArgumentError("the symbolic value $(v) is not a number"))
+    return v
 end
 
-Base.zero(::Type{Symbolic{D}}) where {D} = Symbolic{D}(0)
-Base.one(::Type{Symbolic{D}}) where {D} = Symbolic{D}(1)
+Base.zero(::Type{<:Symbolic{D}}) where {D} = Symbolic{D}(0)
+Base.one(::Type{<:Symbolic{D}}) where {D} = Symbolic{D}(1)
 Base.zero(::Symbolic{D}) where {D} = Symbolic{D}(0)
 Base.one(::Symbolic{D}) where {D} = Symbolic{D}(1)
 
@@ -91,7 +191,7 @@ Base.iterate(x::Symbolic) = (x, nothing)
 Base.broadcastable(x::Symbolic) = Ref(x)
 
 # true only for a numeric integral value (a symbolic value is not an integer)
-Base.isinteger(x::Symbolic) = x.val isa Number && isinteger(x.val)
+Base.isinteger(x::Symbolic) = (v = x.val; v isa Number && isinteger(v))
 Base.Integer(x::Symbolic) = Integer(x.val)
 Base.transpose(x::Symbolic) = x
 
@@ -100,15 +200,16 @@ Base.transpose(x::Symbolic) = x
 
 Whether `v` still holds symbols (its value is not a number).
 """
-issymbolic(x::Symbolic) = !(x.val isa Number)
+issymbolic(x::SymbolicExpression) = !(x.val isa Number)
+issymbolic(x::AffineSymbolic) = !isempty(getfield(x, :coefficients))
 
+Base.:(==)(a::AffineSymbolic, b::AffineSymbolic) = a.coefficients == b.coefficients && a.constant == b.constant
 Base.:(==)(b::Symbolic, a::Symbolic) = a.val == b.val
 Base.:(==)(a::Symbolic, b::Any) = a.val == b
 Base.:(==)(b::Any, a::Symbolic) = a.val == b
 Base.hash(a::Symbolic, h::UInt) = hash(a.val, h)
 
-_cmpval(x::Symbolic) = x.val isa Number ? x.val :
-    throw(ArgumentError("cannot compare the symbolic value $(x.val)"))
+_cmpval(x::Symbolic) = (v = x.val; v isa Number ? v : throw(ArgumentError("cannot compare the symbolic value $(v)")))
 Base.isless(a::Symbolic, b::Symbolic) = isless(_cmpval(a), _cmpval(b))
 Base.isless(a::Symbolic, b::Any) = isless(_cmpval(a), b)
 Base.isless(a::Any, b::Symbolic) = isless(a, _cmpval(b))
@@ -118,7 +219,8 @@ _free(x::_Sym) = symbols(x)
 
 for (op, f) in ((:+, :_add), (:-, :_sub), (:*, :_mul), (:/, :_div), (://, :_rdiv))
     @eval begin
-        # from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl
+        # from İsmail Tapan's Polyhedral Omega implementation, src/Value.jl (the results
+        # normalized: affine when possible, 2026)
         Base.$op(a::Symbolic{D}, b::_Sym) where {D} = Symbolic{D}($f(a.val, b), union(a.free, _free(b)), a.bound)
         Base.$op(b::_Sym, a::Symbolic{D}) where {D} = Symbolic{D}($f(b, a.val), union(a.free, _free(b)), a.bound)
         # TODO (upstream): not sure about taking the union of bounds
@@ -126,8 +228,30 @@ for (op, f) in ((:+, :_add), (:-, :_sub), (:*, :_mul), (:/, :_div), (://, :_rdiv
             Symbolic{D}($f(a.val, b.val), union(a.free, b.free), union(a.bound, b.bound))
     end
 end
+# the affine fast paths (exact, without building expressions)
+Base.:+(a::AffineSymbolic{D}, b::AffineSymbolic{D}) where {D} = _from_affine(D, _affine_add(_affine_tuple(a), _affine_tuple(b)))
+Base.:-(a::AffineSymbolic{D}, b::AffineSymbolic{D}) where {D} =
+    _from_affine(D, _affine_add(_affine_tuple(a), _affine_scale(_affine_tuple(b), -1)))
+Base.:+(a::AffineSymbolic{D}, b::Union{Integer,Rational}) where {D} = AffineSymbolic{D}(a.coefficients, a.constant + b)
+Base.:+(b::Union{Integer,Rational}, a::AffineSymbolic) = a + b
+Base.:-(a::AffineSymbolic{D}, b::Union{Integer,Rational}) where {D} = AffineSymbolic{D}(a.coefficients, a.constant - b)
+Base.:-(b::Union{Integer,Rational}, a::AffineSymbolic) = -a + b
+Base.:*(a::AffineSymbolic{D}, b::Union{Integer,Rational}) where {D} = _from_affine(D, _affine_scale(_affine_tuple(a), b))
+Base.:*(b::Union{Integer,Rational}, a::AffineSymbolic) = a * b
+Base.://(a::AffineSymbolic{D}, b::Union{Integer,Rational}) where {D} =
+    iszero(b) ? throw(DivideError()) : _from_affine(D, _affine_scale(_affine_tuple(a), 1 // Rational{BigInt}(b)))
+function Base.:*(a::AffineSymbolic{D}, b::AffineSymbolic{D}) where {D}
+    issymbolic(a) || return b * a.constant
+    issymbolic(b) || return a * b.constant
+    return Symbolic{D}(_mul(a.val, b.val), union(a.free, b.free), Set{Symbol}())
+end
+function Base.://(a::AffineSymbolic{D}, b::AffineSymbolic{D}) where {D}
+    issymbolic(b) || return a // b.constant
+    return Symbolic{D}(_rdiv(a.val, b.val), union(a.free, b.free), Set{Symbol}())
+end
 
-Base.:-(s::Symbolic{D}) where {D} = Symbolic{D}(_neg(s.val), s.free, s.bound)
+Base.:-(s::AffineSymbolic{D}) where {D} = _from_affine(D, _affine_scale(_affine_tuple(s), -1))
+Base.:-(s::SymbolicExpression{D}) where {D} = Symbolic{D}(_neg(s.val), s.free, s.bound)
 
 Base.show(io::IO, v::Symbolic{D}) where {D} =
     print(io, "Symbolic{", D isa Type ? nameof(D) : D, "}(", repr(v.val), ")")
@@ -141,8 +265,8 @@ Base.show(io::IO, v::Symbolic{D}) where {D} =
 
 `v` (a `Symbolic` value, an `Expr`, a `Symbol` or a number) with the symbol `s` replaced by
 `x`, or every pair of `subs` (a Dict or a collection of pairs). For a `Symbolic` value the
-result is a `Symbolic` value of the same domain; `evaluate` gives its number once no symbol is
-left.
+result is a `Symbolic` value of the same domain (affine when possible); `evaluate` gives its
+number once no symbol is left.
 """
 function substitute(e::Symbolic{D}, subs) where {D}
     val = substitute(e.val, subs)
@@ -223,20 +347,11 @@ canonical forms. Other values are returned unchanged. Used by the parametric eli
 `alcyon.Geometry` (a symbolic right-hand side of Polyhedral Omega). (2026, Zafeirakis
 Zafeirakopoulos)
 """
-function affine_simplify(v::Symbolic{D}) where {D}
+affine_simplify(v::AffineSymbolic) = v
+function affine_simplify(v::SymbolicExpression{D}) where {D}
+    isempty(v.bound) || return v
     f = _affine(v.val)
-    f === nothing && return v
-    coeffs, c0 = f
-    terms = Any[]
-    for s in sort!(collect(keys(coeffs)))
-        c = coeffs[s]
-        iszero(c) && continue
-        push!(terms, isone(c) ? s : isone(-c) ? Expr(:call, :-, s) : Expr(:call, :*, _plain(c), s))
-    end
-    isempty(terms) && return Symbolic{D}(_plain(c0), Set{Symbol}(), v.bound)
-    iszero(c0) || push!(terms, _plain(c0))
-    val = length(terms) == 1 ? terms[1] : Expr(:call, :+, terms...)
-    return Symbolic{D}(val, symbols(val), v.bound)
+    return f === nothing ? v : _from_affine(D, f)
 end
 
 """
@@ -248,6 +363,7 @@ The affine form of `e` (a `Symbolic` value, `Symbol`, `Expr` or number) in its s
 understood). Used by `alcyon.Geometry` to turn the guards of the parametric elimination into a
 linear system. (2026, Zafeirakis Zafeirakopoulos)
 """
+affine_form(e::AffineSymbolic) = (Dict{Symbol,Rational{BigInt}}(e.coefficients), e.constant)
 function affine_form(e)
     f = _affine(e isa Symbolic ? e.val : e)
     f === nothing && return nothing
@@ -309,5 +425,5 @@ function Polynomials._exponent_parts(k::Symbolic)
     (isinteger(c) && all(isinteger, values(coeffs))) || return nothing
     return (Int(c), Dict{Symbol,Int}(s => Int(a) for (s, a) in coeffs))
 end
-Polynomials._exponent_from_parts(::Type{Symbolic{D}}, c0::Integer, d::Dict) where {D} =
-    affine_simplify(Symbolic{D}(Expr(:call, :+, c0, (Expr(:call, :*, a, t) for (t, a) in d)...)))
+Polynomials._exponent_from_parts(::Type{X}, c0::Integer, d::Dict) where {D,X<:Symbolic{D}} =
+    X(AffineSymbolic{D}(collect(d), c0))

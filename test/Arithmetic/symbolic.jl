@@ -29,6 +29,31 @@ const V = S.Symbolic{QQ}
         @test_throws MethodError z + V(1)
     end
 
+    @testset "the two subtypes: AffineSymbolic, SymbolicExpression (2026)" begin
+        A, E = S.AffineSymbolic{QQ}, S.SymbolicExpression{QQ}
+        @test isabstracttype(S.Symbolic) && A <: S.Symbolic{QQ} && E <: S.Symbolic{QQ}
+        t, u = V(:t), V(:u)
+        @test t isa A && V(3) isa A && V(:(2t - u + 1 // 2)) isa A && V(3 // 2) isa A
+        @test V(:(t * u)) isa E && V(:(t^2)) isa E && V(2.5) isa E
+        # exact affine arithmetic stays affine, canonical (sorted symbols, no zero terms)
+        a = 2t - u + 3
+        @test a isa A && a.coefficients == [:t => 2, :u => -1] && a.constant == 3
+        @test a.val == Expr(:call, :+, :(2t), :(-u), 3) && a.free == Set([:t, :u]) && isempty(a.bound)
+        @test (a - 2t) == 3 - u && (a // 2) isa A && (a // 2).constant == 3 // 2
+        @test t - t == 0 && !S.issymbolic(t - t) && (t - t) isa A
+        @test (t * 3) isa A && (t * u) isa E && (t // u) isa E && ((t * u) // u) isa E
+        @test hash(2t + 1) == hash(V(:(1 + 2t))) && 2t + 1 == V(:(1 + 2t))
+        @test S.substitute(a, :u => 1) == 2t + 2 && S.substitute(a, :u => 1) isa A
+        @test S.evaluate(S.substitute(a, Dict(:t => 1, :u => 4))) == 1
+        # conversions
+        @test S.AffineSymbolic{QQ}(:(3t - 1)) == 3t - 1
+        @test_throws ArgumentError S.AffineSymbolic{QQ}(:(t * t))
+        @test convert(S.AffineSymbolic{QQ}, 2) == 2
+        @test S.Symbolic{ZZ}(t) isa S.AffineSymbolic{ZZ}
+        # bound symbols (piecewise case values) keep the expression form
+        @test V(:(t + 1), Set([:t]), Set([:m])) isa E
+    end
+
     @testset "no type piracy on Base.Expr / Base.Symbol" begin
         # the upstream Polyhedral Omega implementation defined these on Base types; they must not
         # exist any more

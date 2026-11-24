@@ -92,7 +92,7 @@ segment(k) = RationalGeneratingFunction([RationalTerm(1, [0], [[1]]), RationalTe
         # symbolic coefficients (alcyon.Arithmetic.Symbolic; alcyon.Symbolic.Value until 2026)
         V = alcyon.Arithmetic.Symbolic{alcyon.Algebra.QQ}
         sv = RationalGeneratingFunction([RationalTerm(V(2), [0], [[1]]), RationalTerm(V(2), [3], [[-1]])])
-        @test eltype(sv) == V
+        @test eltype(sv) <: V            # AffineSymbolic{QQ} (the affine subtype, 2026)
         @test count_lattice_points(sv) == V(8)
         @test evaluate(sv, [2]) == V(30)
     end
