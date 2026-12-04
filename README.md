@@ -44,7 +44,7 @@ every module was a folder `packages/<Concept>/` with its sources, tests, scripts
 | `docs/` | the documentation (`docs/make.jl`); the page of each module is `docs/src/<M>/index.md`, besides `docs/src/user-guide/` and `docs/src/developer-guide/` |
 | `benchmarks/<M>/`, `scripts/<M>/` | code that is never loaded (benchmarks, demos, tools); it runs in alcyon's environment, `test/jl.sh --project=. <file>` |
 | `ext/` | the package extensions (GLMakie, Genie) |
-| `lean/` | the Lean project of alcyon.Certification (Mathlib): the specifications of alcyon's computations (`Alcyon/Spec/<M>.lean`) and the soundness theorems of their certificates (`Alcyon/Checker/<M>.lean`); run lake through `lean/lake.sh`, which keeps every cache inside `lean/` |
+| `lean/` | the Lean project of alcyon.Certification (Mathlib): the specifications of alcyon's computations (`Alcyon/Spec/<M>.lean`) and the soundness theorems of their certificates (`Alcyon/Checker/<M>.lean`), the checkers as programs (`Alcyon/Compute/<M>.lean`, no Mathlib) and the compiled checker `alcyon-check` (`Main.lean`); run lake through `lean/lake.sh`, which keeps every cache inside `lean/` |
 | `data/` | the datasets, by source, with the programs that generate them (`data/rootisolation/generators/`, `data/alcyon-lab-RootIsolation/generators/`) |
 
 One package: one `Project.toml` and one `LICENSE`, at the root (no `*.toml`, `LICENSE`,

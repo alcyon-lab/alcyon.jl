@@ -18,6 +18,13 @@ include("Citation/Citation.jl")   # submodule src/Citation
 using .Citation
 export Citation
 
+# alcyon.Certification (src/Certification): proofs of correctness, in Lean (the project lean/),
+# of the results of alcyon's computations. Loaded right after Citation for the same reason: it
+# has no dependency inside alcyon, and every subpackage may add the certificates of its
+# functions (`Certification.certificate(::typeof(f), result, args...)`).
+include("Certification/Certification.jl")   # submodule src/Certification
+export Certification
+
 # (The module alcyon.Symbolic, src/Symbolic, and its deprecated alias alcyon.Symbolics were
 # removed in 2026: its Value merged with the tag Symbolic{D} into the symbolic values
 # alcyon.Arithmetic.Symbolic{D}, bound here as alcyon.Symbolic; the expression utilities are in

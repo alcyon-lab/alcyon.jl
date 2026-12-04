@@ -98,6 +98,21 @@ Tests: `test/Geometry/compat.jl`.
     Polyhedral Omega's fundamental parallelepiped enumeration.
   - Then delete the folder, its tests and the alias, and mention the removal in
     `docs/src/user-guide/deprecated.md`.
+- **A Lean proof for every computation** (`alcyon.Certification`, the Lean project `lean/`;
+  docs/src/Certification/index.md). Done: `LinearAlgebra._rank`. Next:
+  - the compiled checker (`alcyon-check`, `verify(…; method = :compiled)`) is done for the rank;
+    at 200×200 it takes about 1 min and the Julia witness (`_rank_witness`, Gauss–Jordan over
+    `Rational{BigInt}`) about 2.5 min: a fraction-free (integer) witness would make both faster;
+  - LinearAlgebra: Gaussian elimination `solve(::LinearSystem{AbstractField,AbstractField})` is
+    a stub (`return true`); with a solution (`IsSolution`, lean/Alcyon/Spec/LinearAlgebra.lean)
+    or a Farkas certificate of infeasibility;
+  - the other modules, cheapest first: gcds and simplified rational functions (Bézout
+    coefficients, `ring`), Smith normal form via Nemo (`U*A*V = D`, unimodular U, V),
+    continued fractions, Fourier–Motzkin (nonnegative multipliers), isolating intervals of
+    real algebraic numbers (a sign change; completeness needs Sturm's theorem in Lean);
+    generating functions of polyhedra (Brion, Polyhedral Omega) need Brion's theorem in Lean;
+  - a test that every exported function of a mathematical module either has a method of
+    `Certification.certificate` or is listed as uncertified, with the reason.
 - **Remove the deprecated alias modules and names** after a transition period. Each is
   listed in `docs/src/user-guide/deprecated.md` and the README, with its tests in the modules'
   `test/<M>/compat.jl` files:

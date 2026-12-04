@@ -9,6 +9,8 @@
 #   polyhedral_omega_symbolics.jl  the Symbolics.jl output (`output = :symbolics`)
 #   polyhedral_omega_parametric.jl  a symbolic right-hand side, solve(::LinearSystem{Symbolic{ZZ},NN},
 #                            values), compared with the numeric solve (2026)
+#   certificates.jl          certificates.jl, the Lean certificates of _rank (alcyon.Certification,
+#                            2026; checked by Lean when it is available)
 # Written for alcyon (2026) by Zafeirakis Zafeirakopoulos; the topic files name the authors of
 # the tested code.
 #
@@ -18,7 +20,7 @@ using Test
 using alcyon
 
 for f in ("matrices.jl", "linear_systems.jl", "exact_linear_algebra.jl", "polyhedral_omega.jl",
-          "polyhedral_omega_symbolics.jl", "polyhedral_omega_parametric.jl")
+          "polyhedral_omega_symbolics.jl", "polyhedral_omega_parametric.jl", "certificates.jl")
     m = Module(Symbol("LinearAlgebra_test_", splitext(f)[1]))
     Core.eval(m, :(include(p::AbstractString) = Base.include($m, p)))
     @testset "test/LinearAlgebra/$f" begin

@@ -77,6 +77,7 @@ makedocs(;
             ],
             "Tools" => [
                 "Citation" => "Citation/index.md",
+                "Certification (Lean)" => "Certification/index.md",
                 "MathData" => "MathData/index.md",
                 "Computation graphs" => "ComputationGraphs/index.md",
             ],

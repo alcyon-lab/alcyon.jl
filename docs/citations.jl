@@ -209,7 +209,9 @@ function add_references_to_docstrings!(cs::AbstractVector{SourceCitation}, resol
             parts = split(func, '.')
             m = resolve_module(mod, parts[1:end-1])
             docs = Documenter.DocSystem.getdocs(Docs.Binding(m, Symbol(parts[end])))
-            here = [d for d in docs if realpath(get(d.data, :path, "")) == realpath(file)]
+            # (a docstring of Base, e.g. of a function a method extends, has a path relative to
+            # Julia's sources, which realpath cannot resolve)
+            here = [d for d in docs if (p = get(d.data, :path, ""); isfile(p) && realpath(p) == realpath(file))]
             targets = isempty(here) ? docs : here
             keys_of = unique([c.key for c in in_file if c.modules == mods && c.func == func])
             for d in targets

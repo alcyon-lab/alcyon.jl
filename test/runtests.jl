@@ -30,6 +30,9 @@ end
     @testset "Citation (test/Citation)" begin
         include(joinpath(@__DIR__, "Citation", "runtests.jl"))
     end
+    @testset "Certification (test/Certification)" begin
+        include_isolated(joinpath(@__DIR__, "Certification", "runtests.jl"))
+    end
     @testset "MathData (test/MathData)" begin
         include(joinpath(@__DIR__, "MathData", "runtests.jl"))
     end

@@ -12,7 +12,7 @@ using alcyon
 @testset "alcyon: package and submodules" begin
     @test alcyon isa Module
     for m in (:Algebra, :Arithmetic, :Functions, :LinearAlgebra, :Geometry, :Polyhedra,
-              :Combinatorics, :Visualization, :Optimization, :Citation, :MathData,
+              :Combinatorics, :Visualization, :Optimization, :Citation, :Certification, :MathData,
               :ComputationGraphs, :AI)
         @test isdefined(alcyon, m)
         @test getfield(alcyon, m) isa Module

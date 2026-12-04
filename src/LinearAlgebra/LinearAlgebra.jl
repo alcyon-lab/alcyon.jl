@@ -4,6 +4,7 @@
 #   symbolic_matrix.jl   SymbolicMatrix (a matrix given by cases, alcyon.Functions.Case)
 #   exact_linear_algebra.jl  exact conversion to Rational{BigInt} and rank over QQ (internal
 #                        helpers of alcyon.Geometry; from Geometry/cones.jl, concept-placement pass)
+#   certificates.jl      the Lean certificates of the results (alcyon.Certification, 2026): _rank
 #   SmithNormalForm/     alcyon.LinearAlgebra.SmithNormalForm, the vendored SmithNormalForm.jl
 #                        (Art)
 #   polyhedral_omega.jl  Polyhedral Omega (İsmail Tapan's implementation): `solve` on
@@ -45,6 +46,10 @@ module LinearAlgebra
     include("linear_system.jl")
     include("symbolic_matrix.jl")
     include("exact_linear_algebra.jl")   # _exact, _exact_matrix, _rank (used by alcyon.Geometry)
+    # the Lean certificates of the results (alcyon.Certification, 2026): _rank
+    import ..Certification
+    using ..Citation: cite
+    include("certificates.jl")
 
     # vendored SmithNormalForm.jl (Art), src/LinearAlgebra/SmithNormalForm (nested
     # module alcyon.LinearAlgebra.SmithNormalForm; until the concept-placement pass it was
