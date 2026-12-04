@@ -17,7 +17,7 @@ only the commits after the merge. To find the original authors:
   copies and merges (three `-C` are needed for code that was split or merged into other files);
 - `git log <merge>^2 -- <upstream path>` shows the upstream history before the merge (the
   merge commits and upstream paths are in `merge.md`), e.g.
-  `git log a87a3874^2 -- julia/src/Sturm/Sturm.jl` for h sabri's Sturm code.
+  `git log 7d38bec8^2 -- julia/src/Sturm/Sturm.jl` for h sabri's Sturm code.
 
 `.mailmap` maps the git identities of each contributor to one name: `origin` and
 `sena-erdogan` are Sena Erdoğan; `akusgulu` (two emails) is Abdullah Küsgülü; `zaf` and the

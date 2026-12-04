@@ -123,7 +123,7 @@ citation_keys(cs)                            # the distinct keys
 ## Credits
 
 - **Abdullah Küsgülü** (also as akusgulu): the module (parser, DBLP lookup, bib file
-  generation, CLI), 2021–2023. Three bugs were fixed at the merge (commit `badc784e`: the regex
+  generation, CLI), 2021–2023. Three bugs were fixed at the merge (commit `2e71ce6e`: the regex
   boundary, every `cite` on a line, per-cite replacement).
 - The scanner of Julia files in `sources.jl`, `dblp_key` and the SPARQL fallback in `dblp.jl`
   (`fetch_bibtex`, `sparql_record`, `bibtex_from_record`, formerly in `docs/citations.jl`):

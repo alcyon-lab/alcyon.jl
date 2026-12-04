@@ -93,6 +93,6 @@ across moves, copies and merges). `git log --follow` follows renames only on the
 path of the file and stops at the merge that brought the code in (`git subtree add` or a merge
 under a path prefix), so for merged code it shows only the commits after the merge. The
 earlier history is reached with `git log` on the pre-merge path through the merge's second
-parent, for example `git log a87a3874^2 -- julia/src/Sturm/Sturm.jl` (h sabri's RootIsolation;
+parent, for example `git log 7d38bec8^2 -- julia/src/Sturm/Sturm.jl` (h sabri's RootIsolation;
 the merges and the upstream paths are listed in `merge.md`). `.mailmap` maps the git
 identities of each contributor to one name, so `git shortlog -sne` counts each person once.

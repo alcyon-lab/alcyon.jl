@@ -272,14 +272,14 @@ with a comment naming the step, so the "broken" count drops as the steps go.
 | Step | What | Tests after (pass / broken) |
 |---|---|---|
 | `merged-layout` | starting point | 2029 / 131 |
-| Citation fixes (`badc784e`) | regex boundary, every `cite` on a line, per-cite replacement | 2032 / 128 |
-| 1 (`7926673e`–`13f2f70d`) | `alcyon.Symbolic` (POGA's `Value` without type piracy; Piecewise and Gizem Sungu's structures merged); `Geometry/cones.jl` with `PolyhedralCone` and `Ray` (POGA's cone + Alcyon's properties and H-representation; elimination, fundamental parallelepiped, generating function, signed combinations, substitution); Polyhedral Omega as a function of `alcyon.LinearAlgebra` (which also solves the `POGA` module-name problem); POGASymbolic on the shared cones | 2252 / 110 |
-| 2 (`cc923fce`–`a6b0a968`) | `alcyon.Algebra` as Nemo wrappers (Operation/Semigroup/Monoid/Group now constructible); own `UnivariatePolynomial` / `MultivariatePolynomial` types (dense/sparse, Nemo or AbstractAlgebra backend, per-ring variables instead of SLV's global registry); `alcyon.Arithmetic` (RootOf, continued fractions, intervals, number helpers); the two byte-identical RootIsolation copies collapsed; Descartes, Sturm, Vincent, bivariate and Milne as algorithm files on the same polynomial type; `alcyon.LinearAlgebra` out of `src/` (no more shadowing of Base `Matrix`/`Vector`; `LinearSystem` constructible and solved by Polyhedral Omega) | 2304 / 32 |
-| 3 (`18443a20`–`0f7769dc`) | own `Polyhedron`/`Polytope` on a Polyhedra.jl backend (H/V conversion, faces, containment, Minkowski sum); `PolyhedralFan` and a real `normal_fan`; Minkowski decomposition and chamber complex as algorithm files (the `tol` bug that broke every `CalculateSummands` call fixed); XLVII-47's Oscar versions kept in `Geometry/alternatives/`, never loaded; curves split out of PTOPO; `alcyon.Polyhedra` as a compatibility module | 2449 / 15 |
-| 4 (`08cc9f30`–`03fb1d44`) | `mgcd`, `content(p, v)`, `normalize` moved to Polynomials; `alcyon.Geometry.Curves` (`ParametricCurves.jl` = PTOPO, `ImplicitCurves.jl` placeholder); one `RationalGeneratingFunction` type (Laurent exponents, exact evaluation with limits at single-term poles, conversions to POGA's fraction, POGASymbolic's expression and LattE strings) used by cones, Polyhedral Omega and the LattE parser; sparse interpolation (Berlekamp–Massey, Ben-Or–Tiwari, Hankel determinants) in Polynomials; `alcyon.Combinatorics` with Brion-style generating functions and lattice-point counting; GFPolyhedraArithmetic's historical code in `Combinatorics/archive/` | 2783 / 13 |
-| 5 (`3818fb8e`–`a343b427`) | `alcyon.Visualization` (backend-agnostic drawing data + SVG for curves, points, rays, cones, polytopes, fans and Minkowski decompositions; GLMakie as an extension); `alcyon.AI` out of `src/` (Autoencoder and jin Hussein's method-selection network ported to the current Flux API); `alcyon.Optimization` out of `src/`; Citation, MathData, ComputationGraphs (web assets in `assets/`) and SmithNormalForm (now under LinearAlgebra) on the standard layout; root-level leftovers removed or filed under `scripts/`; `test/layout.jl` enforces the layout | 3132 / 13 |
-| 6, docs (`e1d20641`–`6c33ea8e`) | documentation build fixed (`doc/make.jl`, `doc/Project.toml`, root `makeDocs.jl` as entry point); one Documenter page per concept, written from the subpackage READMEs, which were then removed (`test/layout.jl` forbids README files under `packages/`); docstrings for every exported name (`checkdocs = :exports`); citations: `cite("DBLP:…")` calls in the implementing functions (27 calls, 11 papers, each verified against its DBLP record), a scanner in `alcyon.Citation` that attributes citations to functions, a bibliography and a "citations by function" page through DocumenterCitations; `test/check_all.sh` | 3165 / 13 |
-| concept-placement pass (`b7629dba`–) | functions and files moved to the concept they belong to (see "Concept-placement pass" below): Polyhedral Omega split between Geometry (cone steps) and Combinatorics (the algorithm), POGASymbolic merged into it; Brion and lattice points in Geometry; polynomial, arithmetic, exact-linear-algebra and symbolic helpers deduplicated in their concepts; `test/core/` moved into the packages | 3310 / 14 |
+| Citation fixes (`2e71ce6e`) | regex boundary, every `cite` on a line, per-cite replacement | 2032 / 128 |
+| 1 (`86540e0b`–`d27d1d9a`) | `alcyon.Symbolic` (POGA's `Value` without type piracy; Piecewise and Gizem Sungu's structures merged); `Geometry/cones.jl` with `PolyhedralCone` and `Ray` (POGA's cone + Alcyon's properties and H-representation; elimination, fundamental parallelepiped, generating function, signed combinations, substitution); Polyhedral Omega as a function of `alcyon.LinearAlgebra` (which also solves the `POGA` module-name problem); POGASymbolic on the shared cones | 2252 / 110 |
+| 2 (`3de29b46`–`109f1f08`) | `alcyon.Algebra` as Nemo wrappers (Operation/Semigroup/Monoid/Group now constructible); own `UnivariatePolynomial` / `MultivariatePolynomial` types (dense/sparse, Nemo or AbstractAlgebra backend, per-ring variables instead of SLV's global registry); `alcyon.Arithmetic` (RootOf, continued fractions, intervals, number helpers); the two byte-identical RootIsolation copies collapsed; Descartes, Sturm, Vincent, bivariate and Milne as algorithm files on the same polynomial type; `alcyon.LinearAlgebra` out of `src/` (no more shadowing of Base `Matrix`/`Vector`; `LinearSystem` constructible and solved by Polyhedral Omega) | 2304 / 32 |
+| 3 (`5224f78b`–`18ee0c90`) | own `Polyhedron`/`Polytope` on a Polyhedra.jl backend (H/V conversion, faces, containment, Minkowski sum); `PolyhedralFan` and a real `normal_fan`; Minkowski decomposition and chamber complex as algorithm files (the `tol` bug that broke every `CalculateSummands` call fixed); XLVII-47's Oscar versions kept in `Geometry/alternatives/`, never loaded; curves split out of PTOPO; `alcyon.Polyhedra` as a compatibility module | 2449 / 15 |
+| 4 (`3d1f6172`–`8cbdbdd4`) | `mgcd`, `content(p, v)`, `normalize` moved to Polynomials; `alcyon.Geometry.Curves` (`ParametricCurves.jl` = PTOPO, `ImplicitCurves.jl` placeholder); one `RationalGeneratingFunction` type (Laurent exponents, exact evaluation with limits at single-term poles, conversions to POGA's fraction, POGASymbolic's expression and LattE strings) used by cones, Polyhedral Omega and the LattE parser; sparse interpolation (Berlekamp–Massey, Ben-Or–Tiwari, Hankel determinants) in Polynomials; `alcyon.Combinatorics` with Brion-style generating functions and lattice-point counting; GFPolyhedraArithmetic's historical code in `Combinatorics/archive/` | 2783 / 13 |
+| 5 (`ba48149e`–`9b5ce0fb`) | `alcyon.Visualization` (backend-agnostic drawing data + SVG for curves, points, rays, cones, polytopes, fans and Minkowski decompositions; GLMakie as an extension); `alcyon.AI` out of `src/` (Autoencoder and jin Hussein's method-selection network ported to the current Flux API); `alcyon.Optimization` out of `src/`; Citation, MathData, ComputationGraphs (web assets in `assets/`) and SmithNormalForm (now under LinearAlgebra) on the standard layout; root-level leftovers removed or filed under `scripts/`; `test/layout.jl` enforces the layout | 3132 / 13 |
+| 6, docs (`b3041bcf`–`b7d76fe8`) | documentation build fixed (`doc/make.jl`, `doc/Project.toml`, root `makeDocs.jl` as entry point); one Documenter page per concept, written from the subpackage READMEs, which were then removed (`test/layout.jl` forbids README files under `packages/`); docstrings for every exported name (`checkdocs = :exports`); citations: `cite("DBLP:…")` calls in the implementing functions (27 calls, 11 papers, each verified against its DBLP record), a scanner in `alcyon.Citation` that attributes citations to functions, a bibliography and a "citations by function" page through DocumenterCitations; `test/check_all.sh` | 3165 / 13 |
+| concept-placement pass (`06ba922f`–) | functions and files moved to the concept they belong to (see "Concept-placement pass" below): Polyhedral Omega split between Geometry (cone steps) and Combinatorics (the algorithm), POGASymbolic merged into it; Brion and lattice points in Geometry; polynomial, arithmetic, exact-linear-algebra and symbolic helpers deduplicated in their concepts; `test/core/` moved into the packages | 3310 / 14 |
 
 The five Polyhedral Omega prototype cases that do not match POGA's cone list (11, 12, 14,
 18, 21) turned out to be *equivalent* decompositions: their generating functions agree
@@ -316,7 +316,7 @@ After the documentation step, a read-only audit checked every function and file 
 concept principle (a function lives with the concept it is about; files and tests are named
 by concept, not by origin). Its proposals (`clear`, `judgment_calls` with a recommended
 target, `rejected`; the temporary file `reorg/placement-audit.json`, kept in the history:
-`git show b108c4e3:reorg/placement-audit.json`) were applied in small commits
+`git show a434b334:reorg/placement-audit.json`) were applied in small commits
 (`snapshot-placement-start..`; pure `git mv` commits before content changes; every moved
 function carries a "from …, original author …" comment; CREDITS.md, section "Reorganized
 (concept-placement pass, 2026)", lists the moves).
@@ -515,10 +515,10 @@ kind of file:
 
 Commits:
 
-1. `aecdb5cf`: the moves, pure `git mv` (201 files, no content change), so that
+1. `7816830a`: the moves, pure `git mv` (201 files, no content change), so that
    `git blame -C -C -C` keeps the history of every file (and `git log --follow` its history
    in this repository).
-2. `b46ef6a8`: the paths: `src/alcyon.jl` includes `src/<M>/<M>.jl`; `test/runtests.jl` runs
+2. `d3f2273a`: the paths: `src/alcyon.jl` includes `src/<M>/<M>.jl`; `test/runtests.jl` runs
    `test/<M>/runtests.jl`, each in a fresh module; `test/layout.jl` checks the new standard
    (`test/`, `docs/src/`, `benchmarks/`, `scripts/` mirror `src/`: a CamelCase folder there is
    a module folder of `src/`, lowercase folders are auxiliary folders inside module folders;
@@ -526,7 +526,7 @@ Commits:
    editor and licence files below `src/` and `ext/` kept); the relative paths of tests,
    benchmarks, scripts and dataset generators; `docs/citations.jl` scans `src/`; path mentions
    in comments and docstrings (mentions of paths that no longer existed are history and stay).
-3. `af2151a6`: the chamber complex defines the chamber of b itself. Its walk used to compute
+3. `f3f3bee5`: the chamber complex defines the chamber of b itself. Its walk used to compute
    each chamber with `BuildCleanUAb` of `type_cones.jl`; now `chamber_complex.jl` holds U(A)
    (`BuildUACone` and its helpers), the chamber of b (`_chamber_of`, from the vertices of
    `{x : A x ≤ b}`, İsmail Tapan's algorithm of `BuildUAb`, or as the intersection of the basis
@@ -534,14 +534,14 @@ Commits:
    and `type_cones.jl` defines `BuildUAb` and `BuildCleanUAb` through it (same public names; a
    test checks that `chamber_complex.jl` calls nothing of `type_cones.jl` or
    `minkowski_decomposition.jl`).
-4. `2c81e705`: docstrings for the 16 citing functions that had none (the sparse interpolation
+4. `bf5a2525`: docstrings for the 16 citing functions that had none (the sparse interpolation
    of GFPolyhedraArithmetic, four functions of the PTOPO port), so that their references appear
    in the API.
-5. `f0c1cfb2`: the documentation: a user guide (getting started, the modules, the deprecated
+5. `8a8cf38b`: the documentation: a user guide (getting started, the modules, the deprecated
    aliases) and a developer guide (contributor guidelines, testing, documentation and
    citations, credits, this page, the ToDo list, generated from `ToDo.md` like the credits),
    one page per module under `docs/src/<M>/`.
-6. `6505e5df` and the commit of this section: README, CREDITS, ToDo and this file.
+6. `5a8d8b35` and the commit of this section: README, CREDITS, ToDo and this file.
 
 `test/check_all.sh` after the restructure: integrity 465 pass (unchanged: it compares with the
 `merged-layout` tag, not with HEAD, and the data manifest checks only the listed upstream files);
@@ -757,3 +757,25 @@ Kept: the deprecated names of the alias modules (`SLV.MPoly`, `SLV.QQ`, `PTOPO.Q
 `Fan`, ...), which exist only so that old code keeps working, and module shortcuts such as
 `const G = alcyon.Geometry` (not types). The removed names are listed in
 `docs/src/user-guide/deprecated.md`.
+
+## History rewrite for GitHub (2026-12-04)
+
+GitHub refuses any push whose history holds a file over 100 MB. The history of the RootIsolation
+dataset imported from alcyon-lab/RootIsolation held one: a 100.46 MB version of `ds.json` (git blob
+`b44a28cc59c675b724fd887e3ae2e1e61e55b24f`, at `ds.json` and `res/ds.json` from commit
+`a086cc14` "dataset (5 types) created" until the files were moved; the later, current `ds.json`
+files are 9.7 MB and unchanged). With the owner's agreement, only that blob was replaced, by a
+short placeholder note, in the 14 commits that held it. Their 176 descendants were rewritten
+too (new parents); every other commit kept its exact bytes, hash and signature. Authors,
+committers, dates and messages of all commits are unchanged, and every branch and tag tree is
+identical (the trees of `merging`, `merged-layout` and `snapshot-placement-start` did not
+contain the blob).
+
+Consequences: the commits from `a086cc14` on have new hashes. The recorded upstream tip of
+alcyon-lab/RootIsolation in `test/integrity/runtests.jl` is the rewritten one (`ad84e5ac`; the
+original is `cd7f4754`), and the hashes quoted in this file, CREDITS.md and the docs were
+updated. Hashes quoted in older commit messages refer to the history before the rewrite. The
+original history is kept in the local repository of the merge as the branches
+`backup/merging-before-strip`, `backup/RootIsolation-before-strip` and the tags
+`backup/merged-layout-before-strip`, `backup/snapshot-placement-start-before-strip` (never
+pushed).

@@ -98,7 +98,9 @@ const IMPORTS = [
     ("alcyon-lab/gizem",             "414f5156b6e01aa18d2c403b5b7ee68eeb6a585b", "fdade843a33689740b9c025194e02607cea296d5", "", true),
     ("alcyon-lab/ComputationGraphs", "aca792e98b8fff4116526ee2252affb9126b8b9e", "fe75248e6d354c80132352ba087d97f4734a2af7", "", true),
     ("alcyon-lab/citation-project",  "74914d07a2bd491db98cc92354f5a8a7addebb64", "656feeb516120e4d04dcc31a9761a641fe409b7c", "", true),
-    ("alcyon-lab/RootIsolation",     "cd7f4754611b40c48b48a98c8103e0c55ad71b35", "656feeb516120e4d04dcc31a9761a641fe409b7c", "", true),
+    # (upstream tip cd7f4754611b40c48b48a98c8103e0c55ad71b35; rewritten 2026-12-04 without the
+    # 100.46 MB ds.json of its history, see merge.md, "History rewrite for GitHub")
+    ("alcyon-lab/RootIsolation",     "ad84e5acb2f82508c5f720ca5d167992a0737256", "656feeb516120e4d04dcc31a9761a641fe409b7c", "", true),
     ("alcyon-lab/PO",                "59276b56a0cd478792443fdef6a9bd12a030a3f5", "3ec5e13fe13df361a1095c3fa3dcbb73359cb4f0", "", false),
     # github.com/zafeirakopoulos/poga  (PO + İsmail Tapan's po-expr commits)
     ("zafeirakopoulos/poga po-expr", "bdec265621a93a909e870674281250b4243930fc", "59276b56a0cd478792443fdef6a9bd12a030a3f5", "", false),

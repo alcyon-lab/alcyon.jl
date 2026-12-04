@@ -3,7 +3,7 @@
 # https://gitlab.com/alcyon-lab/alcyon.jl (2021–2023; src/Citation.jl). Subpackage of alcyon
 # since the merge (packages/Citation/src/Citation.jl), on the standard layout
 # (src/Citation/Citation.jl, git mv) since consolidation step 5 (2026). Its logic is
-# unchanged here; three bugs were fixed in commit badc784e. Tests: test/runtests.jl.
+# unchanged here; three bugs were fixed in commit 2e71ce6e. Tests: test/runtests.jl.
 # This file keeps the recording API (cite, @enable_citations, @disable_citations,
 # resolve_queries, export_citations, find_citation) and the sources of bib keys
 # (citation_source, bibtex_entry; 2026); the topic files (split off in the concept-placement
